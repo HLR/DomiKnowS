@@ -108,6 +108,51 @@ def test_cacheless_backbones_keep_working(joint_fixture):
     assert planner.model.gradient_checkpointing
 
 
+def test_graph_policy_replay_keeps_one_native_logit_position(joint_fixture):
+    _, runtime = joint_fixture
+
+    class Backbone(CachedBackbone):
+        def forward(self, input_ids, *, logits_to_keep=0, **kwargs):
+            result = super().forward(input_ids, **kwargs)
+            result.logits = result.hidden_states[-1][:, -logits_to_keep:, :]
+            self.native_positions = result.logits.shape[1]
+            return result
+
+    class Wrapper(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.inner = Backbone()
+
+        def get_base_model(self):
+            return self.inner
+
+        def forward(self, **kwargs):
+            return self.inner(**kwargs)
+
+    model = Wrapper()
+    planner = JointQwenVLPlanner(model, Processor(), hidden_size=8,
+        eai_vocabulary=runtime.eai_vocabulary, vlabench_vocabulary=runtime.vlabench_vocabulary)
+    planner.free_decoding = True
+    vocab = runtime.eai_vocabulary
+    label = next(i for i in range(vocab.label_count) if i != vocab.eos_label)
+    labels = (label, vocab.eos_label)
+    context = {"instruction": "Pick the apple"}
+
+    def replay():
+        policy = planner.replay_labels_policy("eai", context, labels, None, max_steps=2)
+        gradients = torch.autograd.grad(policy.logprob, (model.inner.embedding.weight, planner.label_heads["eai"].weight))
+        return policy, gradients
+
+    actual, gradients = replay()
+    assert model.inner.native_positions == 1
+    planner._supports_logits_to_keep = False  # exercise the full native projection as the reference
+    expected, expected_gradients = replay()
+    assert model.inner.native_positions > 1
+    torch.testing.assert_close(actual.logprob, expected.logprob)
+    torch.testing.assert_close(actual.log_probs, expected.log_probs)
+    torch.testing.assert_close(gradients, expected_gradients)
+
+
 def test_text_sampling_after_images_does_not_reuse_stale_visual_rope_offsets(joint_fixture):
     _, runtime = joint_fixture
     planner = planner_for(runtime)

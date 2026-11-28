@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from inspect import signature
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -93,6 +94,11 @@ class JointQwenVLPlanner(nn.Module):
         super().__init__()
         self.model = model
         self.processor = processor
+        backbone = model.get_base_model() if callable(getattr(model, "get_base_model", None)) else model
+        try:
+            self._supports_logits_to_keep = "logits_to_keep" in signature(backbone.forward).parameters
+        except (TypeError, ValueError):
+            self._supports_logits_to_keep = False
         self.vocabularies = {
             "eai": eai_vocabulary,
             "vlabench": vlabench_vocabulary,
@@ -447,13 +453,18 @@ class JointQwenVLPlanner(nn.Module):
     def causal_label_features(self, domain, context, active_tokens):
         """Hidden states from which the decoder predicts each successive label."""
         inputs, positions = self._prepare_inputs_and_boundaries(domain, context, active_tokens)
-        output = self.model(**self._inputs_to_model_device(inputs), output_hidden_states=True, use_cache=False)
+        model_inputs = self._inputs_to_model_device(inputs)
+        if self._supports_logits_to_keep:
+            # Graph-label heads only read hidden states, so projecting the whole
+            # prompt to the native LM vocabulary wastes memory during replay.
+            model_inputs["logits_to_keep"] = 1
+        output = self.model(**model_inputs, output_hidden_states=True, use_cache=False)
         states = getattr(output, "hidden_states", None) or getattr(output, "decoder_hidden_states", None)
         if states is None:
             raise RuntimeError("vision-language backbone did not return hidden states")
-        hidden = states[-1][0].float().to(self.device)
-        indices = torch.as_tensor(positions[:len(active_tokens) + 1], device=self.device, dtype=torch.long)
-        return hidden.index_select(0, indices.clamp(max=hidden.shape[0] - 1))
+        hidden = states[-1][0]
+        indices = torch.as_tensor(positions[:len(active_tokens) + 1], device=hidden.device, dtype=torch.long)
+        return hidden.index_select(0, indices.clamp(max=hidden.shape[0] - 1)).float().to(self.device)
 
     def sequence_logits(
         self,
@@ -759,17 +770,7 @@ class JointQwenVLPlanner(nn.Module):
         eos_label = int(vocabulary.eos_label)
         active_tokens = [vocabulary.token_for_label(l) for l in label_list]
 
-        inputs, boundary_positions = self._prepare_inputs_and_boundaries(domain, prepared_context, active_tokens)
-        model_inputs = self._inputs_to_model_device(inputs)
-        output = self.model(**model_inputs, output_hidden_states=True, use_cache=False)
-        hidden_states = getattr(output, "hidden_states", None) or getattr(output, "decoder_hidden_states", None)
-        if hidden_states is None:
-            raise RuntimeError("vision-language backbone did not return hidden states")
-        last_hidden = hidden_states[-1][0].float().to(self.device)
-
-        b_indices = torch.tensor(boundary_positions[:len(label_list)], dtype=torch.long, device=self.device)
-        b_indices = b_indices.clamp(max=last_hidden.shape[0] - 1)
-        step_hidden = last_hidden.index_select(0, b_indices)
+        step_hidden = self.causal_label_features(domain, prepared_context, active_tokens)[:len(label_list)]
         all_logits = self.label_heads[domain](step_hidden)
 
         state = dfa.start_state

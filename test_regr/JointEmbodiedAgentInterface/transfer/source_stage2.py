@@ -46,7 +46,8 @@ def source_provenance():
     files = (Path(__file__), Path(__file__).with_name("source_stage2_rollout.py"),
              Path(__file__).with_name("source_stage2_es.py"),
              Path(__file__).with_name("target_rl.py"), Path(observed_eai.__file__),
-             Path(observed_eai.__file__).with_name("policy_reference.py"))
+             Path(observed_eai.__file__).with_name("policy_reference.py"),
+             Path(__file__).parents[1] / "models.py")
     return {path.name: sha(path) for path in files}
 
 
