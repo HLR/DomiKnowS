@@ -8,7 +8,7 @@ from ..models import FreeDecoding
 from ..program import JointReinforcementProgram, _context
 from ..utils.policy_reference import (
     FrozenPolicyReference, PolicyReplay, resolve_regularization,
-    balanced_reference_example, deterministic_policy,
+    balanced_reference_example, collection_policy_mode, deterministic_policy, trajectory_policy_loss,
 )
 from test_regr.VLABenchAgentInterface.simulation.program import JointEpisode, PlannerReplayDecision
 from .test_joint_pipeline import joint_fixture as base_joint_fixture, make_planner, TinyController
@@ -44,6 +44,33 @@ def test_exact_token_kl_detects_drift_in_unchosen_actions():
     kl.backward()
     assert logits.grad[1] > 0  # gradient descent restores probability to action 2
     assert logits.grad[2] < 0
+
+
+def test_trajectory_reward_uses_summed_logprob_and_detached_collection_ratio():
+    logits = torch.tensor([0.4, 0.6]).log().requires_grad_()
+    chosen = logits.log_softmax(0)[0]
+    trace = [{"label": 7, "allowed": [7, 12], "logprob": float(chosen.detach()) - .1}] * 3
+    replay = PolicyReplay(chosen * 3, (logits.log_softmax(0),) * 3, ((7, 12),) * 3, (chosen,) * 3)
+    loss, diagnostics = trajectory_policy_loss(replay, trace, [7] * 3, 1.,
+                                                max_token_delta=.20, max_sequence_delta=.50)
+    assert diagnostics["importance_ratio"] == pytest.approx(1.3498588)
+    loss.backward()
+    assert logits.grad[0] == pytest.approx(-3 * .6 * diagnostics["importance_ratio"])
+    with pytest.raises(ValueError, match="legal label IDs"):
+        trajectory_policy_loss(replay, [{**trace[0], "allowed": [7, 11]}, *trace[1:]], [7] * 3, 1.,
+                               max_token_delta=.20, max_sequence_delta=.50)
+    with pytest.raises(ValueError, match="score drift"):
+        trajectory_policy_loss(replay, trace, [7] * 3, 1., max_token_delta=.20, max_sequence_delta=.29)
+
+
+def test_checked_collection_restores_cache_and_dropout_modes_on_failure():
+    model = torch.nn.Sequential(torch.nn.Dropout(.2)).eval()
+    model.sampling_use_cache = True
+    with pytest.raises(RuntimeError, match="broken rollout"):
+        with collection_policy_mode(model, checked=True):
+            assert model.training and not model[0].training and not model.sampling_use_cache
+            raise RuntimeError("broken rollout")
+    assert not model.training and not model[0].training and model.sampling_use_cache
 
 
 def test_reference_is_immutable_and_restores_storage_modes_and_gradients():

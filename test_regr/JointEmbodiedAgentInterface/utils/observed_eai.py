@@ -50,11 +50,12 @@ def score(labels, goal, runtime):
     return score_observed_eai_goal(labels, goal, runtime.eai_vocabulary, world_bundle=runtime.world.eai)
 
 
-def sample(view, context, policy, goal, runtime, *, deterministic):
+def sample(view, context, policy, goal, runtime, *, deterministic, policy_trace=None):
     """Retain unsuccessful draws and distinguish search limits from infeasibility."""
     try:
+        trace_option = {"policy_trace": policy_trace} if policy_trace is not None else {}
         labels, _ = view.sample_labels(
-            context, policy, max_steps=runtime.max_eai_steps, deterministic=deterministic
+            context, policy, max_steps=runtime.max_eai_steps, deterministic=deterministic, **trace_option
         )
         reason = None if labels and labels[-1] == runtime.eai_vocabulary.eos_label else "missing_eos"
     except SemanticSearchLimitExceeded:

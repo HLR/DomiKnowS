@@ -79,19 +79,26 @@ def test_cached_sampling_matches_dense_and_replay_with_less_prefill_work(joint_f
     _, runtime = joint_fixture
     planner = planner_for(runtime)
     context = {"instruction": "test", "images": (object(),), "entity_table": ("button0", "bowl")}
+    collection = []
     with torch.no_grad():
         planner.sampling_use_cache = False
         dense_labels, dense_logprob = planner.sample_labels(domain, context, None, max_steps=4, deterministic=True)
         dense_work = sum(call[0] for call in planner.model.calls)
         planner.model.calls.clear()
         planner.sampling_use_cache = True
-        cached_labels, cached_logprob = planner.sample_labels(domain, context, None, max_steps=4, deterministic=True)
+        cached_labels, cached_logprob = planner.sample_labels(domain, context, None, max_steps=4, deterministic=True,
+                                                             policy_trace=collection)
     assert cached_labels == dense_labels
     torch.testing.assert_close(cached_logprob, dense_logprob)
     assert sum(call[0] for call in planner.model.calls) < dense_work
     assert planner.model.gradient_checkpointing and planner.model.training
     # Replay still builds a full differentiable trajectory, with checkpointing restored.
-    replayed = planner.replay_labels_logprob(domain, context, cached_labels, None, max_steps=4)
+    policy_replay = planner.replay_labels_policy(domain, context, cached_labels, None, max_steps=4)
+    replayed = policy_replay.logprob
+    assert [row["label"] for row in collection] == cached_labels
+    assert [tuple(row["allowed"]) for row in collection] == list(policy_replay.allowed_ids)
+    torch.testing.assert_close(torch.tensor([row["logprob"] for row in collection]),
+                               torch.stack(policy_replay.chosen_log_probs))
     torch.testing.assert_close(replayed, cached_logprob)
     (-replayed).backward()
     assert planner.label_heads[domain].weight.grad is not None

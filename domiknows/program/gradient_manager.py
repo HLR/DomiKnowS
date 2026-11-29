@@ -112,6 +112,8 @@ class GradientConflictManager:
         scope_name: str,
         loss: torch.Tensor,
         parameters: Sequence[torch.nn.Parameter] | None = None,
+        *,
+        retain_graph: bool = False,
     ) -> list[torch.Tensor | None]:
         """Capture gradients for a domain scope without applying an optimizer step.
         
@@ -130,7 +132,7 @@ class GradientConflictManager:
                 f"GradientConflictManager step transaction owned by thread {self._owner_thread}, "
                 f"not current thread {current_thread}."
             )
-        grads = self.record_scope_gradients(scope_name, loss, parameters=parameters)
+        grads = self.record_scope_gradients(scope_name, loss, parameters=parameters, retain_graph=retain_graph)
         self._zero_model_grads()
         return grads
 
@@ -139,6 +141,8 @@ class GradientConflictManager:
         scope_name: str,
         loss: torch.Tensor,
         parameters: Sequence[torch.nn.Parameter] | None = None,
+        *,
+        retain_graph: bool = False,
     ) -> list[torch.Tensor | None]:
         """Compute and store gradients for a specific scope without modifying parameter states.
 
@@ -165,7 +169,7 @@ class GradientConflictManager:
                 loss,
                 active_params,
                 allow_unused=True,
-                retain_graph=False,
+                retain_graph=retain_graph,
             )
             for p, g in zip(active_params, computed_grads):
                 if g is not None:

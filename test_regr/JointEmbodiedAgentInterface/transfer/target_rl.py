@@ -62,12 +62,12 @@ def target_splits(dataset, target_path, eval_path, reserved_paths, reservations)
     return train, valid, episodes(evaluation), proof
 
 
-def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=None):
+def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=None, record_policy=False):
     import torch
     from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
     from ..generalization.executor_policy import bind_plan_policy
     from ..models import FreeDecoding
-    from ..utils.policy_reference import deterministic_policy
+    from ..utils.policy_reference import collection_policy_mode
     from .anonymous_grounding.planner_binding.verification_protocol import exact_policy_search
     from test_regr.VLABenchAgentInterface.plan_codec import labels_to_plan, plan_to_tokens
 
@@ -76,7 +76,7 @@ def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=Non
     vocab = runtime.vlabench_vocabulary
     planner.free_decoding = policy_name == "none"
     traces = []
-    with torch.no_grad(), deterministic_policy(planner, inference=True), runtime.domain_scope("vlabench"):
+    with torch.no_grad(), collection_policy_mode(planner, checked=record_policy), runtime.domain_scope("vlabench"):
         for row in rows:
             public = public_input(row)
             bound = generation_context(public, vocab)
@@ -92,10 +92,12 @@ def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=Non
                 prediction = []
                 error = None
                 labels = []
+                collection = []
+                trace_option = {"policy_trace": collection} if record_policy else {}
                 try:
                     with exact_policy_search(policy, retries):
                         labels, _ = planner.sample_labels("vlabench", bound, policy, max_steps=MAX_LABELS,
-                                                          deterministic=greedy)
+                                                          deterministic=greedy, **trace_option)
                     if not labels or labels[-1] != vocab.eos_label:
                         raise ValueError("plan reached its token limit without EOS")
                     if not planner.free_decoding and not policy.accepts(labels):
@@ -119,6 +121,8 @@ def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=Non
                                 "input_hash": input_hash, "rendered_prompt": prompt, "image_sha256": images,
                                 "policy_hash": policy_hash, "generation_error": error,
                                 "search_retries": retries}, bound, policy))
+                if record_policy:
+                    traces[-1][0]["collection_policy"] = collection
     return traces
 
 
@@ -150,13 +154,19 @@ def score(traces, folder, contract, command):
     return records
 
 
-def advantages(records):
+def advantages(records, *, reward_key="success", leave_one_out=False):
     """Center within a reset, including failed decodes with reward zero."""
     rewards = {}
     for row in records:
-        rewards.setdefault(row["episode_id"], []).append(float(row["success"]))
+        rewards.setdefault(row["episode_id"], []).append(float(row[reward_key]))
     means = {episode: sum(values) / len(values) for episode, values in rewards.items()}
-    return [float(row["success"]) - means[row["episode_id"]] for row in records]
+    centered = [float(row[reward_key]) - means[row["episode_id"]] for row in records]
+    if not leave_one_out:
+        return centered
+    counts = [len(rewards[row["episode_id"]]) for row in records]
+    if any(count < 2 for count in counts):
+        raise ValueError("leave-one-out requires at least two draws for every episode")
+    return [value * count / (count - 1) for value, count in zip(centered, counts, strict=True)]
 
 
 def metrics(records):

@@ -13,7 +13,9 @@ import torch
 
 from ..generalization.executor_policy import Action, DESTINATION, EXECUTOR, ExecutorProfile, SUBJECT, pick_place_profile
 from ..utils import observed_eai
-from ..utils.policy_reference import FrozenPolicyReference, deterministic_policy, regularized_policy_replay
+from ..utils.policy_reference import (
+    FrozenPolicyReference, collection_policy_mode, deterministic_policy, replay_policy_pair, trajectory_policy_loss,
+)
 from .anonymous_grounding.planner_binding.verification_protocol import exact_policy_search
 from .batch_gradients import BatchGradientManager
 from .data import audit_disjoint
@@ -24,17 +26,20 @@ from .repair.common import build_runtime, fresh_planner, load_checkpoint, save_c
 from .repair.input_protocol import contract_record, generation_context, IMAGE_INSTRUCTION
 from .repair.protocol import verify
 from .source_stage2_es import Population
+from .source_stage2_reward import LIFT_WEIGHT, VLA_PROGRESS_REWARD, verified_lift_reward
 from .source_stage2_rollout import verify_manifest
 from .target_rl import MAX_LABELS, advantages, checked_fingerprints, paired_report, predict, score, source_anchors, visible_entities
 from .target_rl_rollout import executor_proof
 
 
 RECIPE = {
-    "version": "joint-source-planner-stage2-v1", "seed": 42, "generations": 2, "draws": 4,
+    "version": "joint-source-planner-stage2-v2", "seed": 42, "generations": 2, "draws": 4,
     "lora_lr": 5e-6, "head_lr": 1e-4, "kl_weight": .05, "eai_replay_weight": .5,
     "vlabench_replay_weight": .25, "target_rewards": False, "controllers_trainable": False,
 }
+REPLAY_PARITY = {"max_token_delta": .20, "max_sequence_delta": .50}
 ES_SIGMA = .001
+MATCHED_RECIPE = "matched-source-replay-v2"
 SOURCE_PROFILE = ExecutorProfile((
     Action("pick", (SUBJECT,), grasp=True),
     Action("insert", (DESTINATION,), requires_held=True),
@@ -44,10 +49,13 @@ SOURCE_PROFILE = ExecutorProfile((
 
 def source_provenance():
     files = (Path(__file__), Path(__file__).with_name("source_stage2_rollout.py"),
-             Path(__file__).with_name("source_stage2_es.py"),
-             Path(__file__).with_name("target_rl.py"), Path(observed_eai.__file__),
+             Path(__file__).with_name("source_stage2_es.py"), Path(__file__).with_name("source_stage2_pilot.py"),
+             Path(__file__).with_name("target_rl.py"), Path(__file__).with_name("source_stage2_reward.py"),
+             Path(__file__).with_name("batch_gradients.py"), Path(observed_eai.__file__),
              Path(observed_eai.__file__).with_name("policy_reference.py"),
-             Path(__file__).parents[1] / "models.py")
+             Path(__file__).parents[1] / "models.py",
+             Path(__file__).parents[2] / "EmbodiedAgentInterface" / "observed_reward.py",
+             Path(__file__).parents[3] / "domiknows" / "program" / "gradient_manager.py")
     return {path.name: sha(path) for path in files}
 
 
@@ -59,25 +67,36 @@ def worker(argv, module):
     return argv
 
 
-def eai_rollouts(planner, runtime, items, draws, *, greedy):
+def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, record_policy=False):
+    from .source_stage2_pilot import verified_progress
+
     records, replay = [], []
-    with torch.no_grad(), deterministic_policy(planner, inference=True), runtime.domain_scope("eai"):
+    with torch.no_grad(), collection_policy_mode(planner, checked=record_policy), runtime.domain_scope("eai"):
         planner.free_decoding = False
         view = planner.for_domain("eai")
         for position, (identity, item) in enumerate(items, 1):
             context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
             prompt = planner._chat(planner._prompt_base("eai", context), 0)
             policy = runtime.dfa_for("eai", context)
+            initial_recall = observed_eai.score([], goal, runtime)["recall"] if progress else 0.0
             for index in range(draws):
                 retries = []
+                collection = [] if record_policy else None
                 with exact_policy_search(policy, retries):
-                    labels, result = observed_eai.sample(view, context, policy, goal, runtime, deterministic=greedy)
+                    labels, result = observed_eai.sample(
+                        view, context, policy, goal, runtime, deterministic=greedy, policy_trace=collection
+                    )
                 records.append({"episode_id": identity, "draw": index, "labels": list(labels),
                     "input_hash": digest([prompt, context]), "rendered_prompt": prompt,
                     "success": bool(result["is_success"]), "recall": result["recall"],
                     "unresolved": list(result["unresolved"]), "generation_error": result.get("generation_error"),
                     "execution_error": result.get("execution_error"),
                     "search_retries": retries})
+                if record_policy:
+                    records[-1]["collection_policy"] = collection
+                if progress:
+                    records[-1]["initial_recall"] = initial_recall
+                    records[-1]["verified_progress_reward"] = verified_progress(records[-1])
                 replay.append((records[-1], context, policy))
             if greedy and position % 8 == 0:
                 print(f"[source-stage2] EAI validation {position}/{len(items)}", flush=True)
@@ -92,27 +111,43 @@ def eai_scores(rows):
             "generation_errors": sum(bool(row["generation_error"]) for row in rows)}
 
 
-def capture_policy(manager, planner, runtime, reference, domain, traces, outcomes, *, es=False):
+def capture_policy(manager, planner, runtime, reference, domain, traces, outcomes, *,
+                   use_rewards=True, check_collection=True, reward_key="success"):
+    """Capture reward and frozen-policy KL as separate components."""
+    if use_rewards and not check_collection:
+        raise ValueError("on-policy reward replay requires collection evidence")
     maximum = runtime.max_eai_steps if domain == "eai" else MAX_LABELS
-    weights = [0.] * len(outcomes) if es else advantages(outcomes)
+    weights = (advantages(outcomes, reward_key=reward_key, leave_one_out=True)
+               if use_rewards else [0.] * len(outcomes))
     replays = signal = 0
     kl_sum = 0.0
+    parity = []
     for (trace, context, policy), weight in zip(traces, weights, strict=True):
         if trace["generation_error"] or not trace["labels"]:
             continue
         with exact_policy_search(policy, []):
-            pg, kl = regularized_policy_replay(
-                planner, reference, domain, context, trace["labels"], policy, torch.tensor(weight),
-                max_steps=maximum,
-            )
-            loss = (pg + RECIPE["kl_weight"] * kl) / len(weights)
-            if not bool(loss.isfinite()):
+            current, frozen = replay_policy_pair(planner, reference, domain, context, trace["labels"], policy,
+                                                max_steps=maximum)
+            if check_collection:
+                try:
+                    pg, audit = trajectory_policy_loss(current, trace["collection_policy"], trace["labels"], weight,
+                                                       **REPLAY_PARITY)
+                except ValueError as error:
+                    identity = (trace["episode_id"], trace.get("draw", trace.get("rollout_id")))
+                    raise ValueError(f"{domain} rollout {identity}: {error}") from error
+                parity.append({"episode_id": trace["episode_id"], "draw": trace.get("draw"),
+                               "rollout_id": trace.get("rollout_id"), **audit})
+            kl = current.kl_from(frozen)
+            if not bool(kl.isfinite()) or (weight and not bool(pg.isfinite())):
                 raise RuntimeError("nonfinite planner replay loss")
-            manager.capture(domain, loss)
+            if weight:
+                manager.capture(domain + "/reward", pg / len(weights), retain_graph=True)
+            manager.capture(domain + "/kl", RECIPE["kl_weight"] * kl / len(weights))
             replays += 1
             signal += int(weight != 0)
             kl_sum += float(kl.detach())
-    return {"trajectories": replays, "nonzero_advantages": signal, "mean_kl": kl_sum / max(1, replays)}
+    return {"trajectories": replays, "nonzero_advantages": signal, "mean_kl": kl_sum / max(1, replays),
+            "collection_replay": parity}
 
 
 def anchor_vla(planner, runtime, row):
@@ -132,13 +167,14 @@ def anchor_vla(planner, runtime, row):
     return loss
 
 
-def vla_rollouts(planner, runtime, rows, draws, *, greedy, output, contract, command, profile=SOURCE_PROFILE):
+def vla_rollouts(planner, runtime, rows, draws, *, greedy, output, contract, command, profile=SOURCE_PROFILE,
+                 record_policy=False):
     with common_prompt(planner):
-        traces = predict(planner, runtime, rows, EXECUTOR, draws, greedy, profile=profile)
+        traces = predict(planner, runtime, rows, EXECUTOR, draws, greedy, profile=profile, record_policy=record_policy)
     return score(traces, output, contract, command), traces
 
 
-def collect_es_traces(parameters, population, collect):
+def collect_es_traces(parameters, population, collect, *, sigma=ES_SIGMA):
     def draw(candidate):
         traces = collect()
         for record, _, _ in traces:
@@ -149,20 +185,28 @@ def collect_es_traces(parameters, population, collect):
                 record["draw"] = candidate
         return traces
 
-    return [trace for candidate in population.collect(parameters, ES_SIGMA, draw) for trace in candidate]
+    return [trace for candidate in population.collect(parameters, sigma, draw) for trace in candidate]
 
 
-def evolution_rollouts(planner, runtime, manager, eai_items, vla_batch, step, contract, command, epoch, index):
+def evolution_rollouts(planner, runtime, manager, eai_items, vla_batch, step, contract, command, epoch, index,
+                       *, sigma=ES_SIGMA, draws=RECIPE["draws"], progress=False):
+    eai_options = {"progress": True} if progress else {}
+
+    def active_parameters(inactive_domain):
+        # Standalone probing has no graph-bound training program to freeze heads.
+        inactive = {id(parameter) for parameter in planner.label_heads[inactive_domain].parameters()}
+        return [parameter for parameter in manager.parameters if parameter.requires_grad and id(parameter) not in inactive]
+
     with runtime.domain_scope("eai", parameter_policy="freeze_inactive"):
-        eai_parameters = [parameter for parameter in manager.parameters if parameter.requires_grad]
-        eai_population = Population.from_budget(RECIPE["draws"], RECIPE["seed"], epoch, index, "eai")
+        eai_parameters = active_parameters("vlabench")
+        eai_population = Population.from_budget(draws, RECIPE["seed"], epoch, index, "eai")
         eai_traces = collect_es_traces(eai_parameters, eai_population,
-            lambda: eai_rollouts(planner, runtime, eai_items, 1, greedy=False)[1])
+            lambda: eai_rollouts(planner, runtime, eai_items, 1, greedy=False, **eai_options)[1], sigma=sigma)
     with common_prompt(planner), runtime.domain_scope("vlabench", parameter_policy="freeze_inactive"):
-        vla_parameters = [parameter for parameter in manager.parameters if parameter.requires_grad]
-        vla_population = Population.from_budget(RECIPE["draws"], RECIPE["seed"], epoch, index, "vlabench")
+        vla_parameters = active_parameters("eai")
+        vla_population = Population.from_budget(draws, RECIPE["seed"], epoch, index, "vlabench")
         vla_traces = collect_es_traces(vla_parameters, vla_population,
-            lambda: predict(planner, runtime, vla_batch, EXECUTOR, 1, False, profile=SOURCE_PROFILE))
+            lambda: predict(planner, runtime, vla_batch, EXECUTOR, 1, False, profile=SOURCE_PROFILE), sigma=sigma)
     eai_records = [row for row, _, _ in eai_traces]
     vla_records = score(vla_traces, step / "native", contract, command)
     domains = {
@@ -210,7 +254,7 @@ def qualify(baseline, after, updates, *, optimizer_mode="reinforce"):
         raise ValueError("matched EAI inputs changed")
     vla = paired_report(baseline[1], after[1], clustered=True)
     reasons = []
-    if not all(updates.values()):
+    if optimizer_mode != "replay" and not all(updates.values()):
         reasons.append("missing_es_reward_signal" if optimizer_mode == "es" else "missing_policy_gradient_signal")
     if after_eai["successes"] < before_eai["successes"]:
         reasons.append("eai_success_regression")
@@ -247,11 +291,7 @@ def transfer_partition(holdout, archive, config, exclusions):
     return test, evidence
 
 
-def train(args):
-    from .repair.objective import eai_loss
-    from ..program import JointSolverPOIProgram
-    from ..utils.stage2_training import SharedUpdateEvidence
-
+def source_inputs(args):
     config, initialization = checkpoint_record(args.archive, 6)
     verify(config)
     source = read(args.source_manifest)
@@ -262,9 +302,38 @@ def train(args):
     settings = {"recipe": RECIPE, "initialization": initialization, "source": contract, "holdout": holdout,
                 "executor_sha256": source["executor_sha256"], "executor_profile": asdict(SOURCE_PROFILE),
                 "inputs": contract_record(IMAGE_INSTRUCTION), "eai_reward": observed_eai.OBSERVED,
-                "auxiliary_heads": "disabled", "optimizer_mode": args.optimizer,
+                "auxiliary_heads": "disabled",
                 "code_sha256": source_provenance(), "worker": command}
+    return config, initialization, rows, contract, command, settings
+
+
+def train(args):
+    from .repair.objective import eai_loss
+    from ..program import JointSolverPOIProgram
+    from ..utils.stage2_training import SharedUpdateEvidence
+    from .source_stage2_pilot import PROGRESS_WEIGHT, matched_schedule
+
+    if ((args.optimizer == "es" and (args.matched_replay or args.vla_reward != "success")) or
+            (args.optimizer == "replay" and not args.matched_replay) or
+            (args.eai_reward != "success" and not args.matched_replay)):
+        raise ValueError("the matched replay recipe supports only REINFORCE and replay")
+    config, initialization, rows, contract, command, settings = source_inputs(args)
+    settings["optimizer_mode"] = args.optimizer
+    settings["vla_training_reward"] = args.vla_reward
     es = args.optimizer == "es"
+    replay = args.optimizer == "replay"
+    if not es:
+        settings["policy_gradient"] = {"estimator": "trajectory_sum_leave_one_out", "collection_ratio": "unclipped",
+                                       "collection_forward": "no_cache_train_without_dropout",
+                                       "parity_tolerance_nats": REPLAY_PARITY}
+    if args.vla_reward == VLA_PROGRESS_REWARD:
+        settings["vla_partial_credit"] = {"held_lift_weight": LIFT_WEIGHT, "source": "native_execution_trace"}
+    progress = args.eai_reward == "verified_progress_reward"
+    if args.matched_replay:
+        settings["matched_recipe"] = MATCHED_RECIPE
+        settings["eai_training_reward"] = args.eai_reward
+        if progress:
+            settings["partial_credit_weight"] = PROGRESS_WEIGHT
     if es:
         settings["evolution_strategies"] = {"sigma": ES_SIGMA, "pairs": RECIPE["draws"] // 2,
                                            "reward": "mean source success", "pair_sampling_seeds": "shared"}
@@ -310,13 +379,25 @@ def train(args):
     print("[source-stage2] verifying source replay inputs", flush=True)
     vla_anchors, _ = source_anchors(config, runtime, splits)
     rng = random.Random(RECIPE["seed"])
+    if args.matched_replay:
+        schedule = matched_schedule(training, vla_anchors, train_eai, rng,
+                                    generations=RECIPE["generations"], schedule_batches=training_schedule)
+        freeze(root / "schedule.json", [
+            {"generation": epoch, "batch": index, "source_sim": [row["episode_id"] for row in batch],
+             "supervised_vla": [row["episode_id"] for row in anchors], "eai_train": [key for key, _ in items]}
+            for epoch, batches in enumerate(schedule, 1)
+            for index, (batch, anchors, items) in enumerate(batches)
+        ])
     updates = {"eai": 0, "vlabench": 0}
     shared_changed = False
     for epoch in range(1, RECIPE["generations"] + 1):
         folder = root / f"generation_{epoch}"
-        for index, (batch, anchors) in enumerate(training_schedule(training, vla_anchors, rng)):
+        batches = (schedule[epoch - 1] if args.matched_replay else
+                   [(batch, anchors, None) for batch, anchors in training_schedule(training, vla_anchors, rng)])
+        for index, (batch, anchors, eai_items) in enumerate(batches):
             step = folder / f"step_{index}"
-            eai_items = [(f"eai/train/{i:03d}", train_eai[i]) for i in rng.sample(range(len(train_eai)), len(batch))]
+            if eai_items is None:
+                eai_items = [(f"eai/train/{i:03d}", train_eai[i]) for i in rng.sample(range(len(train_eai)), len(batch))]
             training_contract = {**contract, "split": "training"}
             es_results = {}
             if es:
@@ -327,12 +408,20 @@ def train(args):
                 freeze(step / "es_population.json", reward_evidence)
                 has_signal = any(metrics["informative_pairs"] for metrics in reward_evidence.values())
             else:
-                eai_records, eai_traces = eai_rollouts(planner, runtime, eai_items, RECIPE["draws"], greedy=False)
+                eai_records, eai_traces = eai_rollouts(planner, runtime, eai_items, RECIPE["draws"],
+                                                     greedy=False, progress=progress, record_policy=True)
                 vla_records, vla_traces = vla_rollouts(planner, runtime, batch, RECIPE["draws"], greedy=False,
-                    output=step / "native", contract=training_contract, command=command)
-                has_signal = any(advantages(eai_records)) or any(advantages(vla_records))
+                    output=step / "native", contract=training_contract, command=command, record_policy=True)
+                if args.vla_reward == VLA_PROGRESS_REWARD:
+                    for row in vla_records:
+                        row[VLA_PROGRESS_REWARD] = verified_lift_reward(row)
+                    freeze(step / "vla_training_rewards.json",
+                           [{key: row[key] for key in ("rollout_id", "success", VLA_PROGRESS_REWARD)}
+                            for row in vla_records])
+                has_signal = (any(advantages(eai_records, reward_key=args.eai_reward, leave_one_out=True)) or
+                              any(advantages(vla_records, reward_key=args.vla_reward, leave_one_out=True)))
             freeze(step / "eai_rollouts.json", eai_records)
-            if not has_signal:
+            if not has_signal and not args.matched_replay:
                 reason = "tied_reward_in_every_mirrored_pair" if es else "tied_rewards_in_every_reset"
                 freeze(step / "update.json", {"skipped": reason})
                 continue
@@ -343,29 +432,34 @@ def train(args):
                 with runtime.domain_scope("eai", parameter_policy="freeze_inactive"):
                     if any(p.requires_grad for p in planner.label_heads["vlabench"].parameters()):
                         raise RuntimeError("inactive VLABench label head is trainable in EAI scope")
-                    eai_policy = capture_policy(manager, planner, runtime, reference, "eai", eai_traces, eai_records, es=es)
+                    eai_policy = capture_policy(manager, planner, runtime, reference, "eai", eai_traces, eai_records,
+                                                use_rewards=not (es or replay), check_collection=not es,
+                                                reward_key=args.eai_reward)
                     if es:
                         population, parameters, metrics = es_results["eai"]
-                        population.capture_reward(manager, "eai", parameters, ES_SIGMA, metrics)
+                        population.capture_reward(manager, "eai/reward", parameters, ES_SIGMA, metrics)
                     for _, item in eai_items:
                         context, _ = observed_eai.input_and_goal(item, runtime.world.eai)
                         loss, _ = eai_loss(planner, context, item["target_action_labels"])
-                        manager.capture("eai", RECIPE["eai_replay_weight"] * loss / len(eai_items))
+                        manager.capture("eai/replay", RECIPE["eai_replay_weight"] * loss / len(eai_items))
                 with common_prompt(planner), runtime.domain_scope("vlabench", parameter_policy="freeze_inactive"):
                     if any(p.requires_grad for p in planner.label_heads["eai"].parameters()):
                         raise RuntimeError("inactive EAI label head is trainable in VLABench scope")
-                    vla_policy = capture_policy(manager, planner, runtime, reference, "vlabench", vla_traces, vla_records, es=es)
+                    vla_policy = capture_policy(manager, planner, runtime, reference, "vlabench", vla_traces,
+                                                vla_records, use_rewards=not (es or replay), check_collection=not es,
+                                                reward_key=args.vla_reward)
                     if es:
                         population, parameters, metrics = es_results["vlabench"]
-                        population.capture_reward(manager, "vlabench", parameters, ES_SIGMA, metrics)
+                        population.capture_reward(manager, "vlabench/reward", parameters, ES_SIGMA, metrics)
                     for row in anchors:
-                        manager.capture("vlabench", RECIPE["vlabench_replay_weight"] *
+                        manager.capture("vlabench/replay", RECIPE["vlabench_replay_weight"] *
                                         anchor_vla(planner, runtime, row) / len(anchors))
-                gradients = manager.resolve_gradients(method="pcgrad")
+                gradients, gradient_metrics = manager.resolve_with_components(lora)
                 if any(gradient is not None and not bool(gradient.isfinite().all()) for gradient in gradients):
                     raise RuntimeError("nonfinite PCGrad update")
                 manager.apply_resolved_gradients(gradients)
-                torch.nn.utils.clip_grad_norm_(manager.parameters, 1.0, error_if_nonfinite=True)
+                norm = torch.nn.utils.clip_grad_norm_(manager.parameters, 1.0, error_if_nonfinite=True)
+                gradient_metrics["clip_scale"] = min(1., 1. / (float(norm) + 1e-6))
                 optimizer.step()
                 changes = evidence.report()
             shared_changed |= changes["shared_parameters_changed"]
@@ -373,7 +467,7 @@ def train(args):
                 signal = es_results[domain][2]["informative_pairs"] if es else evidence_row["nonzero_advantages"]
                 updates[domain] += int(bool(signal))
             freeze(step / "update.json", {"eai_policy": eai_policy, "vlabench_policy": vla_policy,
-                                         "shared_update": changes})
+                                         "gradient_components": gradient_metrics, "shared_update": changes})
             print(f"[source-stage2] generation={epoch} batch={index + 1} signal={updates}", flush=True)
         save_checkpoint(folder / "planner.pt", planner, runtime, "joint", epoch, sha(root / "settings.json"),
                         provenance={"method": RECIPE["version"], "optimizer_mode": args.optimizer,
@@ -408,7 +502,9 @@ def evaluate(args):
     if args.compare_pilot:
         matched = ("recipe", "source", "inputs", "eai_reward", "auxiliary_heads", "executor_sha256", "executor_profile")
         if set(modes.values()) != {"es", "reinforce"} or any(
-                settings["stage2"][key] != settings["parallel_stage2"][key] for key in matched):
+                settings["stage2"][key] != settings["parallel_stage2"][key] for key in matched) or any(
+                settings["stage2"].get(key, "success") != settings["parallel_stage2"].get(key, "success")
+                for key in ("eai_training_reward", "vla_training_reward")):
             raise ValueError("parallel comparison requires matched ES and REINFORCE settings")
     test, holdout = transfer_partition(args.holdout, args.archive, config, args.excluded_manifest)
     if any(holdout != value["holdout"] for value in settings.values()):
@@ -513,11 +609,14 @@ def evaluate_eai_decoders(args):
 
 
 def main(argv=None):
+    from .source_stage2_pilot import compare, probe
+
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     run = commands.add_parser("train")
     measure = commands.add_parser("evaluate")
-    for command in (run, measure):
+    coverage = commands.add_parser("probe")
+    for command in (run, measure, coverage):
         command.add_argument("--archive", required=True, type=Path, help="Frozen Epoch 6 comparison archive")
         command.add_argument("--output", required=True, type=Path)
         command.add_argument("--device", default="cuda:0")
@@ -525,8 +624,15 @@ def main(argv=None):
         command.add_argument("--validate-only", action="store_true")
         command.add_argument("--holdout", type=Path, required=True)
         command.add_argument("--excluded-manifest", required=True, action="append", type=Path)
-    run.add_argument("--source-manifest", required=True, type=Path)
-    run.add_argument("--optimizer", choices=("reinforce", "es"), default="reinforce")
+    for command in (run, coverage):
+        command.add_argument("--source-manifest", required=True, type=Path)
+    run.add_argument("--optimizer", choices=("reinforce", "es", "replay"), default="reinforce")
+    run.add_argument("--matched-replay", action="store_true", help="Update on a frozen schedule even with tied rewards")
+    run.add_argument("--eai-reward", choices=("success", "verified_progress_reward"), default="success")
+    run.add_argument("--vla-reward", choices=("success", VLA_PROGRESS_REWARD), default="success")
+    comparison = commands.add_parser("compare")
+    for key in ("reinforce", "replay", "output"):
+        comparison.add_argument("--" + key, required=True, type=Path)
     for key in ("epoch5-archive", "pilot", "executor-source", "calibration"):
         measure.add_argument("--" + key, required=True, type=Path)
     measure.add_argument("--compare-pilot", type=Path, help="Qualified pilot from the other optimizer arm")
@@ -536,7 +642,8 @@ def main(argv=None):
     decoders.add_argument("--device", default="cuda:0")
     decoders.add_argument("--train-cases", type=int, default=32)
     args = parser.parse_args(argv)
-    {"train": train, "evaluate": evaluate, "eai-decoders": evaluate_eai_decoders}[args.action](args)
+    {"train": train, "evaluate": evaluate, "probe": probe, "compare": compare,
+     "eai-decoders": evaluate_eai_decoders}[args.action](args)
 
 
 if __name__ == "__main__":

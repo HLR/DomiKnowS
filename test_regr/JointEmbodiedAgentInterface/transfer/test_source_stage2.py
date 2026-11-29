@@ -16,7 +16,10 @@ from .batch_gradients import BatchGradientManager
 from .protocol import freeze, sha
 from .source_stage2 import SOURCE_PROFILE
 from .source_stage2_es import Population
+from .source_stage2_pilot import matched_schedule, pair_coverage, verified_progress
+from .source_stage2_reward import verified_lift_reward
 from .source_stage2_rollout import HORIZON, PROTOCOL, TASKS, calibration_records, verify_manifest
+from .target_rl import advantages
 
 
 def test_observed_eai_ignores_task_name_reference_and_goal_override(eai_world):
@@ -33,6 +36,96 @@ def test_observed_eai_ignores_task_name_reference_and_goal_override(eai_world):
     assert before == after
     assert before["instruction"] == row["natural_language_description"]
     assert goal == other_goal
+
+
+def test_verified_progress_distinguishes_wrong_instance_and_destination(eai_world):
+    from ..test.test_constrained_stage2 import score
+
+    row = sample("inside(apple.1, fridge) and inside(apple.2, cabinet)",
+                 init="(open fridge) (open cabinet) (containers fridge) (containers cabinet)")
+    initial = score(row, [], eai_world)["recall"]
+
+    def reward(*tokens):
+        outcome = score(row, tokens, eai_world)
+        return verified_progress({**outcome, "success": outcome["is_success"], "initial_recall": initial})
+
+    assert reward("grab", "apple_1", "putback", "fridge") == .125
+    assert reward("grab", "apple_2", "putback", "fridge") == 0.
+    assert reward("grab", "apple_1", "putback", "cabinet") == 0.
+    assert reward("grab", "apple_1", "putback", "fridge",
+                  "grab", "apple_2", "putback", "cabinet") == 1.
+    assert verified_progress({"success": False, "recall": .5, "initial_recall": .5}) == 0.
+    assert verified_progress({"success": True, "execution_error": "invalid_action"}) == 0.
+
+
+def test_probe_reports_progress_signal_separately_from_binary_success():
+    population = Population.from_budget(2, 42, "eai")
+    records = [
+        {"episode_id": "reset", "es_candidate": i, "input_hash": "same", "success": False,
+         "generation_error": None, "labels": [i], "verified_progress_reward": .125 * (1 - i)}
+        for i in range(2)
+    ]
+    result = pair_coverage(records, population, plan_key="labels", progress=True)
+    assert result["informative_pairs"] == 0
+    assert result["pair_details"] == [{"changed_plans": 1, "different_success": 0, "success_count_delta": 0,
+                                       "different_progress_reward": 1, "tied_success_with_different_progress": 1,
+                                       "progress_reward_sum_delta": .125}]
+    assert advantages(records) == [0., 0.]
+    assert advantages(records, reward_key="verified_progress_reward") == [.0625, -.0625]
+    assert advantages(records, reward_key="verified_progress_reward", leave_one_out=True) == [.125, -.125]
+    assert advantages([{"episode_id": "one", "success": r} for r in (1, 0, 0, 0)],
+                      leave_one_out=True) == pytest.approx([1., -1/3, -1/3, -1/3])
+
+
+def test_verified_vla_lift_uses_correct_source_and_physical_trace_only():
+    def reward(operations, *, success=False):
+        return verified_lift_reward({"success": success,
+                                     "native": {"trace": {"requested": "apple", "operations": operations}}})
+
+    lifted = {"skill": "pick", "subject": "apple", "closed_contact": True, "held_lift": True}
+    assert reward([lifted]) == .25
+    assert reward([{**lifted, "subject": "pear"}]) == 0.
+    assert reward([{**lifted, "held_lift": False}]) == 0.
+    wrong_destination = {"skill": "insert", "subject": "apple", "arguments": {"target_container_name": "wrong"}}
+    assert reward([wrong_destination]) == 0.
+    assert reward([lifted, wrong_destination]) == .25  # only the prior observed lift
+    assert reward([lifted, {**lifted, "subject": "pear"}]) == 0.
+    assert reward([], success=True) == 1.
+
+
+def test_gradient_components_recombine_exactly_and_report_conflict():
+    model = torch.nn.Linear(2, 1, bias=False)
+    (weight,) = model.parameters()
+    manager = BatchGradientManager(model)
+    with manager.step_context():
+        manager.capture("eai/reward", 2 * weight[0, 0], retain_graph=True)
+        manager.capture("eai/kl", 2 * weight[0, 1])
+        manager.capture("vlabench/replay", -3 * weight[0, 0])
+        actual, evidence = manager.resolve_with_components([weight])
+    with manager.step_context():
+        manager.capture("eai", 2 * weight.sum())
+        manager.capture("vlabench", -3 * weight[0, 0])
+        expected = manager.resolve_gradients(method="pcgrad")
+    torch.testing.assert_close(actual[0], expected[0])
+    row = evidence["components"]["eai/reward"]
+    assert row["before_pcgrad"]["shared"] == 2.
+    assert row["marginal_after_pcgrad"]["shared"] != row["before_pcgrad"]["shared"]
+
+
+def test_matched_schedule_is_frozen_independently_of_optimizer():
+    import random
+
+    def batches(rows, anchors, rng):
+        return [(rng.sample(rows, 2), anchors) for _ in range(3)]
+
+    def schedule():
+        return matched_schedule(list(range(5)), ["anchor"], list(range(20)), random.Random(42),
+                                generations=2, schedule_batches=batches)
+
+    assert schedule() == schedule()
+    assert [len(generation) for generation in schedule()] == [3, 3]
+    assert all(len({key for key, _ in items}) == len(batch) for generation in schedule()
+               for batch, _, items in generation)
 
 
 def test_stage2_reward_protocol_is_stable_on_resume():
@@ -187,13 +280,12 @@ def test_source_es_uses_equal_per_reset_budget_and_fixed_executor_contract(tmp_p
     @contextmanager
     def scope(domain, *, parameter_policy):
         nonlocal active
+        assert parameter_policy == "freeze_inactive"
         active = domain
-        inactive = "vlabench" if domain == "eai" else "eai"
-        planner.label_heads[inactive].requires_grad_(False)
         try:
             yield
         finally:
-            planner.label_heads[inactive].requires_grad_(True)
+            active = None
 
     def eai_rollouts(_planner, _runtime, items, draws, *, greedy):
         assert active == "eai" and draws == 1 and not greedy

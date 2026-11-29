@@ -604,6 +604,7 @@ class JointQwenVLPlanner(nn.Module):
         max_steps: int | None = None,
         stop_policy: StopPolicy | None = None,
         deterministic: bool = False,
+        policy_trace: list | None = None,
     ) -> tuple[list[int], torch.Tensor]:
         """Sample a valid plan autoregressively through the causal transformer with DFA constraints."""
         policy = stop_policy_from_legacy(max_new_tokens=max_steps, stop_policy=stop_policy)
@@ -694,6 +695,10 @@ class JointQwenVLPlanner(nn.Module):
                 for choice,bias in log_bias.items():masked[choice]+=bias
             distribution = torch.distributions.Categorical(logits=masked)
             label = torch.argmax(masked) if deterministic else distribution.sample()
+            selected_logprob = distribution.log_prob(label)
+            if policy_trace is not None:
+                policy_trace.append({"label": int(label), "allowed": indices.tolist(),
+                                     "logprob": float(selected_logprob.detach())})
             observer = getattr(self, "decision_observer", None)
             if observer is not None:
                 from domiknows.generation.decision_trace import decision_record
@@ -702,7 +707,7 @@ class JointQwenVLPlanner(nn.Module):
                 if log_bias:
                     record['log_bias'] = {vocabulary.token_for_label(k): v for k,v in log_bias.items()}
                 observer(record)
-            logprob = logprob + distribution.log_prob(label)
+            logprob = logprob + selected_logprob
             label_int = int(label)
             labels.append(label_int)
 
@@ -754,6 +759,9 @@ class JointQwenVLPlanner(nn.Module):
         """Re-evaluate a sampled DFA trajectory with differentiable masked logits in a single forward pass."""
         policy = stop_policy_from_legacy(max_new_tokens=max_steps, stop_policy=stop_policy)
         dfa = self._planning_dfa(domain, prepared_context, dfa)
+        if domain == "vlabench":
+            from test_regr.VLABenchAgentInterface.research.runtime import policy_context
+            prepared_context = policy_context(dfa, prepared_context)
         label_list = [int(x) for x in labels]
         if not label_list:
             if not dfa.is_accepting(dfa.start_state):
@@ -776,6 +784,8 @@ class JointQwenVLPlanner(nn.Module):
         state = dfa.start_state
         logprob = torch.zeros((), device=self.device)
         replay_distributions = []
+        replay_supports = []
+        replay_selected = []
         replay_policy = replace(policy, timeout_seconds=None, external_stop_fn=None)
         update_progress = make_progress_tracker()
         for step, label_value in enumerate(label_list):
@@ -796,9 +806,12 @@ class JointQwenVLPlanner(nn.Module):
                 for choice,bias in joint_log_bias(dfa,state,allowed).items():masked[choice]+=bias
                 dist = torch.distributions.Categorical(logits=masked)
             target = torch.tensor(label_value, dtype=torch.long, device=logits.device)
-            logprob = logprob + dist.log_prob(target)
+            selected_logprob = dist.log_prob(target)
+            logprob = logprob + selected_logprob
             if _return_policy:
                 replay_distributions.append(dist.logits.index_select(0, indices))
+                replay_supports.append(tuple(indices.tolist()))
+                replay_selected.append(selected_logprob)
             state = dfa.step(state, label_value)
             if state is None:
                 raise RuntimeError(f"{domain} replay trajectory contains a rejected DFA transition")
@@ -812,7 +825,7 @@ class JointQwenVLPlanner(nn.Module):
 
         if _return_policy:
             from .utils.policy_reference import PolicyReplay
-            return PolicyReplay(logprob, tuple(replay_distributions))
+            return PolicyReplay(logprob, tuple(replay_distributions), tuple(replay_supports), tuple(replay_selected))
         return logprob
 
     def replay_labels_policy(self, domain, prepared_context, labels, dfa, **kwargs):
@@ -918,7 +931,7 @@ class JointPlannerDomainView(nn.Module):
     def sequence_logits(self, context, prefix_labels):
         return self.joint.sequence_logits(self.domain, context, prefix_labels)
 
-    def sample_labels(self, context, dfa, *, max_steps=None, deterministic=False, stop_policy=None):
+    def sample_labels(self, context, dfa, *, max_steps=None, deterministic=False, stop_policy=None, policy_trace=None):
         return self.joint.sample_labels(
             self.domain,
             context,
@@ -926,6 +939,7 @@ class JointPlannerDomainView(nn.Module):
             max_steps=max_steps,
             stop_policy=stop_policy,
             deterministic=deterministic,
+            policy_trace=policy_trace,
         )
 
     def encode_context(self, context):

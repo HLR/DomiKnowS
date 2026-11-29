@@ -17,11 +17,15 @@ class PolicyReplay:
     logprob: torch.Tensor
     # Normalized log probabilities over the same allowed labels at each prefix.
     log_probs: tuple[torch.Tensor, ...]
+    allowed_ids: tuple[tuple[int, ...], ...] = ()
+    chosen_log_probs: tuple[torch.Tensor, ...] = ()
 
     def kl_from(self, reference):
         """Mean token KL(reference || current), including unchosen labels."""
         if len(self.log_probs) != len(reference.log_probs):
             raise ValueError("reference replay length differs")
+        if self.allowed_ids != reference.allowed_ids:
+            raise ValueError("reference replay legal label IDs differ")
         terms = []
         for current, frozen in zip(self.log_probs, reference.log_probs):
             if current.shape != frozen.shape:
@@ -59,6 +63,22 @@ def deterministic_policy(model, *, inference=False, training=False):
             module.training = training
         for module, dropout in attention_dropout:
             module.attention_dropout = dropout
+
+
+@contextmanager
+def collection_policy_mode(model, *, checked=False):
+    """Match the differentiable replay mode for checked source-policy collection."""
+    if not checked:
+        with deterministic_policy(model, inference=True):
+            yield
+        return
+    cache = getattr(model, "sampling_use_cache", True)
+    model.sampling_use_cache = False
+    try:
+        with deterministic_policy(model, training=True):
+            yield
+    finally:
+        model.sampling_use_cache = cache
 
 
 def reference_fingerprint(parameters):
@@ -112,11 +132,40 @@ class FrozenPolicyReference:
             self._active = False
 
 
-def regularized_policy_replay(planner, reference, domain, context, labels, dfa, advantage, **stopping):
+def replay_policy_pair(planner, reference, domain, context, labels, dfa, **stopping):
     with reference.activate(planner):
         frozen = planner.replay_labels_policy(domain, context, labels, dfa, **stopping)
     with deterministic_policy(planner):
         current = planner.replay_labels_policy(domain, context, labels, dfa, **stopping)
+    return current, frozen
+
+
+def trajectory_policy_loss(replay, collection, labels, advantage, *, max_token_delta, max_sequence_delta):
+    """Use the policy that generated each trace as the importance-sampling denominator."""
+    if not labels or not (len(collection) == len(labels) == len(replay.allowed_ids) == len(replay.chosen_log_probs)):
+        raise ValueError("collection/replay trajectory lengths differ")
+    for row, label, allowed in zip(collection, labels, replay.allowed_ids, strict=True):
+        if row["label"] != label or tuple(row["allowed"]) != allowed or label not in allowed:
+            raise ValueError("collection/replay legal label IDs or choices differ")
+    collected = replay.logprob.new_tensor([row["logprob"] for row in collection])
+    chosen = torch.stack(replay.chosen_log_probs).detach()
+    delta = chosen - collected
+    sequence_delta = float(delta.sum())
+    token_delta = float(delta.abs().max())
+    if (not math.isfinite(sequence_delta) or not math.isfinite(token_delta)
+            or token_delta > max_token_delta or abs(sequence_delta) > max_sequence_delta):
+        raise ValueError(f"collection/replay score drift exceeds tolerance: "
+                         f"max token={token_delta:.6g}, trajectory={sequence_delta:.6g}")
+    # The detached ratio corrects for numerical differences between the cached
+    # behavior policy and dense replay. The full trajectory score is differentiated.
+    ratio = math.exp(sequence_delta)
+    loss = -replay.logprob * (advantage * ratio)
+    return loss, {"max_token_logprob_delta": token_delta, "trajectory_logprob_delta": sequence_delta,
+                  "importance_ratio": ratio}
+
+
+def regularized_policy_replay(planner, reference, domain, context, labels, dfa, advantage, **stopping):
+    current, frozen = replay_policy_pair(planner, reference, domain, context, labels, dfa, **stopping)
     policy_loss = -current.logprob * advantage.to(current.logprob) / max(1, len(current.log_probs))
     return policy_loss, current.kl_from(frozen)
 
