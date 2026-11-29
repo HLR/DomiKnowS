@@ -140,8 +140,11 @@ def replay_policy_pair(planner, reference, domain, context, labels, dfa, **stopp
     return current, frozen
 
 
-def trajectory_policy_loss(replay, collection, labels, advantage, *, max_token_delta, max_sequence_delta):
-    """Use the policy that generated each trace as the importance-sampling denominator."""
+class ReplayScoreDrift(ValueError):
+    """Replay has the expected support but exceeds the score tolerance."""
+
+
+def collection_replay_audit(replay, collection, labels, *, max_token_delta, max_sequence_delta):
     if not labels or not (len(collection) == len(labels) == len(replay.allowed_ids) == len(replay.chosen_log_probs)):
         raise ValueError("collection/replay trajectory lengths differ")
     for row, label, allowed in zip(collection, labels, replay.allowed_ids, strict=True):
@@ -152,16 +155,21 @@ def trajectory_policy_loss(replay, collection, labels, advantage, *, max_token_d
     delta = chosen - collected
     sequence_delta = float(delta.sum())
     token_delta = float(delta.abs().max())
-    if (not math.isfinite(sequence_delta) or not math.isfinite(token_delta)
-            or token_delta > max_token_delta or abs(sequence_delta) > max_sequence_delta):
-        raise ValueError(f"collection/replay score drift exceeds tolerance: "
-                         f"max token={token_delta:.6g}, trajectory={sequence_delta:.6g}")
+    if not math.isfinite(sequence_delta) or not math.isfinite(token_delta):
+        raise ValueError("nonfinite collection/replay log probabilities")
+    if token_delta > max_token_delta or abs(sequence_delta) > max_sequence_delta:
+        raise ReplayScoreDrift(f"collection/replay score drift exceeds tolerance: "
+                               f"max token={token_delta:.6g}, trajectory={sequence_delta:.6g}")
+    return {"max_token_logprob_delta": token_delta, "trajectory_logprob_delta": sequence_delta,
+            "importance_ratio": math.exp(sequence_delta)}
+
+
+def trajectory_policy_loss(replay, collection, labels, advantage, **tolerances):
+    """Use the policy that generated each trace as the importance-sampling denominator."""
+    audit = collection_replay_audit(replay, collection, labels, **tolerances)
     # The detached ratio corrects for numerical differences between the cached
     # behavior policy and dense replay. The full trajectory score is differentiated.
-    ratio = math.exp(sequence_delta)
-    loss = -replay.logprob * (advantage * ratio)
-    return loss, {"max_token_logprob_delta": token_delta, "trajectory_logprob_delta": sequence_delta,
-                  "importance_ratio": ratio}
+    return -replay.logprob * (advantage * audit["importance_ratio"]), audit
 
 
 def regularized_policy_replay(planner, reference, domain, context, labels, dfa, advantage, **stopping):

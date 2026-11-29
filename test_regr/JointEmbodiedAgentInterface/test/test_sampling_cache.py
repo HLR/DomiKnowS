@@ -99,6 +99,11 @@ def test_cached_sampling_matches_dense_and_replay_with_less_prefill_work(joint_f
     assert [tuple(row["allowed"]) for row in collection] == list(policy_replay.allowed_ids)
     torch.testing.assert_close(torch.tensor([row["logprob"] for row in collection]),
                                torch.stack(policy_replay.chosen_log_probs))
+    step_replay = list(planner.replay_policy_steps(domain, context, cached_labels, None,
+                                                   max_steps=4, prefixwise=True))
+    assert [tuple(allowed.tolist()) for _, _, allowed in step_replay] == list(policy_replay.allowed_ids)
+    torch.testing.assert_close(torch.stack([chosen for chosen, _, _ in step_replay]),
+                               torch.stack(policy_replay.chosen_log_probs))
     torch.testing.assert_close(replayed, cached_logprob)
     (-replayed).backward()
     assert planner.label_heads[domain].weight.grad is not None

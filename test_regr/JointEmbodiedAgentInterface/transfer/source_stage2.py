@@ -14,7 +14,8 @@ import torch
 from ..generalization.executor_policy import Action, DESTINATION, EXECUTOR, ExecutorProfile, SUBJECT, pick_place_profile
 from ..utils import observed_eai
 from ..utils.policy_reference import (
-    FrozenPolicyReference, collection_policy_mode, deterministic_policy, replay_policy_pair, trajectory_policy_loss,
+    FrozenPolicyReference, PolicyReplay, ReplayScoreDrift, collection_policy_mode, collection_replay_audit,
+    deterministic_policy, replay_policy_pair, trajectory_policy_loss,
 )
 from .anonymous_grounding.planner_binding.verification_protocol import exact_policy_search
 from .batch_gradients import BatchGradientManager
@@ -112,6 +113,35 @@ def eai_scores(rows):
             "generation_errors": sum(bool(row["generation_error"]) for row in rows)}
 
 
+def capture_prefix_policy(manager, planner, domain, context, policy, trace, frozen, weight, count, maximum):
+    """Recover packed-replay drift using one differentiable prefix at a time."""
+    labels = trace["labels"]
+    supports, chosen = [], []
+    kl_sum = 0.
+    steps = planner.replay_policy_steps(domain, context, labels, policy, max_steps=maximum, prefixwise=True)
+    reward_buffer = domain + "/prefix_reward"
+    for (logprob, distribution, allowed), frozen_logprobs, frozen_ids in zip(
+            steps, frozen.log_probs, frozen.allowed_ids, strict=True):
+        ids = tuple(allowed.tolist())
+        supports.append(ids)
+        chosen.append(logprob.detach())
+        kl = PolicyReplay(logprob, (distribution,), (ids,)).kl_from(
+            PolicyReplay(frozen_logprobs[0], (frozen_logprobs,), (frozen_ids,))
+        )
+        if not bool(kl.isfinite()) or not bool(logprob.isfinite()):
+            raise ValueError("nonfinite prefix replay loss")
+        if weight:
+            manager.capture(reward_buffer, -logprob * (weight / count), retain_graph=True)
+        manager.capture(domain + "/kl", (RECIPE["kl_weight"] / (count * len(labels))) * kl)
+        kl_sum += float(kl.detach())
+
+    actual = PolicyReplay(torch.stack(chosen).sum(), (), tuple(supports), tuple(chosen))
+    audit = collection_replay_audit(actual, trace["collection_policy"], labels, **REPLAY_PARITY)
+    if weight:
+        manager.merge_scaled_component(reward_buffer, domain + "/reward", audit["importance_ratio"])
+    return kl_sum / len(labels), audit
+
+
 def capture_policy(manager, planner, runtime, reference, domain, traces, outcomes, *,
                    use_rewards=True, check_collection=True, reward_key="success"):
     """Capture reward and frozen-policy KL as separate components."""
@@ -126,27 +156,39 @@ def capture_policy(manager, planner, runtime, reference, domain, traces, outcome
     for (trace, context, policy), weight in zip(traces, weights, strict=True):
         if trace["generation_error"] or not trace["labels"]:
             continue
+        identity = (trace["episode_id"], trace.get("draw", trace.get("rollout_id")))
         with exact_policy_search(policy, []):
             current, frozen = replay_policy_pair(planner, reference, domain, context, trace["labels"], policy,
                                                 max_steps=maximum)
+            used_prefixes = False
             if check_collection:
                 try:
-                    pg, audit = trajectory_policy_loss(current, trace["collection_policy"], trace["labels"], weight,
-                                                       **REPLAY_PARITY)
+                    try:
+                        pg, audit = trajectory_policy_loss(current, trace["collection_policy"], trace["labels"], weight,
+                                                           **REPLAY_PARITY)
+                    except ReplayScoreDrift:
+                        used_prefixes = True
+                    if used_prefixes:
+                        # Release the packed forward graph before recomputing.
+                        del current
+                        kl_value, audit = capture_prefix_policy(manager, planner, domain, context, policy,
+                                                                trace, frozen, weight, len(weights), maximum)
                 except ValueError as error:
-                    identity = (trace["episode_id"], trace.get("draw", trace.get("rollout_id")))
                     raise ValueError(f"{domain} rollout {identity}: {error}") from error
                 parity.append({"episode_id": trace["episode_id"], "draw": trace.get("draw"),
-                               "rollout_id": trace.get("rollout_id"), **audit})
-            kl = current.kl_from(frozen)
-            if not bool(kl.isfinite()) or (weight and not bool(pg.isfinite())):
-                raise RuntimeError("nonfinite planner replay loss")
-            if weight:
-                manager.capture(domain + "/reward", pg / len(weights), retain_graph=True)
-            manager.capture(domain + "/kl", RECIPE["kl_weight"] * kl / len(weights))
+                               "rollout_id": trace.get("rollout_id"),
+                               "replay_path": "prefix" if used_prefixes else "packed", **audit})
+            if not used_prefixes:
+                kl = current.kl_from(frozen)
+                if not bool(kl.isfinite()) or (weight and not bool(pg.isfinite())):
+                    raise RuntimeError("nonfinite planner replay loss")
+                if weight:
+                    manager.capture(domain + "/reward", pg / len(weights), retain_graph=True)
+                manager.capture(domain + "/kl", RECIPE["kl_weight"] * kl / len(weights))
+                kl_value = float(kl.detach())
             replays += 1
             signal += int(weight != 0)
-            kl_sum += float(kl.detach())
+            kl_sum += kl_value
     return {"trajectories": replays, "nonzero_advantages": signal, "mean_kl": kl_sum / max(1, replays),
             "collection_replay": parity}
 
@@ -342,7 +384,7 @@ def train(args):
                                 "update": "alpha_mean_z_noise_direct",
                                 "initialization": ("dense_pretrained_with_epoch6_lora_merged" if recipe.parameters == "full"
                                                    else "archived_nf4_epoch6_with_adapters"),
-                                "restore": "exact_host_center"}
+                                "restore": "exact_device_center"}
         if args.validate_only:
             print(json.dumps(settings))
             return
@@ -355,6 +397,7 @@ def train(args):
     if not es:
         settings["policy_gradient"] = {"estimator": "trajectory_sum_leave_one_out", "collection_ratio": "unclipped",
                                        "collection_forward": "no_cache_train_without_dropout",
+                                       "replay_drift_recovery": "differentiable_prefixes",
                                        "parity_tolerance_nats": REPLAY_PARITY}
     if args.vla_reward == VLA_PROGRESS_REWARD:
         settings["vla_partial_credit"] = {"held_lift_weight": LIFT_WEIGHT, "source": "native_execution_trace"}

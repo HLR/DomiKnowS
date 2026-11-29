@@ -759,6 +759,26 @@ class JointQwenVLPlanner(nn.Module):
         _return_policy: bool = False,
     ) -> torch.Tensor:
         """Re-evaluate a sampled DFA trajectory with differentiable masked logits in a single forward pass."""
+        steps = self.replay_policy_steps(domain, prepared_context, labels, dfa, max_steps=max_steps,
+                                         stop_policy=stop_policy)
+        logprob = torch.zeros((), device=self.device)
+        replay_distributions, replay_supports, replay_selected = [], [], []
+        for chosen, log_probs, indices in steps:
+            logprob = logprob + chosen
+            if _return_policy:
+                replay_distributions.append(log_probs)
+                replay_supports.append(tuple(indices.tolist()))
+                replay_selected.append(chosen)
+        if not len(labels):
+            logprob.requires_grad_()
+        if _return_policy:
+            from .utils.policy_reference import PolicyReplay
+            return PolicyReplay(logprob, tuple(replay_distributions), tuple(replay_supports), tuple(replay_selected))
+        return logprob
+
+    def replay_policy_steps(self, domain, prepared_context, labels, dfa, *, max_steps=None,
+                            stop_policy=None, prefixwise=False):
+        """Yield legal-token distributions, optionally using the collector's prefix shape."""
         policy = stop_policy_from_legacy(max_new_tokens=max_steps, stop_policy=stop_policy)
         dfa = self._planning_dfa(domain, prepared_context, dfa)
         if domain == "vlabench":
@@ -768,11 +788,7 @@ class JointQwenVLPlanner(nn.Module):
         if not label_list:
             if not dfa.is_accepting(dfa.start_state):
                 raise RuntimeError(f"{domain} replay trajectory is not accepting")
-            empty = torch.zeros((), device=self.device, requires_grad=True)
-            if _return_policy:
-                from .utils.policy_reference import PolicyReplay
-                return PolicyReplay(empty, ())
-            return empty
+            return
         if policy.max_steps is not None and len(label_list) > policy.max_steps:
             raise RuntimeError(f"{domain} replay trajectory exceeds its maximum length")
 
@@ -780,14 +796,11 @@ class JointQwenVLPlanner(nn.Module):
         eos_label = int(vocabulary.eos_label)
         active_tokens = [vocabulary.token_for_label(l) for l in label_list]
 
-        step_hidden = self.causal_label_features(domain, prepared_context, active_tokens)[:len(label_list)]
-        all_logits = self.label_heads[domain](step_hidden)
+        if not prefixwise:
+            step_hidden = self.causal_label_features(domain, prepared_context, active_tokens)[:len(label_list)]
+            all_logits = self.label_heads[domain](step_hidden)
 
         state = dfa.start_state
-        logprob = torch.zeros((), device=self.device)
-        replay_distributions = []
-        replay_supports = []
-        replay_selected = []
         replay_policy = replace(policy, timeout_seconds=None, external_stop_fn=None)
         update_progress = make_progress_tracker()
         for step, label_value in enumerate(label_list):
@@ -795,25 +808,23 @@ class JointQwenVLPlanner(nn.Module):
                                        generated_labels=label_list[:step], accepted=dfa.is_accepting(state))
             if should_stop_decoding(replay_policy, progress):
                 raise RuntimeError(f"{domain} replay trajectory exceeds its stop-policy budget")
-            logits = all_logits[step]
+            if prefixwise:
+                hidden = self.causal_label_features(domain, prepared_context, active_tokens[:step])[-1]
+                logits = self.label_heads[domain](hidden)
+            else:
+                logits = all_logits[step]
             allowed = dfa.allowed_tokens(state, remaining_steps=remaining_steps_for(policy, step))
             if label_value not in allowed:
                 raise RuntimeError(f"{domain} replay trajectory contains a rejected DFA transition")
             masked = torch.full_like(logits, float("-inf"))
             indices = torch.tensor(sorted(int(lbl) for lbl in allowed), device=logits.device)
             masked[indices] = logits[indices]
-            dist = torch.distributions.Categorical(logits=masked)
             if domain=="vlabench":
                 from test_regr.VLABenchAgentInterface.research.runtime import joint_log_bias
                 for choice,bias in joint_log_bias(dfa,state,allowed).items():masked[choice]+=bias
-                dist = torch.distributions.Categorical(logits=masked)
+            dist = torch.distributions.Categorical(logits=masked)
             target = torch.tensor(label_value, dtype=torch.long, device=logits.device)
-            selected_logprob = dist.log_prob(target)
-            logprob = logprob + selected_logprob
-            if _return_policy:
-                replay_distributions.append(dist.logits.index_select(0, indices))
-                replay_supports.append(tuple(indices.tolist()))
-                replay_selected.append(selected_logprob)
+            yield dist.log_prob(target), dist.logits.index_select(0, indices), indices
             state = dfa.step(state, label_value)
             if state is None:
                 raise RuntimeError(f"{domain} replay trajectory contains a rejected DFA transition")
@@ -824,11 +835,6 @@ class JointQwenVLPlanner(nn.Module):
 
         if not dfa.is_accepting(state):
             raise RuntimeError(f"{domain} replay trajectory is not accepting")
-
-        if _return_policy:
-            from .utils.policy_reference import PolicyReplay
-            return PolicyReplay(logprob, tuple(replay_distributions), tuple(replay_supports), tuple(replay_selected))
-        return logprob
 
     def replay_labels_policy(self, domain, prepared_context, labels, dfa, **kwargs):
         return self.replay_labels_logprob(domain, prepared_context, labels, dfa,

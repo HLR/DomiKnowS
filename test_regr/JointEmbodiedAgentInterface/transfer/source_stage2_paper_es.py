@@ -45,7 +45,7 @@ class PaperES:
 
 
 class PlannerWeights:
-    """Stream reproducible noise and restore the exact center from host memory."""
+    """Stream reproducible noise and restore an exact on-device center."""
 
     def __init__(self, planner, scope):
         self.tensors = tuple(sorted(
@@ -65,8 +65,8 @@ class PlannerWeights:
 
     @contextmanager
     def candidates(self, sigma):
-        # Unlike subtracting noise in BF16, copying this center back is exact.
-        center = tuple(p.detach().to(device="cpu", copy=True) for _, p in self.tensors)
+        # Avoid full host allocations, and preserve BF16 bits on restoration.
+        center = tuple(p.detach().clone() for _, p in self.tensors)
 
         @contextmanager
         def perturb(seed_value):
@@ -143,13 +143,14 @@ def save_center(path, planner, runtime, recipe, iteration, settings_sha, provena
                "vocabularies": {d: list(planner.vocabulary(d).tokens) for d in ("eai", "vlabench")},
                "provenance": provenance, "precision": str(next(planner.model.parameters()).dtype)}
     staged = path.with_suffix(".tmp")
-    torch.save({**payload, "planner": {k: v.detach().cpu() for k, v in planner.state_dict().items()}}, staged)
+    # The zip serializer stages one device storage to host at a time.
+    torch.save({**payload, "planner": planner.state_dict()}, staged)
     staged.replace(path)
     freeze(path.with_suffix(".json"), payload)
 
 
 def load_dense_checkpoint(path, config, initialization, runtime, settings_sha, device):
-    data = torch.load(path, map_location="cpu", weights_only=True)
+    data = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
     if (data.get("format"), data.get("settings_sha256")) != (DENSE_FORMAT, settings_sha):
         raise ValueError("ES dense checkpoint format or settings differ")
     if data.get("provenance", {}).get("initial_checkpoint_sha256") != initialization["sha256"]:

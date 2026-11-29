@@ -16,6 +16,15 @@ class BatchGradientManager(GradientConflictManager):
             self._recorded_gradients[scope_name] = current
         return current
 
+    def merge_scaled_component(self, source, destination, factor):
+        """Apply a trajectory-wide scale after its per-prefix gradients are captured."""
+        previous = self._recorded_gradients.get(destination, [None] * len(self.parameters))
+        vector = self._recorded_gradients.pop(source)
+        self._recorded_gradients[destination] = [
+            prior if value is None else value * factor if prior is None else prior.add(value, alpha=factor)
+            for prior, value in zip(previous, vector, strict=True)
+        ]
+
     def resolve_with_components(self, shared_parameters):
         """Measure raw and marginal post-PCGrad gradients for each loss component."""
         components = self._recorded_gradients

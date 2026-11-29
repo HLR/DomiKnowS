@@ -113,6 +113,52 @@ def test_gradient_components_recombine_exactly_and_report_conflict():
     assert row["marginal_after_pcgrad"]["shared"] != row["before_pcgrad"]["shared"]
 
 
+def test_stage2_replays_drifting_pack_one_prefix_at_a_time(monkeypatch):
+    from ..utils.policy_reference import PolicyReplay
+    from . import source_stage2 as stage
+
+    model = torch.nn.Linear(1, 2, bias=False)
+    manager = BatchGradientManager(model)
+    labels = [0, 0]
+    supports = ((0, 1),) * 2
+    frozen_logits = torch.tensor([-0.4, -1.1]).log_softmax(0)
+    frozen = PolicyReplay(frozen_logits[0] * 2, (frozen_logits,) * 2, supports)
+
+    def replay_steps(*args, prefixwise, **kwargs):
+        assert prefixwise
+        for value in (1., 2.):
+            distribution = model(torch.tensor([value])).log_softmax(0)
+            yield distribution[0], distribution, torch.tensor([0, 1])
+
+    model.replay_policy_steps = replay_steps
+    packed = PolicyReplay(torch.tensor(-7.), (), supports, (torch.tensor(-3.), torch.tensor(-4.)))
+    monkeypatch.setattr(stage, "replay_policy_pair", lambda *a, **k: (packed, frozen))
+    policy = SimpleNamespace(allowed_tokens=lambda *a, **k: [0, 1])
+    with torch.no_grad():
+        collected = [{"label": 0, "allowed": [0, 1], "logprob": float(p) - .02}
+                     for p, _, _ in replay_steps(prefixwise=True)]
+    traces = [({"episode_id": "scene", "draw": n, "labels": labels, "collection_policy": collected,
+                "generation_error": None, "success": n == 0}, {}, policy) for n in range(2)]
+    with manager.step_context():
+        evidence = stage.capture_policy(manager, model, SimpleNamespace(max_eai_steps=2), None,
+                                        "eai", traces, [row for row, _, _ in traces])
+        assert {row["replay_path"] for row in evidence["collection_replay"]} == {"prefix"}
+        assert evidence["nonzero_advantages"] == 2
+        assert evidence["collection_replay"][0]["importance_ratio"] == pytest.approx(1.0408108)
+        assert "eai/prefix_reward" not in manager._recorded_gradients
+        (reward_gradient,) = manager._recorded_gradients["eai/reward"]
+        torch.testing.assert_close(reward_gradient, torch.zeros_like(reward_gradient))
+
+    # A support mismatch or a still-drifting prefix must fail before a step.
+    before = model.weight.detach().clone()
+    collected[0]["logprob"] -= 1.
+    with pytest.raises(ValueError, match="score drift"), manager.step_context():
+        stage.capture_policy(manager, model, SimpleNamespace(max_eai_steps=2), None,
+                             "eai", traces, [row for row, _, _ in traces])
+    assert torch.equal(model.weight, before)
+    assert not manager._recorded_gradients
+
+
 def test_matched_schedule_is_frozen_independently_of_optimizer():
     import random
 
