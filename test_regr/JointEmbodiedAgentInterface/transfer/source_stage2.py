@@ -50,6 +50,7 @@ SOURCE_PROFILE = ExecutorProfile((
 def source_provenance():
     files = (Path(__file__), Path(__file__).with_name("source_stage2_rollout.py"),
              Path(__file__).with_name("source_stage2_es.py"), Path(__file__).with_name("source_stage2_pilot.py"),
+             Path(__file__).with_name("source_stage2_paper_es.py"),
              Path(__file__).with_name("target_rl.py"), Path(__file__).with_name("source_stage2_reward.py"),
              Path(__file__).with_name("batch_gradients.py"), Path(observed_eai.__file__),
              Path(observed_eai.__file__).with_name("policy_reference.py"),
@@ -67,7 +68,7 @@ def worker(argv, module):
     return argv
 
 
-def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, record_policy=False):
+def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, record_policy=False, log_progress=True):
     from .source_stage2_pilot import verified_progress
 
     records, replay = [], []
@@ -98,7 +99,7 @@ def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, reco
                     records[-1]["initial_recall"] = initial_recall
                     records[-1]["verified_progress_reward"] = verified_progress(records[-1])
                 replay.append((records[-1], context, policy))
-            if greedy and position % 8 == 0:
+            if greedy and log_progress and position % 8 == 0:
                 print(f"[source-stage2] EAI validation {position}/{len(items)}", flush=True)
     return records, replay
 
@@ -255,7 +256,8 @@ def qualify(baseline, after, updates, *, optimizer_mode="reinforce"):
     vla = paired_report(baseline[1], after[1], clustered=True)
     reasons = []
     if optimizer_mode != "replay" and not all(updates.values()):
-        reasons.append("missing_es_reward_signal" if optimizer_mode == "es" else "missing_policy_gradient_signal")
+        reasons.append("missing_es_reward_signal" if optimizer_mode in ("es", "es-hybrid") else
+                       "missing_policy_gradient_signal")
     if after_eai["successes"] < before_eai["successes"]:
         reasons.append("eai_success_regression")
     if after_eai["mean_goal_recall"] + .02 < before_eai["mean_goal_recall"]:
@@ -313,14 +315,42 @@ def train(args):
     from ..utils.stage2_training import SharedUpdateEvidence
     from .source_stage2_pilot import PROGRESS_WEIGHT, matched_schedule
 
-    if ((args.optimizer == "es" and (args.matched_replay or args.vla_reward != "success")) or
+    if ((args.optimizer in ("es", "es-hybrid") and (args.matched_replay or args.vla_reward != "success")) or
             (args.optimizer == "replay" and not args.matched_replay) or
             (args.eai_reward != "success" and not args.matched_replay)):
         raise ValueError("the matched replay recipe supports only REINFORCE and replay")
     config, initialization, rows, contract, command, settings = source_inputs(args)
     settings["optimizer_mode"] = args.optimizer
     settings["vla_training_reward"] = args.vla_reward
-    es = args.optimizer == "es"
+    es_options = (args.es_population, args.es_sigma, args.es_alpha, args.es_parameters, args.es_devices)
+    if args.optimizer == "es":
+        from .source_stage2_paper_es import PaperES, run
+
+        options = dict(zip(("population", "sigma", "alpha", "parameters"), es_options[:4], strict=True))
+        recipe = PaperES(**{key: value for key, value in options.items() if value is not None})
+        devices = ["cuda:0" if str(torch.device(d)) == "cuda" else str(torch.device(d))
+                   for d in (args.es_devices or [args.device])]
+        if (len(set(devices)) != len(devices) or len(devices) > recipe.population or
+                (len(devices) > 1 and any(torch.device(d).type != "cuda" or torch.device(d).index is None
+                                         for d in devices))):
+            raise ValueError("supply distinct explicit CUDA devices, at most one per ES candidate")
+        settings["recipe"] = {"version": "joint-source-paper-es-v1", "seed": RECIPE["seed"],
+                              "generations": RECIPE["generations"], "target_rewards": False,
+                              "controllers_trainable": False}
+        settings["paper_es"] = {**asdict(recipe), "devices": devices, "rollout": "greedy",
+                                "reward": "equal mean of source domain successes", "normalization": "population_z",
+                                "update": "alpha_mean_z_noise_direct",
+                                "initialization": ("dense_pretrained_with_epoch6_lora_merged" if recipe.parameters == "full"
+                                                   else "archived_nf4_epoch6_with_adapters"),
+                                "restore": "exact_host_center"}
+        if args.validate_only:
+            print(json.dumps(settings))
+            return
+        run(args, config, initialization, rows, contract, command, settings, recipe, devices)
+        return
+    if any(value is not None for value in es_options):
+        raise ValueError("paper ES options require --optimizer es")
+    es = args.optimizer == "es-hybrid"
     replay = args.optimizer == "replay"
     if not es:
         settings["policy_gradient"] = {"estimator": "trajectory_sum_leave_one_out", "collection_ratio": "unclipped",
@@ -501,7 +531,9 @@ def evaluate(args):
             raise ValueError("matched evaluation requires qualified source-only Stage 2 pilots")
     if args.compare_pilot:
         matched = ("recipe", "source", "inputs", "eai_reward", "auxiliary_heads", "executor_sha256", "executor_profile")
-        if set(modes.values()) != {"es", "reinforce"} or any(
+        if any("paper_es" in value for value in settings.values()):
+            raise ValueError("paper ES uses a different rollout budget and policy; evaluate it separately")
+        if set(modes.values()) not in ({"es", "reinforce"}, {"es-hybrid", "reinforce"}) or any(
                 settings["stage2"][key] != settings["parallel_stage2"][key] for key in matched) or any(
                 settings["stage2"].get(key, "success") != settings["parallel_stage2"].get(key, "success")
                 for key in ("eai_training_reward", "vla_training_reward")):
@@ -530,13 +562,26 @@ def evaluate(args):
     _, (runtime, *_) = build_runtime(config, root / "runtime", args.device)
     planner = fresh_planner(config, runtime, "joint")
     outcomes = {}
-    for name, record in (("e5", e5), ("e6", e6), *((name, None) for name in pilots)):
-        if record is not None:
-            load_planner_snapshot(planner, record)
-        else:
+    external = {"profile": pick_place_profile(), "contract": contract, "command": command, "greedy": True}
+    for name, record in (("e5", e5), ("e6", e6)):
+        load_planner_snapshot(planner, record)
+        outcomes[name], _ = vla_rollouts(planner, runtime, test, 1, output=root / name, **external)
+    dense = next((name for name, value in settings.items()
+                  if value.get("paper_es", {}).get("parameters") == "full"), None)
+    if dense:
+        from .source_stage2_paper_es import load_center, load_dense_checkpoint
+
+        del planner
+        planner = load_center(config, e6, runtime, "full", args.device)
+        outcomes["e6_dense"], _ = vla_rollouts(planner, runtime, test, 1, output=root / "e6_dense", **external)
+        del planner
+        planner = load_dense_checkpoint(reports[dense]["checkpoint"], config, e6, runtime,
+                                        sha(pilots[dense] / "settings.json"), args.device)
+        outcomes[dense], _ = vla_rollouts(planner, runtime, test, 1, output=root / dense, **external)
+    else:
+        for name in pilots:
             load_checkpoint(reports[name]["checkpoint"], planner, "joint", sha(pilots[name] / "settings.json"))
-        outcomes[name], _ = vla_rollouts(planner, runtime, test, 1, greedy=True, profile=pick_place_profile(),
-                                       output=root / name, contract=contract, command=command)
+            outcomes[name], _ = vla_rollouts(planner, runtime, test, 1, output=root / name, **external)
     private = {row["episode_id"]: read(row["scoring_private"]) for row in test}
     grounding = {}
     for name, records in outcomes.items():
@@ -552,11 +597,12 @@ def evaluate(args):
         grounding[name] = {"correct_first_source": successes, "unambiguous_source_cases": cases}
     contrasts = {"e6_minus_e5": paired_report(outcomes["e5"], outcomes["e6"], clustered=True)}
     for name in pilots:
-        for baseline in ("e5", "e6"):
+        for baseline in (("e5", "e6", "e6_dense") if name == dense else ("e5", "e6")):
             contrasts[f"{name}_minus_{baseline}"] = paired_report(outcomes[baseline], outcomes[name], clustered=True)
     if args.compare_pilot:
         by_mode = {mode: outcomes[name] for name, mode in modes.items()}
-        contrasts["es_minus_reinforce"] = paired_report(by_mode["reinforce"], by_mode["es"], clustered=True)
+        mode = next(mode for mode in by_mode if mode != "reinforce")
+        contrasts["es_minus_reinforce"] = paired_report(by_mode["reinforce"], by_mode[mode], clustered=True)
     freeze(root / "paired_report.json", {**contrasts, "optimizer_modes": modes, "grounding": grounding})
 
 
@@ -626,7 +672,12 @@ def main(argv=None):
         command.add_argument("--excluded-manifest", required=True, action="append", type=Path)
     for command in (run, coverage):
         command.add_argument("--source-manifest", required=True, type=Path)
-    run.add_argument("--optimizer", choices=("reinforce", "es", "replay"), default="reinforce")
+    run.add_argument("--optimizer", choices=("reinforce", "es", "es-hybrid", "replay"), default="reinforce")
+    run.add_argument("--es-population", type=int, help="Number of independent greedy candidates (default 30)")
+    run.add_argument("--es-sigma", type=float, help="Gaussian noise scale (default 0.001)")
+    run.add_argument("--es-alpha", type=float, help="Direct update rate (default 0.0005)")
+    run.add_argument("--es-parameters", choices=("full", "adapters"), help="Full dense weights or LoRA and graph heads")
+    run.add_argument("--es-devices", nargs="+", help="One local worker per CUDA device, e.g. cuda:0 cuda:1")
     run.add_argument("--matched-replay", action="store_true", help="Update on a frozen schedule even with tied rewards")
     run.add_argument("--eai-reward", choices=("success", "verified_progress_reward"), default="success")
     run.add_argument("--vla-reward", choices=("success", VLA_PROGRESS_REWARD), default="success")

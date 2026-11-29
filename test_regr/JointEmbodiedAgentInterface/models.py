@@ -131,13 +131,15 @@ class JointQwenVLPlanner(nn.Module):
         gradient_checkpointing: bool = True,
         local_files_only: bool = False,
         decoder_hidden_size: int | None = None,
+        device: str | torch.device | None = None,
     ) -> "JointQwenVLPlanner":
         model_class, processor_class = resolve_vision_language_loader()
 
-        dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+        use_cuda = torch.cuda.is_available() if device is None else torch.device(device).type == "cuda"
+        dtype = torch.bfloat16 if use_cuda else torch.float32
         kwargs: dict[str, Any] = {"dtype": dtype, "local_files_only": local_files_only}
-        if torch.cuda.is_available():
-            kwargs["device_map"] = "auto"
+        if use_cuda:
+            kwargs["device_map"] = "auto" if device is None else {"": str(device)}
         if load_in_4bit:
             from transformers import BitsAndBytesConfig
             kwargs["quantization_config"] = BitsAndBytesConfig(

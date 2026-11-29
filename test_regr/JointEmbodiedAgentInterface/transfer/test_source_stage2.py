@@ -16,6 +16,7 @@ from .batch_gradients import BatchGradientManager
 from .protocol import freeze, sha
 from .source_stage2 import SOURCE_PROFILE
 from .source_stage2_es import Population
+from .source_stage2_paper_es import PaperES, PlannerWeights, candidate_rewards
 from .source_stage2_pilot import matched_schedule, pair_coverage, verified_progress
 from .source_stage2_reward import verified_lift_reward
 from .source_stage2_rollout import HORIZON, PROTOCOL, TASKS, calibration_records, verify_manifest
@@ -251,6 +252,83 @@ def test_mirrored_es_estimate_uses_native_success_and_restores_center():
     records[1]["policy_hash"] = "changed"
     with pytest.raises(ValueError, match="identical reset inputs and constraints"):
         population.reward_differences(records)
+
+
+def test_paper_es_independent_population_direct_update_and_exact_restoration():
+    toy = torch.nn.Module()
+    toy.model = torch.nn.Linear(3, 2, bias=False, dtype=torch.bfloat16).requires_grad_(False)
+    toy.label_heads = torch.nn.Linear(2, 2).requires_grad_(False)
+    weights = PlannerWeights(toy, "full")
+    recipe = PaperES(population=3, sigma=.1, alpha=.02)
+    seeds = recipe.seeds(1, 42)
+    assert len(set(seeds)) == 3 and seeds != recipe.seeds(2, 42)
+    parameter = toy.model.weight
+    center = parameter.detach().clone()
+    noise = [weights.noise(s, "model.weight", parameter) for s in seeds]
+    assert not torch.equal(noise[0], -noise[1])
+    with weights.candidates(recipe.sigma) as perturb:
+        for i, seed_value in enumerate(seeds):
+            with perturb(seed_value):
+                torch.testing.assert_close(parameter, (center + recipe.sigma * noise[i]).bfloat16())
+            assert torch.equal(parameter, center)
+        with pytest.raises(RuntimeError, match="worker failure"):
+            with perturb(seeds[0]):
+                raise RuntimeError("worker failure")
+        assert torch.equal(parameter, center)
+    z, _, std = recipe.normalize([0., .25, 1.])
+    assert std > 0 and sum(z) == pytest.approx(0.)
+    assert sum(v * v for v in z) / len(z) == pytest.approx(1.)
+    assert weights.apply(seeds, z, recipe.alpha)
+    expected = center + sum(n * (zi * recipe.alpha / len(seeds)) for n, zi in zip(noise, z, strict=True))
+    torch.testing.assert_close(parameter, expected.bfloat16())
+    before = parameter.detach().clone()
+    tied, _, std = recipe.normalize([.25] * 3)
+    assert std == 0. and not weights.apply(seeds, tied, recipe.alpha)
+    assert torch.equal(parameter, before) and parameter.grad is None
+
+
+def test_paper_es_rewards_require_matched_observations_and_complete_population():
+    rows = [{"episode_id": "case", "es_candidate": candidate, "input_hash": "input", "policy_hash": "rules",
+             "success": candidate == 1} for candidate in range(3)]
+    assert candidate_rewards(rows, 3, ["case"]) == [0., 1., 0.]
+    with pytest.raises(ValueError, match="missing scored episodes"):
+        candidate_rewards(rows[:-1], 3, ["case"])
+    rows[0]["policy_hash"] = "different"
+    with pytest.raises(ValueError, match="different observations or constraints"):
+        candidate_rewards(rows, 3, ["case"])
+
+
+def test_paper_es_adapter_scope_excludes_pretrained_weights():
+    toy = torch.nn.Module()
+    toy.model = torch.nn.Linear(2, 2).requires_grad_(False)
+    toy.model.lora_a = torch.nn.Parameter(torch.zeros(2))
+    toy.label_heads = torch.nn.Linear(1, 1)
+    weights = PlannerWeights(toy, "adapters")
+    assert {name for name, _ in weights.tensors} == {"model.lora_a", "label_heads.weight", "label_heads.bias"}
+
+
+def test_paper_es_dense_checkpoint_preserves_frozen_base_and_checks_lineage(tmp_path, monkeypatch):
+    from . import source_stage2_paper_es as runner
+
+    def model():
+        planner = torch.nn.Module()
+        planner.model = torch.nn.Linear(2, 2).requires_grad_(False)
+        planner.label_heads = torch.nn.Linear(2, 1).requires_grad_(False)
+        planner.vocabulary = lambda _: SimpleNamespace(tokens=["<eos>"])
+        return planner
+
+    planner = model()
+    other = model()
+    checkpoint = tmp_path / "dense.pt"
+    initialization = {"sha256": "e6"}
+    runner.save_center(checkpoint, planner, None, PaperES(), 1, "settings",
+                       {"initial_checkpoint_sha256": initialization["sha256"]})
+    monkeypatch.setattr(runner, "load_center", lambda *args: other)
+    loaded = runner.load_dense_checkpoint(checkpoint, {}, initialization, None, "settings", "cpu")
+    for name, expected in planner.state_dict().items():
+        assert torch.equal(loaded.state_dict()[name], expected)
+    with pytest.raises(ValueError, match="lineage differs"):
+        runner.load_dense_checkpoint(checkpoint, {}, {"sha256": "other"}, None, "settings", "cpu")
 
 
 def test_es_restores_center_when_a_candidate_fails():
