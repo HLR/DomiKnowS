@@ -1011,7 +1011,11 @@ class JointPlannerDomainView(nn.Module):
             from test_regr.VLABenchAgentInterface.generation_runtime import bind_vlabench_contextual_dfa
             dfa = bind_vlabench_contextual_dfa(dfa, self.vocabulary, context)
         encoded_context = kwargs.get("encoded_context")
-        if encoded_context is None:
+        encoded_input = getattr(encoded_context, "context", None)
+        # Replay preparation stores processor tensors rather than the model's
+        # public observation. Autoregressive collection renders from the raw
+        # observation, while differentiable replay uses the prepared tensors.
+        if encoded_context is None or (isinstance(encoded_input, Mapping) and "input_ids" in encoded_input):
             labels, logprob = self.sample_labels(
                 context,
                 dfa,

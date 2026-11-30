@@ -364,17 +364,17 @@ class MultiViewController(nn.Module):
         jacobian = torch.log(scale) + torch.log1p(-(normalized * normalized) + 1e-6)
         return latent_distribution.log_prob(latent) - jacobian
 
-    def sample_action_chunk(self, images, state, task_index, plan_context=None):
+    def sample_action_chunk(self, images, state, task_index, plan_context=None, *, deterministic=False):
         output = self.policy(images, state, task_index, plan_context)
         pose_distribution = torch.distributions.Normal(output.latent_pose_mean, output.pose_std)
         grip_distribution = torch.distributions.Bernoulli(logits=output.gripper_logits)
-        latent = pose_distribution.rsample()
+        latent = output.latent_pose_mean if deterministic else pose_distribution.rsample()
         scale = latent.new_tensor(self.pose_step_scale).view(1, 1, 6)
         delta = torch.tanh(latent) * scale
         base = state[:, -1, :6].to(device=latent.device, dtype=latent.dtype).unsqueeze(1)
         pose = base + delta.cumsum(dim=1)
         pose = torch.cat((pose[..., :3], torch.atan2(torch.sin(pose[..., 3:]), torch.cos(pose[..., 3:]))), -1)
-        grip = grip_distribution.sample()
+        grip = (output.gripper_logits >= 0).to(latent.dtype) if deterministic else grip_distribution.sample()
         actions = torch.cat((pose, grip.unsqueeze(-1)), dim=-1)
         logprob = self._bounded_pose_logprob(pose_distribution, latent, delta).sum(-1) + grip_distribution.log_prob(grip)
         entropy = pose_distribution.entropy().sum(-1) + grip_distribution.entropy()

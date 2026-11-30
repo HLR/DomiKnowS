@@ -1,5 +1,6 @@
 """Population-normalized direct ES for the source-only Joint planner."""
 
+from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 import math
@@ -202,6 +203,24 @@ def candidate_rewards(records, population, episode_ids):
     return [sum(candidate.values()) / len(expected) for candidate in per_candidate]
 
 
+def epoch_batches(training, eai_count, rng, *, unique_eai):
+    groups = [[i for i, row in enumerate(training) if row["task"] == task]
+              for task in sorted({row["task"] for row in training})]
+    if not groups or len({len(group) for group in groups}) != 1:
+        raise ValueError("paper ES requires balanced VLABench task cohorts")
+    draws = [rng.sample(group, len(group)) for group in groups]
+    pool = iter(rng.sample(range(eai_count), len(training))) if unique_eai else None
+    return [(indices, (rng.sample(range(eai_count), len(indices)) if pool is None else
+                       [next(pool) for _ in indices])) for indices in zip(*draws, strict=True)]
+
+
+def variable_success_cases(rows):
+    outcomes = defaultdict(set)
+    for row in rows:
+        outcomes[row["episode_id"]].add(row["success"])
+    return sorted(episode for episode, results in outcomes.items() if len(results) > 1)
+
+
 def _worker(connection, config, initialization, rows, recipe, device, root):
     try:
         torch.cuda.set_device(device)
@@ -298,25 +317,36 @@ def run(args, config, initialization, rows, contract, command, settings, recipe,
     if any(identify(a) != identify(b) for a, b in zip(baseline, repeated, strict=True)):
         raise ValueError("ES starting baseline was not repeatable")
     freeze(root / "baseline_verified.json", {**parent, "center_signature": weights.center_signature()})
-    rng = random.Random(stage.RECIPE["seed"])
-    groups = [[i for i, row in enumerate(training) if row["task"] == task]
-              for task in sorted({row["task"] for row in training})]
+    experiment = settings["recipe"]
+    rng = random.Random(experiment["seed"])
+    epochs = experiment["generations"]
+    schedule = [epoch_batches(training, len(train_eai), rng, unique_eai=experiment["unique_eai_per_epoch"])
+                for _ in range(epochs)]
+    freeze(root / "schedule.json", [{"epoch": epoch,
+                                     "batches": [{"vlabench_training": [training[i]["episode_id"] for i in vla],
+                                                  "eai_training": [f"eai/train/{i:03d}" for i in eai]}
+                                                 for vla, eai in batches]}
+                                    for epoch, batches in enumerate(schedule, 1)])
     updates = {"eai": 0, "vlabench": 0}
+    cumulative_cases = set()
+    applied = 0
     shared_changed = False
     iteration = 0
     with replicas(config, initialization, training, recipe, devices[1:], root, weights) as workers:
-        for generation in range(1, stage.RECIPE["generations"] + 1):
+        epoch_reports = []
+        for generation, batches in enumerate(schedule, 1):
             folder = root / f"generation_{generation}"
-            for index, indices in enumerate(zip(*(rng.sample(group, len(group)) for group in groups), strict=True)):
+            epoch_cases = set()
+            for index, (indices, eai_indices) in enumerate(batches):
                 iteration += 1
                 step = folder / f"step_{index}"
-                seeds = recipe.seeds(iteration, stage.RECIPE["seed"])
-                eai_indices = rng.sample(range(len(train_eai)), len(indices))
+                seeds = recipe.seeds(iteration, experiment["seed"])
                 items = [(f"eai/train/{i:03d}", train_eai[i]) for i in eai_indices]
                 batch = [training[i] for i in indices]
                 indexed = list(enumerate(seeds))
                 parts = [indexed[i::len(devices)] for i in range(len(devices))]
-                print(f"[source-stage2-es] iteration {iteration}, population {recipe.population}", flush=True)
+                print(f"[source-stage2-es] epoch {generation}/{epochs}, batch {index + 1}/{len(batches)}, "
+                      f"iteration {iteration}, population {recipe.population}", flush=True)
                 for pipe, part in zip(workers, parts[1:], strict=True):
                     pipe.send(("collect", part, eai_indices, indices))
                 eai, traces = collect(planner, runtime, weights, recipe, parts[0], items, batch)
@@ -330,11 +360,16 @@ def run(args, config, initialization, rows, contract, command, settings, recipe,
                 vla = stage.score(traces, step / "native", {**contract, "split": "training"}, command)
                 eai_scores = candidate_rewards(eai, recipe.population, [identity for identity, _ in items])
                 vla_scores = candidate_rewards(vla, recipe.population, [row["episode_id"] for row in batch])
+                variable_vla = variable_success_cases(vla)
+                epoch_cases.update(variable_vla)
                 rewards = [(a + b) / 2 for a, b in zip(eai_scores, vla_scores, strict=True)]
                 z, mean, std = recipe.normalize(rewards)
                 freeze(step / "es_population.json", {"seeds": seeds, "eai_rewards": eai_scores,
-                       "vlabench_rewards": vla_scores, "reward": rewards, "mean": mean, "std": std, "z": z})
+                       "vlabench_rewards": vla_scores, "reward": rewards, "mean": mean, "std": std, "z": z,
+                       "eai_variable_success_cases": variable_success_cases(eai),
+                       "vlabench_variable_success_cases": variable_vla})
                 if std:
+                    applied += 1
                     for pipe in workers:
                         pipe.send(("update", seeds, z, recipe.alpha))
                     shared_changed |= weights.apply(seeds, z, recipe.alpha)
@@ -348,10 +383,26 @@ def run(args, config, initialization, rows, contract, command, settings, recipe,
                                               "shared_update_seen": shared_changed})
             checkpoint = folder / "planner.pt"
             save_center(checkpoint, planner, runtime, recipe, iteration, sha(root / "settings.json"), parent)
-    final = stage.validate(planner, runtime, valid, validation, root / "final", validation_contract, command)
-    result = stage.qualify(baseline, final, updates, optimizer_mode="es")
-    if not shared_changed:
-        result["qualified"] = False
-        result["rejections"].append("no_shared_parameter_change")
-    freeze(root / "report.json", {**result, "checkpoint": str(checkpoint.resolve()),
-                                 "checkpoint_sha256": sha(checkpoint)})
+            cumulative_cases.update(epoch_cases)
+            if experiment["unique_eai_per_epoch"] or generation == epochs:
+                validation_output = root / "final" if generation == epochs else folder / "validation"
+                result = stage.qualify(
+                    baseline, stage.validate(planner, runtime, valid, validation, validation_output,
+                                             validation_contract, command), updates.copy(), optimizer_mode="es"
+                )
+                if not shared_changed:
+                    result["qualified"] = False
+                    result["rejections"].append("no_shared_parameter_change")
+                result.update(epoch=generation, attempted_iterations=iteration, applied_updates=applied,
+                              vlabench_training_episodes=len(training),
+                              vlabench_variable_success_cases=sorted(epoch_cases),
+                              cumulative_vlabench_variable_success_cases=sorted(cumulative_cases),
+                              validation_artifacts=str(validation_output),
+                              checkpoint=str(checkpoint.resolve()), checkpoint_sha256=sha(checkpoint))
+                freeze(folder / "report.json", result)
+                epoch_reports.append(str(folder / "report.json"))
+                print(f"[source-stage2-es] epoch {generation} evaluated: "
+                      f"EAI={result['eai']['after']['successes']}/{len(valid)} "
+                      f"VLABench={result['vlabench']['adapted']['successes']}/{len(validation)}, "
+                      f"reward distinguished {len(epoch_cases)}/{len(training)} simulator scenes", flush=True)
+    freeze(root / "report.json", {**result, "epoch_reports": epoch_reports, "epochs_completed": epochs})

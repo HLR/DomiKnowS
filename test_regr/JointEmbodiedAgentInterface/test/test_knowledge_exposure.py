@@ -268,6 +268,36 @@ def test_encoded_context_facade_binds_keyword_facts_before_sampling(monkeypatch)
     assert labels == [0]
 
 
+def test_simulator_collection_keeps_public_observation_with_prepared_replay(monkeypatch):
+    from .. import models
+
+    images = [object(), object()]
+    raw_entities = ["first", "second"]
+
+    class Probe:
+        free_decoding = True
+
+        def vocabulary(self, domain):
+            return SimpleNamespace(label_count=1, eos_label=0)
+
+        def sample_labels(self, domain, context, dfa, **kwargs):
+            assert context["instruction"] == "Pick the first object."
+            assert context["images"] == images
+            assert context["entity_table"] == raw_entities
+            assert "input_ids" not in context
+            return [0], torch.tensor(0.0)
+
+    monkeypatch.setattr(models, "labels_to_plan", lambda *_args, **_kwargs: [])
+    view = JointPlannerDomainView(Probe(), "vlabench")
+    plan, _, labels = view.sample_with_logprob(
+        instruction="Pick the first object.", images=images, entity_table=raw_entities,
+        encoded_context=SimpleNamespace(context={"input_ids": torch.zeros(1, 3)}),
+        return_labels=True,
+    )
+    assert plan == []
+    assert labels == [0]
+
+
 @pytest.mark.parametrize("level,plan,expected", [
     ("causal", [("pick", 0), ("place", 1)], True),
     ("causal", [("pick", 0), ("place", 0)], False),

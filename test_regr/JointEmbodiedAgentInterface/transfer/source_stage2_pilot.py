@@ -4,6 +4,7 @@ from collections import defaultdict
 import json
 import math
 import random
+import time
 
 from .protocol import freeze, read, sha
 
@@ -12,6 +13,7 @@ PROGRESS_WEIGHT = 0.25
 PROBE_SIGMAS = (0.001, 0.002, 0.004)
 PROBE_DRAWS = 8
 PROBE_EAI_EPISODES = 32
+SCALEUP_EPOCHS = 3
 
 
 def verified_progress(row):
@@ -23,13 +25,18 @@ def verified_progress(row):
     return PROGRESS_WEIGHT * max(0.0, row["recall"] - row["initial_recall"])
 
 
-def matched_schedule(rows, anchors, train_eai, rng, *, generations, schedule_batches):
-    return [
-        [(batch, replay,
-          [(f"eai/train/{index:03d}", train_eai[index]) for index in rng.sample(range(len(train_eai)), len(batch))])
-         for batch, replay in schedule_batches(rows, anchors, rng)]
-        for _ in range(generations)
-    ]
+def matched_schedule(rows, anchors, train_eai, rng, *, generations, schedule_batches, unique_eai=False):
+    schedule = []
+    for _ in range(generations):
+        batches = schedule_batches(rows, anchors, rng)
+        pool = iter(rng.sample(range(len(train_eai)), sum(len(batch) for batch, _ in batches))) if unique_eai else None
+        epoch = []
+        for batch, replay in batches:
+            indices = (rng.sample(range(len(train_eai)), len(batch)) if pool is None else
+                       [next(pool) for _ in batch])
+            epoch.append((batch, replay, [(f"eai/train/{index:03d}", train_eai[index]) for index in indices]))
+        schedule.append(epoch)
+    return schedule
 
 
 def probe_eai_items(train_eai, rng):
@@ -118,46 +125,93 @@ def probe(args):
                                               for sigma in PROBE_SIGMAS]})
 
 
-def compare(args):
+def matched_comparison(reinforce, replay, *, epoch=None):
     from .source_stage2 import MATCHED_RECIPE, RECIPE
     from .target_rl import paired_report
 
     settings = {}
     reports = {}
-    for mode, root in (("reinforce", args.reinforce), ("replay", args.replay)):
+    for mode, root in (("reinforce", reinforce), ("replay", replay)):
         settings[mode] = read(root / "settings.json")
-        reports[mode] = read(root / "report.json")
+        reports[mode] = read((root if epoch is None else root / f"generation_{epoch}") / "report.json")
         if (settings[mode].pop("optimizer_mode") != mode or reports[mode]["optimizer_mode"] != mode or
                 settings[mode].get("matched_recipe") != MATCHED_RECIPE or
                 sha(reports[mode]["checkpoint"]) != reports[mode]["checkpoint_sha256"]):
             raise ValueError(f"invalid matched {mode} run")
-    schedule = read(args.replay / "schedule.json")
-    if settings["reinforce"] != settings["replay"] or read(args.reinforce / "schedule.json") != schedule:
+    schedule = read(replay / "schedule.json")
+    if settings["reinforce"] != settings["replay"] or read(reinforce / "schedule.json") != schedule:
         raise ValueError("the comparison arms must match on settings and batch identities")
-    for root in (args.reinforce, args.replay):
+    if epoch is not None:
+        schedule = [row for row in schedule if row["generation"] <= epoch]
+    for root in (reinforce, replay):
         for row in schedule:
             update = read(root / f"generation_{row['generation']}" / f"step_{row['batch']}" / "update.json")
             if update.get("skipped") or not update.get("shared_update", {}).get("finite"):
                 raise ValueError("matched comparison requires every scheduled optimizer step")
     for file in ("eai.json", "native/scores.json"):
-        left, right = [read(root / "baseline" / file) for root in (args.replay, args.reinforce)]
+        left, right = [read(root / "baseline" / file) for root in (replay, reinforce)]
         identity = lambda rows: [(row["episode_id"], row["input_hash"], row.get("policy_hash"),
                                   row["labels"], row["success"]) for row in rows]
         if identity(left) != identity(right):
             raise ValueError("the arms did not reproduce the same Epoch 6 baseline")
-    replay_eai, reinforce_eai = [read(root / "final" / "eai.json") for root in (args.replay, args.reinforce)]
+    validation = "final" if epoch is None else f"generation_{epoch}/validation"
+    replay_eai, reinforce_eai = [read(root / validation / "eai.json") for root in (replay, reinforce)]
     if [(r["episode_id"], r["input_hash"]) for r in replay_eai] != [
             (r["episode_id"], r["input_hash"]) for r in reinforce_eai]:
         raise ValueError("evaluation EAI inputs differ")
     pairs = [(left["success"], right["success"]) for left, right in zip(replay_eai, reinforce_eai, strict=True)]
-    native = [read(root / "final/native/scores.json") for root in (args.replay, args.reinforce)]
-    freeze(args.output, {
+    native = [read(root / validation / "native/scores.json") for root in (replay, reinforce)]
+    if {r["episode_id"]: r["policy_hash"] for r in native[0]} != {
+            r["episode_id"]: r["policy_hash"] for r in native[1]}:
+        raise ValueError("evaluation VLABench constraints differ")
+    return {
         "settings": settings["reinforce"], "reports": reports, "source_only": True,
-        "optimizer_steps_per_arm": len(schedule), "generations": RECIPE["generations"],
+        "optimizer_steps_per_arm": len(schedule), "generations": RECIPE["generations"] if epoch is None else epoch,
         "replay_control": "supervised replay plus the common Epoch 6 KL term",
         "reinforce_minus_replay": {
             "eai": {"wins": pairs.count((False, True)), "losses": pairs.count((True, False)),
                     "unchanged": sum(x == y for x, y in pairs)},
             "vlabench": paired_report(*native, clustered=True),
         },
-    })
+    }
+
+
+def compare(args):
+    freeze(args.output, matched_comparison(args.reinforce, args.replay, epoch=args.epoch))
+
+
+def continuation(comparison):
+    rl, control = (comparison["reports"][arm] for arm in ("reinforce", "replay"))
+    contrast = comparison["reinforce_minus_replay"]["vlabench"]
+    reasons = []
+    if not rl["qualified"]:
+        reasons.append("reinforce_source_qualification")
+    if contrast["gains"] <= contrast["losses"]:
+        reasons.append("no_net_native_gain_over_replay")
+    if rl["eai"]["after"]["successes"] < control["eai"]["after"]["successes"]:
+        reasons.append("eai_success_below_replay")
+    return {"continue": not reasons, "reasons": reasons}
+
+
+def campaign_gate(root, arm):
+    """Pause after epoch 1 until both immutable epoch reports are available."""
+    gate = root / "epoch_1_decision.json"
+    reports = {name: root / name / "generation_1" / "report.json" for name in ("reinforce", "replay")}
+    print(f"[source-stage2] {arm} waiting for the matched epoch-1 decision", flush=True)
+    while True:
+        abort = root / "abort.json"
+        if abort.exists():
+            raise RuntimeError(f"matched campaign aborted: {read(abort)['error']}")
+        if gate.exists():
+            result = read(gate)
+            if (result["epoch_report_sha256"] != {name: sha(path) for name, path in reports.items()} or
+                    result["comparison_sha256"] != sha(root / "epoch_1_comparison.json")):
+                raise ValueError("matched campaign gate refers to different epoch-1 reports")
+            return result
+        if arm == "reinforce" and all(path.exists() for path in reports.values()):
+            comparison = matched_comparison(root / "reinforce", root / "replay", epoch=1)
+            freeze(root / "epoch_1_comparison.json", comparison)
+            freeze(gate, {**continuation(comparison), "comparison_sha256": sha(root / "epoch_1_comparison.json"),
+                          "epoch_report_sha256": {name: sha(path) for name, path in reports.items()}})
+        else:
+            time.sleep(10)

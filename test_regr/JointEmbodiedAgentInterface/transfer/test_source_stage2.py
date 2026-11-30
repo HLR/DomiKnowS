@@ -165,14 +165,155 @@ def test_matched_schedule_is_frozen_independently_of_optimizer():
     def batches(rows, anchors, rng):
         return [(rng.sample(rows, 2), anchors) for _ in range(3)]
 
-    def schedule():
+    def schedule(unique_eai=False):
         return matched_schedule(list(range(5)), ["anchor"], list(range(20)), random.Random(42),
-                                generations=2, schedule_batches=batches)
+                                generations=2, schedule_batches=batches, unique_eai=unique_eai)
 
     assert schedule() == schedule()
     assert [len(generation) for generation in schedule()] == [3, 3]
     assert all(len({key for key, _ in items}) == len(batch) for generation in schedule()
                for batch, _, items in generation)
+    assert all(len({key for _, _, items in generation for key, _ in items}) == 6
+               for generation in schedule(unique_eai=True))
+
+
+def test_scaleup_continues_only_for_paired_native_gain_with_eai_retention():
+    from .source_stage2_pilot import continuation
+
+    def result(net_gain=1, eai=52, qualified=True):
+        return {"reports": {"reinforce": {"qualified": qualified, "eai": {"after": {"successes": eai}}},
+                            "replay": {"eai": {"after": {"successes": 52}}}},
+                "reinforce_minus_replay": {"vlabench": {"gains": 1 + net_gain, "losses": 1}}}
+
+    assert continuation(result()) == {"continue": True, "reasons": []}
+    assert continuation(result(net_gain=0, eai=51, qualified=False)) == {
+        "continue": False,
+        "reasons": ["reinforce_source_qualification", "no_net_native_gain_over_replay", "eai_success_below_replay"],
+    }
+
+
+def test_scaleup_epoch_gate_is_shared_and_bound_to_both_epoch_reports(tmp_path):
+    from .protocol import read
+    from .source_stage2 import MATCHED_RECIPE
+    from .source_stage2_pilot import campaign_gate
+
+    eai = {"episode_id": "eai/validation/000", "input_hash": "eai", "labels": [1], "success": True}
+    vla = {"episode_id": "vlabench/task/validation-000", "input_hash": "vla", "policy_hash": "dfa",
+           "labels": [1], "success": False, "generation_error": None,
+           "native": {"success": False, "termination_reason": "completed"}}
+    for arm in ("reinforce", "replay"):
+        root = tmp_path / arm
+        epoch = root / "generation_1"
+        freeze(root / "settings.json", {"optimizer_mode": arm, "matched_recipe": MATCHED_RECIPE})
+        freeze(root / "schedule.json", [{"generation": 1, "batch": 0}, {"generation": 2, "batch": 0}])
+        freeze(epoch / "step_0/update.json", {"shared_update": {"finite": True}})
+        freeze(root / "baseline/eai.json", [eai])
+        freeze(root / "baseline/native/scores.json", [vla])
+        freeze(epoch / "validation/eai.json", [eai])
+        success = arm == "reinforce"
+        freeze(epoch / "validation/native/scores.json",
+               [{**vla, "success": success, "native": {**vla["native"], "success": success}}])
+        checkpoint = epoch / "planner.pt"
+        checkpoint.write_bytes(arm.encode())
+        freeze(epoch / "report.json", {"optimizer_mode": arm, "qualified": True,
+                                      "checkpoint": str(checkpoint), "checkpoint_sha256": sha(checkpoint),
+                                      "eai": {"after": {"successes": 1}}})
+    decision = campaign_gate(tmp_path, "reinforce")
+    assert decision["continue"]
+    assert campaign_gate(tmp_path, "replay") == decision
+    comparison = read(tmp_path / "epoch_1_comparison.json")
+    assert comparison["optimizer_steps_per_arm"] == 1
+    assert comparison["reinforce_minus_replay"]["vlabench"]["gains"] == 1
+    (tmp_path / "replay/generation_1/report.json").write_text("{}")
+    with pytest.raises(ValueError, match="different epoch-1 reports"):
+        campaign_gate(tmp_path, "replay")
+
+
+def test_scaleup_reuses_qualified_executor_and_rejects_invalid_new_controls(tmp_path, monkeypatch):
+    from . import source_stage2_scaleup as scaler
+
+    monkeypatch.setattr(scaler, "SCENES_PER_TASK", 1)
+    monkeypatch.setattr(scaler.native, "TASKS", ("a", "b"))
+    monkeypatch.setattr(scaler.native, "verify_manifest", lambda manifest: manifest["episodes"])
+    monkeypatch.setattr(scaler, "fingerprints", lambda row: {("scene", row["scene_sha256"])})
+    previous = tmp_path / "previous.json"
+    freeze(previous, {"executor_sha256": "same", "episodes": [{"scene_sha256": "pilot"}]})
+    rows = [{"episode_id": f"{task}/{split}", "task": task, "split": split, "scene_sha256": f"{task}/{split}"}
+            for split in scaler.SPLITS for task in scaler.native.TASKS]
+    proof = tmp_path / "proof.json"
+    audit = {"executor_sha256": "same", "excluded_pilot_sha256": sha(previous),
+             "attempts": [{"accepted": True, "episode": row, "correct": {"success": True},
+                           "wrong_source": {"success": False}} for row in rows]}
+    freeze(proof, audit)
+    manifest = {"protocol": scaler.PROTOCOL, "horizon": scaler.native.HORIZON, "scenes_per_task": 1,
+                "executor_sha256": "same", "excluded_pilot": str(previous), "excluded_pilot_sha256": sha(previous),
+                "episodes": rows, "qualification": str(proof), "qualification_sha256": sha(proof)}
+    assert scaler.verify_manifest(manifest) == rows
+    with pytest.raises(ValueError, match="overlap"):
+        scaler.verify_manifest({**manifest, "episodes": [{**rows[0], "scene_sha256": "pilot"}, *rows[1:]]})
+    audit["attempts"][0]["wrong_source"]["success"] = True
+    bad = tmp_path / "bad-proof.json"
+    freeze(bad, audit)
+    with pytest.raises(ValueError, match="independent correct"):
+        scaler.verify_manifest({**manifest, "qualification": str(bad), "qualification_sha256": sha(bad)})
+
+
+def test_source_scaleup_resumes_verified_cases_and_records_unstable_reset(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import sys
+    from types import SimpleNamespace
+    from . import source_stage2_scaleup as scaler
+    from .protocol import digest, read
+
+    class PhysicsError(RuntimeError):
+        pass
+
+    def seed(case):
+        return int(digest([scaler.PROTOCOL, 42, f"vlabench/flower/scaleup-{case}"])[:8], 16)
+
+    fail = {seed("validation-000"): RuntimeError("interrupted")}
+    resets = []
+
+    @contextmanager
+    def scene(_task, reset):
+        resets.append(reset)
+        if reset in fail:
+            raise fail[reset]
+        yield reset
+
+    monkeypatch.setitem(sys.modules, "dm_control.rl.control", SimpleNamespace(PhysicsError=PhysicsError))
+    monkeypatch.setattr(scaler, "SCENES_PER_TASK", 1)
+    monkeypatch.setattr(scaler.native, "TASKS", ("flower",))
+    monkeypatch.setattr(scaler.native, "verify_manifest", lambda manifest: manifest["episodes"])
+    monkeypatch.setattr(scaler.native, "executor_fingerprint", lambda: "executor")
+    monkeypatch.setattr(scaler.native, "scene", scene)
+    monkeypatch.setattr(scaler.native, "observation", lambda reset: ({"entities": ["a", "b"]}, [str(reset).encode()]))
+    monkeypatch.setattr(scaler.native, "fingerprint", str)
+    monkeypatch.setattr(scaler.native, "controls", lambda *_: (True, False))
+    monkeypatch.setattr(scaler.native, "control", lambda _, correct: {"success": correct})
+    previous = tmp_path / "previous.json"
+    freeze(previous, {"executor_sha256": "executor", "episodes": []})
+    output = tmp_path / "source"
+    with pytest.raises(RuntimeError, match="interrupted"):
+        scaler.prepare(output, previous, 42)
+    training = output / "vlabench/flower/scaleup-training-000/control.json"
+    training_hash = sha(training)
+    fail[seed("validation-000")] = PhysicsError("mjWARN_BADQACC")
+    resets.clear()
+    scaler.prepare(output, previous, 42, resume=True)
+
+    assert resets == [seed("validation-000"), seed("validation-001")]
+    assert sha(training) == training_hash
+    manifest = read(output / "manifest.json")
+    assert [row["seed"] for row in scaler.verify_manifest(manifest)] == [seed("training-000"), seed("validation-001")]
+    rejected = read(output / "qualification.json")["attempts"][1]
+    assert (rejected["accepted"], rejected["reason"], rejected["phase"], rejected["error"]) == (
+        False, "simulator_physics_error", "initial_scene", "mjWARN_BADQACC")
+    with pytest.raises(ValueError, match="resume fingerprint differs"):
+        scaler.prepare(output, previous, 43, resume=True)
+    (training.parent / "view0.png").write_bytes(b"altered")
+    with pytest.raises(ValueError, match="image hash differs"):
+        scaler.prepare(output, previous, 42, resume=True)
 
 
 def test_stage2_reward_protocol_is_stable_on_resume():
@@ -342,6 +483,140 @@ def test_paper_es_rewards_require_matched_observations_and_complete_population()
     rows[0]["policy_hash"] = "different"
     with pytest.raises(ValueError, match="different observations or constraints"):
         candidate_rewards(rows, 3, ["case"])
+
+
+def test_expanded_es_epoch_covers_every_scene_with_unique_eai():
+    import random
+    from .source_stage2_paper_es import epoch_batches, variable_success_cases
+
+    training = [{"task": task, "episode_id": f"{task}/{state}"} for task in "abcd" for state in range(12)]
+    rng = random.Random(42)
+    for _ in range(3):
+        batches = epoch_batches(training, 352, rng, unique_eai=True)
+        assert len(batches) == 12
+        assert sorted(i for indices, _ in batches for i in indices) == list(range(48))
+        assert len({i for _, indices in batches for i in indices}) == 48
+        assert all({training[i]["task"] for i in batch} == set("abcd") for batch, _ in batches)
+    assert variable_success_cases([{"episode_id": scene, "success": solved}
+                                   for scene, solved in (("a", True), ("a", False), ("b", False), ("b", False))]) == ["a"]
+    with pytest.raises(ValueError, match="balanced"):
+        epoch_batches(training[:-1], 352, rng, unique_eai=True)
+
+
+def test_scaleup_execution_physics_error_keeps_denominator_but_reset_failure_stops(monkeypatch):
+    from contextlib import nullcontext
+    import sys
+    from types import SimpleNamespace
+    from . import source_stage2_scaleup as scaler
+
+    class PhysicsError(RuntimeError):
+        pass
+
+    def unstable(*_):
+        raise PhysicsError("unstable")
+
+    monkeypatch.setitem(sys.modules, "dm_control.rl.control", SimpleNamespace(PhysicsError=PhysicsError))
+    monkeypatch.setattr(scaler.native, "scene", lambda *_: nullcontext(object()))
+    monkeypatch.setattr(scaler.native, "verify_reset", lambda *_: None)
+    monkeypatch.setattr(scaler.native, "execute", unstable)
+    row = {"task": "flower", "seed": 1}
+    assert scaler.execute_rollout(row, []) == {
+        "success": False, "steps": None, "termination_reason": "simulator_physics_error",
+        "trace": {"error": "unstable"},
+    }
+    monkeypatch.setattr(scaler.native, "verify_reset", unstable)
+    with pytest.raises(PhysicsError, match="unstable"):
+        scaler.execute_rollout(row, [])
+
+
+def test_joint_controller_demonstration_context_tracks_operation_boundaries():
+    from .source_stage2_controller import trace_contexts
+    from test_regr.VLABenchAgentInterface.world_domain import controller_plan_context
+
+    operations = [{"skill": "pick", "start_step": 0}, {"skill": "place", "start_step": 3}]
+    plan = [{"name": row["skill"]} for row in operations]
+    first, second = (controller_plan_context(plan, index) for index in range(2))
+    assert trace_contexts(operations, 5).tolist() == [list(first)] * 3 + [list(second)] * 2
+    with pytest.raises(ValueError, match="do not cover"):
+        trace_contexts(operations, 3)
+
+
+def test_joint_warmup_chunk_catches_up_and_avoids_euler_branch_jumps():
+    import numpy as np
+    from .source_stage2_joint import bounded_teacher_actions, wrapped_angles
+    from test_regr.VLABenchAgentInterface.simulation.environment import euler_to_quaternion
+
+    state = np.array([0., 0., 0., .1, np.pi / 2 - .01, .2, 1.])
+    across_pitch = np.array([.1, np.pi / 2 + .01, .2])
+    canonical = wrapped_angles(np.array([across_pitch[0] + np.pi, np.pi - across_pitch[1],
+                                        across_pitch[2] + np.pi]))
+    targets = np.tile(np.r_[.1, 0., 0., canonical, 0.], (4, 1))
+    scale = np.array([.02] * 3 + [.1] * 3)
+    result = bounded_teacher_actions(state, targets, scale)
+    assert result[:, 0].tolist() == pytest.approx([.02, .04, .06, .08])
+    assert (result[:, 6] == 0).all()
+    assert np.allclose(result[:, 3:6], across_pitch)
+    a = euler_to_quaternion(*canonical)
+    b = euler_to_quaternion(*result[0, 3:6])
+    assert abs(np.dot(a, b)) == pytest.approx(1.)
+    assert np.all(abs(wrapped_angles(np.diff(np.r_[state[None, 3:6], result[:, 3:6]], axis=0))) <= .100001)
+
+
+def test_deterministic_preflight_does_not_change_ppo_sampling():
+    from .source_stage2_joint import deterministic_controller
+    from test_regr.VLABenchAgentInterface.simulation.controller import MultiViewController, TinyImageEncoder
+
+    controller = MultiViewController(TinyImageEncoder(8), hidden_dim=16, action_horizon=2).eval()
+    inputs = (torch.zeros(1, 2, 1, 3, 16, 16), torch.zeros(1, 2, 7), torch.zeros(1, dtype=torch.long))
+    rng = torch.get_rng_state()
+    mean = controller.predict_action_chunk(*inputs)
+    with deterministic_controller(controller):
+        actions, logprob, _, _ = controller.sample_action_chunk(*inputs)
+        assert torch.equal(actions, mean)
+        assert torch.isfinite(logprob).all()
+    assert torch.equal(torch.get_rng_state(), rng)
+    controller.sample_action_chunk(*inputs)
+    assert not torch.equal(torch.get_rng_state(), rng)
+
+
+def test_full_joint_update_evidence_excludes_ppo_rollbacks_and_critic_only_changes():
+    from .source_stage2_joint import update_evidence
+
+    shared = {"shared_parameters_changed": True, "finite": True}
+    attempts = [
+        {"actor_update_attempted": True, "parameters_changed": True, "rolled_back": False},
+        {"actor_update_attempted": True, "parameters_changed": True, "rolled_back": True},
+        {"actor_update_attempted": False, "parameters_changed": True, "rolled_back": False},
+    ]
+    evidence = update_evidence([
+        {"eai": [{"planner_update": shared}], "vlabench": {"planner_update": shared, "controller_update": update}}
+        for update in attempts
+    ])
+    assert evidence == {"eai_shared_planner_updates": 3, "vlabench_shared_planner_updates": 3,
+                        "ppo_actor_updates_attempted": 2, "ppo_actor_updates_retained": 1,
+                        "nonfinite_planner_updates": 0}
+
+
+def test_full_joint_reset_verifies_after_nested_composer_reset(monkeypatch):
+    from . import source_stage2_joint as runner
+
+    class Environment:
+        calls = 0
+
+        def reset(self):
+            self.calls += 1
+            if self.calls == 1:
+                self.reset()
+            return "settled"
+
+    env = Environment()
+    row = {"task": "flower", "seed": 1}
+    checks = []
+    monkeypatch.setattr(runner, "reset_seed", lambda _: None)
+    monkeypatch.setattr(runner, "create_environment", lambda *_, **__: env)
+    monkeypatch.setattr(runner.native, "verify_reset", lambda environment, case: checks.append((environment.calls, case)))
+    assert runner.frozen_factory([row])("flower", 1).reset() == "settled"
+    assert checks == [(2, row)]
 
 
 def test_paper_es_adapter_scope_excludes_pretrained_weights():

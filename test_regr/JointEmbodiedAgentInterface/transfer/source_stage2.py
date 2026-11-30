@@ -52,6 +52,7 @@ def source_provenance():
     files = (Path(__file__), Path(__file__).with_name("source_stage2_rollout.py"),
              Path(__file__).with_name("source_stage2_es.py"), Path(__file__).with_name("source_stage2_pilot.py"),
              Path(__file__).with_name("source_stage2_paper_es.py"),
+             Path(__file__).with_name("source_stage2_scaleup.py"),
              Path(__file__).with_name("target_rl.py"), Path(__file__).with_name("source_stage2_reward.py"),
              Path(__file__).with_name("batch_gradients.py"), Path(observed_eai.__file__),
              Path(observed_eai.__file__).with_name("policy_reference.py"),
@@ -336,12 +337,17 @@ def transfer_partition(holdout, archive, config, exclusions):
 
 
 def source_inputs(args):
+    from . import source_stage2_scaleup as scaleup
+
     config, initialization = checkpoint_record(args.archive, 6)
     verify(config)
     source = read(args.source_manifest)
-    rows = verify_manifest(source)
+    expanded = source["protocol"] == scaleup.PROTOCOL
+    rows = scaleup.verify_manifest(source) if expanded else verify_manifest(source)
     _, holdout = transfer_partition(args.holdout, args.archive, config, args.excluded_manifest)
-    command = worker(args.worker, "source_stage2_rollout")
+    command = worker(args.worker, "source_stage2_scaleup" if expanded else "source_stage2_rollout")
+    if expanded and args.worker is None:
+        command.append("rollout")
     contract = {"manifest": str(args.source_manifest.resolve()), "manifest_sha256": sha(args.source_manifest)}
     settings = {"recipe": RECIPE, "initialization": initialization, "source": contract, "holdout": holdout,
                 "executor_sha256": source["executor_sha256"], "executor_profile": asdict(SOURCE_PROFILE),
@@ -355,7 +361,8 @@ def train(args):
     from .repair.objective import eai_loss
     from ..program import JointSolverPOIProgram
     from ..utils.stage2_training import SharedUpdateEvidence
-    from .source_stage2_pilot import PROGRESS_WEIGHT, matched_schedule
+    from .source_stage2_pilot import PROGRESS_WEIGHT, SCALEUP_EPOCHS, campaign_gate, matched_schedule
+    from .source_stage2_scaleup import PROTOCOL as SCALEUP_PROTOCOL
 
     if ((args.optimizer in ("es", "es-hybrid") and (args.matched_replay or args.vla_reward != "success")) or
             (args.optimizer == "replay" and not args.matched_replay) or
@@ -364,12 +371,26 @@ def train(args):
     config, initialization, rows, contract, command, settings = source_inputs(args)
     settings["optimizer_mode"] = args.optimizer
     settings["vla_training_reward"] = args.vla_reward
-    es_options = (args.es_population, args.es_sigma, args.es_alpha, args.es_parameters, args.es_devices)
+    campaign = args.scaleup_campaign.resolve() if args.scaleup_campaign else None
+    generations = RECIPE["generations"]
+    if campaign is not None:
+        if (not args.matched_replay or args.optimizer not in ("reinforce", "replay") or
+                args.output.resolve() != campaign / args.optimizer or
+                read(args.source_manifest)["protocol"] != SCALEUP_PROTOCOL):
+            raise ValueError("scale-up requires matched arms in their campaign directories and qualified new scenes")
+        generations = SCALEUP_EPOCHS
+        settings["scaleup_campaign"] = {"root": str(campaign), "max_epochs": generations, "gate_epoch": 1}
+        settings["recipe"] = {**RECIPE, "generations": generations}
+    es_options = (args.es_population, args.es_sigma, args.es_alpha, args.es_parameters, args.es_devices, args.es_epochs)
     if args.optimizer == "es":
         from .source_stage2_paper_es import PaperES, run
 
         options = dict(zip(("population", "sigma", "alpha", "parameters"), es_options[:4], strict=True))
         recipe = PaperES(**{key: value for key, value in options.items() if value is not None})
+        epochs = generations if args.es_epochs is None else args.es_epochs
+        if epochs < 1:
+            raise ValueError("paper ES requires at least one epoch")
+        expanded = read(args.source_manifest)["protocol"] == SCALEUP_PROTOCOL
         devices = ["cuda:0" if str(torch.device(d)) == "cuda" else str(torch.device(d))
                    for d in (args.es_devices or [args.device])]
         if (len(set(devices)) != len(devices) or len(devices) > recipe.population or
@@ -377,7 +398,7 @@ def train(args):
                                          for d in devices))):
             raise ValueError("supply distinct explicit CUDA devices, at most one per ES candidate")
         settings["recipe"] = {"version": "joint-source-paper-es-v1", "seed": RECIPE["seed"],
-                              "generations": RECIPE["generations"], "target_rewards": False,
+                              "generations": epochs, "target_rewards": False, "unique_eai_per_epoch": expanded,
                               "controllers_trainable": False}
         settings["paper_es"] = {**asdict(recipe), "devices": devices, "rollout": "greedy",
                                 "reward": "equal mean of source domain successes", "normalization": "population_z",
@@ -454,7 +475,8 @@ def train(args):
     rng = random.Random(RECIPE["seed"])
     if args.matched_replay:
         schedule = matched_schedule(training, vla_anchors, train_eai, rng,
-                                    generations=RECIPE["generations"], schedule_batches=training_schedule)
+                                    generations=generations, schedule_batches=training_schedule,
+                                    unique_eai=campaign is not None)
         freeze(root / "schedule.json", [
             {"generation": epoch, "batch": index, "source_sim": [row["episode_id"] for row in batch],
              "supervised_vla": [row["episode_id"] for row in anchors], "eai_train": [key for key, _ in items]}
@@ -463,11 +485,15 @@ def train(args):
         ])
     updates = {"eai": 0, "vlabench": 0}
     shared_changed = False
-    for epoch in range(1, RECIPE["generations"] + 1):
+    epoch_reports = []
+    gate = None
+    for epoch in range(1, generations + 1):
         folder = root / f"generation_{epoch}"
         batches = (schedule[epoch - 1] if args.matched_replay else
                    [(batch, anchors, None) for batch, anchors in training_schedule(training, vla_anchors, rng)])
         for index, (batch, anchors, eai_items) in enumerate(batches):
+            if campaign is not None and (campaign / "abort.json").exists():
+                raise RuntimeError("matched campaign was aborted")
             step = folder / f"step_{index}"
             if eai_items is None:
                 eai_items = [(f"eai/train/{i:03d}", train_eai[i]) for i in rng.sample(range(len(train_eai)), len(batch))]
@@ -542,16 +568,40 @@ def train(args):
             freeze(step / "update.json", {"eai_policy": eai_policy, "vlabench_policy": vla_policy,
                                          "gradient_components": gradient_metrics, "shared_update": changes})
             print(f"[source-stage2] generation={epoch} batch={index + 1} signal={updates}", flush=True)
-        save_checkpoint(folder / "planner.pt", planner, runtime, "joint", epoch, sha(root / "settings.json"),
+        checkpoint = folder / "planner.pt"
+        save_checkpoint(checkpoint, planner, runtime, "joint", epoch, sha(root / "settings.json"),
                         provenance={"method": RECIPE["version"], "optimizer_mode": args.optimizer,
                                     "initial_checkpoint_sha256": initialization["sha256"],
                                     "reference_sha256": reference.fingerprint})
+        if campaign is not None:
+            print(f"[source-stage2] epoch {epoch} source validation", flush=True)
+            measured = validate(planner, runtime, valid, validation, folder / "validation", validation_contract, command)
+            result = qualify(baseline, measured, updates.copy(), optimizer_mode=args.optimizer)
+            if not shared_changed:
+                result["rejections"].append("no_shared_parameter_change")
+                result["qualified"] = False
+            report = {**result, "epoch": epoch, "checkpoint": str(checkpoint.resolve()),
+                      "checkpoint_sha256": sha(checkpoint)}
+            freeze(folder / "report.json", report)
+            epoch_reports.append(report)
+            if epoch == 1:
+                gate = campaign_gate(campaign, args.optimizer)
+                print(f"[source-stage2] matched epoch-1 decision: {gate['continue']} {gate['reasons']}", flush=True)
+                if not gate["continue"]:
+                    break
+    if campaign is not None:
+        eligible = [report for report in epoch_reports if report["qualified"]]
+        ranked = sorted(eligible or epoch_reports, key=lambda r: (
+            -r["vlabench"]["adapted"]["successes"], -r["eai"]["after"]["successes"], r["epoch"]))
+        freeze(root / "report.json", {**ranked[0], "epochs_completed": len(epoch_reports),
+                                     "selected_on_source_validation": True, "epoch_1_gate": gate})
+        return
     final = validate(planner, runtime, valid, validation, root / "final", validation_contract, command)
     result = qualify(baseline, final, updates, optimizer_mode=args.optimizer)
     if not shared_changed:
         result["rejections"].append("no_shared_parameter_change")
         result["qualified"] = False
-    checkpoint = root / f"generation_{RECIPE['generations']}/planner.pt"
+    checkpoint = root / f"generation_{generations}/planner.pt"
     freeze(root / "report.json", {**result, "checkpoint": str(checkpoint.resolve()), "checkpoint_sha256": sha(checkpoint)})
 
 
@@ -721,12 +771,15 @@ def main(argv=None):
     run.add_argument("--es-alpha", type=float, help="Direct update rate (default 0.0005)")
     run.add_argument("--es-parameters", choices=("full", "adapters"), help="Full dense weights or LoRA and graph heads")
     run.add_argument("--es-devices", nargs="+", help="One local worker per CUDA device, e.g. cuda:0 cuda:1")
+    run.add_argument("--es-epochs", type=int, help="Complete passes over the source training scenes (default 2)")
     run.add_argument("--matched-replay", action="store_true", help="Update on a frozen schedule even with tied rewards")
+    run.add_argument("--scaleup-campaign", type=Path, help="Matched campaign root with an epoch-1 continuation gate")
     run.add_argument("--eai-reward", choices=("success", "verified_progress_reward"), default="success")
     run.add_argument("--vla-reward", choices=("success", VLA_PROGRESS_REWARD), default="success")
     comparison = commands.add_parser("compare")
     for key in ("reinforce", "replay", "output"):
         comparison.add_argument("--" + key, required=True, type=Path)
+    comparison.add_argument("--epoch", type=int, help="Compare immutable epoch checkpoints in a scale-up campaign")
     for key in ("epoch5-archive", "pilot", "executor-source", "calibration"):
         measure.add_argument("--" + key, required=True, type=Path)
     measure.add_argument("--compare-pilot", type=Path, help="Qualified pilot from the other optimizer arm")
