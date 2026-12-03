@@ -1,0 +1,181 @@
+"""Counterexamples for expanded DomiKnowS, pointer and scoring contracts."""
+
+from dataclasses import replace
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from test_regr.VLABenchAgentInterface.plan_codec import PlanVocabulary
+
+from ..executor_policy import bind_plan_policy
+from .campaign import check_splits, official_states, paired, report_markdown
+from .executor import ExpansionExecutor, candidate_slots, rotate, tool_frame
+from .infer import observation_context
+from .protocol import (DESTINATION, EXECUTOR, SUBJECT, constraint_observation, executor_profile,
+                       expansion_vocabulary, operation, operations, predicate_progress, public_observation,
+                       suite_rows)
+from .scoring import calibration_plan, native_score, problem
+
+
+@pytest.fixture(scope='module')
+def setup():
+    original = PlanVocabulary.default(max_entities=8)
+    catalog = [{'kind': kind} for kind in ('object', 'object', 'drawer', 'drawer', 'zone', 'control')]
+    context = {'entity_table': [str(i) for i in range(len(catalog))],
+               **constraint_observation(catalog, {2: False, 3: True})}
+    return original, expansion_vocabulary(original), context
+
+
+def labels(vocab, *plan):
+    tokens = []
+    for op in plan:
+        tokens.append('skill:' + op['name'])
+        for key, value in op['params'].items():
+            tokens.extend(('arg:' + key, f'obj:{value}'))
+    return [vocab.label_for_token(token) for token in (*tokens, vocab.eos_token)]
+
+
+def test_directed_push_reuses_label_rows(setup):
+    original, vocab, context = setup
+    plan = operation('push', subject=0, destination=4)
+    assert original.tokens == vocab.tokens
+    assert original.skill_argument_map['push'] == ()
+    assert vocab.skill_argument_map['push'] == (SUBJECT, DESTINATION)
+    assert operations(vocab, labels(vocab, plan), 6) == [plan]
+    dfa = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    assert dfa.accepts(labels(vocab, plan))
+    assert not dfa.accepts(labels(vocab, operation('push', destination=4)))
+    assert not dfa.accepts(labels(vocab, operation('push', 0, 3)))
+
+
+def test_domiKnows_binds_effects_to_the_selected_handle_only(setup):
+    _, vocab, context = setup
+    profile = executor_profile()
+    dfa = bind_plan_policy(EXECUTOR, vocab, 8, context, profile)
+    pick = operation('pick', subject=0)
+    place = operation('place', destination=2)
+    opener = operation('open_door', subject=2)
+    closer = operation('close_door', subject=2)
+    wrong_opener = operation('open_door', subject=3)
+    assert dfa.accepts(labels(vocab, opener, pick, place, closer))
+    assert not dfa.accepts(labels(vocab, wrong_opener, pick, place))
+    assert not dfa.accepts(labels(vocab, opener, closer, pick, place))
+    assert not dfa.accepts(labels(vocab, pick, opener, place))
+    assert not dfa.accepts(labels(vocab, opener, pick))
+    # A different movable object remains legal even if the task wanted object 0.
+    assert dfa.accepts(labels(vocab, opener, operation('pick', 1), place))
+    # The transition depends on the declarative profile effect.
+    without_open = replace(profile, effects=tuple(effect for effect in profile.effects if effect[0] != 'open_door'))
+    assert not bind_plan_policy(EXECUTOR, vocab, 8, context, without_open).accepts(labels(vocab, opener, pick, place))
+
+
+def test_reference_goals_do_not_change_model_or_dfa_inputs():
+    catalog = [{'kind': 'object'}, {'kind': 'drawer'}]
+    start = {'instruction': 'put the bowl in the drawer', 'goals': [['In', 'bowl', 'left_drawer']]}
+    hidden_changed = {**start, 'goals': [['In', 'bowl', 'right_drawer']], 'obj_of_interest': ['right_drawer']}
+    def inputs(record):
+        public = public_observation(record['instruction'], ('raw.png', 'tags.png'), catalog, [0, 1])
+        return observation_context(public), constraint_observation(catalog, {1: False})
+    assert inputs(start) == inputs(hidden_changed)
+    assert 'left_drawer' not in str(inputs(start))
+    assert 'right_drawer' not in str(inputs(hidden_changed))
+
+
+def test_native_placement_and_handle_predicates_stay_distinct():
+    goals = problem('(define (:language Place it and close it) '
+                    '(:goal (and (In bowl drawer) (Close drawer))))')['goals']
+    seen = []
+    def evaluate(goal):
+        seen.append(goal)
+        return goal[0] == 'In'
+    wrapper = SimpleNamespace(env=SimpleNamespace(parsed_problem={'goal_state': goals}, _eval_predicate=evaluate),
+                              check_success=lambda: False)
+    score = native_score(wrapper, goals, [False, False])
+    assert seen == goals and score['partial_credit'] == .5 and not score['success']
+    progress = predicate_progress((True, False, False), (False, True, True))
+    assert progress['partial_credit'] == 1 and progress['lost_predicates'] == 1
+    assert predicate_progress((True,), (True,))['partial_credit'] is None
+
+
+def test_calibration_uses_native_zone_even_if_segmentation_shrinks_the_site():
+    zone = SimpleNamespace(size=(.04, .04, .007))
+    scene = SimpleNamespace(
+        assets={'plate': object()},
+        env=SimpleNamespace(env=SimpleNamespace(object_sites_dict={'table_patch': zone})),
+        model=SimpleNamespace(site_name2id=lambda _: 0, site_size=np.full((1, 3), 1e-8)),
+        data=SimpleNamespace(site_xpos=np.zeros((1, 3)), site_xmat=np.eye(3).reshape(1, 9)),
+        point=lambda part: np.asarray(part['position']),
+    )
+    catalog = [{'asset': 'plate', 'kind': 'object'},
+               {'asset': 'table', 'kind': 'zone', 'position': [.015, .02, 0.]}]
+    spec = {'instruction': 'Push the plate beside the cabinet', 'goals': [['On', 'plate', 'table_patch']]}
+    assert calibration_plan(scene, catalog, spec, [False]) == [operation('push', 0, 1)]
+
+
+def test_selects_free_slot_and_rotates_hinge_waypoints():
+    center, half = np.zeros(3), np.array([.10, .10, 0.])
+    locations = list(candidate_slots(center, half, .02, [(center, .03, .05)]))
+    assert locations and all(np.linalg.norm(xy) >= .05 for xy in locations)
+    assert np.allclose(rotate(np.array([1., 0., 0.]), np.array([0., 0., 1.]), np.pi/2), [0., 1., 0.])
+    wrist = tool_frame(np.array([1., 0., 0.]), np.array([0., 0., 1.]))
+    assert np.allclose(wrist[:, 2], [1., 0., 0.])
+    assert np.allclose(wrist.T @ wrist, np.eye(3)) and np.linalg.det(wrist) == 1.
+
+
+def test_executor_fails_on_unavailable_part_without_substitution():
+    executor = object.__new__(ExpansionExecutor)
+    executor.catalog = [{'asset': 'cabinet', 'kind': 'fixture'}, {'asset': 'drawer', 'kind': 'drawer'}]
+    executor.held, executor.events, executor.steps = None, [], 0
+    seen = []
+    executor.articulate = lambda part, opening: seen.append((part['asset'], opening))
+    outcome = executor.execute([operation('open_door', 1)], {})
+    assert outcome['failure'] is None and seen == [('drawer', True)]
+    outcome = executor.execute([operation('open_door', 2)], {})
+    assert outcome['failure'] == 'invalid_plan' and seen == [('drawer', True)]
+
+
+def test_frozen_resets_keep_denominators_and_reject_overlap():
+    rows = [{'suite': 'libero_goal', 'task': f'task{t}', 'split': 'evaluation' if i < 5 else 'calibration',
+             'state_index': i, 'episode_id': f'task{t}/state{i}', 'source_bddl_sha256': f'bddl{t}',
+             'official_state_sha256': f'official{t}-{i}', 'settled_state_sha256': f'settled{t}-{i}',
+             'raw_pixels_sha256': f'image{t}-{i}'} for t in range(10) for i in range(10)]
+    manifest = {'suite': 'libero_goal', 'episodes': rows}
+    assert len(suite_rows(manifest, 'evaluation')) == 50
+    assert len(suite_rows(manifest, 'calibration')) == 50
+    empty = {'tasks': set(), 'states': set(), 'images': set()}
+    check_splits(manifest, empty)
+    rows[5]['settled_state_sha256'] = rows[0]['official_state_sha256']
+    with pytest.raises(ValueError, match='calibration and evaluation'):
+        check_splits(manifest, empty)
+    with pytest.raises(ValueError, match='previously used task'):
+        check_splits(manifest, {**empty, 'tasks': {'task0'}})
+    with pytest.raises(ValueError, match='all ten tasks'):
+        suite_rows({**manifest, 'episodes': rows[1:]}, 'evaluation')
+
+
+def test_paired_report_requires_identical_rendered_inputs():
+    row = {'episode_id': 'a', 'task': 'task', 'success': False, 'input_hash': 'immutable'}
+    assert paired([row], [{**row, 'success': True}])['native_delta_pp'] == 100.
+    with pytest.raises(ValueError, match='rendered model input'):
+        paired([row], [{**row, 'input_hash': 'different'}])
+
+
+def test_report_keeps_native_success_distinct_from_other_metrics():
+    score = {'episodes': 50, 'successes': 20, 'native_success_rate': .4, 'completed_successes': 18,
+             'partial_credit': .6, 'valid_plans': 43, 'generation_errors': 1, 'execution_failures': 14,
+             'legal_completed_but_unsuccessful': 9}
+    report = report_markdown('libero_goal', {'stage1-e6/none': score}, {}, {'qualified_successes': 45})
+    assert '| Stage 1 E6 | None | 20/50 (40.0%) | 18/50 | 60.0% | 43/50 |' in report
+
+
+def test_official_numpy_states_use_restricted_loader(tmp_path):
+    import torch
+
+    path = tmp_path/'state.pruned_init'
+    states = np.arange(30, dtype=np.float64).reshape(10, 3)
+    torch.save(states, path)
+    np.testing.assert_equal(official_states(path), states)
+    torch.save(states[0], path)
+    with pytest.raises(ValueError, match='initial-state array'):
+        official_states(path)

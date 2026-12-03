@@ -72,7 +72,9 @@ class VLABenchWorldGraphBundle:
 
     @property
     def optional_skill_arguments(self):
-        return OPTIONAL_SKILL_ARGUMENTS
+        return {skill: tuple(key for key in keys if key not in self.skill_arguments[skill])
+                for skill, keys in OPTIONAL_SKILL_ARGUMENTS.items()
+                if any(key not in self.skill_arguments[skill] for key in keys)}
 
     @property
     def has_constraints(self) -> bool:
@@ -246,6 +248,7 @@ def build_vlabench_world_graph(
     knowledge_level: str | None = None,
     task_knowledge: Any = None,
     task_identity: str | None = None,
+    skill_arguments: Mapping[str, tuple[str, ...]] = SKILL_ARGUMENTS,
 ) -> VLABenchWorldGraphBundle:
     """Define the DomiKnowS plan ontology and its hard logical constraints.
 
@@ -359,7 +362,7 @@ def build_vlabench_world_graph(
                 "following": following_operation,
             }),
             skills=MappingProxyType(skills),
-            skill_arguments=SKILL_ARGUMENTS,
+            skill_arguments=MappingProxyType(dict(skill_arguments)),
             subtask_patterns=SUBTASK_PATTERNS,
             primitive_task_patterns=PRIMITIVE_TASK_PATTERNS,
             domain_checksum=VLABENCH_DOMAIN_CHECKSUM,

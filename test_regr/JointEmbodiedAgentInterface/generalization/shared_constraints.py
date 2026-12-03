@@ -23,7 +23,8 @@ def shared_profile(vocabulary, max_operations, supported=None, grounded_rules=fr
     from test_regr.VLABenchAgentInterface.graph import create_planner_generation_graph
     from test_regr.VLABenchAgentInterface.generation_runtime import compile_planner_dfa
     world = build_vlabench_world_graph('shared_transfer_world', knowledge_level='scene',
-        task_knowledge=TaskKnowledge({}, {}, {}, {}), task_identity='oracle')
+        task_knowledge=TaskKnowledge({}, {}, {}, {}), task_identity='oracle',
+        skill_arguments=vocabulary.skill_argument_map)
     # Any schema-valid skill sequence; no VLABench subtask template restriction.
     world = replace(world, subtask_patterns=tuple((skill,) for skill in vocabulary.skills))
     rules = SHARED_RULES | grounded_rules
