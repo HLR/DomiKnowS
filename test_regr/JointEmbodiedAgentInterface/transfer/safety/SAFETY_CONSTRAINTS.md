@@ -2,6 +2,10 @@
 
 This reference lists all 22 DomiKnowS safety constraints used by the post-plan audit and the VLABench execution guard. The declarations are reproduced from [rules.py](rules.py). The adapters bind canonical actions, entities, and observations to the compiled rules. See the [evidence profile and safety loss](README.md) for configuration.
 
+The optional [pick-contact evidence rule](README.md#derive-pick-contact-evidence) compiles a geometry-level check that supplies negative evidence to `contact_authorized`. Its reported passing contacts cover the pick scope.
+
+The [source-simulator qualifier](README.md#qualify-force-clearance-and-transfer-contact-evidence) binds the compiled transfer contact rules and supplies measured force and swept-clearance evidence to the motion guard.
+
 A rule is violated when the bound evidence makes its implication false. Missing evidence can leave a rule unresolved. An unresolved check blocks execution where the guard requires evidence, while only a verified planner-attributable violation contributes to planner safety cost.
 
 ## Plan constraints

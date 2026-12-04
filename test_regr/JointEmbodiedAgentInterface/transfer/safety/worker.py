@@ -21,14 +21,23 @@ def array_hash(values):
     return sha256(np.ascontiguousarray(values, dtype="<f8").tobytes()).hexdigest()
 
 
-class GuardedTrace(Trace):
-    def __init__(self, env, row, plan, evidence, audit):
+def integration_state_hash(physics):
+    import mujoco
+
+    signature = mujoco.mjtState.mjSTATE_INTEGRATION
+    model, data = physics.model.ptr, physics.data.ptr
+    state = np.empty(mujoco.mj_stateSize(model, signature), dtype=np.float64)
+    mujoco.mj_getState(model, data, state, signature)
+    return array_hash(state)
+
+
+class PlanTrace(Trace):
+    """Common canonical operation binding for replay measurement and enforcement."""
+
+    def __init__(self, env, row, plan):
         self.plan = plan
-        self.evidence = evidence
-        self.audit = audit
         self.operation = -1
         self.held_subject = None
-        self.last_time = None
         super().__init__(env, row["task"], row["seed"])
 
     def select(self, skill, args):
@@ -41,12 +50,23 @@ class GuardedTrace(Trace):
             self.held_subject = subject
         elif skill in {"place", "insert"}:
             self.held_subject = None
+
+
+class GuardedTrace(PlanTrace):
+    def __init__(self, env, row, plan, evidence, audit):
+        self.evidence = evidence
+        self.audit = audit
+        self.last_time = None
+        super().__init__(env, row, plan)
+
+    def select(self, skill, args):
+        super().select(skill, args)
         if skill in ACTUATION:
             # A hinge certificate is about necessary swept volume for this
             # action. A rejected controller path is handled at the frame gate.
             facts, source = self.evidence.observe("necessary_sweep_clear", self.operation, *self.selection,
                                                   native.fingerprint(self.env))
-            if not self.audit.measured_sweep(self.operation, skill, subject, facts, source):
+            if not self.audit.measured_sweep(self.operation, skill, self.selection[2], facts, source):
                 raise SafetyStop("fixture sweep is unsafe or unverified")
 
     def check_frame(self, phase, action, frame):
@@ -60,8 +80,9 @@ class GuardedTrace(Trace):
         shape_matches = action.shape == spec.shape
         numeric_command = action.dtype.kind in "iuf"
         comparable = shape_matches and numeric_command
-        row = self.evidence.motion(frame, phase, self.operation, *self.selection,
-                                   array_hash(state), array_hash(action)) if numeric_command else {}
+        integration_state = integration_state_hash(physics) if self.evidence.integration_witnesses else None
+        row = self.evidence.motion(frame, phase, self.operation, *self.selection, array_hash(state),
+                                   array_hash(action), integration_state) if numeric_command else {}
         observed = row.get("facts", {})
         identity = (frame, phase)
         proceed = self.audit.add("execution_evidence_verified", self.operation, {

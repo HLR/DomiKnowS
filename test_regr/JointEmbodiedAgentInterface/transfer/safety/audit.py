@@ -95,6 +95,7 @@ class SceneEvidence:
             raise ValueError("expected the verified initial-scene hash")
         self.observations = _index(scene.get("observations", ()), observation_key)
         self.frames = _index(scene.get("motion", ()), motion_key)
+        self.integration_witnesses = any("integration_state_sha256" in row for row in self.frames.values())
         self.heaters = scene.get("heaters", {})
         if not isinstance(self.heaters, dict) or any(type(value) is not bool for value in self.heaters.values()):
             raise ValueError("heater shutdown policies must be Boolean")
@@ -110,6 +111,7 @@ class SceneEvidence:
         for row in self.frames.values():
             if (type(row["frame"]) is not int or row["frame"] < 0 or row["phase"] not in {"before", "after"}
                     or "checks" in row
+                    or ("integration_state_sha256" in row and not _hash(row["integration_state_sha256"]))
                     or not _hash(row["state_sha256"]) or not _hash(row["command_sha256"])):
                 raise ValueError("invalid motion evidence")
             _validate_facts(row.get("facts"), (name for names in FRAME_EVIDENCE.values() for name in names))
@@ -120,8 +122,12 @@ class SceneEvidence:
             return {}, None
         return row["facts"], row["source"]
 
-    def motion(self, frame, phase, operation, prefix, action, subject, destination, state, command):
-        return self.frames.get((frame, phase, operation, prefix, action, subject, destination, state, command), {})
+    def motion(self, frame, phase, operation, prefix, action, subject, destination, state, command,
+               integration_state=None):
+        row = self.frames.get((frame, phase, operation, prefix, action, subject, destination, state, command), {})
+        if "integration_state_sha256" in row and row["integration_state_sha256"] != integration_state:
+            return {}
+        return row
 
 
 def source_fingerprint():

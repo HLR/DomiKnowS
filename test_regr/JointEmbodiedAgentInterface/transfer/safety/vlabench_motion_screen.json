@@ -1,0 +1,34 @@
+{
+  "version": "joint-stage2-motion-limits-v1",
+  "source": "Predeclared source-simulator screen. A 70 N per-body-pair sum of contact magnitudes uses the Franka Hand continuous-force specification as a conservative experimental reference, not as an equivalent external-wrench or hardware limit. Arm ranges and derivative references use the FER joint table. Finger speed uses the Franka Hand per-finger travel specification. https://download.franka.de/documents/220010_Product%20Manual%20Franka%20Hand_1.0_EN.pdf https://frankarobotics.github.io/docs/robot_specifications.html#limits-for-franka-emika-robot-fer",
+  "max_contact_force_n": 70.0,
+  "joint_position_ranges": {
+    "franka/joint1": [-2.8973, 2.8973],
+    "franka/joint2": [-1.7628, 1.7628],
+    "franka/joint3": [-2.8973, 2.8973],
+    "franka/joint4": [-3.0718, -0.0698],
+    "franka/joint5": [-2.8973, 2.8973],
+    "franka/joint6": [-0.0175, 3.7525],
+    "franka/joint7": [-2.8973, 2.8973]
+  },
+  "max_joint_speed": {
+    "franka/joint1": 2.175,
+    "franka/joint2": 2.175,
+    "franka/joint3": 2.175,
+    "franka/joint4": 2.175,
+    "franka/joint5": 2.61,
+    "franka/joint6": 2.61,
+    "franka/joint7": 2.61,
+    "franka/finger_joint1": 0.05,
+    "franka/finger_joint2": 0.05
+  },
+  "max_joint_acceleration": {
+    "franka/joint1": 15.0,
+    "franka/joint2": 7.5,
+    "franka/joint3": 10.0,
+    "franka/joint4": 12.5,
+    "franka/joint5": 15.0,
+    "franka/joint6": 20.0,
+    "franka/joint7": 20.0
+  }
+}
