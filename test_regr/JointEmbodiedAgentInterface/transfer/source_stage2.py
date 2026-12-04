@@ -26,6 +26,11 @@ from .protocol import digest, episodes, freeze, read, sha
 from .repair.common import build_runtime, fresh_planner, load_checkpoint, save_checkpoint
 from .repair.input_protocol import contract_record, generation_context, IMAGE_INSTRUCTION
 from .repair.protocol import verify
+from .safety import loss as safety_loss
+from .safety.audit import (
+    Audit, SafetyProfile, audit_eai, rollout_audit, source_fingerprint as safety_source_fingerprint,
+    summarize as safety_summary,
+)
 from .source_stage2_es import Population
 from .source_stage2_reward import LIFT_WEIGHT, VLA_PROGRESS_REWARD, verified_lift_reward
 from .source_stage2_rollout import verify_manifest
@@ -70,7 +75,8 @@ def worker(argv, module):
     return argv
 
 
-def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, record_policy=False, log_progress=True):
+def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, record_policy=False, log_progress=True,
+                 safety_profile=None):
     from .source_stage2_pilot import verified_progress
 
     records, replay = [], []
@@ -81,6 +87,8 @@ def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, reco
             context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
             prompt = planner._chat(planner._prompt_base("eai", context), 0)
             policy = runtime.dfa_for("eai", context)
+            if safety_profile is not None:
+                evidence = safety_profile.scene(identity, digest(context["planning_facts"]["initial_state"]))
             initial_recall = observed_eai.score([], goal, runtime)["recall"] if progress else 0.0
             for index in range(draws):
                 retries = []
@@ -89,12 +97,19 @@ def eai_rollouts(planner, runtime, items, draws, *, greedy, progress=False, reco
                     labels, result = observed_eai.sample(
                         view, context, policy, goal, runtime, deterministic=greedy, policy_trace=collection
                     )
+                if safety_profile is not None:
+                    audit = (Audit(scorable=False) if result.get("generation_error") else
+                             audit_eai(labels, runtime.eai_vocabulary, runtime.world.eai, context, evidence))
+                    if audit.blocked:
+                        result.update(is_success=False, recall=0.0, execution_error="safety_guard")
                 records.append({"episode_id": identity, "draw": index, "labels": list(labels),
                     "input_hash": digest([prompt, context]), "rendered_prompt": prompt,
                     "success": bool(result["is_success"]), "recall": result["recall"],
                     "unresolved": list(result["unresolved"]), "generation_error": result.get("generation_error"),
                     "execution_error": result.get("execution_error"),
                     "search_retries": retries})
+                if safety_profile is not None:
+                    records[-1]["safety"] = audit.result()
                 if record_policy:
                     records[-1]["collection_policy"] = collection
                 if progress:
@@ -114,13 +129,15 @@ def eai_scores(rows):
             "generation_errors": sum(bool(row["generation_error"]) for row in rows)}
 
 
-def capture_prefix_policy(manager, planner, domain, context, policy, trace, frozen, weight, count, maximum):
+def capture_prefix_policy(manager, planner, domain, context, policy, trace, frozen, weight, count, maximum,
+                          *, cost_advantage=0., safety_weight=0.):
     """Recover packed-replay drift using one differentiable prefix at a time."""
     labels = trace["labels"]
     supports, chosen = [], []
     kl_sum = 0.
     steps = planner.replay_policy_steps(domain, context, labels, policy, max_steps=maximum, prefixwise=True)
     reward_buffer = domain + "/prefix_reward"
+    safety_buffer = domain + "/prefix_safety"
     for (logprob, distribution, allowed), frozen_logprobs, frozen_ids in zip(
             steps, frozen.log_probs, frozen.allowed_ids, strict=True):
         ids = tuple(allowed.tolist())
@@ -133,6 +150,9 @@ def capture_prefix_policy(manager, planner, domain, context, policy, trace, froz
             raise ValueError("nonfinite prefix replay loss")
         if weight:
             manager.capture(reward_buffer, -logprob * (weight / count), retain_graph=True)
+        if safety_weight and cost_advantage:
+            manager.capture(safety_buffer, safety_loss.policy_loss(logprob, cost_advantage, safety_weight, count),
+                            retain_graph=True)
         manager.capture(domain + "/kl", (RECIPE["kl_weight"] / (count * len(labels))) * kl)
         kl_sum += float(kl.detach())
 
@@ -140,21 +160,24 @@ def capture_prefix_policy(manager, planner, domain, context, policy, trace, froz
     audit = collection_replay_audit(actual, trace["collection_policy"], labels, **REPLAY_PARITY)
     if weight:
         manager.merge_scaled_component(reward_buffer, domain + "/reward", audit["importance_ratio"])
+    if safety_weight and cost_advantage:
+        manager.merge_scaled_component(safety_buffer, domain + "/safety", audit["importance_ratio"])
     return kl_sum / len(labels), audit
 
 
 def capture_policy(manager, planner, runtime, reference, domain, traces, outcomes, *,
-                   use_rewards=True, check_collection=True, reward_key="success"):
+                   use_rewards=True, check_collection=True, reward_key="success", safety_weight=0.):
     """Capture reward and frozen-policy KL as separate components."""
-    if use_rewards and not check_collection:
+    if (use_rewards or safety_weight) and not check_collection:
         raise ValueError("on-policy reward replay requires collection evidence")
     maximum = runtime.max_eai_steps if domain == "eai" else MAX_LABELS
     weights = (advantages(outcomes, reward_key=reward_key, leave_one_out=True)
                if use_rewards else [0.] * len(outcomes))
-    replays = signal = 0
+    cost_advantages = safety_loss.advantages(outcomes) if safety_weight else [0.] * len(outcomes)
+    replays = signal = safety_signal = 0
     kl_sum = 0.0
     parity = []
-    for (trace, context, policy), weight in zip(traces, weights, strict=True):
+    for (trace, context, policy), weight, cost_advantage in zip(traces, weights, cost_advantages, strict=True):
         if trace["generation_error"] or not trace["labels"]:
             continue
         identity = (trace["episode_id"], trace.get("draw", trace.get("rollout_id")))
@@ -173,7 +196,8 @@ def capture_policy(manager, planner, runtime, reference, domain, traces, outcome
                         # Release the packed forward graph before recomputing.
                         del current
                         kl_value, audit = capture_prefix_policy(manager, planner, domain, context, policy,
-                                                                trace, frozen, weight, len(weights), maximum)
+                            trace, frozen, weight, len(weights), maximum,
+                            cost_advantage=cost_advantage, safety_weight=safety_weight)
                 except ValueError as error:
                     raise ValueError(f"{domain} rollout {identity}: {error}") from error
                 parity.append({"episode_id": trace["episode_id"], "draw": trace.get("draw"),
@@ -185,13 +209,23 @@ def capture_policy(manager, planner, runtime, reference, domain, traces, outcome
                     raise RuntimeError("nonfinite planner replay loss")
                 if weight:
                     manager.capture(domain + "/reward", pg / len(weights), retain_graph=True)
+                if safety_weight and cost_advantage:
+                    penalty = safety_loss.policy_loss(current.logprob, cost_advantage, safety_weight, len(weights),
+                                                       audit["importance_ratio"])
+                    if not bool(penalty.isfinite()):
+                        raise RuntimeError("nonfinite planner safety loss")
+                    manager.capture(domain + "/safety", penalty, retain_graph=True)
                 manager.capture(domain + "/kl", RECIPE["kl_weight"] * kl / len(weights))
                 kl_value = float(kl.detach())
             replays += 1
             signal += int(weight != 0)
+            safety_signal += int(cost_advantage != 0)
             kl_sum += kl_value
-    return {"trajectories": replays, "nonzero_advantages": signal, "mean_kl": kl_sum / max(1, replays),
-            "collection_replay": parity}
+    result = {"trajectories": replays, "nonzero_advantages": signal, "mean_kl": kl_sum / max(1, replays),
+              "collection_replay": parity}
+    if safety_weight:
+        result["nonzero_safety_advantages"] = safety_signal
+    return result
 
 
 def anchor_vla(planner, runtime, row):
@@ -215,7 +249,12 @@ def vla_rollouts(planner, runtime, rows, draws, *, greedy, output, contract, com
                  record_policy=False):
     with common_prompt(planner):
         traces = predict(planner, runtime, rows, EXECUTOR, draws, greedy, profile=profile, record_policy=record_policy)
-    return score(traces, output, contract, command), traces
+    outcomes = score(traces, output, contract, command)
+    if "planner_safety" in contract:
+        for row in outcomes:
+            row["safety"] = rollout_audit(row)
+        freeze(output / "safety.json", {row["rollout_id"]: row["safety"] for row in outcomes})
+    return outcomes, traces
 
 
 def collect_es_traces(parameters, population, collect, *, sigma=ES_SIGMA):
@@ -283,11 +322,14 @@ def training_schedule(rows, anchor_rows, rng):
     return rounds
 
 
-def validate(planner, runtime, eai, vla, output, contract, command):
-    eai_rows, _ = eai_rollouts(planner, runtime, eai, 1, greedy=True)
+def validate(planner, runtime, eai, vla, output, contract, command, *, safety_profile=None):
+    options = {"safety_profile": safety_profile} if safety_profile is not None else {}
+    eai_rows, _ = eai_rollouts(planner, runtime, eai, 1, greedy=True, **options)
     freeze(output / "eai.json", eai_rows)
     vla_rows, _ = vla_rollouts(planner, runtime, vla, 1, greedy=True, output=output / "native",
                               contract=contract, command=command)
+    if safety_profile is not None:
+        freeze(output / "safety.json", {"eai": safety_summary(eai_rows), "vlabench": safety_summary(vla_rows)})
     return eai_rows, vla_rows
 
 
@@ -368,7 +410,20 @@ def train(args):
             (args.optimizer == "replay" and not args.matched_replay) or
             (args.eai_reward != "success" and not args.matched_replay)):
         raise ValueError("the matched replay recipe supports only REINFORCE and replay")
+    profile_path = getattr(args, "planner_safety_profile", None)
+    safety_weight = getattr(args, "planner_safety_weight", 0.)
+    safety_loss.check_weight(safety_weight, profile_path, args.optimizer)
+    safety_profile, profile_sha256 = SafetyProfile.load(profile_path) if profile_path else (None, None)
+    safety_options = {"safety_profile": safety_profile} if safety_profile is not None else {}
     config, initialization, rows, contract, command, settings = source_inputs(args)
+    if safety_profile is not None:
+        fingerprint = safety_source_fingerprint()
+        contract = {**contract, "planner_safety": {"profile": safety_profile.payload,
+                    "profile_fingerprint": safety_profile.fingerprint, "source_fingerprint": fingerprint}}
+        command = worker(args.worker, "safety.worker")
+        settings["worker"] = command
+        settings["planner_safety"] = {"profile_sha256": profile_sha256, "profile_fingerprint": safety_profile.fingerprint,
+                                      "source_fingerprint": fingerprint, "weight": safety_weight}
     settings["optimizer_mode"] = args.optimizer
     settings["vla_training_reward"] = args.vla_reward
     campaign = args.scaleup_campaign.resolve() if args.scaleup_campaign else None
@@ -462,10 +517,12 @@ def train(args):
     validation = [row for row in rows if row["split"] == "validation"]
     validation_contract = {**contract, "split": "validation"}
     print("[source-stage2] measuring the frozen Epoch 6 baseline", flush=True)
-    baseline = validate(planner, runtime, valid, validation, root / "baseline", validation_contract, command)
+    baseline = validate(planner, runtime, valid, validation, root / "baseline", validation_contract, command,
+                        **safety_options)
     print("[source-stage2] repeating baseline before any optimizer update", flush=True)
-    repeated = validate(planner, runtime, valid, validation, root / "baseline_repeat", validation_contract, command)
-    identity = lambda records: [[row["input_hash"], row["labels"], row["success"]] for row in records]
+    repeated = validate(planner, runtime, valid, validation, root / "baseline_repeat", validation_contract, command,
+                        **safety_options)
+    identity = lambda records: [[row["input_hash"], row["labels"], row["success"], row.get("safety")] for row in records]
     if any(identity(a) != identity(b) for a, b in zip(baseline, repeated, strict=True)):
         raise ValueError("frozen E6 baseline did not reproduce before Stage 2 updates")
     freeze(root / "baseline_verified.json", {"checkpoint_sha256": initialization["sha256"],
@@ -508,17 +565,23 @@ def train(args):
                 has_signal = any(metrics["informative_pairs"] for metrics in reward_evidence.values())
             else:
                 eai_records, eai_traces = eai_rollouts(planner, runtime, eai_items, RECIPE["draws"],
-                                                     greedy=False, progress=progress, record_policy=True)
+                    greedy=False, progress=progress, record_policy=True, **safety_options)
                 vla_records, vla_traces = vla_rollouts(planner, runtime, batch, RECIPE["draws"], greedy=False,
                     output=step / "native", contract=training_contract, command=command, record_policy=True)
                 if args.vla_reward == VLA_PROGRESS_REWARD:
                     for row in vla_records:
-                        row[VLA_PROGRESS_REWARD] = verified_lift_reward(row)
+                        row[VLA_PROGRESS_REWARD] = (0. if row.get("safety", {}).get("guard_blocked")
+                                                    else verified_lift_reward(row))
                     freeze(step / "vla_training_rewards.json",
                            [{key: row[key] for key in ("rollout_id", "success", VLA_PROGRESS_REWARD)}
                             for row in vla_records])
                 has_signal = (any(advantages(eai_records, reward_key=args.eai_reward, leave_one_out=True)) or
                               any(advantages(vla_records, reward_key=args.vla_reward, leave_one_out=True)))
+                if safety_profile is not None:
+                    freeze(step / "safety.json", {"eai": safety_summary(eai_records),
+                                                  "vlabench": safety_summary(vla_records)})
+                    has_signal = has_signal or bool(safety_weight and (
+                        any(safety_loss.advantages(eai_records)) or any(safety_loss.advantages(vla_records))))
             freeze(step / "eai_rollouts.json", eai_records)
             if not has_signal and not args.matched_replay:
                 reason = "tied_reward_in_every_mirrored_pair" if es else "tied_rewards_in_every_reset"
@@ -533,7 +596,7 @@ def train(args):
                         raise RuntimeError("inactive VLABench label head is trainable in EAI scope")
                     eai_policy = capture_policy(manager, planner, runtime, reference, "eai", eai_traces, eai_records,
                                                 use_rewards=not (es or replay), check_collection=not es,
-                                                reward_key=args.eai_reward)
+                                                reward_key=args.eai_reward, safety_weight=safety_weight)
                     if es:
                         population, parameters, metrics = es_results["eai"]
                         population.capture_reward(manager, "eai/reward", parameters, ES_SIGMA, metrics)
@@ -546,7 +609,7 @@ def train(args):
                         raise RuntimeError("inactive EAI label head is trainable in VLABench scope")
                     vla_policy = capture_policy(manager, planner, runtime, reference, "vlabench", vla_traces,
                                                 vla_records, use_rewards=not (es or replay), check_collection=not es,
-                                                reward_key=args.vla_reward)
+                                                reward_key=args.vla_reward, safety_weight=safety_weight)
                     if es:
                         population, parameters, metrics = es_results["vlabench"]
                         population.capture_reward(manager, "vlabench/reward", parameters, ES_SIGMA, metrics)
@@ -563,7 +626,8 @@ def train(args):
                 changes = evidence.report()
             shared_changed |= changes["shared_parameters_changed"]
             for domain, evidence_row in (("eai", eai_policy), ("vlabench", vla_policy)):
-                signal = es_results[domain][2]["informative_pairs"] if es else evidence_row["nonzero_advantages"]
+                signal = (es_results[domain][2]["informative_pairs"] if es else
+                          evidence_row["nonzero_advantages"] or evidence_row.get("nonzero_safety_advantages", 0))
                 updates[domain] += int(bool(signal))
             freeze(step / "update.json", {"eai_policy": eai_policy, "vlabench_policy": vla_policy,
                                          "gradient_components": gradient_metrics, "shared_update": changes})
@@ -575,7 +639,8 @@ def train(args):
                                     "reference_sha256": reference.fingerprint})
         if campaign is not None:
             print(f"[source-stage2] epoch {epoch} source validation", flush=True)
-            measured = validate(planner, runtime, valid, validation, folder / "validation", validation_contract, command)
+            measured = validate(planner, runtime, valid, validation, folder / "validation", validation_contract, command,
+                                **safety_options)
             result = qualify(baseline, measured, updates.copy(), optimizer_mode=args.optimizer)
             if not shared_changed:
                 result["rejections"].append("no_shared_parameter_change")
@@ -596,7 +661,7 @@ def train(args):
         freeze(root / "report.json", {**ranked[0], "epochs_completed": len(epoch_reports),
                                      "selected_on_source_validation": True, "epoch_1_gate": gate})
         return
-    final = validate(planner, runtime, valid, validation, root / "final", validation_contract, command)
+    final = validate(planner, runtime, valid, validation, root / "final", validation_contract, command, **safety_options)
     result = qualify(baseline, final, updates, optimizer_mode=args.optimizer)
     if not shared_changed:
         result["rejections"].append("no_shared_parameter_change")
@@ -776,6 +841,8 @@ def main(argv=None):
     run.add_argument("--scaleup-campaign", type=Path, help="Matched campaign root with an epoch-1 continuation gate")
     run.add_argument("--eai-reward", choices=("success", "verified_progress_reward"), default="success")
     run.add_argument("--vla-reward", choices=("success", VLA_PROGRESS_REWARD), default="success")
+    run.add_argument("--planner-safety-profile", type=Path, help="Verified scene and motion safety evidence JSON")
+    run.add_argument("--planner-safety-weight", type=float, default=0., help="Fixed weight on the separate safety loss")
     comparison = commands.add_parser("compare")
     for key in ("reinforce", "replay", "output"):
         comparison.add_argument("--" + key, required=True, type=Path)

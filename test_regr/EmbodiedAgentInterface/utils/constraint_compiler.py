@@ -142,7 +142,7 @@ class EAIExecutor:
             preserve=signed(self.planning.preserve),
         )
 
-    def advance(self, state, name, args):
+    def advance(self, state, name, args, *, include_operation=False):
         from test_regr.EmbodiedAgentInterface.reward import (
             _ActionEvent,
             apply_observed_action,
@@ -272,6 +272,8 @@ class EAIExecutor:
                     True  # Unknown source state is separately reported, not fabricated as empty.
                 )
             values["precondition:" + kind] = bool(satisfied)
+        if include_operation:
+            return next_state, checks, values, op
         return next_state, checks, values
 
     def audit_details(self, events):

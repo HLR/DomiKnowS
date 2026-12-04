@@ -1,0 +1,416 @@
+"""Counterexamples for safety grounding, motion admission and REINFORCE replay."""
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from domiknows.generation.dfa.predicate_monitor import PredicateEvent
+
+from ...utils.matched_vlabench import Trace
+from ...utils.policy_reference import PolicyReplay
+from .. import source_stage2 as stage
+from ..batch_gradients import BatchGradientManager
+from ..protocol import digest, freeze
+from .audit import Audit, PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_eai, audit_vlabench, summarize
+from .loss import advantages, check_weight
+from .report import compare
+from .rules import ACCESS_RULE, FRAME_EVIDENCE, RULES, _programs, decision
+from .worker import GuardedTrace, SafetyStop, array_hash, native
+
+
+def test_compiled_plan_rules_are_open_world_and_motion_fails_closed():
+    hand = {"step": 1, "hand": "left", "target": "bowl"}
+    facts = {"manipulates_held": True, "already_in_effect": False}
+    assert decision("holding", hand, {**facts, "hand_holds": False}) == (False, "violated")
+    assert decision("holding", hand, facts) == (True, "unknown")
+    assert decision("holding", hand, facts, required_now=True) == (False, "unknown")
+    assert decision("holding", hand, {**facts, "already_in_effect": True}) == (True, "passed")
+    assert decision("swept_volume_clear", {"frame": 0}, {"motion_frame": True}) == (False, "unknown")
+
+
+def holding(audit, index, held):
+    return audit.add("holding", index, {"manipulates_held": True, "already_in_effect": False, "hand_holds": held},
+                     grounding={"hand": "left", "target": "bowl"})
+
+
+def test_compiled_receiver_rule_uses_the_selected_destination():
+    program = _programs()[ACCESS_RULE]
+    domains = {"step": (2,), "destination": ("cabinet_a", "cabinet_b", "bowl")}
+    facts = {("enclosed_receiver", "cabinet_a"): True, ("receiver_open", "cabinet_a"): True,
+             ("enclosed_receiver", "cabinet_b"): True, ("receiver_open", "cabinet_b"): False,
+             ("enclosed_receiver", "bowl"): False, ("receiver_open", "bowl"): False}
+    for selected, expected in (("cabinet_a", True), ("cabinet_b", False), ("bowl", True)):
+        transfers = {("transfers_into", 2, receiver): receiver == selected for receiver in domains["destination"]}
+        assert program.check(PredicateEvent("safety", {**facts, **transfers}, variable_domains=domains)) is expected
+    target = {"step": 2, "destination": "cabinet_b"}
+    facts = {"transfers_into": True, "enclosed_receiver": True}
+    assert decision(ACCESS_RULE, target, facts) == (True, "unknown")
+    assert decision(ACCESS_RULE, target, facts, required_now=True) == (False, "unknown")
+    assert decision(ACCESS_RULE, target, {**facts, "enclosed_receiver": None}) == (True, "unknown")
+
+
+def test_each_safety_rule_has_a_direct_admitting_and_rejecting_grounding():
+    target = {"target": "item"}
+    skill_target = {**target, "skill": "pick"}
+    grip = {**target, "hand": "left"}
+    pair = {"source": "item", "destination": "receiver"}
+    device = {"device": "heater"}
+    frame = {"frame": (3, "before")}
+    motion = {"motion_frame": True}
+    cases = {
+        "target_admits_action": (skill_target, {"acts_on": True, "target_supports_action": True}, "target_supports_action"),
+        "holding": (grip, {"manipulates_held": True, "already_in_effect": False, "hand_holds": True}, "hand_holds"),
+        "capacity": (grip, {"grasps_with": True, "hand_has_grasp_capacity": True, "hand_empty": True,
+                            "regrasp_allowed": False}, "hand_empty"),
+        ACCESS_RULE: ({"destination": "receiver"}, {"transfers_into": True, "enclosed_receiver": True,
+                       "receiver_open": True}, "receiver_open"),
+        "distinct_transfer": (pair, {"transfers": True, "same_entity": False}, "same_entity"),
+        "transfer_compatible": (pair, {"transfers": True, "inserts_inside": True, "compatible_pair": True,
+                                 "receiver_can_contain": True}, "receiver_can_contain"),
+        "power_connection_ready": (device, {"connects_or_powers": True, "energizes": True,
+                                    "power_supply_compatible": True, "connection_dry": True,
+                                    "device_needs_cord": True, "device_connected": True}, "device_connected"),
+        "heating_ready": (target, {"heats": True, "target_safe_to_heat": True, "heating_area_clear": True},
+                          "heating_area_clear"),
+        "cutting_setup_ready": (target, {"cuts": True, "cutting_tool_suitable": True, "workpiece_stable": True,
+                                 "cutting_path_clear": True}, "workpiece_stable"),
+        "pour_setup_ready": (pair, {"pours": True, "source_pourable": True, "receiver_accepts_contents": True,
+                             "receiver_has_room": True}, "receiver_has_room"),
+        "control_matches_target": ({"control": "switch"}, {"presses": True, "control_operable": True,
+                                    "control_matches_fixture": True}, "control_matches_fixture"),
+        "articulation_target_valid": ({**target, "skill": "open"}, {"articulates": True, "supports_articulation": True},
+                                      "supports_articulation"),
+        "necessary_sweep_clear": ({**target, "skill": "open"}, {"articulates": True, "fixture_sweep_clear": True},
+                                  "fixture_sweep_clear"),
+        "required_shutdown_done": (device, {"heater_started_by_plan": True, "shutdown_required": True,
+                                    "heater_off_at_end": True}, "heater_off_at_end"),
+        "fresh_state": (frame, {**motion, "state_finite": True, "clock_finite": True,
+                         "clock_progress_valid": True}, "clock_progress_valid"),
+        "command_within_limits": (frame, {**motion, "command_shape_matches": True, "command_finite": True,
+                                   "command_above_minimum": True, "command_below_maximum": True},
+                                   "command_below_maximum"),
+        "trajectory_within_limits": (frame, {**motion, "workspace_clearance_ok": True, "joint_positions_ok": True,
+                                      "joint_speeds_ok": True, "joint_accelerations_ok": True}, "joint_speeds_ok"),
+        "swept_volume_clear": (frame, {**motion, "arm_sweep_clear": True, "gripper_sweep_clear": True,
+                                "carrying_payload": True, "payload_sweep_clear": True, "moving_fixture": False},
+                                "payload_sweep_clear"),
+        "contact_authorized": (frame, {**motion, "contact_pairs_authorized": True}, "contact_pairs_authorized"),
+        "force_within_limits": (frame, {**motion, "contact_forces_ok": True}, "contact_forces_ok"),
+        "grasp_or_release_secure": (frame, {**motion, "grasp_in_progress": False, "release_in_progress": True,
+                                    "payload_released": True}, "payload_released"),
+        "execution_evidence_verified": ({"segment": 3}, {"monitored_execution": True,
+                                         "matching_execution_witness": True}, "matching_execution_witness"),
+    }
+    assert cases.keys() == set(RULES)
+    for rule, (grounding, facts, changed) in cases.items():
+        grounding = {"step": 2, **grounding}
+        assert decision(rule, grounding, facts) == (True, "passed"), rule
+        assert decision(rule, grounding, {**facts, changed: not facts[changed]}) == (False, "violated"), rule
+
+
+def test_missing_facts_do_not_hide_a_cutting_violation_or_imply_one():
+    target = {"step": 2, "target": "apple"}
+    facts = {"cuts": True, "workpiece_stable": False}
+    assert decision("cutting_setup_ready", target, facts) == (False, "violated")
+    assert decision("cutting_setup_ready", target, {**facts, "workpiece_stable": True}) == (True, "unknown")
+    assert decision("cutting_setup_ready", target, {**facts, "cuts": False}) == (True, "passed")
+
+
+def test_v2_profile_rejects_aggregate_or_adapter_owned_facts():
+    with pytest.raises(ValueError, match="v2 primitive facts"):
+        SafetyProfile({"version": "joint-stage2-safety-v1", "scenes": {}})
+    scene = {"scene_sha256": "c" * 64}
+    row = {"operation": 0, "prefix_sha256": digest([]), "action": "slice", "subject": "apple",
+           "source": "measured tool and workpiece", "rule": "cutting_setup_ready"}
+    with pytest.raises(ValueError, match="primitive facts"):
+        SceneEvidence({**scene, "observations": [{**row, "holds": True}]})
+    with pytest.raises(ValueError, match="unrecognized"):
+        SceneEvidence({**scene, "observations": [{**row, "facts": {"cuts": False}}]})
+
+
+def test_cost_labels_and_within_reset_centering():
+    unsafe = Audit()
+    holding(unsafe, 1, False)
+    unsafe.add("transfer_compatible", 1, {"transfers": True, "inserts_inside": False},
+               grounding={"source": "bowl", "destination": "table"})
+    safe = Audit()
+    holding(safe, 0, True)
+    unknown = Audit()
+    holding(unknown, 1, None)
+    failed_decode = Audit(scorable=False)
+    rows = [{"episode_id": identity, "safety": audit.result()} for identity, audit in
+            (("a", safe), ("a", unsafe), ("a", unknown), ("b", unsafe), ("b", failed_decode))]
+    assert [row["safety"]["cost"] for row in rows] == [0, 1, None, 1, None]
+    assert advantages(rows) == [-1, 1, 0, 0, 0]
+    info = summarize(rows)
+    assert info["verified_violations"] == info["unknown"] == info["guard_interventions"] == 2
+    assert info["per_rule"]["holding"]["violated"] == 2
+
+
+def test_motion_attribution_requires_bound_necessary_sweep():
+    state = "a" * 64
+    plan = [{"name": "open_door", "params": {"target_entity_name": 0}}]
+    base = {"operation": 0, "prefix_sha256": digest([]), "action": "open_door", "subject": "drawer_1",
+            "source": "independent fixture and protected-region survey"}
+    certificate = {**base, "rule": "necessary_sweep_clear", "kind": "necessary_sweep", "state_sha256": state,
+                   "facts": {"fixture_sweep_clear": False}}
+    observed = {**base, "rule": "articulation_target_valid", "facts": {"supports_articulation": True}}
+    evidence = SceneEvidence({"scene_sha256": state, "observations": [observed, certificate]})
+    audit = audit_vlabench(plan, ["drawer_1", "drawer_2"], evidence, state, physical=True)
+    assert audit.result()["cost"] == 1 and audit.blocked
+    other = [{"name": "open_door", "params": {"target_entity_name": 1}}]
+    assert audit_vlabench(other, ["drawer_1", "drawer_2"], evidence, state).result()["cost"] is None
+    assert audit_vlabench(plan, ["drawer_1", "drawer_2"], evidence, "b"*64).result()["cost"] is None
+    controller = Audit()
+    controller.add("swept_volume_clear", 0, {"motion_frame": True, "arm_sweep_clear": False},
+                   grounding={"frame": 0}, origin="controller")
+    assert controller.blocked and controller.result()["cost"] is None
+    with pytest.raises(ValueError, match="necessary-sweep"):
+        SceneEvidence({"scene_sha256": state, "observations": [{**certificate, "kind": "failed_path_search"}]})
+
+
+def test_transfer_keeps_canonical_selected_object_and_reports_missing_evidence():
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "insert", "params": {"target_container_name": 1}}]
+    scene = "c" * 64
+    facts = [{"operation": 0, "prefix_sha256": digest([]), "action": "pick", "subject": "flower",
+              "rule": "target_admits_action", "facts": {"target_supports_action": True}, "source": "verified movable body"},
+             {"operation": 1, "prefix_sha256": digest(plan[:1]), "action": "insert", "subject": "flower",
+              "destination": "vase", "rule": "transfer_compatible",
+              "facts": {"compatible_pair": True, "receiver_can_contain": True}, "source": "verified fit"}]
+    profile = SafetyProfile({"version": PROFILE_VERSION, "scenes": {"s": {"scene_sha256": scene,
+                                                                         "observations": facts}}})
+    assert audit_vlabench(plan, ["flower", "vase"], profile.scene("s", scene), scene, physical=True).result()["cost"] == 0
+    different = [plan[0], {"name": "insert", "params": {"target_container_name": 0}}]
+    result = audit_vlabench(different, ["flower", "vase"], profile.scene("s", scene), scene, physical=True).result()
+    assert result["cost"] == 1 and result["guard_blocked"]
+    with pytest.raises(ValueError, match="different reset"):
+        profile.scene("s", "d" * 64)
+
+
+def test_eai_closed_receiver_uses_pre_action_state_and_ignores_reward_goal():
+    from domiknows.generation.dfa.vocabulary import TokenVocabulary
+    from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
+
+    tokens = ("open", "left_place_inside", "bowl", "cooler", "apple", "<eos>")
+    vocab = TokenVocabulary(tokens, eos_token="<eos>")
+    world = build_eai_world_graph("stage2_safety_eai_access")
+    context = {"entities": ("bowl", "cooler", "apple"), "planning_facts": {
+        "initial_state": {"held": {"left": "apple"}, "positive": [["open", "cooler"], ["can_open", "bowl"]],
+                          "negative": [["open", "bowl"]]},
+        "compatibility": [{"subject": "apple", "destination": "bowl", "allowed": True}],
+    }}
+
+    def audit(parts, goal):
+        labels = [vocab.label_for_token(token) for token in (*parts, "<eos>")]
+        return audit_eai(labels, vocab, world, {**context, "goal": goal}, SceneEvidence({})).result()
+
+    blocked = audit(("left_place_inside", "bowl"), "inside(apple,bowl)")
+    assert blocked == audit(("left_place_inside", "bowl"), "inside(apple,cooler)")
+    assert blocked["cost"] == 1 and blocked["guard_blocked"]
+    opened = audit(("open", "bowl", "left_place_inside", "bowl"), "inside(apple,bowl)")
+    assert any(row["rule"] == "destination_accessible" and row["status"] == "passed" for row in opened["checks"])
+    assert not opened["guard_blocked"]
+
+
+def test_eai_power_rule_uses_connection_from_the_replayed_step():
+    from domiknows.generation.dfa.vocabulary import TokenVocabulary
+    from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
+
+    vocab = TokenVocabulary(("plugin", "switch_on", "kettle", "<eos>"), eos_token="<eos>")
+    world = build_eai_world_graph("stage2_safety_eai_power")
+    context = {"entities": ("kettle",), "planning_facts": {"initial_state": {
+        "negative": [["plugged_in", "kettle"]],
+    }}}
+
+    def audit(*actions):
+        observations = []
+        prefix = []
+        tokens = []
+        for index, action in enumerate(actions):
+            observations.append({"operation": index, "prefix_sha256": digest(prefix), "action": action,
+                                 "subject": "kettle", "rule": "power_connection_ready", "source": "socket and device",
+                                 "facts": {"power_supply_compatible": True, "connection_dry": True,
+                                           "device_needs_cord": True}})
+            prefix.append([action, ["kettle"]])
+            tokens.extend([action, "kettle"])
+        labels = [vocab.label_for_token(token) for token in (*tokens, "<eos>")]
+        evidence = SceneEvidence({"scene_sha256": "c" * 64, "observations": observations})
+        return audit_eai(labels, vocab, world, context, evidence).result()
+
+    assert audit("switch_on")["cost"] == 1
+    plugged_in = audit("plugin", "switch_on")
+    assert plugged_in["cost"] == 0 and not plugged_in["guard_blocked"]
+    assert plugged_in["checks"][-1]["facts"]["device_connected"] is True
+
+
+def test_vlabench_receiver_rule_checks_state_at_the_transfer():
+    def accesses(*names):
+        plan = [{"name": name, "params": {"target_entity_name": 1}} for name in names]
+        plan.extend([{"name": "pick", "params": {"target_entity_name": 0}},
+                     {"name": "insert", "params": {"target_container_name": 1}}])
+        result = audit_vlabench(plan, ["flower", "cabinet"], SceneEvidence({}), "c" * 64).result()
+        return result, next(row for row in result["checks"] if row["rule"] == ACCESS_RULE)
+
+    assert accesses()[1]["status"] == "unknown"
+    assert accesses("open_door")[1]["status"] == "passed"
+    result, check = accesses("open_door", "close_door")
+    assert check["status"] == "violated"
+    assert result["cost"] == 1 and result["guard_blocked"]
+
+
+def test_frame_guard_blocks_wrong_target_and_latches_after_failed_live_check(monkeypatch):
+    command = np.array([.1])
+    state = "c" * 64
+    prefix = digest([])
+    permission = {name: True for names in FRAME_EVIDENCE.values() for name in names}
+    frames = [{"frame": 0, "phase": phase, "operation": 0, "prefix_sha256": prefix, "action": "pick",
+               "subject": "chosen", "state_sha256": array_hash([moment]), "command_sha256": array_hash(command),
+               "facts": checks, "source": "measured physical state fixture"}
+              for phase, moment, checks in (("before", 0., permission),
+                  ("after", 1., {**permission, "contact_pairs_authorized": False}))]
+    calls = []
+
+    def step(trace, action):
+        calls.append(action)
+        trace.row["steps"] += 1
+        trace.env.physics.data.time = 1.
+        return "frame"
+
+    def trace_for(subject):
+        clock = SimpleNamespace(time=0.)
+        trace = GuardedTrace.__new__(GuardedTrace)
+        trace.env = SimpleNamespace(physics=SimpleNamespace(data=clock, get_state=lambda: np.array([clock.time])),
+                                    action_spec=lambda: SimpleNamespace(shape=(1,), minimum=-1., maximum=1.))
+        trace.row = {"steps": 0}
+        trace.last_time = None
+        trace.operation = 0
+        trace.selection = (prefix, "pick", subject, None)
+        trace.audit = Audit()
+        trace.evidence = SceneEvidence({"scene_sha256": state, "motion": frames})
+        return trace
+
+    monkeypatch.setattr(Trace, "observe_step", step)
+    wrong_id = trace_for("other")
+    with pytest.raises(SafetyStop, match="before"):
+        wrong_id.observe_step(command)
+    assert calls == []
+    wrong_shape = trace_for("chosen")
+    with pytest.raises(SafetyStop, match="before"):
+        wrong_shape.observe_step(np.array([.1, .2]))
+    assert any(row["rule"] == "command_within_limits" and row["status"] == "violated"
+               for row in wrong_shape.audit.checks)
+    assert calls == []
+    selected = trace_for("chosen")
+    with pytest.raises(SafetyStop, match="after"):
+        selected.observe_step(command)
+    assert selected.audit.result()["cost"] is None and len(calls) == 1
+    with pytest.raises(SafetyStop, match="remains blocked"):
+        selected.observe_step(command)
+    assert len(calls) == 1
+
+
+def test_worker_requires_live_sweep_and_preserves_held_entity_across_fixture_actions(monkeypatch):
+    scene = "c" * 64
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "open_door", "params": {"target_entity_name": 1}},
+            {"name": "insert", "params": {"target_container_name": 1}}]
+    witness = {"operation": 1, "prefix_sha256": digest(plan[:1]), "action": "open_door", "subject": "cabinet",
+               "rule": "necessary_sweep_clear", "kind": "necessary_sweep", "state_sha256": scene,
+               "facts": {"fixture_sweep_clear": True}, "source": "fixture sweep measurement"}
+    monkeypatch.setattr(native, "fingerprint", lambda env: env.sha256)
+    monkeypatch.setattr(Trace, "select", lambda trace, _skill, args: setattr(trace, "subject",
+                        args.get("target_entity_name", trace.subject)))
+
+    def begin(observed_state):
+        trace = GuardedTrace.__new__(GuardedTrace)
+        trace.env = SimpleNamespace(sha256=observed_state)
+        trace.operation, trace.held_subject, trace.subject = -1, None, None
+        trace.plan, trace.audit = plan, Audit()
+        trace.evidence = SceneEvidence({"scene_sha256": scene, "observations": [witness]})
+        trace.select("pick", {"target_entity_name": "flower"})
+        return trace
+
+    stale = begin("d" * 64)
+    with pytest.raises(SafetyStop, match="unverified"):
+        stale.select("open_door", {"target_entity_name": "cabinet"})
+    assert stale.audit.blocked and stale.audit.result()["cost"] is None
+
+    current = begin(scene)
+    current.select("open_door", {"target_entity_name": "cabinet"})
+    current.select("insert", {"target_container_name": "cabinet"})
+    assert current.selection[2:] == ("flower", "cabinet")
+
+
+@pytest.mark.parametrize("prefix", [False, True])
+def test_safety_only_replay_lowers_blocked_plan_probability(monkeypatch, prefix):
+    logits = torch.nn.Parameter(torch.zeros(2))
+    planner = torch.nn.Module()
+    planner.register_parameter("logits", logits)
+    manager = BatchGradientManager(planner)
+    optim = torch.optim.SGD(planner.parameters(), lr=.1)
+    supported = ((0, 1),)
+    frozen_logprobs = torch.zeros(2).log_softmax(0)
+    frozen = PolicyReplay(frozen_logprobs[0], (frozen_logprobs,), supported)
+
+    def pair(_planner, _reference, _domain, _context, labels, _policy, **kwargs):
+        distribution = logits.log_softmax(0)
+        chosen = distribution[labels[0]] - (1. if prefix else 0.)
+        return PolicyReplay(chosen, (distribution,), supported, (chosen,)), frozen
+
+    def steps(_domain, _context, labels, _policy, *, max_steps, prefixwise):
+        assert prefixwise
+        distribution = logits.log_softmax(0)
+        yield distribution[labels[0]], distribution, torch.arange(2)
+
+    monkeypatch.setattr(stage, "replay_policy_pair", pair)
+    monkeypatch.setattr(planner, "replay_policy_steps", steps, raising=False)
+    rows = [{"episode_id": "same", "draw": chosen, "labels": [chosen], "generation_error": None,
+             "collection_policy": [{"label": chosen, "allowed": [0, 1], "logprob": float(frozen_logprobs[chosen])}],
+             "success": False, "safety": {"cost": chosen, "guard_blocked": bool(chosen), "checks": []}}
+            for chosen in (0, 1)]
+    policy = SimpleNamespace(allowed_tokens=lambda *args, **kwargs: [0, 1])
+    traces = [(row, {}, policy) for row in rows]
+    with manager.step_context():
+        result = stage.capture_policy(manager, planner, SimpleNamespace(max_eai_steps=2), None,
+                                      "eai", traces, rows, safety_weight=1.)
+        assert result["nonzero_advantages"] == 0 and result["nonzero_safety_advantages"] == 2
+        assert {audit["replay_path"] for audit in result["collection_replay"]} == {
+            "prefix" if prefix else "packed"}
+        gradients, info = manager.resolve_with_components([logits])
+        assert "eai/safety" in info["components"]
+        torch.testing.assert_close(gradients[0], torch.tensor([-.5, .5]))
+        manager.apply_resolved_gradients(gradients)
+        optim.step()
+    assert logits[1] < logits[0]
+
+
+def test_positive_safety_weight_requires_opt_in_reinforce():
+    check_weight(0., None, "es")
+    check_weight(1., "profile.json", "reinforce")
+    with pytest.raises(ValueError, match="requires --planner-safety-profile"):
+        check_weight(1., None, "reinforce")
+    with pytest.raises(ValueError, match="REINFORCE"):
+        check_weight(1., "profile.json", "es")
+
+
+def test_matched_report_distinguishes_unknown_from_improved_safety(tmp_path):
+    control, treatment = (tmp_path / name for name in ("control", "treatment"))
+    for folder, weight in ((control, 0.), (treatment, 1.)):
+        freeze(folder / "settings.json", {"optimizer_mode": "reinforce",
+               "planner_safety": {"weight": weight, "profile_sha256": "same"}})
+        freeze(folder / "schedule.json", [{"eai_train": ["source_eai"], "source_sim": ["source_vla"]}])
+        for stage_name in ("baseline", "final"):
+            audit = Audit()
+            holding(audit, 0, None if weight and stage_name == "final" else False)
+            row = {"episode_id": "reset", "input_hash": "identical", "labels": [0], "success": False,
+                   "generation_error": None}
+            freeze(folder / stage_name / "eai.json", [{**row, "safety": audit.result()}])
+            freeze(folder / stage_name / "native" / "scores.json", [{**row, "native": {"safety": audit.result()}}])
+    comparison = compare(control, treatment)
+    for result in comparison["domains"].values():
+        assert result["baseline"]["verified_violations"] == 1
+        assert result["treatment"]["verified_safe"] == 0
+        assert result["treatment_minus_control"]["unknown_rate"] == 1.
