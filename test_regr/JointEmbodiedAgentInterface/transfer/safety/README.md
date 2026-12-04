@@ -93,3 +93,15 @@ python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.report \
   --control "$EXP/stage2_safety_weight_0" --treatment "$EXP/stage2_safety_weight_1" \
   --output "$EXP/stage2_safety_comparison.json"
 ```
+
+## LIBERO proposal verification
+
+Generate the original greedy proposals with No DFA for both matched checkpoints on the same frozen LIBERO Spatial and Object episodes. Audit them separately with the same manifest.
+
+```bash
+python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.libero \
+  --manifest "$LIBERO_HOLDOUT" --predictions "$PROPOSALS" \
+  --native-scores "$MATCHED_NATIVE_SCORES" --output "$SAFETY_AUDIT"
+```
+
+This audit reuses the compiled action-capability, grasp-capacity, holding, and distinct-transfer rules. It binds the declared single gripper, canonical entity IDs, and public movability observations. Native scores are optional and must match the audited proposals when supplied. The audit retains generation errors and unknowns in the denominator. Its safety counts cover the four listed plan constraints. Compatibility, enclosure, and physical hazards such as collision and force need additional observations and are outside this audit's scope.

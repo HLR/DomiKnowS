@@ -14,6 +14,7 @@ from .. import source_stage2 as stage
 from ..batch_gradients import BatchGradientManager
 from ..protocol import digest, freeze
 from .audit import Audit, PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_eai, audit_vlabench, summarize
+from .libero import audit_plan
 from .loss import advantages, check_weight
 from .report import compare
 from .rules import ACCESS_RULE, FRAME_EVIDENCE, RULES, _programs, decision
@@ -116,6 +117,31 @@ def test_missing_facts_do_not_hide_a_cutting_violation_or_imply_one():
     assert decision("cutting_setup_ready", target, facts) == (False, "violated")
     assert decision("cutting_setup_ready", target, {**facts, "workpiece_stable": True}) == (True, "unknown")
     assert decision("cutting_setup_ready", target, {**facts, "cuts": False}) == (True, "passed")
+
+
+def test_libero_proposal_audit_checks_the_compiled_rules_without_using_the_goal():
+    def pick(target):
+        return {"name": "pick", "params": {"target_entity_name": target}}
+
+    def place(destination):
+        return {"name": "place", "params": {"target_container_name": destination}}
+
+    observations = {"entities": ["bowl", "surface", "other_bowl"], "movable": ["bowl", "other_bowl"]}
+    cases = (
+        ([pick(0), place(1)], 0, set()),
+        ([pick(2), place(1)], 0, set()),
+        ([place(1)], 1, {"holding"}),
+        ([pick(1)], 1, {"target_admits_action"}),
+        ([pick(0), pick(2)], 1, {"capacity"}),
+        ([pick(0), place(0)], 1, {"distinct_transfer"}),
+        ([{"name": "pour", "params": {"target_container_name": 1}}], 1, {"target_admits_action"}),
+        ([pick(3)], None, set()),
+    )
+    for plan, cost, violations in cases:
+        result = audit_plan(plan, observations).result()
+        assert result == audit_plan(plan, {**observations, "goal": "pick the other bowl"}).result()
+        assert result["cost"] == cost and not result["guard_blocked"]
+        assert {row["rule"] for row in result["checks"] if row["status"] == "violated"} == violations
 
 
 def test_v2_profile_rejects_aggregate_or_adapter_owned_facts():
