@@ -134,9 +134,44 @@ python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.motion_qualifica
 
 The receipt reports the measured facts per command and keeps unresolved guard requirements visible. A qualified motion witness also needs to match the exact state and command at dispatch.
 
+### Native executor
+
+The native executor is the frozen chain that turns a plan into simulator commands. `executor_fingerprint()` in [source_stage2_rollout.py](../source_stage2_rollout.py) hashes the protocol name, the 400-command horizon, and these five files. The frozen manifests, evidence, and receipts all carry that fingerprint, so editing any of the files invalidates them.
+
+| Layer | File | Role |
+|---|---|---|
+| Rollout driver | [source_stage2_rollout.py](../source_stage2_rollout.py) | `scene` reseeds and resets the VLABench scene. `verify_reset` checks the state hash and camera images against the frozen row. `execute` runs the plan and reads success only from the simulator. |
+| Plan bridge | [matched_vlabench.py](../../utils/matched_vlabench.py) | `execute_plan` resolves each step's entity pointers against the sorted scene entities. `skill_calls` maps each step to `SkillLib` calls. It stops at native success or at a failed skill. `Trace` wraps `env.step` to count commands and record contact and lift. |
+| Simulator setup | [environment.py](../../../VLABenchAgentInterface/simulation/environment.py), [program.py](../../../VLABenchAgentInterface/simulation/program.py) | Create the environment and supply the task success test and task-specific grasp poses. |
+| Skills | `VLABench/utils/skill_lib.py` in the installed VLABench package | `SkillLib` turns a skill into Cartesian waypoints and sends them as joint commands. |
+
+Plan steps map to skills as follows:
+
+- **Pick** calls `SkillLib.pick`. The flower task passes a grasp orientation from the stem axis, and the condiment task passes a grasp point and orientation. Without a given pose, `find_keypoint_and_prepare_grasp` proposes a grasp point and a prepare point back along the approach. The skill plans an RRT path to the prepare point around the scene's point cloud, then goes straight to the grasp point with the fingers open at 0.04 m. It then closes the gripper. The pick succeeds when VLABench reports the object as grasped.
+- **Insert** lifts, moves 5 cm above the container's place point with a fixed orientation, and lowers by 0.2 m. The bridge then runs up to 100 corrective commands. Each moves the wrist at most 2 cm per axis toward the middle of the vase's key sites.
+- **Pour** lifts 0.2 m, moves 0.2 m above the container, and calls `SkillLib.pour`.
+- Door, laptop, press, push, pull, lift, and place steps call the matching skill directly.
+
+`SkillLib.step_trajectory` sends each waypoint to the arm. It solves the robot's inverse kinematics for seven arm angles and appends two finger targets. It then calls `env.step` with that 9-value command, repeating it until every arm joint is within 0.01 rad of its target or the skill's repeat budget runs out. One `env.step` is 100 MuJoCo integrations of 1 ms. The actuators are position servos. Arm joints get force `kp·(ctrl − q) − kv·q̇` and fingers get `kp·(ctrl − q)`, where `ctrl` holds the commanded target for all 100 integrations. Each new command is therefore a step change in the setpoint.
+
+That is why native replays fail motion qualification. The step change drives commanded acceleration past the declared limits. The robot's inverse kinematics also returns joint targets outside the FER ranges.
+
 ### Governed executor
 
-The native skill bridge commands joint targets that its position servos reach with acceleration spikes, and its inverse kinematics leaves the FER joint ranges. [motion_governor.py](motion_governor.py) leaves every native command unchanged and governs how it is tracked inside the integrations:
+[motion_governor.py](motion_governor.py) leaves every native command unchanged and governs how it is tracked inside the integrations. It is opt-in: `motion_profile` and `motion_qualification` install it only with `--governed`.
+
+**How it attaches.** `governed(env, limits, task, plan)` is a context manager entered after the scene reset is verified. It changes no file. Instead it replaces these bindings on the live scene objects and restores them on exit:
+
+| Native binding | Governed replacement |
+|---|---|
+| `task.before_step`, called once per command | Calls the native hook, then `Governor.before_step`, which projects the command into the declared ranges and applies the separation stop |
+| `task.before_substep`, called every integration | Calls the native hook, then `Governor.before_substep`, which advances the setpoints and writes the servo `ctrl` values |
+| `robot.get_qpos_from_ee_pos` | `Governor.solve`: joint-limited inverse kinematics in the grasp frame |
+| `robot.get_qpos`, `robot.get_end_effector_quat` | Arm angles and hand orientation in the grasp frame the skills plan in |
+| `skill_lib.find_keypoint_and_prepare_grasp` | The native proposal, then the wrist branch choice and the palm-clearance shift |
+| `SkillLib.pick` | Binds the picked object and its supports (`Governor.hold`), chooses the wrist branch for a given grasp pose, then calls the native pick |
+
+The skills, the bridge, and the plan are unchanged, so they send the same kind of commands. The governor changes only how each command is tracked inside its 100 integrations:
 
 - Arm setpoints approach each commanded target at no more than half the declared joint speed and 40% of the declared acceleration, and brake to stop at the target. The last step lands on the target only when that step and the stop after it both stay within the acceleration budget.
 - Extraction is slower. While both fingers grip the picked object and its geoms' oriented bounding boxes are still within 1 mm of what held it at the pick, the arm moves at 10% of the declared speed and acceleration. That includes a stand it sits in or a table it lies on. Without this, tracking lag levers a test tube against its stand wall at about 27 N, and stand friction pulls it through the grip. Boxes are used, not contacts or mesh distances. The chemistry scene's model disables gravity, so the tube floats in its stand without touching it. For the tube's deep overlap with the stand's convex hulls, `mj_geomDistance` with a 2 mm cutoff returns the cutoff.
@@ -159,6 +194,10 @@ python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.motion_qualifica
 ```
 
 The native executor fingerprint and frozen manifests are unchanged. Native success under the governor is measured again, not inherited from the archived rollouts.
+
+The governor's identity, `governor_fingerprint`, hashes the `GOVERNOR` version name, `motion_governor.py`, and the limits file. Each rollout in the receipt also reports `governor_interventions`. It counts integrations under the torque guard, the contact reflex, or extraction mode, and arm targets moved into range. It also counts separation stops and inverse-kinematics solves that fell back to position first, and lists each palm shift and wrist branch.
+
+On the four VLABench validation scenes (chemistry tube, fruit, flower, condiment), the governed replays keep all four native successes in 58, 174, 182, and 221 commands. `motion_admission_qualified` is true, with every rule passing on all 1270 command checks.
 
 ## Loss and matched comparison
 
