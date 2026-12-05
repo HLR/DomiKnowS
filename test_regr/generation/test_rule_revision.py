@@ -6,7 +6,7 @@ import pytest
 
 from domiknows.generation.grounded_facts import FactState
 from domiknows.generation.rule_revision import (
-    ActionSchema, EffectConflict, GroundedAction, Literal, Outcome, PredicateSchema,
+    ActionSchema, GroundedAction, Literal, Outcome, PredicateSchema,
     Rule, RuleDomain, RuleEdit, RuleRevisionEngine, TransitionEvidence,
 )
 from test_regr.embodied_rule_revision import EAI_RULE_DOMAIN, VLABENCH_RULE_DOMAIN, observe_articulation
@@ -65,11 +65,13 @@ def test_eai_revises_preconditions_and_effects_in_observed_plan_replay():
 
     def regression(snapshot, phase):
         initial = "(closed fridge) (closed cabinet) (not (locked fridge)) (not (locked cabinet))"
-        assert score(snapshot, ["open", "fridge"], initial)
-        assert score(snapshot, ["open", "cabinet", "open", "fridge"], initial)
-        assert not score(snapshot, ["open", "cabinet"], initial)
-        assert not score(snapshot, ["open", "fridge"], "(open fridge) (not (locked fridge))")
-        assert score(snapshot, ["open", "fridge"], "(closed fridge) (locked fridge)") == (phase == "precondition")
+        outcomes = [
+            score(snapshot, ["open", "fridge"], initial),
+            score(snapshot, ["open", "cabinet", "open", "fridge"], initial),
+            not score(snapshot, ["open", "cabinet"], initial),
+            not score(snapshot, ["open", "fridge"], "(open fridge) (not (locked fridge))"),
+            score(snapshot, ["open", "fridge"], "(closed fridge) (locked fridge)") == (phase == "precondition"),
+        ]
         for initial, locked, expected in (("closed", False, True), ("open", False, False),
                                           ("closed", True, phase == "precondition")):
             lock = ("locked", "cooler")
@@ -79,8 +81,8 @@ def test_eai_revises_preconditions_and_effects_in_observed_plan_replay():
                 "entity_properties": {"cooler": {"openable": True}},
                 "goals": {"positive": [("open", "cooler")]},
             }, rule_revision=snapshot)
-            assert policy.accepts(encode(vocabulary, ("open", "cooler"))) == expected
-        return True
+            outcomes.append(policy.accepts(encode(vocabulary, ("open", "cooler"))) == expected)
+        return all(outcomes)
 
     learn(EAI_RULE_DOMAIN, "open", regression)
 
@@ -114,12 +116,13 @@ def test_vlabench_revises_preconditions_and_effects_in_decoding_and_verification
         return accepted
 
     def regression(snapshot, phase):
-        assert check(snapshot, "closed")
-        assert not check(snapshot, "open")
-        assert not check(snapshot, "closed", protected=True)
-        assert not check(snapshot, "closed", openable=False)
-        assert check(snapshot, "closed", locked=True) == (phase == "precondition")
-        return True
+        return all((
+            check(snapshot, "closed"),
+            not check(snapshot, "open"),
+            not check(snapshot, "closed", protected=True),
+            not check(snapshot, "closed", openable=False),
+            check(snapshot, "closed", locked=True) == (phase == "precondition"),
+        ))
 
     learn(VLABENCH_RULE_DOMAIN, "open_door", regression)
 
@@ -164,8 +167,9 @@ def test_protected_rules_and_conflicting_effect_aliases():
     with pytest.raises(ValueError, match="protected"):
         engine.validate(engine.active, RuleEdit("move", "protected", None, source), (), lambda _: True)
     conflict = Rule("alias", "move", effect=right, revisable=True)
-    with pytest.raises(EffectConflict, match="can conflict"):
-        engine.validate(engine.active, RuleEdit("move", conflict.id, conflict, source), (), lambda _: True)
+    report = engine.validate(engine.active, RuleEdit("move", conflict.id, conflict, source), (), lambda _: True)
+    action_alias = GroundedAction("move", ("parcel", "parcel"))
+    assert report.candidate.effects(action_alias, FactState()).truth(("present", "parcel")) is True
     with pytest.raises(ValueError, match="incompatible predicate signature"):
         RuleDomain("typed", (ActionSchema("move", ("location",)),), (predicate,), (protected,))
 

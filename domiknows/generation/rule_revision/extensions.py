@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from ..grounded_facts import FactState
+from .certainty import checked_certainty
 from .rules import ActionSchema, GroundedAction, Literal, Outcome, PredicateSchema, Rule, RuleSet
 
 if TYPE_CHECKING:
@@ -18,9 +19,11 @@ class PredicateDefinition:
     schema: PredicateSchema
     conditions: tuple[Literal, ...] = ()
     provider: str | None = None
+    p: float = 1.0
 
     def __post_init__(self):
         object.__setattr__(self, "conditions", tuple(self.conditions))
+        object.__setattr__(self, "p", checked_certainty(self.p))
         if self.schema.writable or bool(self.conditions) == bool(self.provider):
             raise ValueError("a read-only predicate needs exactly one definition or observation provider")
 
@@ -43,10 +46,12 @@ class SkillDefinition:
     steps: tuple[ActionTemplate, ...] = ()
     executor: str | None = None
     rules: tuple[Rule, ...] = ()
+    p: float = 1.0
 
     def __post_init__(self):
         for name in ("steps", "rules"):
             object.__setattr__(self, name, tuple(getattr(self, name)))
+        object.__setattr__(self, "p", checked_certainty(self.p))
         if bool(self.steps) == bool(self.executor):
             raise ValueError("a skill needs exactly one composition or primitive executor")
         if any(rule.action != self.schema.name for rule in self.rules):
@@ -117,9 +122,11 @@ class TaskEdit(ExtensionEdit):
     kind: str  # working_goal, task_goal, or sequence
     original: str | tuple[str, ...]
     replacement: str | tuple[str, ...]
+    p: float = 1.0
 
     def __post_init__(self):
         super().__post_init__()
+        object.__setattr__(self, "p", checked_certainty(self.p))
         if not self.scope or self.kind not in {"working_goal", "task_goal", "sequence"}:
             raise ValueError("task revisions require a task scope and recognized target")
         expected = tuple if self.kind == "sequence" else str
@@ -304,6 +311,10 @@ def authorization(active, edit, policy):
         operation = "remove" if edit.rule.replacement is None else "replace"
         if (edit.key, operation) not in policy.protected_edits:
             return "protected rule or operation is unauthorized"
+        current = next((rule for rule in active.rules if rule.id == edit.key), None)
+        if (current is not None and edit.rule.replacement is not None and edit.rule.replacement.p != current.p
+                and (edit.key, "certainty") not in policy.protected_edits):
+            return "protected certainty change is unauthorized"
     return None
 
 
@@ -323,8 +334,9 @@ def candidate_extension(active, edit):
             _check_slots(literal.arguments, definition.schema.argument_types, target.argument_types)
         if definition.provider and not callable(state.providers.get(definition.provider)):
             raise ValueError("observation provider is unavailable")
-        if definition in state.predicates:
-            raise ValueError("predicate definition is already active")
+        previous = next((item for item in state.predicates if item.schema.name == edit.key), None)
+        if previous is not None and replace(previous, p=definition.p) == definition:
+            raise ValueError("use certainty calibration to update an existing predicate's priority")
         definitions = tuple(item for item in state.predicates if item.schema.name != edit.key) + (definition,)
         _check_cycles({item.schema.name: {term.predicate for term in item.conditions} for item in definitions})
         domain = replace(domain, predicates=tuple(schemas.values()))
@@ -444,7 +456,6 @@ def compare_extension(candidate, edit, rows, checks):
                 unknown.append(row.ref.id)
                 if matched:
                     continue
-            labels.add(expected)
         elif isinstance(row, SkillExample):
             if checks.skill is None or row.action.name != edit.key:
                 raise ValueError("skill evidence must exercise the proposed skill through the adapter")
@@ -452,7 +463,7 @@ def compare_extension(candidate, edit, rows, checks):
                 unknown.append(row.ref.id)
                 continue
             actual = checks.skill(row)
-            labels.add(row.outcome)
+            expected = row.outcome
             observed = row.after.positive | row.after.negative
             matched = (actual.outcome is row.outcome and actual.action == row.action
                        and tuple(actual.steps) == tuple(row.steps)
@@ -471,8 +482,12 @@ def compare_extension(candidate, edit, rows, checks):
             if checks.trace is None:
                 raise ValueError("task revisions require a compiled decoder and verifier")
             actual = checks.trace(row)
-            labels.add(row.accepted)
+            if actual.decoded != actual.verified:
+                raise ValueError("decoder and verifier disagree on held-out trace")
+            expected = row.accepted
             matched = actual.decoded == actual.verified == row.accepted and (not row.accepted or actual.reachable)
+        if matched:
+            labels.add(expected)
         (support if matched else contradictions).append(row.ref.id)
     required = {Outcome.APPLIED} if isinstance(edit, SkillEdit) else {True, False}
     if isinstance(edit, SkillEdit) and edit.definition.executor:

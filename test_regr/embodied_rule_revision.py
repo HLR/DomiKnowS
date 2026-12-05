@@ -85,9 +85,10 @@ def articulation_transition(snapshot, op, affected, before, positive, negative, 
     affected = frozenset(affected)
     managed = {(predicate, name) for predicate in ("open", "closed") for name in affected}
     yes, no = set(positive) - managed, set(negative) - managed
-    writes = snapshot.effects(grounded, before).truth(("open", entity))
+    effects = snapshot.resolve_effects(grounded, before)
+    writes = effects.writes.truth(("open", entity))
     if writes is not None:
         established, cleared = ("open", "closed") if writes else ("closed", "open")
         yes.update((established, name) for name in affected)
         no.update((cleared, name) for name in affected)
-    return op, yes, no, (snapshot.applicability(grounded, before),)
+    return op, yes, no, (False if effects.conflicts else snapshot.applicability(grounded, before),)

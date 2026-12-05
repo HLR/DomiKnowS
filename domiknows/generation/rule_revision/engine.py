@@ -11,6 +11,7 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
+from .certainty import CertaintyEdit, CertaintyTarget, WeightedEvidence, episode_labels, squared_error, weigh_evidence
 from .rules import Literal, Outcome, Rule, RuleDomain, RuleSet, TransitionEvidence
 from .extensions import (
     ExtensionChecks, ExtensionEdit, ExtensionState, ProtectedEdit, RevisionPolicy,
@@ -32,7 +33,7 @@ class RuleEdit:
 @dataclass(frozen=True)
 class ValidationReport:
     baseline_version: int
-    edit: RuleEdit | ExtensionEdit
+    edit: RuleEdit | ExtensionEdit | CertaintyEdit
     candidate: RuleSet
     supporting: tuple[tuple[str, int], ...]
     counterexamples: tuple[tuple[str, int], ...]
@@ -42,6 +43,93 @@ class ValidationReport:
     passed: bool
     policy_revision: int | None = None
     reason: str | None = None
+    weighted: WeightedEvidence | None = None
+
+
+def _definition(snapshot, target):
+    if target.kind == "rule":
+        return next((rule for rule in snapshot.rules if rule.id == target.key), None)
+    if target.kind == "predicate":
+        return next((entry for entry in snapshot.extensions.predicates if entry.schema.name == target.key), None)
+    if target.kind == "skill":
+        return snapshot.extensions.skill(target.key)
+    return snapshot.extensions.task(target.scope, target.kind)
+
+
+def _target(edit):
+    if isinstance(edit, RuleEdit):
+        return CertaintyTarget("rule", edit.rule_id)
+    if isinstance(edit, ProtectedEdit):
+        return CertaintyTarget("rule", edit.key)
+    if isinstance(edit, CertaintyEdit):
+        return edit.target
+    return CertaintyTarget(edit.kind, edit.key, edit.scope)
+
+
+def _protected_definition(snapshot, target, definition):
+    if target.kind == "rule":
+        return snapshot.protected(definition)
+    if target.kind == "skill":
+        return not definition.schema.revisable
+    if target.kind != "predicate":
+        return False
+    return any(snapshot.protected(rule) for rule in _dependent_rules(snapshot, target.key))
+
+
+def _dependent_rules(snapshot, predicate):
+    affected = {predicate}
+    while True:
+        expanded = affected | {entry.schema.name for entry in snapshot.extensions.predicates
+                               if any(term.predicate in affected for term in entry.conditions)}
+        if expanded == affected:
+            break
+        affected = expanded
+    return tuple(rule for rule in snapshot.rules if any(term.predicate in affected for term in rule.conditions)
+                 or rule.effect is not None and rule.effect.predicate in affected)
+
+
+def _weight(active, candidate, edit, support, regressions):
+    target = _target(edit)
+    old, new = _definition(active, target), _definition(candidate, target)
+    # First rewrites carry the original task specification, which defaults to full certainty.
+    prior = old.p if old is not None else 1.0 if target.scope is not None else None
+    proposed = new.p if new is not None else None
+    protected = any(definition is not None and _protected_definition(snapshot, target, definition)
+                    for snapshot, definition in ((active, old), (candidate, new)))
+    # A predicate edit can indirectly change a full-certainty rule's requirements.
+    if target.kind == "predicate":
+        protected |= any(rule.p == 1.0 for snapshot in (active, candidate) for rule in _dependent_rules(snapshot, target.key))
+    return weigh_evidence(support, regressions, prior, proposed, active.domain.weighted_regression_budget,
+                          protected=protected)
+
+
+def _certainty_authorization(active, edit, policy):
+    target = edit.target
+    definition = _definition(active, target)
+    if definition is None:
+        return "certainty requires an active definition"
+    if target.kind == "rule" and not active.protected(definition):
+        return None
+    protected = _protected_definition(active, target, definition)
+    kind = "protected" if target.kind == "rule" else target.kind
+    if policy is None or (kind, target.scope) not in policy.grants:
+        return "certainty change is unauthorized for this definition"
+    if protected:
+        ids = ({rule.id for rule in _dependent_rules(active, target.key) if active.protected(rule)}
+               if target.kind == "predicate" else {target.key})
+        if any((key, "certainty") not in policy.protected_edits for key in ids):
+            return "protected certainty change is unauthorized"
+    return None
+
+
+def _calibrated_snapshot(active, target, definition, p):
+    updated = replace(definition, p=p)
+    if target.kind == "rule":
+        return replace(active, version=active.version + 1,
+                       rules=tuple(updated if rule.id == target.key else rule for rule in active.rules))
+    field_name = {"predicate": "predicates", "skill": "skills"}.get(target.kind, "tasks")
+    entries = tuple(updated if item is definition else item for item in getattr(active.extensions, field_name))
+    return replace(active, version=active.version + 1, extensions=replace(active.extensions, **{field_name: entries}))
 
 
 def _lift(facts, action, domain):
@@ -66,28 +154,27 @@ def _id(action, conditions, effect):
 
 def _precondition_comparison(baseline, candidate, row):
     expected = row.outcome == Outcome.APPLIED
-    old = baseline.applicability(row.action, row.before)
-    new = candidate.applicability(row.action, row.before)
+    old = False if baseline.resolve_effects(row.action, row.before).conflicts else baseline.applicability(row.action, row.before)
+    new = False if candidate.resolve_effects(row.action, row.before).conflicts else candidate.applicability(row.action, row.before)
     improves = old is not None and old != expected and new == expected
     worsens = new is not None and new != expected and new != old
     return improves, worsens, old is None or new is None
 
 
-def _undecided_effects(rules, row):
-    return {rule.effect.ground(row.action.arguments) for rule in rules.rules
-            if rule.effect is not None and rule.action == row.action.name
-            and rules.rule_truth(rule, row.action.arguments, row.before) is None}
-
-
 def _effect_comparison(baseline, candidate, row):
-    old_writes = baseline.effects(row.action, row.before)
-    new_writes = candidate.effects(row.action, row.before)
-    old_unknown = _undecided_effects(baseline, row)
-    new_unknown = _undecided_effects(candidate, row)
+    old_result = baseline.resolve_effects(row.action, row.before)
+    new_result = candidate.resolve_effects(row.action, row.before)
+    old_writes, new_writes = old_result.writes, new_result.writes
+    old_unknown, new_unknown = old_result.unknown, new_result.unknown
+    if candidate.applicability(row.action, row.before) is False:
+        previously_allowed = baseline.applicability(row.action, row.before) is not False and not old_result.conflicts
+        return False, previously_allowed, bool(new_unknown)
+    if new_result.conflicts:
+        return False, not old_result.conflicts, bool(new_unknown)
     facts = (old_writes.positive ^ new_writes.positive) | (old_writes.negative ^ new_writes.negative)
     supports, contradicts = False, False
     unknown = bool(old_unknown or new_unknown)
-    for fact in facts:
+    for fact in facts | old_result.conflicts:
         before, after = row.before.truth(fact), row.after.truth(fact)
         old, new = old_writes.truth(fact), new_writes.truth(fact)
         previous = old if old is not None or fact in old_unknown else before
@@ -103,6 +190,12 @@ def _effect_comparison(baseline, candidate, row):
             new is None or before is not None and before != after
         )
         contradicts |= revised is not None and revised != after and revised != previous
+        if fact in old_result.conflicts:
+            contradicts |= revised is not None and revised != after
+    if old_result.conflicts:
+        recovered = row.before.update(new_writes.positive, new_writes.negative)
+        supports |= all(fact not in new_unknown and row.after.truth(fact) is not None
+                        and recovered.truth(fact) == row.after.truth(fact) for fact in old_result.conflicts)
     return supports, contradicts, unknown
 
 
@@ -149,10 +242,22 @@ class RuleRevisionEngine:
         """Append a complete event while the engine lock is held."""
         if self._audit_path is None:
             return
+        weighted = details.get("weighted")
+        if weighted is not None:
+            details["weighted"] = {**weighted, "net": weighted["support"] - weighted["regression"]}
+        if event == "validated":
+            details["episode_counts"] = {key: len({row[0] for row in details.get(key, ())})
+                                         for key in ("supporting", "counterexamples", "unknown")}
         event_fields = {}
         if baseline is not None:
             event_fields["baseline_version"] = baseline.version
-        if isinstance(edit, ExtensionEdit):
+        if isinstance(edit, CertaintyEdit):
+            change = {"kind": "certainty", "target": asdict(edit.target),
+                      "discovery": [(row.id, row.supported, row.observed, row.version, row.definition_id, row.provenance)
+                                    for row in edit.discovery]}
+            fingerprint = json.dumps([baseline.version, change], sort_keys=True).encode("utf-8")
+            event_fields.update(revision_id=sha256(fingerprint).hexdigest(), edit=change)
+        elif isinstance(edit, ExtensionEdit):
             change = asdict(edit)
             change.update(kind=edit.kind, key=edit.key, scope=edit.scope)
             if isinstance(edit, ProtectedEdit):
@@ -209,6 +314,16 @@ class RuleRevisionEngine:
             if self._versions.get(active.version) is not active:
                 raise ValueError("rule set is not a snapshot from this engine")
 
+    def certainty_definition_id(self, target: CertaintyTarget, *, snapshot: RuleSet | None = None) -> str:
+        """Identify the exact active definition an independent label refers to."""
+        snapshot = self.active if snapshot is None else snapshot
+        self._require_snapshot(snapshot)
+        definition = _definition(snapshot, target)
+        if definition is None:
+            raise ValueError("certainty requires an active definition")
+        encoded = json.dumps([snapshot.domain.name, asdict(target), asdict(definition)], sort_keys=True, default=sorted)
+        return sha256(encoded.encode("utf-8")).hexdigest()
+
     @staticmethod
     def _rows(domain, evidence):
         rows = tuple(evidence)
@@ -236,13 +351,15 @@ class RuleRevisionEngine:
             raise ValueError("replacement must preserve ID, action and editability")
         if current is not None and proposed is not None and (current.effect is None) != (proposed.effect is None):
             raise ValueError("replacement must preserve rule kind")
+        if current is not None and proposed is not None and replace(current, p=proposed.p) == proposed:
+            raise ValueError("use certainty calibration to update a rule's priority alone")
         rules = tuple(rule for rule in active.rules if rule.id != edit.rule_id)
         if proposed is not None:
             rules += (proposed,)
         return RuleSet(active.domain, active.version + 1, rules, active.extensions)
 
     def propose(self, active: RuleSet, discovery: Iterable[TransitionEvidence] = (), *,
-                extensions=()) -> tuple[RuleEdit | ExtensionEdit, ...]:
+                extensions=(), certainty=()) -> tuple[RuleEdit | ExtensionEdit | CertaintyEdit, ...]:
         """Mine single-rule edits, using observed action slots and fact changes.
 
         Search single and two-literal guards. A supplied typed edit can use a
@@ -300,11 +417,13 @@ class RuleRevisionEngine:
             except ValueError:
                 continue
             support, regressions, _unknown = self._compare(active, candidate, edit, rows)
-            if support and not regressions:
+            weighted = _weight(active, candidate, edit, support, regressions)
+            if weighted.passes:
                 complexity = len(edit.replacement.conditions) if edit.replacement is not None else 0
-                ranked.append((-len({episode for episode, _ in support}), complexity, repr(edit), edit))
+                ranked.append((-weighted.net, -len({episode for episode, _ in support}), complexity, repr(edit), edit))
         ordered = tuple(item[-1] for item in sorted(ranked, key=lambda item: item[:-1]))
         ordered += tuple(discover_extensions(active, extensions))
+        ordered += tuple(certainty)
         if self._audit_path is not None:
             with self._lock:
                 for rank, edit in enumerate(ordered, 1):
@@ -333,9 +452,12 @@ class RuleRevisionEngine:
                 unknown.append(row.id)
         return tuple(support), tuple(regressions), tuple(unknown)
 
-    def validate(self, active: RuleSet, proposal: RuleEdit | ExtensionEdit, held_out: Iterable,
-                 regression_check: Callable[[RuleSet], bool], *, compile_extension=None) -> ValidationReport:
+    def validate(self, active: RuleSet, proposal: RuleEdit | ExtensionEdit | CertaintyEdit, held_out: Iterable,
+                 regression_check: Callable[[RuleSet], bool], *, compile_extension=None,
+                 certainty_replay=()) -> ValidationReport:
         self._require_snapshot(active)
+        if isinstance(proposal, CertaintyEdit):
+            return self._validate_certainty(active, proposal, tuple(held_out), regression_check, tuple(certainty_replay))
         if isinstance(proposal, ExtensionEdit):
             return self._validate_extension(active, proposal, tuple(held_out), regression_check, compile_extension)
         try:
@@ -348,7 +470,8 @@ class RuleRevisionEngine:
                 self._audit("validation_error", baseline=active, edit=proposal, stage="inputs", error=str(exc))
             raise
         support, regressions, unknown = self._compare(active, candidate, proposal, rows)
-        eligible = len({episode for episode, _ in support}) >= self.min_improved_episodes and not regressions
+        weighted = _weight(active, candidate, proposal, support, regressions)
+        eligible = len({episode for episode, _ in support}) >= self.min_improved_episodes and weighted.passes
         try:
             regression_passed = bool(regression_check(candidate)) if eligible else None
         except Exception as exc:
@@ -359,12 +482,12 @@ class RuleRevisionEngine:
         cited = set(support) | set(regressions) | set(unknown)
         provenance = tuple((row.id, row.provenance) for row in rows if row.id in cited)
         report = ValidationReport(active.version, proposal, candidate, support, regressions,
-                                  unknown, provenance, regression_passed, regression_passed is True)
+                                  unknown, provenance, regression_passed, regression_passed is True, weighted=weighted)
         with self._lock:
             self._audit("validated", baseline=active, edit=proposal, candidate_version=candidate.version,
                         passed=report.passed, regression_passed=regression_passed,
                         supporting=support, counterexamples=regressions, unknown=unknown,
-                        provenance=provenance)
+                        provenance=provenance, weighted=asdict(weighted))
             self._reports[id(report)] = report
         return report
 
@@ -373,6 +496,7 @@ class RuleRevisionEngine:
             policy = self._policy
         reason = authorization(active, proposal, policy)
         candidate, support, contradictions, unknown, sources = active, (), (), (), ()
+        weighted = None
         passed = None
         if reason is None:
             try:
@@ -393,7 +517,8 @@ class RuleRevisionEngine:
                 else:
                     support, contradictions, unknown, coverage = compare_extension(candidate, proposal, rows, checks)
                     sources = tuple((row.ref.id, row.ref.provenance) for row in rows)
-                if coverage and not contradictions and len({episode for episode, _ in support}) >= self.min_improved_episodes:
+                weighted = _weight(active, candidate, proposal, support, contradictions)
+                if coverage and weighted.passes and len({episode for episode, _ in support}) >= self.min_improved_episodes:
                     passed = bool(checks.invariants() and regression_check(candidate))
                     reason = None if passed else "invariant or agent regression failed"
                 else:
@@ -402,12 +527,75 @@ class RuleRevisionEngine:
                 reason = str(exc)
         revision = policy.revision if policy is not None else None
         report = ValidationReport(active.version, proposal, candidate, support, contradictions, unknown,
-                                  sources, passed, passed is True, revision, reason)
+                                  sources, passed, passed is True, revision, reason, weighted)
         with self._lock:
             self._audit("validated", baseline=active, edit=proposal, policy_revision=revision,
                         passed=report.passed, reason=reason, candidate_version=candidate.version,
                         regression_passed=passed, supporting=support, counterexamples=contradictions,
-                        unknown=unknown, provenance=sources)
+                        unknown=unknown, provenance=sources, weighted=asdict(weighted) if weighted else None)
+            self._reports[id(report)] = report
+        return report
+
+    def _validate_certainty(self, active, proposal, held_out, regression_check, replay):
+        with self._lock:
+            policy = self._policy
+        target = proposal.target
+        reason = _certainty_authorization(active, proposal, policy)
+        candidate, weighted, passed = active, None, None
+        support, regressions, unknown, provenance = (), (), (), ()
+        counts = {}
+        if reason is None:
+            try:
+                definition_id = self.certainty_definition_id(target, snapshot=active)
+                discovery = episode_labels(proposal.discovery, target, active.version, definition_id)
+                test = episode_labels(held_out, target, active.version, definition_id)
+                discovery_ids = {row.episode_id for row in proposal.discovery}
+                if discovery_ids & {row.episode_id for row in held_out}:
+                    raise ValueError("certainty discovery and held-out episodes must be disjoint")
+                if len(discovery) < 3 or len(test) < self.min_improved_episodes:
+                    raise ValueError("not enough decisive certainty episodes")
+                definition = _definition(active, target)
+                old = definition.p
+                new = (2 * old + sum(discovery.values())) / (2 + len(discovery))
+                candidate = _calibrated_snapshot(active, target, definition, new)
+                before_error, after_error = squared_error(test.values(), old), squared_error(test.values(), new)
+                counts = {"discovery": len(discovery), "held_out": len(test),
+                          "discovery_supported": sum(discovery.values()), "held_out_supported": sum(test.values()),
+                          "prior_squared_error": before_error, "proposed_squared_error": after_error}
+                support = tuple(row.id for row in held_out if row.observed and row.supported is not None
+                                and (old - row.supported) ** 2 > (new - row.supported) ** 2)
+                unknown = tuple(row.id for row in held_out if row.supported is None or not row.observed)
+                provenance = tuple((row.id, row.provenance) for row in held_out)
+                weighted = WeightedEvidence(old, new, max(0.0, before_error - after_error),
+                                            max(0.0, after_error - before_error), active.domain.weighted_regression_budget)
+                if before_error <= after_error:
+                    reason = "held-out certainty squared error did not improve"
+                if reason is None and target.kind == "rule" and active.needs_conflict_replay(
+                        definition, _definition(candidate, target)):
+                    held_replay = self._rows(active.domain, replay)
+                    if discovery_ids & {row.episode_id for row in held_replay}:
+                        raise ValueError("certainty replay must be disjoint from discovery")
+                    edit = RuleEdit(definition.action, definition.id, _definition(candidate, target),
+                                    frozenset(discovery_ids))
+                    behavior_support, regressions, behavior_unknown = self._compare(active, candidate, edit, held_replay)
+                    unknown += behavior_unknown
+                    provenance += tuple((row.id, row.provenance) for row in held_replay)
+                    behavior = _weight(active, candidate, edit, behavior_support, regressions)
+                    counts["conflict_replay"] = asdict(behavior)
+                    if not behavior.passes or len({row[0] for row in behavior_support}) < self.min_improved_episodes:
+                        reason = "certainty changes a conflict winner without passing held-out behavior replay"
+                if reason is None:
+                    passed = bool(regression_check(candidate))
+                    reason = None if passed else "invariant or agent regression failed"
+            except (TypeError, ValueError) as exc:
+                reason = str(exc)
+        revision = policy.revision if policy is not None else None
+        report = ValidationReport(active.version, proposal, candidate, support, regressions, unknown,
+                                  provenance, passed, passed is True, revision, reason, weighted)
+        with self._lock:
+            self._audit("validated", baseline=active, edit=proposal, policy_revision=revision, passed=report.passed,
+                        reason=reason, weighted=asdict(weighted) if weighted else None, evidence_counts=counts,
+                        supporting=support, counterexamples=regressions, unknown=unknown, provenance=provenance)
             self._reports[id(report)] = report
         return report
 
@@ -436,21 +624,42 @@ class RuleRevisionEngine:
                     self._audit("activation_rejected", baseline=baseline, edit=edit, reason="stale_policy",
                                 policy_revision=policy.revision if policy else None)
                     raise ValueError("extension policy changed after validation")
+            if isinstance(edit, CertaintyEdit):
+                policy = self._policy
+                revision = policy.revision if policy else None
+                if report.policy_revision != revision or _certainty_authorization(baseline, edit, policy):
+                    self._audit("activation_rejected", baseline=baseline, edit=edit, reason="stale_policy",
+                                policy_revision=revision)
+                    raise ValueError("certainty policy changed after validation")
             self._audit("activated", baseline=baseline, edit=edit, version=report.candidate.version,
-                        **({"policy_revision": report.policy_revision} if isinstance(edit, ExtensionEdit) else {}))
+                        weighted=asdict(report.weighted) if report.weighted else None,
+                        **({"policy_revision": report.policy_revision} if isinstance(edit, (ExtensionEdit, CertaintyEdit)) else {}))
             return self._publish(report.candidate, report)
 
     def revise(self, discovery: Iterable[TransitionEvidence], held_out: Iterable[TransitionEvidence],
                regression_check: Callable[[RuleSet], bool], *, extensions=(),
-               extension_held_out=None, compile_extension=None) -> RuleSet:
-        """Automatically publish the first candidate passing both checks."""
+               extension_held_out=None, compile_extension=None, certainty=(), certainty_held_out=None,
+               certainty_replay=None) -> RuleSet:
+        """Automatically publish the highest-scoring passing candidate."""
         active, held_out = self.active, tuple(held_out)
-        for edit in self.propose(active, discovery, extensions=extensions):
-            evidence = ((extension_held_out or {}).get((edit.kind, edit.key), ())
-                        if isinstance(edit, ExtensionEdit) else held_out)
-            report = self.validate(active, edit, evidence, regression_check, compile_extension=compile_extension)
+        passing = []
+        for edit in self.propose(active, discovery, extensions=extensions, certainty=certainty):
+            evidence, replay = held_out, ()
+            if isinstance(edit, ExtensionEdit):
+                evidence = (extension_held_out or {}).get((edit.kind, edit.key), ())
+            if isinstance(edit, CertaintyEdit):
+                evidence = (certainty_held_out or {}).get(edit.target, ())
+                replay = (certainty_replay or {}).get(edit.target, ())
+            report = self.validate(active, edit, evidence, regression_check, compile_extension=compile_extension,
+                                   certainty_replay=replay)
             if report.passed:
-                return self.activate(report, active.version)
+                passing.append(report)
+        if passing:
+            passing.sort(key=lambda report: (-report.weighted.net, -len({row[0] for row in report.supporting})))
+            with self._lock:
+                for rank, report in enumerate(passing, 1):
+                    self._audit("ranked", baseline=active, edit=report.edit, rank=rank, weighted=asdict(report.weighted))
+            return self.activate(passing[0], active.version)
         with self._lock:
             self._audit("no_revision", baseline=active, active_version=self._active.version)
             return self._active

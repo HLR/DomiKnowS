@@ -138,6 +138,7 @@ class PlanSemantics:
         self.object_candidates = instruction_candidate_ids(object_candidates, self.entities)
         self.operation_binding = operation_binding
         self.rule_revision = bind_rule_set(rule_revision, VLABENCH_RULE_DOMAIN)
+        self.revision_actions = frozenset(rule.action for rule in self.rule_revision.rules) if self.rule_revision else frozenset()
         if self.rule_revision is not None and operation_binding is not None:
             raise ValueError("rule revision requires the built-in VLABench operation semantics")
 
@@ -232,6 +233,18 @@ class PlanSemantics:
                     no.append(fact)
         if skill == "push" and subject is not None and container is not None:
             yes.append(("pushed_to", subject, container))
+        if skill in self.revision_actions and skill not in ("open_door", "close_door"):
+            try:
+                action = self.revision_action(skill, params)
+            except ValueError:
+                return state.grounded, (combined("affordance", [False]),)
+            resolver = self.rule_revision
+            effects = resolver.resolve_effects(action, state.grounded.facts)
+            revision = (False if effects.conflicts else resolver.applicability(action, state.grounded.facts),)
+            positive, negative = set(effects.writes.positive), set(effects.writes.negative)
+            positive.update(("closed", *fact[1:]) for fact in effects.writes.negative if fact[0] == "open")
+            negative.update(("closed", *fact[1:]) for fact in effects.writes.positive if fact[0] == "open")
+            yes, no = (set(yes) - negative) | positive, (set(no) - positive) | negative
         return self.planning.evaluate(state.grounded, op, positive=yes, negative=no, clear_relations=clear,
                                       revised_precondition=revision,
                                       holding_fact=lambda hand, obj: ("held", hand, obj))
@@ -260,8 +273,9 @@ class PlanSemantics:
             action = self.revision_action(definition.schema.name, params)
         except ValueError:
             return state.grounded, (combined("affordance", [False]),)
-        guard = snapshot.applicability(action, state.grounded.facts)
-        writes = snapshot.effects(action, state.grounded.facts)
+        effects = snapshot.resolve_effects(action, state.grounded.facts)
+        guard = False if effects.conflicts else snapshot.applicability(action, state.grounded.facts)
+        writes = effects.writes
         if not definition.steps:
             entity, container = self._arguments(params)
             operation = Operation(action.name, entity, container, writes=action.arguments)
@@ -390,7 +404,7 @@ class PlanSemantics:
             held = None
         # Pouring retains the held vessel. Opening a door does not release it.
         opened = state.opened_entities
-        if self.rule_revision is not None and (skill in ("open_door", "close_door") or
+        if self.rule_revision is not None and (skill in ("open_door", "close_door") or skill in self.revision_actions or
                 self.rule_revision.extensions is not None and self.rule_revision.extensions.skill(skill) is not None):
             opened = frozenset(name for name in opened if grounded.facts.truth(("open", name)) is not False)
             opened |= frozenset(fact[1] for fact in grounded.facts.positive if fact[0] == "open")

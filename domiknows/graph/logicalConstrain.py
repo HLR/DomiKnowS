@@ -12,13 +12,17 @@ ifLog =  ilpConfig['ifLog']
 V = namedtuple("V", ['name', 'v', 'relVarInfo'], defaults= [None, None, None])
 
 
-def constraint_certainty(lc):
-    """Return the certainty in [0, 1], accepting legacy percentages above 1."""
-    p = getattr(lc, 'p', None)
+def normalize_certainty(p):
+    """Normalize a fractional certainty or a legacy percentage."""
     if p is None:
         return 1.0
     p = float(p)
     return p / 100.0 if p > 1.0 else p
+
+
+def constraint_certainty(lc):
+    """Return the certainty in [0, 1], accepting legacy percentages above 1."""
+    return normalize_certainty(getattr(lc, 'p', None))
 
 
 class _RevisionList(list):

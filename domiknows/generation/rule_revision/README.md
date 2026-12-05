@@ -13,10 +13,12 @@ engine = RuleRevisionEngine(domain, min_improved_episodes=3, audit_log="logs/rul
 snapshot = engine.revise(discovery_transitions, held_out_transitions, regression_check)
 ```
 
-`revise` activates the first passing edit. Use `propose`, `validate`, and `activate`
+`revise` activates the passing edit with the highest certainty-weighted net
+held-out benefit. Use `propose`, `validate`, and `activate`
 to inspect the same process step by step. The regression callback receives the
 candidate `RuleSet` and returns whether it passes. The default gate requires
-improvements on three distinct held-out episodes and zero new contradictions.
+improvements on three distinct held-out episodes. The default weighted
+regression budget is 0.25.
 Validation and publication records are available through `validation_history`
 and `history`. The store lives in the engine process. Rollback issues a new
 version containing a prior rule set. An episode should use one immutable snapshot
@@ -30,6 +32,43 @@ episode-step IDs, their provenance, and the regression result. Activation and
 rollback record the relevant rule-set versions. Use a separate file for each
 concurrent engine writer. If an audit write fails, publication stops and the
 previous version stays active.
+
+## Policy Certainty
+
+Set `p` on a rule, predicate definition, skill definition, or task edit.
+`p=0.8` and legacy `p=80` both mean 80% certainty. Omitting `p` gives full
+certainty. Set `RuleDomain(weighted_regression_budget=...)` to change the
+default budget. Validation counts each supporting or regressing episode once.
+It uses the higher of the prior and proposed `p` for regressions. Protected
+and full-certainty regressions block publication, along with any decoder and
+verifier disagreement. Audit records include certainty, evidence, weights, and
+the final ranks of passing candidates.
+
+At runtime, ordinary rules with opposite signs for the same grounded fact
+follow the higher priority. Protected rules take precedence. Tied opponents
+block the action, as does an unknown guard that could override an enabled
+opposing effect. Non-conflicting rules still apply at `p=0`. Predicate, skill,
+and task definitions retain one active definition per key.
+
+To learn certainty for an active definition, build a `CertaintyTarget` with
+its kind and key, such as `CertaintyTarget("rule", "open:precondition")` or
+`CertaintyTarget("task_goal", "drawer")`. Supply `CertaintyEvidence` records
+with that target, the active snapshot version, the ID returned by
+`engine.certainty_definition_id(target)`, episode and case IDs, a support label,
+and provenance. Use `supported=None` for unknown outcomes, including
+failures whose cause is unattributed. Set `observed=False` for model-derived
+labels. The estimator uses one decisive label per episode and two prior
+observations weighted by the assigned certainty.
+
+Create `CertaintyEdit(target, discovery_evidence)` and call `validate` with
+separate held-out certainty evidence. Publication requires lower held-out
+squared error. If a rule's learned priority can change an opposing rule's
+winner, also pass independently observed `TransitionEvidence` to
+`certainty_replay` and run the normal adapter regression check. For automatic
+publication, pass the proposals as `certainty=...` to `revise`, with
+`certainty_held_out` and any `certainty_replay` keyed by target. To calibrate a
+protected definition, authorize the `certainty` operation for its protected
+ID. Rollback restores both the definition and its certainty.
 
 ## Supported revision types
 
