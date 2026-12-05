@@ -43,11 +43,13 @@ Workflow overview::
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TypeAlias
 import warnings
 
 import torch
+
+from domiknows.graph.logicalConstrain import constraint_certainty
 
 from ..dfa.core import DFA
 from ..dfa.graph_discovery import DiscoveredGenerationConstraint, constraints_to_dfa_from_graph, discover_generation_constraints
@@ -429,7 +431,11 @@ def _discover_marked_latent_specs(graph) -> tuple[LatentWindowSpec, ...]:
         # Only top-level (head) constraints carry enforcement annotations.
         if not getattr(lc, "headLC", True):
             continue
-        specs.extend(getattr(lc, "_generation_latent_specs", ()))
+        certainty = constraint_certainty(lc)
+        specs.extend(
+            replace(spec, weight=spec.weight * certainty)
+            for spec in getattr(lc, "_generation_latent_specs", ())
+        )
     return tuple(specs)
 
 
@@ -713,7 +719,11 @@ def _run_custom_latent_compilers(
                     "GraphLatentCompilerResult or None"
                 )
             if result.supported:
-                results.append(result)
+                certainty = constraint_certainty(lc)
+                results.append(replace(result, latent_specs=tuple(
+                    replace(spec, weight=spec.weight * certainty)
+                    for spec in result.latent_specs
+                )))
                 unsupported = []
                 break
             if result.relevant:
@@ -786,6 +796,7 @@ def _auto_latent_spec_from_lc(lc, bundle) -> LatentWindowSpec | None:
         if_label=antecedent,
         formula=formula,
         window=1,
+        weight=constraint_certainty(lc),
         concept=antecedent.concept,
         name=f"auto_{antecedent.concept}_{antecedent.label}_next",
         empty_window_policy="ignore",

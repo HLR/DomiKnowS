@@ -11,12 +11,65 @@ This directory contains the runtime data structure components for DomiKnows, ena
 | **Core Data Structure** | | |
 | [`DataNode`](#component-datanode) | [`dataNode.py`](dataNode.py) | Runtime instance data bound to ontological concepts |
 | [`DataNodeBuilder`](#component-datanodebuilder) | [`dataNode.py`](dataNode.py) | Constructs data graphs from sensor outputs during model execution |
+| **Graph Rules** | | |
+| [Logical constraints](#logical-constraints) | [`logicalConstrain.py`](logicalConstrain.py) | Declares rules over concepts, relations, and their instances |
 | **Candidate Selection** | | |
 | [`CandidateSelection`](#component-candidate-selection) | [`candidates.py`](candidates.py) | Base class for logical constraint candidate selection |
 | [`combinationC`](#component-combination-c) | [`candidates.py`](candidates.py) | Cartesian product candidate generation |
 | **Utilities** | | |
 | [`dataNodeConfig`](#component-datanode-config) | [`dataNodeConfig.py`](dataNodeConfig.py) | Logging configuration for DataNode components |
 | [`dataNodeDummy`](#component-datanode-dummy) | [`dataNodeDummy.py`](dataNodeDummy.py) | Dummy DataNode generation for testing |
+
+---
+
+## Logical Constraints
+
+Declare logical constraints inside a `Graph` context. Operators such as
+`ifL`, `andL`, `notL`, and `atLeastL` combine concept or relation expressions
+into rules. Reusing a variable name binds the expressions to the same instance.
+
+```python
+from domiknows.graph import Concept, Graph, ifL
+
+with Graph("shipping") as graph:
+    item = Concept(name="item")
+    fragile = item(name="fragile")
+    needs_padding = item(name="needs_padding")
+
+    padding_rule = ifL(fragile("x"), needs_padding("x"), p=0.25)
+```
+
+The rule says that a fragile item should have padding. The variable `"x"`
+refers to the same item on both sides of the implication.
+
+### Certainty and loss
+
+The optional `p` parameter expresses certainty in a rule on a scale from
+0 to 1. It multiplies the rule's loss contribution after the loss is calculated.
+
+| `p` | Loss contribution |
+| --- | --- |
+| Omitted or `1` | Full loss |
+| `0.25` | 25% of the loss |
+| `0` | Zero loss |
+| Legacy `25` | 25% of the loss |
+
+For example, if the padding rule has an unweighted loss of 0.8, it contributes
+0.2. Apply the rule to a runtime data graph that has predictions for its concepts
+to read the weighted loss for that constraint.
+
+```python
+losses = root_dn.calculateLcLoss(tnorm="P")
+padding_loss = losses[padding_rule.lcName]["loss"]
+```
+
+Certainty scales the loss while satisfaction scores and query distributions
+continue to describe the grounded rule. In sampling mode, `lossTensor` contains
+sample probability masses. Sample-loss training applies certainty after
+computing the objective from those masses.
+
+See [Constraint loss](#datanode-calculate-lc-loss) for evaluation options and the
+[graph API guide](README_GRAPH.md) for more operators and grounding examples.
 
 ---
 

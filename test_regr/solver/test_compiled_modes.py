@@ -13,6 +13,8 @@ from domiknows.graph import (
 )
 from domiknows.solver import ilpOntSolverFactory
 from domiknows.solver.logicalConstraintVerifier import LogicalConstraintVerifier
+from domiknows.solver.compiled import CompiledLossCalculator
+from domiknows.solver.lossCalculator import LossCalculator
 from domiknows.solver.sampleLossCalculator import SampleLossCalculator
 
 
@@ -67,6 +69,57 @@ def _forbid_interpreter(monkeypatch, solver):
         "constructLogicalConstrains",
         unexpected,
     )
+
+
+@pytest.mark.parametrize("p, weight", [(0.25, 0.25), (25, 0.25), (1, 1.0), (0, 0.0)])
+@pytest.mark.parametrize("mode", ["interpreted", "compiled", "circuit"])
+def test_certainty_scales_loss_and_gradient_without_changing_satisfaction(p, weight, mode):
+    _, root, flag, formula, solver, _ = _scene("weighted_modes")
+    prediction = root.getChildDataNodes()[0].attributes[f"<{flag.name}>/local/softmax"]
+    prediction.requires_grad_()
+    if mode == "circuit":
+        calculator = solver.circuitLossCalculator
+        calculate = lambda: calculator.calculateCircuitLoss(root)[formula.lcName]
+    else:
+        calculator = (CompiledLossCalculator if mode == "compiled" else LossCalculator)(solver)
+        calculate = lambda: calculator.calculateLoss(root, tnorm="P")[formula.lcName]
+
+    baseline = calculate()
+    formula.p = p
+    result = calculate()
+    assert baseline["loss"].item() > 0
+    torch.testing.assert_close(result["loss"], baseline["loss"] * weight)
+    torch.testing.assert_close(result["lossTensor"], baseline["lossTensor"] * weight)
+    torch.testing.assert_close(result["conversionSigmoid"], baseline["conversionSigmoid"])
+    baseline_grad, = torch.autograd.grad(baseline["loss"], prediction)
+    result_grad, = torch.autograd.grad(result["loss"], prediction)
+    torch.testing.assert_close(result_grad, baseline_grad * weight)
+
+
+@pytest.mark.parametrize("compiled", [False, True])
+@pytest.mark.parametrize("sample_entries", [False, True])
+def test_sampling_certainty_scales_reported_loss_but_preserves_sample_mass(compiled, sample_entries):
+    _, root, _, formula, solver, concepts = _scene("weighted_sampling")
+    formula.sampleEntries = sample_entries
+    calculator = SampleLossCalculator(solver)
+    baseline = calculator.calculateSampleLoss(root, -1, False, concepts, compiled)
+    formula.p = 0.25
+    result = calculator.calculateSampleLoss(root, -1, False, concepts, compiled)
+    raw, weighted = baseline[formula.lcName], result[formula.lcName]
+    assert weighted["loss"] == pytest.approx([0.25 * value for value in raw["loss"]])
+    torch.testing.assert_close(weighted["lossTensor"], raw["lossTensor"])
+    torch.testing.assert_close(result["globalSuccesses"], baseline["globalSuccesses"])
+
+
+def test_ilp_groups_fractional_and_legacy_certainties_at_the_same_priority():
+    graph, root, flag, formula, solver, _ = _scene("certainty_priority")
+    formula.p = 0.29
+    with graph:
+        legacy = existsL(flag("x"), p=29)
+        full = existsL(flag("x"), p=1)
+    priorities, p_used = solver._collectHeadLogicalConstraints(root, (), False)
+    assert p_used
+    assert priorities == {100: [full], 29: [formula, legacy]}
 
 
 def test_compiled_sampling_does_not_bypass_to_interpreter(monkeypatch):

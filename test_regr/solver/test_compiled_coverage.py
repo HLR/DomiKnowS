@@ -674,6 +674,13 @@ def test_batched_unary_implications_match_interpreter_and_gradients(tnorm):
     assert info['batched_formula_constraints'] == len(reference)
     assert info['batched_formula_fallbacks'] == 0
 
+    rule = next(iter(compiled.values()))['lc']
+    rule.p = 0.4
+    weighted = dn.calculateLcLoss(tnorm=tnorm, compiled=True)[rule.lcName]
+    assert weighted['batchedFormula'] is True
+    torch.testing.assert_close(weighted['lossTensor'], 0.4 * reference[rule.lcName]['lossTensor'])
+    torch.testing.assert_close(weighted['conversionSigmoid'], reference[rule.lcName]['conversionSigmoid'])
+
 
 @pytest.mark.parametrize('tnorm', TNORMS)
 def test_batched_implication_primitive_preserves_row_semantics(tnorm):

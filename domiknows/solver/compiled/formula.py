@@ -40,7 +40,9 @@ from domiknows.graph.logicalConstrain import (
     andL, orL, ifL, sumL, queryL, iotaL, miotaL, eqL,
 )
 from domiknows.solver.logicalConstraintConstructor import LogicalConstraintConstructor
-from domiknows.solver.lossCalculator import LossCalculator, multi_query_joint_nll
+from domiknows.solver.lossCalculator import (
+    LossCalculator, multi_query_joint_nll, weight_constraint_loss,
+)
 from domiknows.solver.adaptiveTNormLossCalculator import TNormSelector, get_constraint_type
 
 from .grounding import ProbabilityStore
@@ -917,13 +919,10 @@ class CompiledLossCalculator(LossCalculator):
             if all(torch.is_tensor(value) for value in values):
                 merged[key] = torch.stack(values, dim=0)
 
-        loss_tensors = [
-            result.get('lossTensor') for result in results
-            if torch.is_tensor(result.get('lossTensor'))
-        ]
-        if len(loss_tensors) == len(results):
-            merged['lossTensor'] = torch.cat(
-                [value.reshape(-1) for value in loss_tensors])
+        for key in ('lossTensor', 'unweightedLossTensor'):
+            values = [result.get(key) for result in results]
+            if all(torch.is_tensor(value) for value in values):
+                merged[key] = torch.cat([value.reshape(-1) for value in values])
 
         features = [
             result.get('groundingFeatures') for result in results
@@ -1223,7 +1222,7 @@ class CompiledLossCalculator(LossCalculator):
             for row, (plan, source_row, target_row) in enumerate(entries):
                 loss_vector = losses[row]
                 mean_loss = loss_vector.mean()
-                results[id(plan.lc)] = {
+                results[id(plan.lc)] = weight_constraint_loss({
                     'lc': plan.lc,
                     'tnorm_used': selected_tnorm,
                     'constraint_type': get_constraint_type(plan.lc),
@@ -1234,7 +1233,7 @@ class CompiledLossCalculator(LossCalculator):
                     'conversionSigmoid': 1.0 - mean_loss,
                     'elapsedInMsLC': per_constraint_elapsed,
                     'batchedFormula': True,
-                }
+                })
 
         return results, fallback_ids
 
@@ -1456,7 +1455,7 @@ class CompiledLossCalculator(LossCalculator):
                     result['conversionSigmoid'] = None
                     result['loss'] = None
                 result['elapsedInMsLC'] = (perf_counter_ns() - start) / 1_000_000
-                return result
+                return weight_constraint_loss(result)
 
             lossTensor = self._evaluator.constructCompiled(
                 lc, myBooleanMethods, dn, key=key, headLC=True,
@@ -1501,4 +1500,4 @@ class CompiledLossCalculator(LossCalculator):
             result['conversionSigmoid'] = None
 
         result['elapsedInMsLC'] = (perf_counter_ns() - start) / 1_000_000
-        return result
+        return weight_constraint_loss(result)

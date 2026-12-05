@@ -203,6 +203,19 @@ def test_marked_specs_replace_automatic_spec_by_default():
     assert len(discover_latent_window_specs(graph, bundle, mode="marked_and_auto", on_unsupported="ignore")) == 2
 
 
+def test_latent_certainty_combines_with_marked_weight_and_automatic_discovery():
+    graph, bundle = hmm_bundle()
+    lc = add_adjacent_rule(graph, bundle)
+    lc.p = 0.4
+    spec = LatentWindowSpec(if_label=S0, formula=S1, window=3,
+                            weight=0.5, concept="latent_state")
+    mark_for_latent(lc, spec)
+    specs = discover_latent_window_specs(
+        graph, bundle, mode="marked_and_auto", on_unsupported="ignore")
+    assert [item.weight for item in specs] == pytest.approx([0.2, 0.4])
+    assert spec.weight == 0.5
+
+
 def test_default_mode_stays_quiet_about_rules_it_does_not_compile():
     graph, bundle = token_bundle()
     with graph:

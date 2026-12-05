@@ -124,6 +124,22 @@ def test_al_quadratic_gradient(one_constraint_graph):
     assert torch.allclose(g, 2.0 + 3.0 * v.detach())
 
 
+@pytest.mark.parametrize("algorithm", ["ascent", "augmented"])
+@pytest.mark.parametrize("granularity", ["constraint", "amortized"])
+def test_certainty_scales_the_complete_dual_objective(one_constraint_graph, algorithm, granularity):
+    graph, key = one_constraint_graph
+    model = PrimalDualModel(graph, device="cpu", dual_algorithm=algorithm,
+                            dual_granularity=granularity)
+    v = torch.tensor([0.2, 0.5], requires_grad=True)
+    baseline = model._weighted_constraint_loss(key, v)
+    model.constr[key].p = 0.25
+    weighted = model._weighted_constraint_loss(key, v)
+    torch.testing.assert_close(weighted, 0.25 * baseline)
+    reference_grad, = torch.autograd.grad(baseline, v)
+    weighted_grad, = torch.autograd.grad(weighted, v)
+    torch.testing.assert_close(weighted_grad, 0.25 * reference_grad)
+
+
 def test_al_accumulation_and_multiplier_update(one_constraint_graph):
     graph, key = one_constraint_graph
     m = PrimalDualModel(graph, device='cpu', dual_algorithm='augmented', al_rho_init=1.0)

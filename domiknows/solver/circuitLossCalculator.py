@@ -18,7 +18,7 @@ from domiknows.graph.logicalConstrain import miotaL, queryL, sumL
 
 from .bdd import BDDNode, CircuitSizeLimitExceeded
 from .circuitBooleanMethods import circuitBooleanMethods
-from .lossCalculator import LossCalculator, multi_query_joint_nll
+from .lossCalculator import LossCalculator, multi_query_joint_nll, weight_constraint_loss
 from .compiled import CompiledLossCalculator, CompiledModeExecutor
 
 
@@ -233,7 +233,7 @@ class CircuitLossCalculator:
                     result["groundingFeatures"] = (
                         self.compiled_executor.grounding_features(
                             result["lossTensor"].numel()))
-                return result
+                return weight_constraint_loss(result)
 
             result["queryProbabilities"] = flat_distribution
             label_index = self._label_index(label)
@@ -310,7 +310,7 @@ class CircuitLossCalculator:
                 self.compiled_executor.grounding_features(
                     result["lossTensor"].numel()))
         result["elapsedInMsLC"] = (perf_counter_ns() - start) / 1_000_000
-        return result
+        return weight_constraint_loss(result)
 
     def calculateCircuitLoss(self, dn, aggregation=None, compiled=True):
         processor = self.solver.myCircuitBooleanMethods
@@ -400,6 +400,7 @@ class CircuitLossCalculator:
                         fallback["probability"] = probability
                         fallback["loss"] = loss
                         fallback["lossTensor"] = loss.reshape(1)
+                    return weight_constraint_loss(fallback)
                 return fallback
 
         for graph in self.solver.myGraph:

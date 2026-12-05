@@ -12,6 +12,15 @@ ifLog =  ilpConfig['ifLog']
 V = namedtuple("V", ['name', 'v', 'relVarInfo'], defaults= [None, None, None])
 
 
+def constraint_certainty(lc):
+    """Return the certainty in [0, 1], accepting legacy percentages above 1."""
+    p = getattr(lc, 'p', None)
+    if p is None:
+        return 1.0
+    p = float(p)
+    return p / 100.0 if p > 1.0 else p
+
+
 class _RevisionList(list):
     """List that invalidates an owning logical element's compiled plan."""
 
@@ -263,7 +272,9 @@ class LogicalConstrain(LcElement):
                 e_item.headLC = False
                 
         # Check soft constraint is activated though p - if certainty in the validity of the constraint or the user preference is provided by p
-        if p < 0:
+        if p is None:
+            self.p = 100
+        elif p < 0:
             self.p = 0
             myLogger.warning("%s Logical Constraint created with p equal %i sets it to 0"%(self.lcName,p))
         elif p > 100:
@@ -2148,9 +2159,16 @@ class execute:
         # Copy relevant attributes from wrapped constraint
         self.headLC = self.innerLC.headLC
         self.active = self.innerLC.declared_active
-        self.p = self.innerLC.p
         self.e = self.innerLC.e
         self.sampleEntries = self.innerLC.sampleEntries
+
+    @property
+    def p(self):
+        return self.innerLC.p
+
+    @p.setter
+    def p(self, value):
+        self.innerLC.p = value
     
     def __str__(self):
         return self.lcName

@@ -2972,6 +2972,10 @@ class DataNode:
         """
         Calculate the loss for logical constraints (LC) based on various t-norms.
 
+        Each constraint's certainty ``p`` scales its loss contribution.
+        Omitted ``p`` defaults to full weight. Sample-mode ``lossTensor`` entries
+        are sample probability masses used to form the sampled objective.
+
         Parameters:
         - tnorm: str, optional
             Specifies the t-norm used for calculations. Supported t-norms are 'L' (Lukasiewicz),

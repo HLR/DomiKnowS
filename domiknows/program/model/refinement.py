@@ -42,6 +42,8 @@ from typing import Callable, Dict, List, Sequence
 import torch
 from torch import nn
 
+from domiknows.graph.logicalConstrain import constraint_certainty
+
 
 # --------------------------------------------------------------------------- #
 # Factors: the edges of the constraint graph
@@ -71,6 +73,7 @@ class Factor:
     kind: str
     literals: List[Literal]
     name: str = ''
+    weight: float = 1.0
 
     def gather(self, beliefs: Dict[str, torch.Tensor]) -> List[torch.Tensor]:
         """Per-literal probability vector ``[R]`` for the referenced class."""
@@ -81,7 +84,7 @@ class Factor:
         return cols
 
     def violation(self, beliefs: Dict[str, torch.Tensor]) -> torch.Tensor:
-        return _VIOLATIONS[self.kind](self.gather(beliefs))
+        return self.weight * _VIOLATIONS[self.kind](self.gather(beliefs))
 
 
 def _violation_implication(cols: Sequence[torch.Tensor]) -> torch.Tensor:
@@ -451,7 +454,8 @@ def _build_factor(datanode, lc, find_dns, rows_for):
             return None
         literals.append(Literal(concept_tuple[0].name,
                                 _pos_index(concept_tuple), node_index))
-    return Factor(kind, literals, name=getattr(lc, 'lcName', ''))
+    return Factor(kind, literals, name=getattr(lc, 'lcName', ''),
+                  weight=constraint_certainty(lc))
 
 
 def _node_index(datanode, find_dns, ref_dns, concept_tuple, binding, rows_for):

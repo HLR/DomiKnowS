@@ -13,9 +13,21 @@ import torch
 from typing import Dict, Optional
 
 from domiknows.graph import fixedL
-from domiknows.graph.logicalConstrain import miotaL, queryL, sumL
+from domiknows.graph.logicalConstrain import constraint_certainty, miotaL, queryL, sumL
 
 from domiknows.solver.adaptiveTNormLossCalculator import (TNormSelector, get_constraint_type)
+
+def weight_constraint_loss(result):
+    """Scale loss outputs and retain the raw violations used by dual models."""
+    weight = constraint_certainty(result['lc'])
+    if weight != 1.0:
+        if result.get('lossTensor') is not None:
+            result['unweightedLossTensor'] = result['lossTensor']
+            result['lossTensor'] = result['lossTensor'] * weight
+        if result.get('loss') is not None:
+            result['loss'] = result['loss'] * weight
+    return result
+
 
 def _collect_tensors(obj):
     """Recursively collect tensors from nested lists/tuples."""
@@ -262,7 +274,7 @@ class LossCalculator:
                 result['conversionSigmoid'] = None
                 result['loss'] = None
             result['elapsedInMsLC'] = (perf_counter_ns() - start) / 1_000_000
-            return result
+            return weight_constraint_loss(result)
 
         if isinstance(lc, sumL) and label is None:
             result = None
@@ -291,7 +303,7 @@ class LossCalculator:
             result['conversionSigmoid'] = None
 
         result['elapsedInMsLC'] = (perf_counter_ns() - start) / 1_000_000
-        return result
+        return weight_constraint_loss(result)
 
     def calculateLoss(self, dn, tnorm='L', counting_tnorm=None,
                       include_executable=False, include_global=True):

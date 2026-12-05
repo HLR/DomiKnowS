@@ -8,7 +8,7 @@ import torch
 from ...graph import DataNodeBuilder
 from ..metric import MetricTracker, MacroAverageTracker
 from domiknows import setup_logger, getProductionModeStatus
-from domiknows.graph.logicalConstrain import queryL, sumL
+from domiknows.graph.logicalConstrain import constraint_certainty, queryL, sumL
 from domiknows.solver.lossCalculator import multi_query_joint_nll
 
 try:
@@ -181,25 +181,10 @@ class LossModel(torch.nn.Module):
         else:
             self.lmbd = torch.nn.Parameter(torch.empty(nconstr))
 
-        # Penalty terms (upper bounds) for lambda values, derived from constraint priorities
-        self.lmbd_p = torch.empty(nconstr)
-
-        # Mapping from constraint keys to their index positions in lambda tensors
-        self.lmbd_index = {}
-
-        # Initialize penalty terms based on constraint priority values (p)
-        for i, (key, lc) in enumerate(self.constr.items()):
-            self.lmbd_index[key] = i
-
-            # Convert percentage priority to probability (0-1 range)
-            p = float(lc.p) / 100.
-
-            # Avoid log(0) by capping probability just below 1
-            if p == 1:
-                p = 0.999999999999999
-
-            # Compute penalty term: -log(1-p) ensures higher priority constraints have higher penalties
-            self.lmbd_p[i] = -np.log(1 - p)
+        # Keep the original full-certainty cap. Certainty scales the objective
+        # independently of multiplier projection.
+        self.lmbd_p = torch.full((nconstr,), -np.log(1 - 0.999999999999999))
+        self.lmbd_index = {key: i for i, key in enumerate(self.constr)}
 
         # Initialize lambda values (default: all set to 1.0)
         self.reset_parameters()
@@ -274,6 +259,7 @@ class LossModel(torch.nn.Module):
         only to the critic (used by the ascent step) while ``v_g`` carries the
         primal gradient to the classifiers.
         """
+        weight = constraint_certainty(self.constr[key])
         loss_value = lossTensor.clamp(min=0)
         finite_mask = (loss_value == loss_value)  # drop NaN groundings
         finite = loss_value[finite_mask]
@@ -287,9 +273,11 @@ class LossModel(torch.nn.Module):
         if finite.device != dual_device:
             finite = finite.to(dual_device)
 
+        if weight == 0.0:
+            return finite[:0].sum()
         if self.dual_granularity == 'amortized':
             if finite.numel() == 0:
-                return loss_value.sum() * 0.0  # keeps a grad-connected zero
+                return finite.sum()
             feats = None
             if groundingFeatures is not None and torch.is_tensor(groundingFeatures):
                 gf = groundingFeatures
@@ -312,7 +300,7 @@ class LossModel(torch.nn.Module):
             lam = lam * self.lmbd_p[index]                          # scale to [0, lmbd_p]
 
             if self.dual_algorithm != 'augmented':
-                return (lam * finite).sum()
+                return weight * (lam * finite).sum()
 
             # R5 Phase F — amortized x augmented. Ascent maximises the critic's
             # own objective, which the AL has no equivalent of: its multipliers
@@ -333,13 +321,15 @@ class LossModel(torch.nn.Module):
             # inside the target and ``lam`` reaches only critic parameters), so
             # adding it here trains the critic through the existing constraint
             # optimizer without perturbing the learners' update.
-            return (lam.detach() * finite).sum() + 0.5 * self.rho[index] * quad \
+            return weight * (
+                (lam.detach() * finite).sum() + 0.5 * self.rho[index] * quad
                 + self.critic_fit_weight * critic_fit
+            )
 
         loss_nansum = finite.sum()
 
         if self.dual_algorithm != 'augmented':
-            return self.get_lmbd(key) * loss_nansum
+            return weight * (self.get_lmbd(key) * loss_nansum)
 
         with torch.no_grad():
             self._al_viol_accum[index] += loss_nansum.detach()
@@ -348,7 +338,7 @@ class LossModel(torch.nn.Module):
         lmbd = self.lmbd[index].clamp(min=0, max=self.lmbd_p[index])
         rho = self.rho[index]
         quad = (finite * finite).sum()
-        return lmbd * loss_nansum + 0.5 * rho * quad
+        return weight * (lmbd * loss_nansum + 0.5 * rho * quad)
 
     def al_dual_update_(self):
         """Closed-form Augmented-Lagrangian multiplier update + penalty schedule.
@@ -439,35 +429,27 @@ class LossModel(torch.nn.Module):
             counting_tnorm=self.counting_tnorm,
             sample=self.sample,
             sampleSize=self.sampleSize,
+            sampleGlobalLoss=self.sampleGlobalLoss,
             compiled=self.compile_lc
         )
 
         lmbd_loss = []
-        if self.sampleGlobalLoss and constr_loss['globalLoss']:
-            globalLoss = constr_loss['globalLoss']
-            self.loss['globalLoss'](globalLoss)
-            dtype = getattr(datanode, 'current_dtype', torch.float32)
-            lmbd_loss = torch.tensor(globalLoss, dtype=dtype, requires_grad=True)
-        else:
-            skip = self.skip_provider() if self.skip_provider is not None else ()
-            for key, loss in constr_loss.items():
-                if key not in self.constr:
+        skip = self.skip_provider() if self.skip_provider is not None else ()
+        for key, loss in constr_loss.items():
+            if key not in self.constr or key in skip:
+                continue
+            violations = loss.get('unweightedLossTensor', loss['lossTensor'])
+            if violations is None:
+                continue
+            if isinstance(violations, list):
+                if not violations:
                     continue
-                if key in skip:
-                    # Enforced structurally this step: its violation is zero by
-                    # construction, so a penalty term would only add noise.
-                    continue
+                violations = torch.cat(violations)
+            loss_ = self._weighted_constraint_loss(key, violations, loss.get('groundingFeatures'))
+            self.loss[key](loss_)
+            lmbd_loss.append(loss_)
 
-                if loss['lossTensor'] is not None:
-                    # Compiled execution guarantees one groundingFeatures row
-                    # per loss entry. Explicit interpreter mode has no gather
-                    # plan and retains the identity/violation-only critic input.
-                    features = loss.get('groundingFeatures') if isinstance(loss, dict) else None
-                    loss_ = self._weighted_constraint_loss(key, loss['lossTensor'], features)
-                    self.loss[key](loss_)
-                    lmbd_loss.append(loss_)
-
-            lmbd_loss = sum(lmbd_loss)
+        lmbd_loss = sum(lmbd_loss)
         
         self.lossModelLogger.info(f"Total loss: {lmbd_loss.item() if hasattr(lmbd_loss, 'item') else lmbd_loss}")
         return lmbd_loss, datanode, builder
@@ -640,7 +622,7 @@ class SemanticLossModel(LossModel):
             if self.lambda_weighted:
                 loss_value = self._weighted_constraint_loss(
                     constraint_key,
-                    loss_tensor,
+                    loss_info.get('unweightedLossTensor', loss_tensor),
                     loss_info.get('groundingFeatures'),
                 )
             else:
@@ -869,6 +851,11 @@ class InferenceModel(LossModel):
             loss_tensor = loss.get('lossTensor')
             if loss_tensor is None:
                 continue
+            sampled = isinstance(loss_tensor, list)
+            if sampled:
+                if not loss_tensor:
+                    continue
+                loss_tensor = torch.cat(loss_tensor)
 
             loss_value = loss_tensor.clamp(min=0)
             loss_value = loss_value[loss_value == loss_value]
@@ -876,6 +863,8 @@ class InferenceModel(LossModel):
                 loss_sum = loss_value.mean()
             else:
                 loss_sum = loss_value.sum()
+            if sampled:
+                loss_sum = constraint_certainty(self.constr[key]) * loss_sum
             self.loss[key](loss_sum)
             losses.append(loss_sum)
 
@@ -970,6 +959,7 @@ class InferenceModel(LossModel):
 
                 if not lc.active:
                     continue
+                certainty = constraint_certainty(lc)
 
                 # Use datanode method to get the label.
                 raw_lbl = datanode.getExecutableConstraintLabel(lcName)
@@ -1019,7 +1009,7 @@ class InferenceModel(LossModel):
                     constraint_loss = self._template_loss_sum(
                         self.loss_func, predicted, target,
                         template_instances)
-                    executable_losses.append(constraint_loss)
+                    executable_losses.append(certainty * constraint_loss)
                     continue
 
                 if MONITORING_AVAILABLE and loss_dict.get('loss') is not None:
@@ -1057,7 +1047,7 @@ class InferenceModel(LossModel):
                                     label_name=f"multi-answer queryL {lcName}",
                                 )
                             )
-                        executable_losses.append(constraint_loss)
+                        executable_losses.append(certainty * constraint_loss)
                         continue
                     try:
                         constraint_loss = self._template_loss_sum(
@@ -1085,7 +1075,7 @@ class InferenceModel(LossModel):
                         except Exception as e:
                             print(f"[INFER_DIAG error] {e}", flush=True)
 
-                    executable_losses.append(constraint_loss)
+                    executable_losses.append(certainty * constraint_loss)
                     continue
 
                 if loss_dict.get('loss') is None:
@@ -1168,7 +1158,7 @@ class InferenceModel(LossModel):
                     except Exception as e:
                         print(f"[INFER_DIAG error] {e}", flush=True)
 
-                executable_losses.append(constraint_loss)
+                executable_losses.append(certainty * constraint_loss)
 
         executable_loss = sum(executable_losses) if executable_losses else self._zero_loss(datanode)
         if self.include_global_constraint_loss:
@@ -1377,6 +1367,9 @@ class SampleLossModel(LossModel):
         for key, loss in constr_loss.items():
             if key not in self.constr:
                 continue
+            certainty = constraint_certainty(self.constr[key])
+            if certainty == 0.0:
+                continue
             key_loss = 0
             
             for i, lossTensor in enumerate(loss['lossTensor']):
@@ -1447,6 +1440,7 @@ class SampleLossModel(LossModel):
                 else:
                     loss_val = key_losses[key]
 
+                loss_val = constraint_certainty(self.constr[key]) * loss_val
                 self.loss[key](loss_val)
                 lmbd_loss.append(loss_val) 
                 

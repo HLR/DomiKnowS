@@ -15,6 +15,7 @@ import gurobipy
 import collections
 
 from domiknows.graph.concept import Concept, EnumConcept
+from domiknows.graph.logicalConstrain import constraint_certainty
 from domiknows.solver.ilpOntSolver import ilpOntSolver
 from domiknows.solver.gurobiILPBooleanMethods import gurobiILPBooleanProcessor
 from domiknows.solver.lcLossBooleanMethods import lcLossBooleanMethods
@@ -846,7 +847,7 @@ class gurobiILPOntSolver(ilpOntSolver):
             for _, lc in graph.logicalConstrains.items():
                 if lc.headLC and lc.active: # Process only active and head lcs
                     if not ignorePinLCs:
-                        lcP = lc.p
+                        lcP = round(100 * constraint_certainty(lc), 12)
                     else:
                         lcP = 100
 

@@ -4,6 +4,7 @@ from collections import OrderedDict
 from itertools import product
 
 from domiknows.graph import fixedL
+from domiknows.graph.logicalConstrain import constraint_certainty
 from domiknows.solver.compiled import CompiledModeExecutor
 
 
@@ -83,7 +84,7 @@ class SampleLossCalculator:
                 self.solver.myLogger.info('Processing %r - %s' % (lc, lc.strEs()))
                 
                 lcName = lc.lcName
-                lcLosses[lcName] = {}
+                lcLosses[lcName] = {'lc': lc}
                 current_lcLosses = lcLosses[lcName]
                 
                 self.solver.constraintConstructor.current_device = dn.current_device
@@ -221,15 +222,11 @@ class SampleLossCalculator:
             current_lcLosses['conversionSigmoid'] = []
             current_lcLosses['conversionClamp'] = []
             
-            # Get the lc object to check sampleEntries
-            lc = None
-            for graph in self.solver.myGraph:
-                if currentLcName in graph.logicalConstrains:
-                    lc = graph.logicalConstrains[currentLcName]
-                    break
+            lc = current_lcLosses['lc']
+            weight = constraint_certainty(lc)
             
             # Per each lc entry separately
-            if lc and lc.sampleEntries:
+            if lc.sampleEntries:
                 current_lcLosses['lcSuccesses'] = successesList
                 
                 for i, l in enumerate(lossTensor):
@@ -249,17 +246,18 @@ class SampleLossCalculator:
                         usedLcSuccesses = globalSuccesses
                     
                     currentLossTensor, _ = self._calculateSampleLossForVariable(
-                        currentLcVariables, usedLcSuccesses, sampleSize, eliminateDuplicateSamples)
+                        currentLcName, currentLcVariables, usedLcSuccesses,
+                        sampleSize, eliminateDuplicateSamples)
                     
                     current_lcLosses['lossTensor'].append(currentLossTensor)
                     current_lcLosses['conversionTensor'].append(1 - currentLossTensor)
                     current_lcLosses['lcVariables'].append(currentLcVariables)
                     
-                    currentLoss = torch.nansum(currentLossTensor).item()
-                    current_lcLosses['loss'].append(currentLoss)
-                    current_lcLosses['conversion'].append(1 - currentLoss)
+                    currentLoss = torch.nansum(currentLossTensor).detach()
+                    current_lcLosses['loss'].append(weight * currentLoss.item())
+                    current_lcLosses['conversion'].append(1 - currentLoss.item())
                     current_lcLosses['conversionSigmoid'].append(torch.sigmoid(-currentLoss))
-                    current_lcLosses['conversionClamp'].append(torch.clamp(1 - currentLoss, min=0.0, max=1.0))
+                    current_lcLosses['conversionClamp'].append((1 - currentLoss).clamp(0.0, 1.0))
             
             else:  # Regular calculation for all lc entries at once
                 usedLcSuccesses = lcSuccesses
@@ -271,7 +269,7 @@ class SampleLossCalculator:
                 
                 loss_val = torch.nansum(lossTensor).item()
                 
-                current_lcLosses['loss'].append(loss_val)
+                current_lcLosses['loss'].append(weight * loss_val)
                 current_lcLosses['conversion'].append(1.0 - loss_val)
                 current_lcLosses['conversionSigmoid'].append(torch.sigmoid(torch.tensor(-loss_val, dtype=dtype)))
                 current_lcLosses['conversionClamp'].append(
@@ -287,7 +285,7 @@ class SampleLossCalculator:
             elapsedInMsLC = elapsedInNsLC / 1000000
             current_lcLosses['elapsedInMsLC'] += elapsedInMsLC
             
-            if lc and lc.sampleEntries:
+            if lc.sampleEntries:
                 self.solver.myLoggerTime.info('Processing time for %s with %i entries and %i variables is: %ims' %
                                     (currentLcName, len(lossTensor), len(lcVariables), current_lcLosses['elapsedInMsLC']))
             elif eliminateDuplicateSamples:

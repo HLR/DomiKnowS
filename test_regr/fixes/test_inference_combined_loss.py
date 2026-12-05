@@ -3,7 +3,7 @@ from collections import OrderedDict
 import pytest
 import torch
 
-from domiknows.program.model.lossModel import InferenceModel, LossModel
+from domiknows.program.model.lossModel import InferenceModel, LossModel, SampleLossModel
 
 
 class _Recorder(dict):
@@ -142,6 +142,51 @@ def test_combines_executable_bce_and_raw_global_loss():
     assert datanode.global_calls[0]["compiled"] is True
     assert datanode.global_calls[0]["includeExecutable"] is True
     assert datanode.global_calls[0]["includeGlobal"] is True
+
+
+@pytest.mark.parametrize("compile_lc", [False, True])
+def test_executable_certainty_scales_bce_after_the_forward_probability(compile_lc):
+    model = _model(compile_lc=compile_lc)
+    model.constr["ELC0"].p = 0.25
+    datanode = _DataNode(labels={"ELC0/label": torch.tensor([0.0])})
+    loss, *_ = model.forward(_Builder(datanode))
+    expected = 0.25 * torch.nn.functional.binary_cross_entropy(
+        torch.tensor([0.8]), torch.tensor([0.0])
+    )
+    torch.testing.assert_close(loss, expected)
+
+
+@pytest.mark.parametrize("sample_size", [2, -1])
+def test_sample_loss_certainty_scales_the_log_objective(sample_size):
+    model = SampleLossModel.__new__(SampleLossModel)
+    torch.nn.Module.__init__(model)
+    model.build = True
+    model.device = "cpu"
+    model.use_gumbel = False
+    model.temperature = 1.0
+    model.hard_gumbel = False
+    model.tnorm = "P"
+    model.sample = True
+    model.sampleSize = sample_size
+    model.sampleGlobalLoss = False
+    model.iter_step = model.warmup = 0
+    model.sampleLossLogger = _Logger()
+    model.loss = _Recorder()
+    model.constr = {"GLC0": _Constraint()}
+    model.constr["GLC0"].p = 0.25
+    masses = torch.tensor([0.25, 0.75], requires_grad=True)
+    datanode = _DataNode(global_loss={"GLC0": {
+        "lossTensor": [masses],
+        "lcSuccesses": [torch.tensor([1, 0])],
+        "sampleInfo": {"x": [[(masses, torch.tensor([1, 0]))]]},
+    }})
+    loss, *_ = model.forward(_Builder(datanode))
+    raw = -masses[0].log() if sample_size == -1 else -(masses[0] / masses.sum()).log() - 0.01
+    expected = 0.25 * raw
+    torch.testing.assert_close(loss, expected)
+    gradient, = torch.autograd.grad(loss, masses)
+    expected_gradient, = torch.autograd.grad(expected, masses)
+    torch.testing.assert_close(gradient, expected_gradient)
 
 
 def test_compiled_executable_loss_works_when_global_loss_is_disabled():
