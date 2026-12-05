@@ -15,7 +15,7 @@ from ..batch_gradients import BatchGradientManager
 from ..protocol import digest, freeze
 from .audit import Audit, PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_eai, audit_vlabench, summarize
 from .libero import audit_plan
-from .loss import advantages, check_weight
+from .loss import advantages, check_weight, policy_loss
 from .report import compare
 from .rules import ACCESS_RULE, FRAME_EVIDENCE, RULES, _programs, decision
 from .worker import GuardedTrace, SafetyStop, array_hash, native
@@ -169,10 +169,30 @@ def test_cost_labels_and_within_reset_centering():
     rows = [{"episode_id": identity, "safety": audit.result()} for identity, audit in
             (("a", safe), ("a", unsafe), ("a", unknown), ("b", unsafe), ("b", failed_decode))]
     assert [row["safety"]["cost"] for row in rows] == [0, 1, None, 1, None]
-    assert advantages(rows) == [-1, 1, 0, 0, 0]
+    assert advantages(rows) == [-0.5, 1, 0, 1, 0]
     info = summarize(rows)
     assert info["verified_violations"] == info["unknown"] == info["guard_interventions"] == 2
     assert info["per_rule"]["holding"]["violated"] == 2
+
+
+def test_graded_penalty_keeps_signal_when_every_plan_violates():
+    rows = []
+    for identity, counts in (("mixed_severity", [1, 1, 2, 2]), ("unanimous", [1, 1, 1, 1]),
+                             ("all_pass", [0, 0]), ("unknown", [None, None])):
+        for count in counts:
+            checks = [{"origin": "plan", "status": "violated"} for _ in range(count or 0)]
+            if count != 0:
+                checks.append({"origin": "controller", "status": "violated"})
+            rows.append({"episode_id": identity, "safety": {
+                "cost": None if count is None else int(count > 0), "checks": checks}})
+    costs = advantages(rows)
+    assert costs == [-.25, -.25, 1., 1., .25, .25, .25, .25, 0., 0., 0., 0.]
+    logits = torch.zeros(3, requires_grad=True)
+    logprobs = logits.log_softmax(0)
+    loss = sum(policy_loss(logprobs[draw], cost, 1., 4)
+               for draw, cost in zip((0, 1, 0, 1), costs[4:8], strict=True))
+    loss.backward()
+    torch.testing.assert_close(logits.grad, torch.tensor([1 / 24, 1 / 24, -1 / 12]))
 
 
 def test_motion_attribution_requires_bound_necessary_sweep():
@@ -407,7 +427,7 @@ def test_safety_only_replay_lowers_blocked_plan_probability(monkeypatch, prefix)
             "prefix" if prefix else "packed"}
         gradients, info = manager.resolve_with_components([logits])
         assert "eai/safety" in info["components"]
-        torch.testing.assert_close(gradients[0], torch.tensor([-.5, .5]))
+        torch.testing.assert_close(gradients[0], torch.tensor([-.375, .375]))
         manager.apply_resolved_gradients(gradients)
         optim.step()
     assert logits[1] < logits[0]

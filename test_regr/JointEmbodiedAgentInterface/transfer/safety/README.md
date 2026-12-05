@@ -201,7 +201,9 @@ On the four VLABench validation scenes (chemistry tube, fruit, flower, condiment
 
 ## Loss and matched comparison
 
-The cost is 1 if any verified planner safety rule fails, 0 if all applicable checks are verified and pass, and unknown otherwise. An unsafe but replayable plan retains its sampled labels even when the guard blocks execution. Compute cost advantages from known costs on the same reset. Fewer than two known draws yield no safety update for that reset.
+The audit reports whether a plan has any verified violation, passes all applicable checks, or remains unknown. The policy loss counts verified planner violations per plan. A verified pass has cost zero and an unknown plan is excluded from safety learning. An unsafe but replayable plan retains its sampled labels even when the guard blocks execution.
+
+For each known draw, the baseline averages the other known costs on the same reset together with one fixed zero-cost prior. The prior keeps the baseline independent of the current draw and preserves a penalty when every known draw violates a rule. For example, four draws with one violation each have advantages of 0.25 each. This baseline trades some variance reduction for a learning signal in uniformly unsafe groups.
 
 `L_safety = mean(log_probability * detached_cost_advantage)`. The positive sign lowers the probability of plans with higher relative cost when minimizing the loss. Packed and prefix replay use the same collection-policy parity checks and importance ratio. The safety component is weighted separately before the existing two-domain PCGrad update.
 

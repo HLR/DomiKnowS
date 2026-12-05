@@ -20,7 +20,7 @@ MODULE = 'test_regr.JointEmbodiedAgentInterface.transfer.fresh_metadata.train'
 DEFAULT_INPUTS = Path('/home/auszok/experiments/joint_decoder_repair_20261118_attempt9/config.json')
 
 
-def prepare(root, inputs, repository):
+def prepare(root, inputs, repository, *, stage2_source=None, safety_weight=0.0, resume=False):
     if root.exists():
         raise ValueError('choose a fresh experiment directory')
     root.mkdir(parents=True)
@@ -36,34 +36,48 @@ def prepare(root, inputs, repository):
                                                               text=True).strip()})
     config = read(inputs)
     hashes = dict(config['input_hashes'])
-    hashes[str(inputs)] = sha(inputs)
-    model = Path(config['model'])
-    for name in ('config.json', 'model.safetensors.index.json', 'tokenizer.json'):
-        path = model/name
-        if path.is_file():
-            hashes[str(path)] = sha(path)
-    # Hash the actual pretrained shards, once, independently of any Joint checkpoint.
-    shards = sorted(model.glob('*.safetensors'))
-    if not shards:
-        raise ValueError('pinned pretrained model must be locally available')
-    for shard in shards:
-        hashes[str(shard)] = sha(shard)
+    if not resume:
+        hashes[str(inputs)] = sha(inputs)
+        model = Path(config['model'])
+        for name in ('config.json', 'model.safetensors.index.json', 'tokenizer.json'):
+            path = model/name
+            if path.is_file():
+                hashes[str(path)] = sha(path)
+        # Hash the actual pretrained shards, once, independently of any Joint checkpoint.
+        shards = sorted(model.glob('*.safetensors'))
+        if not shards:
+            raise ValueError('pinned pretrained model must be locally available')
+        for shard in shards:
+            hashes[str(shard)] = sha(shard)
     config.update(source=str(source), output=str(root), source_manifest=str(manifest),
                   source_manifest_sha256=sha(manifest), input_hashes=hashes,
                   fresh_recipe=RECIPE, internal_training_approved=True)
+    if stage2_source is not None:
+        config['interleaved'] = {'source_manifest': str(stage2_source), 'source_manifest_sha256': sha(stage2_source),
+                                 'safety_weight': safety_weight}
     freeze(root/'config.json', config)
 
 
 def supervise(root):
     config = read(root/'config.json')
+    resume_path = root/'resume_request.json'
     try:
-        run(root, 'source-audit', model_command(root, config, 'source-audit', MODULE,
-            ['--root', root, '--audit-only']), {'physical_gpu': None, 'optimizer_updates': 0})
-        if not read(root/'permutation_audit.json')['passed']:
-            raise ValueError('source audit did not pass')
+        command = ['--root', root]
+        completion = 'training-complete'
+        if resume_path.is_file():
+            resume = read(resume_path)
+            command += ['--resume-after-stage1', resume['checkpoint']]
+            if resume['first_stage2_batch_only']:
+                command.append('--first-stage2-batch-only')
+                completion = 'stage2-pilot-complete'
+        else:
+            run(root, 'source-audit', model_command(root, config, 'source-audit', MODULE,
+                ['--root', root, '--audit-only']), {'physical_gpu': None, 'optimizer_updates': 0})
+            if not read(root/'permutation_audit.json')['passed']:
+                raise ValueError('source audit did not pass')
         save(root/'status.json', {'stage': 'waiting-for-unused-gpu', 'updated_utc': utc()})
-        gpu_job(root, config, 'training', MODULE, ['--root', root])
-        if read(root/'status.json')['stage'] != 'training-complete':
+        gpu_job(root, config, 'training', MODULE, command)
+        if read(root/'status.json')['stage'] != completion:
             raise ValueError('training exited before completing')
     except Exception as exc:
         save(root/'status.json', {'stage': 'failed', 'error': str(exc), 'updated_utc': utc()})
@@ -80,6 +94,12 @@ def main():
     parser.add_argument('--gpu', choices=['auto'], default='auto')
     parser.add_argument('--allow-internal-evaluation-training', action='store_true')
     parser.add_argument('--input-config', type=Path, default=DEFAULT_INPUTS)
+    parser.add_argument('--interleave-stage2-source', type=Path,
+                        help='Run one source REINFORCE epoch after each Fresh Joint Stage 1 epoch')
+    parser.add_argument('--stage2-safety-weight', type=float, choices=(0.0, 1.0), default=0.0,
+                        help='Weight for the Stage 2 symbolic plan-violation loss')
+    parser.add_argument('--resume-after-stage1', type=Path, help='Reuse the prior Stage 1 checkpoint and its archived recipe')
+    parser.add_argument('--first-stage2-batch-only', action='store_true', help='Run a single Stage 2 batch after resume')
     parser.add_argument('--supervise', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = args.output.resolve()
@@ -88,8 +108,19 @@ def main():
         return
     if not args.allow_internal_evaluation_training:
         parser.error('the historical VLABench split requires --allow-internal-evaluation-training')
+    if args.stage2_safety_weight and args.interleave_stage2_source is None:
+        parser.error('--stage2-safety-weight requires --interleave-stage2-source')
+    if args.first_stage2_batch_only and not args.resume_after_stage1:
+        parser.error('--first-stage2-batch-only requires --resume-after-stage1')
+    resume = args.resume_after_stage1.resolve() if args.resume_after_stage1 else None
+    if resume and (args.interleave_stage2_source or args.input_config != DEFAULT_INPUTS):
+        parser.error('resume inherits the archived input configuration and Stage 2 source')
     repository = Path(__file__).resolve().parents[4]
-    prepare(root, args.input_config.resolve(), repository)
+    prepare(root, resume.parent/'config.json' if resume else args.input_config.resolve(), repository,
+            stage2_source=args.interleave_stage2_source.resolve() if args.interleave_stage2_source else None,
+            safety_weight=args.stage2_safety_weight, resume=bool(resume))
+    if resume:
+        freeze(root/'resume_request.json', {'checkpoint': str(resume), 'first_stage2_batch_only': args.first_stage2_batch_only})
     script = root/'source'/Path(__file__).resolve().relative_to(repository)
     command = ['python3', '-u', str(script), '--output', str(root), '--supervise']
     with (root/'launcher.log').open('x') as log:

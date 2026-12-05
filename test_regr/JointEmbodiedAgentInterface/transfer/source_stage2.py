@@ -423,7 +423,8 @@ def train(args):
         command = worker(args.worker, "safety.worker")
         settings["worker"] = command
         settings["planner_safety"] = {"profile_sha256": profile_sha256, "profile_fingerprint": safety_profile.fingerprint,
-                                      "source_fingerprint": fingerprint, "weight": safety_weight}
+                                      "source_fingerprint": fingerprint, "weight": safety_weight,
+                                      "objective": safety_loss.OBJECTIVE if safety_weight else None}
     settings["optimizer_mode"] = args.optimizer
     settings["vla_training_reward"] = args.vla_reward
     campaign = args.scaleup_campaign.resolve() if args.scaleup_campaign else None

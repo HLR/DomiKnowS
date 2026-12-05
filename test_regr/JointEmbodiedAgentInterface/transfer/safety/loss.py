@@ -4,6 +4,9 @@ from collections import defaultdict
 import math
 
 
+OBJECTIVE = "verified-violation-count-zero-prior-v1"
+
+
 def check_weight(weight, profile, optimizer):
     if not math.isfinite(weight) or weight < 0:
         raise ValueError("planner safety weight must be finite and nonnegative")
@@ -14,20 +17,29 @@ def check_weight(weight, profile, optimizer):
 
 
 def advantages(rows):
-    """Leave out the current draw, using only known costs on the same reset."""
-    groups = defaultdict(list)
+    """Center verified violation counts against peers and one zero-cost prior."""
+    totals = defaultdict(int)
+    counts = defaultdict(int)
     costs = []
     for row in rows:
-        cost = row["safety"]["cost"]
+        audit = row["safety"]
+        cost = audit["cost"]
         if cost is not None and (type(cost) is not int or cost not in (0, 1)):
-            raise ValueError("invalid binary safety cost")
+            raise ValueError("invalid safety audit status")
+        if cost == 1:
+            # Older binary-only audits establish at least one violation.
+            cost = max(1, sum(check["origin"] == "plan" and check["status"] == "violated"
+                              for check in audit.get("checks", ())))
         costs.append(cost)
         if cost is not None:
-            groups[row["episode_id"]].append(cost)
+            totals[row["episode_id"]] += cost
+            counts[row["episode_id"]] += 1
     result = []
     for row, cost in zip(rows, costs, strict=True):
-        group = groups[row["episode_id"]]
-        result.append(0.0 if cost is None or len(group) < 2 else cost - (sum(group) - cost) / (len(group) - 1))
+        identity = row["episode_id"]
+        # Exclude the current draw. The fixed prior contributes zero to the
+        # numerator and one to the denominator, even without a known peer.
+        result.append(0.0 if cost is None else cost - (totals[identity] - cost) / counts[identity])
     return result
 
 

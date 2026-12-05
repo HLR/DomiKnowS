@@ -25,9 +25,10 @@ from ..protocol import digest, freeze, read, sha
 from ..repair.common import build_runtime, fresh_planner, graph_decode, seed
 from ..repair.input_protocol import generation_context
 from ..repair.protocol import normalize_anonymous_prediction, verify
+from ..safety.loss import OBJECTIVE as SAFETY_OBJECTIVE
 from ..train import tensor_digest
 from .objectives import grounding_losses, permutation_loss, target_prefix
-from .checkpoint import FORMAT
+from .checkpoint import FORMAT, restore_stage1_training, stage1_resume_record
 
 
 RECIPE = 'metadata-pmd-pcgrad-grounding-preference'
@@ -174,21 +175,22 @@ def accumulated_step(planner, runtime, program, heads, row, alternative, cache):
     return loss + pmd + CONSISTENCY_WEIGHT * consistency, role + PREFERENCE_WEIGHT * rank, terms
 
 
-def save_snapshot(path, planner, heads, optimizer, head_optimizer, program, root, epoch):
+def save_snapshot(path, planner, heads, optimizer, head_optimizer, program, root, epoch, *, pilot=False):
     if path.exists():
         raise ValueError('refusing to overwrite an existing snapshot')
     state = {n: p.detach().cpu() for n, p in planner.named_parameters()
              if 'lora_' in n or n.startswith('label_heads.')}
+    marker = {'stage2_pilot_batches': 1} if pilot else {}
     tmp = path.with_suffix('.tmp')
     torch.save({'format': FORMAT, 'epoch': epoch, 'settings_sha256': sha(root/'settings.json'),
                 'planner': state, 'grounding': heads[0].state_dict(), 'preference': heads[1].state_dict(),
                 'planner_optimizer': optimizer.state_dict(), 'head_optimizer': head_optimizer.state_dict(),
                 'pmd': program.pmd_programs['vlabench'].cmodel.state_dict(),
                 'dual_optimizer': program.dual_optimizers['vlabench'].state_dict(),
-                'dual_rounds': program.dfa_loss_rounds}, tmp)
+                'dual_rounds': program.dfa_loss_rounds, **marker}, tmp)
     tmp.replace(path)
     freeze(path.with_suffix('.json'), {'epoch': epoch, 'sha256': sha(path),
-        'initialization_before_updates': epoch == 0, 'pretrained_base': True, 'format': FORMAT})
+        'initialization_before_updates': epoch == 0, 'pretrained_base': True, 'format': FORMAT, **marker})
 
 
 def validate(planner, runtime, base, permuted, source, eai_valid, root, epoch):
@@ -238,9 +240,19 @@ def validate(planner, runtime, base, permuted, source, eai_valid, root, epoch):
             'eai_successes': round(eai['goal_success']*88)}
 
 
+def save_selection(root, scorecards):
+    eligible = [row for row in scorecards if row['eai_successes'] >= 47]
+    best = max(eligible or scorecards, key=lambda row: (row['progress'], row['pointer_accuracy'], -row['epoch']))
+    save(root/'selection.json', {'qualified': bool(eligible), 'checkpoint': best, 'source_validation_only': True})
+
+
 def training(args):
     root = args.root
     config = read(root/'config.json')
+    resume = stage1_resume_record(args.resume_after_stage1, config) if args.resume_after_stage1 else None
+    previous = Path(resume['path']).parent if resume else None
+    if previous == root:
+        raise ValueError('resume requires a separate output root to preserve prior artifacts')
     verify(config)
     if config['fresh_recipe'] != RECIPE or not config['internal_training_approved']:
         raise ValueError('explicit internal-corpus recipe authorization required')
@@ -254,10 +266,18 @@ def training(args):
         raise ValueError('metadata DFA source policy changed')
     views, cache, features = source_data(config, runtime, splits)
     if args.audit_only:
+        if 'interleaved' in config:
+            from .interleaved import source_contract
+
+            contract, command, training = source_contract(config['interleaved']['source_manifest'])
+            if contract['manifest_sha256'] != config['interleaved']['source_manifest_sha256']:
+                raise ValueError('interleaved Stage 2 manifest changed')
+            freeze(root/'stage2_preflight.json', {**contract, 'command': command, 'training_episodes': len(training)})
         audit_permutations(root, config, runtime, splits, prepared)
         status(root, 'source-preflight-passed')
         return
-    if not read(root/'permutation_audit.json')['passed']:
+    audit = read((previous or root)/'permutation_audit.json')
+    if not audit['passed']:
         raise ValueError('source preflight has not passed')
 
     validation = views('validation', 0, False)[2], views('validation', 0, True)[2]
@@ -281,19 +301,80 @@ def training(args):
     if set(program.dual_optimizers) != {'vlabench'}:
         raise ValueError('expected VLABench-only primal-dual optimizer')
     gradients = BatchGradientManager(planner, optimizer)
-    freeze(root/'settings.json', {'recipe': RECIPE, 'config_sha256': sha(root/'config.json'),
+    interleaved = None
+    if 'interleaved' in config:
+        from .interleaved import AlternatingReinforce
+
+        interleaved = AlternatingReinforce(config['interleaved'], canonical, eai_train, root, EPOCHS)
+    total_epochs = 2 * EPOCHS if interleaved is not None else EPOCHS
+    extra = {} if interleaved is None else {'stage1_epochs': EPOCHS, 'stage2_epochs': EPOCHS,
+                                           'interleaved': interleaved.settings}
+    if interleaved is not None and interleaved.weight:
+        extra['stage2_safety_objective'] = SAFETY_OBJECTIVE
+    settings = {'recipe': RECIPE, 'config_sha256': sha(root/'config.json'),
         'source_manifest_sha256': sha(config['source_manifest']), 'encoder_sha256': features['encoder_sha256'],
-        'fresh_qwen': config['model'], 'seed': 42, 'batch_size': BATCH_SIZE, 'epochs': EPOCHS,
+        'fresh_qwen': config['model'], 'seed': 42, 'batch_size': BATCH_SIZE, 'epochs': total_epochs,
         'pmd_weight': 1.0, 'dual_lr': .05, 'dual_warmup_rounds': 10, 'dual_every': 10,
         'allowed_mass_weight': MASS_WEIGHT, 'preference_weight': PREFERENCE_WEIGHT,
         'consistency_weight': CONSISTENCY_WEIGHT, 'consistency_ids': sorted(pair_ids),
         'controllers': 'fixed and unused in training', 'prompt': 'strict image/instruction + public API',
-        'metadata': 'DFA bindings only', 'target_training': False})
-    save_snapshot(root/'joint_initialization.pt', planner, heads, optimizer, head_optimizer, program, root, 0)
+        'metadata': 'DFA bindings only', 'target_training': False, **extra}
     scorecards = []
+    start = 0
+    if resume:
+        original = read(previous/'settings.json')
+        locations = {'config_sha256', 'source_manifest_sha256'}
+        if resume['epoch'] == 1 and 'stage2_safety_objective' not in original:
+            # Epoch 1 precedes all Stage 2 updates, so no earlier optimizer
+            # step could have used the legacy safety objective.
+            locations.add('stage2_safety_objective')
+        if ({k: v for k, v in original.items() if k not in locations} !=
+                {k: v for k, v in settings.items() if k not in locations} or
+                sha(root/'stage2_schedule.json') != resume['schedule_sha256']):
+            raise ValueError('Stage 1/2 settings or frozen simulator schedule changed on resume')
+        freeze(root/'permutation_audit.json', audit)
+        for epoch in range(1, resume['epoch'] + 1, 2):
+            path = Path(f'epoch_{epoch:03d}.json')
+            scorecard = read(previous/path)
+            freeze(root/path, scorecard)
+            scorecards.append(scorecard)
+        save_selection(root, scorecards)
+        freeze(root/'resume.json', {**resume, 'first_stage2_batch_only': args.first_stage2_batch_only,
+                                    'restart_seed': 42, 'archived_rng_available': False})
+        restore_stage1_training(resume, planner, heads, optimizer, head_optimizer, program)
+        start = (resume['epoch'] + 1) // 2
+    freeze(root/'settings.json', settings)
+    if not resume:
+        save_snapshot(root/'joint_initialization.pt', planner, heads, optimizer, head_optimizer, program, root, 0)
+
+    def stage2(index, preceding, *, pilot=False):
+        rl_epoch = 2 * index
+        before = tensor_digest(planner, trainable=True, shared=True) if pilot else None
+        result = interleaved.run_epoch(index, planner, runtime, optimizer, gradients, lora, status, first_batch_only=pilot)
+        evidence = {**result, 'epoch': rl_epoch, 'preceding_stage1_checkpoint_sha256': sha(preceding)}
+        if pilot:
+            after = tensor_digest(planner, trainable=True, shared=True)
+            if before == after:
+                raise ValueError('Stage 2 pilot did not update the shared LoRA parameters')
+            snapshot = root/f'stage2_epoch_{index:03d}'/'batch_001'/'post_update.pt'
+            report = root/'stage2_pilot.json'
+            evidence.update(shared_before=before, shared_after=after, scope='one Stage 2 batch')
+        else:
+            snapshot = root/f'joint_epoch_{rl_epoch:03d}.pt'
+            report = root/f'epoch_{rl_epoch:03d}_stage2.json'
+        save_snapshot(snapshot, planner, heads, optimizer, head_optimizer, program, root, rl_epoch, pilot=pilot)
+        freeze(report, {**evidence, 'checkpoint': str(snapshot), 'checkpoint_sha256': sha(snapshot)})
+
     dual_before = tensor_digest(program.pmd_programs['vlabench'].cmodel)
     with common_prompt(planner):
-        for epoch in range(EPOCHS):
+        if resume:
+            seed()
+            stage2(start, Path(resume['path']), pilot=args.first_stage2_batch_only)
+            if args.first_stage2_batch_only:
+                status(root, 'stage2-pilot-complete', stage2_epoch=start, batches=1, optimizer_updates=1)
+                return
+        for epoch in range(start, EPOCHS):
+            overall_epoch = 2 * epoch + 1 if interleaved is not None else epoch + 1
             rows = canonical if epoch == 0 else views('train', epoch, True)[2]
             planner.train()
             planner.free_decoding = False
@@ -303,7 +384,7 @@ def training(args):
             rng.shuffle(order)
             paired = [eai_train[i % len(eai_train)] for i in range(len(rows))]
             rng.shuffle(paired)
-            with (root/f'training_{epoch+1:03d}.jsonl').open('x', encoding='utf-8') as trace:
+            with (root/f'training_{overall_epoch:03d}.jsonl').open('x', encoding='utf-8') as trace:
                 pending_role_cases = [0, 0]
                 for batch, start in enumerate(range(0, len(rows), BATCH_SIZE), 1):
                     gradients.begin_step()
@@ -363,25 +444,32 @@ def training(args):
                             'before': dual_before, 'after': after, 'grounding_cases': pending_role_cases[0],
                             'preference_cases': pending_role_cases[1]})
                     if batch == 1 or batch % 10 == 0:
-                        status(root, 'training', epoch=epoch+1, epochs=EPOCHS, batch=batch, batches_per_epoch=450)
-                        print(f'[fresh-metadata] epoch {epoch+1}/{EPOCHS} batch {batch}/450', flush=True)
-            snapshot = root/f'joint_epoch_{epoch+1:03d}.pt'
-            save_snapshot(snapshot, planner, heads, optimizer, head_optimizer, program, root, epoch+1)
-            result = validate(planner, runtime, *validation, splits['validation'], eai_valid, root, epoch+1)
+                        status(root, 'training', epoch=overall_epoch, epochs=total_epochs, batch=batch, batches_per_epoch=450)
+                        print(f'[fresh-metadata] epoch {overall_epoch}/{total_epochs} Stage 1 batch {batch}/450', flush=True)
+            snapshot = root/f'joint_epoch_{overall_epoch:03d}.pt'
+            save_snapshot(snapshot, planner, heads, optimizer, head_optimizer, program, root, overall_epoch)
+            result = validate(planner, runtime, *validation, splits['validation'], eai_valid, root, overall_epoch)
             result['checkpoint'] = str(snapshot)
-            freeze(root/f'epoch_{epoch+1:03d}.json', result)
+            freeze(root/f'epoch_{overall_epoch:03d}.json', result)
             scorecards.append(result)
-            eligible = [row for row in scorecards if row['eai_successes'] >= 47]
-            best = max(eligible or scorecards, key=lambda x: (x['progress'], x['pointer_accuracy'], -x['epoch']))
-            save(root/'selection.json', {'qualified': bool(eligible), 'checkpoint': best, 'source_validation_only': True})
-    status(root, 'training-complete', epochs=EPOCHS, held_out_target_evaluation=False)
+            save_selection(root, scorecards)
+            if interleaved is not None:
+                stage2(epoch + 1, snapshot)
+    status(root, 'training-complete', epochs=total_epochs, held_out_target_evaluation=False)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--audit-only', action='store_true')
+    parser.add_argument('--resume-after-stage1', type=Path, help='Resume from an interleaved Stage 1 checkpoint in a prior run')
+    parser.add_argument('--first-stage2-batch-only', action='store_true', help='Run one optimizer update at the resume boundary')
     args = parser.parse_args()
+    args.root = args.root.resolve()
+    if args.resume_after_stage1 and (args.audit_only or args.resume_after_stage1.resolve().parent == args.root):
+        parser.error('resume requires a separate output root and runs training')
+    if args.first_stage2_batch_only and not args.resume_after_stage1:
+        parser.error('--first-stage2-batch-only requires --resume-after-stage1')
     try:
         training(args)
     except Exception as exc:

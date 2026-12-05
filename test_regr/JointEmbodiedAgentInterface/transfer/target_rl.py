@@ -1,10 +1,12 @@
 """Warm-start the Joint graph planner with native target-environment rewards."""
 import argparse
 import json
+import math
 from pathlib import Path
 import random
 import subprocess
 import sys
+from time import monotonic
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -126,11 +128,51 @@ def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=Non
     return traces
 
 
-def score(traces, folder, contract, command):
+def _checked_native_response(request, result, jobs):
+    response = read(result)
+    native = {row["rollout_id"]: row for row in response["rollouts"]}
+    if (response["request_sha256"] != sha(request) or len(native) != len(response["rollouts"])
+            or set(native) != {job["rollout_id"] for job in jobs}
+            or any(type(row["success"]) is not bool for row in native.values())):
+        raise ValueError("native worker result does not match the requested rollout batch")
+    return native
+
+
+def _run_native_individually(folder, contract, jobs, command, timeout):
+    native = []
+    for index, job in enumerate(jobs, 1):
+        rollout_id = job["rollout_id"]
+        attempt = folder / "rollouts" / f"{index:03d}"
+        request = attempt / "request.json"
+        result = attempt / "native.json"
+        log_path = attempt / "native.log"
+        argv = [*command, "--request", str(request.resolve()), "--result", str(result.resolve())]
+        freeze(request, {**contract, "jobs": [job]})
+        freeze(attempt / "launch.json", {"rollout_id": rollout_id, "command": argv, "timeout_seconds": timeout})
+        print(f"[native] rollout {index}/{len(jobs)} {rollout_id}", flush=True)
+        start = monotonic()
+        try:
+            with log_path.open("x", encoding="utf-8") as log:
+                subprocess.run(argv, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+            native.append(_checked_native_response(request, result, [job])[rollout_id])
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+            reason = "infrastructure_timeout" if isinstance(exc, subprocess.TimeoutExpired) else "infrastructure_error"
+            freeze(attempt / "failure.json", {"rollout_id": rollout_id, "reason": reason, "error": str(exc),
+                                             "elapsed_seconds": monotonic() - start})
+            raise RuntimeError(f"{reason} for {rollout_id}; see {log_path}") from exc
+        freeze(attempt / "completion.json", {"rollout_id": rollout_id, "elapsed_seconds": monotonic() - start})
+    return native
+
+
+def score(traces, folder, contract, command, *, rollout_timeout=None):
     rows = [trace[0] for trace in traces]
     # Invalid emissions remain in all denominators and receive zero reward.
     jobs = [{key: row[key] for key in ("rollout_id", "episode_id", "prediction")}
             for row in rows if row["generation_error"] is None]
+    if rollout_timeout is not None and (not math.isfinite(rollout_timeout) or rollout_timeout <= 0):
+        raise ValueError("native rollout timeout must be positive and finite")
+    if len({job["rollout_id"] for job in jobs}) != len(jobs):
+        raise ValueError("duplicate native rollout identity")
     folder.mkdir(parents=True, exist_ok=False)
     request = folder / "request.json"
     result = folder / "native.json"
@@ -138,16 +180,15 @@ def score(traces, folder, contract, command):
     freeze(folder / "predictions.json", rows)
     native = {}
     if jobs:
-        argv = [*command, "--request", str(request.resolve()), "--result", str(result.resolve())]
-        freeze(folder / "command.json", argv)
-        with (folder / "native.log").open("x", encoding="utf-8") as log:
-            subprocess.run(argv, check=True, stdout=log, stderr=subprocess.STDOUT)
-        response = read(result)
-        native = {row["rollout_id"]: row for row in response["rollouts"]}
-        if (response["request_sha256"] != sha(request) or len(native) != len(response["rollouts"])
-                or set(native) != {job["rollout_id"] for job in jobs}
-                or any(type(row["success"]) is not bool for row in native.values())):
-            raise ValueError("native worker result does not match the requested rollout batch")
+        if rollout_timeout is None:
+            argv = [*command, "--request", str(request.resolve()), "--result", str(result.resolve())]
+            freeze(folder / "command.json", argv)
+            with (folder / "native.log").open("x", encoding="utf-8") as log:
+                subprocess.run(argv, check=True, stdout=log, stderr=subprocess.STDOUT)
+        else:
+            outcomes = _run_native_individually(folder, contract, jobs, command, rollout_timeout)
+            freeze(result, {"request_sha256": sha(request), "rollouts": outcomes})
+        native = _checked_native_response(request, result, jobs)
     records = [{**row, "native": native.get(row["rollout_id"]),
                 "success": native.get(row["rollout_id"], {}).get("success", False)} for row in rows]
     freeze(folder / "scores.json", records)

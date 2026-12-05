@@ -1,3 +1,6 @@
+from pathlib import Path
+import subprocess
+
 import pytest
 
 from .data import allocation
@@ -29,6 +32,39 @@ def test_mixed_rewards_count_invalid_emissions_and_match_native_jobs(tmp_path, m
     scores = score(traces, tmp_path / "batch", {"split": "training"}, ["simulator"])
     assert [row["success"] for row in scores] == [True, False, False]
     assert advantages(scores) == [.5, -.5, 0.]
+
+
+def test_timed_rollouts_keep_the_full_batch_and_skip_invalid_plans(tmp_path, monkeypatch):
+    called = []
+
+    def fake_run(argv, *, timeout, **kwargs):
+        assert timeout == 120
+        request, result = Path(argv[-3]), Path(argv[-1])
+        job, = read(request)["jobs"]
+        called.append(job["rollout_id"])
+        freeze(result, {"request_sha256": sha(request), "rollouts": [
+            {"rollout_id": job["rollout_id"], "success": job["rollout_id"] == "reset#0"}]})
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    folder = tmp_path / "batch"
+    scores = score([trace("reset", 0), trace("reset", 1, invalid=True), trace("other", 0)],
+                   folder, {"split": "training"}, ["simulator"], rollout_timeout=120)
+    assert called == ["reset#0", "other#0"]
+    assert [row["success"] for row in scores] == [True, False, False]
+    assert read(folder / "native.json")["request_sha256"] == sha(folder / "request.json")
+
+
+def test_native_timeout_aborts_scoring_and_records_the_rollout_id(tmp_path, monkeypatch):
+    def time_out(argv, *, timeout, **kwargs):
+        raise subprocess.TimeoutExpired(argv, timeout)
+
+    monkeypatch.setattr(subprocess, "run", time_out)
+    folder = tmp_path / "batch"
+    with pytest.raises(RuntimeError, match="infrastructure_timeout for reset#0"):
+        score([trace("reset", 0)], folder, {}, ["simulator"], rollout_timeout=120)
+    assert read(folder / "rollouts/001/failure.json")["rollout_id"] == "reset#0"
+    assert not (folder / "native.json").exists()
+    assert not (folder / "scores.json").exists()
 
 
 def test_pairing_rejects_input_drift(tmp_path):
