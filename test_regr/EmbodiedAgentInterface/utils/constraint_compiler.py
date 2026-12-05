@@ -84,8 +84,11 @@ class EAIState:
 
 class EAIExecutor:
     def __init__(self, world, context, entities):
+        from test_regr.embodied_rule_revision import EAI_RULE_DOMAIN, bind_rule_set
+
         self.world = world
         self.context = dict(context or {})
+        self.rule_revision = bind_rule_set(self.context.get("rule_revision"), EAI_RULE_DOMAIN)
         self.context["generation_entity_types"] = tuple(
             self.context.get("generation_entity_types") or ()
         )
@@ -226,11 +229,21 @@ class EAIExecutor:
                 source.add(("holds_lh" if h == "left" else "holds_rh", "character", obj))
         predicted = apply_observed_action(_ActionEvent(effect_name, args), source, world_bundle=self.world)
         predicted_signed = self.signed(FactState(frozenset(predicted)))
+        positive = predicted_signed.positive - source
+        negative = (source - predicted_signed.positive) | predicted_signed.negative
+        revision = ()
+        if self.rule_revision is not None:
+            from test_regr.embodied_rule_revision import articulation_transition
+
+            op, positive, negative, revision = articulation_transition(
+                self.rule_revision, op, (entity,), state.facts, positive, negative, self.planning.capability,
+            )
         next_state, checks = self.planning.evaluate(
             state,
             op,
-            positive=predicted_signed.positive - source,
-            negative=(source - predicted_signed.positive) | predicted_signed.negative,
+            positive=positive,
+            negative=negative,
+            revised_precondition=revision,
             holding_fact=lambda hand, obj: (
                 "holds_lh" if hand == "left" else "holds_rh",
                 "character",

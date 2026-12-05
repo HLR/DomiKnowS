@@ -89,7 +89,7 @@ class VLABenchPredicateAdapter:
     """Interpret plan tokens and emit predicate valuations at operation boundaries."""
 
     def __init__(self, vocabulary, world, entities, schema=None, requirements=None, pattern_dfa=None,
-                 operation_binding=None):
+                 operation_binding=None, rule_revision=None):
         self.vocabulary = vocabulary
         self.world = world
         try:
@@ -100,7 +100,7 @@ class VLABenchPredicateAdapter:
         self.semantics = PlanSemantics(entities, world.skill_arguments, self.requirements.planning,
                                        visible_entities=self.requirements.visible_entities,
                                        object_candidates=self.requirements.object_candidates,
-                                       operation_binding=operation_binding)
+                                       operation_binding=operation_binding, rule_revision=rule_revision)
         self.schema = self.requirements.schema
         self.entities = self.semantics.entities
         self.pattern_dfa = pattern_dfa if pattern_dfa is not None else pattern_progress_for(world, self.requirements)
@@ -224,10 +224,10 @@ class WorldConstraintDFA(PredicateMonitorDFA):
     """Compatibility entry point binding VLABench to the reusable monitor."""
 
     def __init__(self, base_dfa, vocabulary, world, program, entities, schema=None, *, requirements=None,
-                 operation_binding=None):
+                 operation_binding=None, rule_revision=None):
         adapter = VLABenchPredicateAdapter(vocabulary, world, entities, schema, requirements,
                                            pattern_dfa=getattr(base_dfa, "pattern_dfa", None),
-                                           operation_binding=operation_binding)
+                                           operation_binding=operation_binding, rule_revision=rule_revision)
         bounds = task_completion_bounds(base_dfa, vocabulary, adapter, program)
         from .research.runtime import config_for
         self.research_search_limit=config_for(world=world).max_state_expansions
@@ -351,4 +351,5 @@ def bind_task_policy(policy, vocabulary, context):
     return WorldConstraintDFA(
         monitor.base_dfa, vocabulary, world, monitor.program, monitor.adapter.entities,
         requirements=requirements,
+        rule_revision=context.get("rule_revision", monitor.adapter.semantics.rule_revision),
     )

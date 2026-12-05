@@ -57,6 +57,7 @@ def materialize_world_trajectory(
     world_bundle: EAIWorldGraphBundle,
     *,
     planning_facts=None,
+    rule_revision=None,
 ):
     """Create deterministic DataNodes for one simulated trajectory.
 
@@ -188,6 +189,7 @@ def materialize_world_trajectory(
             world_bundle,
             {
                 "planning_facts": explicit,
+                "rule_revision": rule_revision,
                 "generation_entity_types": getattr(prepared_goal, "task_entity_types", ()),
             },
             entities,
@@ -349,6 +351,7 @@ def evaluate_default_world_constraints(
     task_entity_types: Iterable[str] = (),
     planning_facts: Any = None,
     entity_universe: Sequence[str] = (),
+    rule_revision=None,
 ) -> WorldConstraintEvaluation | None:
     """Ground primitive facts and evaluate the declared default formulas."""
     if aggregate not in {"mean", "min", "prod"}:
@@ -365,7 +368,8 @@ def evaluate_default_world_constraints(
     identities.update(arg for event in events for arg in event.args)
     executor = EAIExecutor(
         world_bundle,
-        {"planning_facts": planning_facts, "generation_entity_types": tuple(task_entity_types)},
+        {"planning_facts": planning_facts, "generation_entity_types": tuple(task_entity_types),
+         "rule_revision": rule_revision},
         identities,
     )
     rows, final, grounding, checks, completion = executor.audit_details(events)

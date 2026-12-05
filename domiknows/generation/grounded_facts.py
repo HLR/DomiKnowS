@@ -427,6 +427,9 @@ class PlanningFacts:
     def _property_map(self):
         return {(s, k): v for s, k, v in self.properties}
 
+    def capability(self, entity, name):
+        return self._property_map.get((entity, name))
+
     @cached_property
     def _compatibility_map(self):
         return {(s, d): v for s, d, v in self.compatibility}
@@ -435,7 +438,8 @@ class PlanningFacts:
     def _goal_and_preserved_facts(self):
         return self.goals.positive | self.goals.negative | self.preserve.positive | self.preserve.negative
 
-    def evaluate(self, state, op, *, positive=(), negative=(), clear_relations=(), holding_fact=None):
+    def evaluate(self, state, op, *, positive=(), negative=(), clear_relations=(), holding_fact=None,
+                 revised_precondition=()):
         """Source checks followed by symbolic effects and invariant checks."""
         holdings = dict(state.holdings)
         held = holdings.get(op.hand)
@@ -471,12 +475,15 @@ class PlanningFacts:
         precondition_values = [state.facts.truth(f) for f in op.preconditions]
         labels = ([f"{entity!r} has capability {capability!r}" for entity, capability in op.affordances]
                   + [f"precondition {fact!r} holds" for fact in op.preconditions])
+        if revised_precondition:
+            labels.append("revised action preconditions hold")
+            precondition_values.extend(revised_precondition)
         source_values = capability_values + precondition_values
         monitored = extra.get("affordance", ())
         summary = combined(
             "affordance", source_values + [selection.satisfied for selection in selections]
             + [check.satisfied for check in monitored],
-            applicable=bool(op.affordances or op.preconditions or selections or monitored),
+            applicable=bool(op.affordances or op.preconditions or revised_precondition or selections or monitored),
             missing=tuple(reason for selection in (*selections, *monitored) for reason in selection.missing),
         )
         requirements = tuple(RequirementObservation(label, value) for label, value in zip(labels, source_values))

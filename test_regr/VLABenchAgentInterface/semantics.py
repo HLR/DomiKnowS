@@ -10,7 +10,8 @@ the default graph combines the primitive observations in logical constraints.
 """
 
 from dataclasses import dataclass, replace
-from domiknows.generation.grounded import GroundedState, PlanningFacts, Operation
+from domiknows.generation.grounded import GroundedState, PlanningFacts, Operation, combined
+from domiknows.generation.rule_revision import GroundedAction, Outcome
 from typing import Any, Mapping, Sequence
 try:
     from .visibility import instruction_candidate_ids, reference_is_candidate, visible_entity_ids, reference_is_visible, reference_within_seen_range
@@ -127,13 +128,18 @@ class PlanSemantics:
     """Scene-bound predicate meanings reusable by verification and decoding."""
 
     def __init__(self, entity_table, skill_arguments, planning_facts=None, *, visible_entities=None,
-                 object_candidates=None, operation_binding=None):
+                 object_candidates=None, operation_binding=None, rule_revision=None):
+        from test_regr.embodied_rule_revision import VLABENCH_RULE_DOMAIN, bind_rule_set
+
         self.entities = entity_mapping(entity_table)
         self.skill_arguments = skill_arguments
         self.planning = planning_facts or PlanningFacts()
         self.visible_entities = visible_entity_ids(visible_entities, self.entities)
         self.object_candidates = instruction_candidate_ids(object_candidates, self.entities)
         self.operation_binding = operation_binding
+        self.rule_revision = bind_rule_set(rule_revision, VLABENCH_RULE_DOMAIN)
+        if self.rule_revision is not None and operation_binding is not None:
+            raise ValueError("rule revision requires the built-in VLABench operation semantics")
 
     def _subject(self, state, skill, entity, container):
         if self.operation_binding is not None:
@@ -165,6 +171,10 @@ class PlanSemantics:
                                  opened_entities=opened, completed_operations=len(prefix), completed_skills=frozenset(prefix))
 
     def grounded_transition(self, state, skill, params):
+        snapshot = self.rule_revision
+        definition = snapshot.extensions.skill(skill) if snapshot is not None and snapshot.extensions is not None else None
+        if definition is not None:
+            return self._revision_transition(state, definition, params)
         entity, container = self._arguments(params)
         if self.operation_binding is not None:
             operation = self.operation_binding(skill, entity, container)
@@ -204,6 +214,15 @@ class PlanSemantics:
             yes.extend(("closed", name) for name in self.entities.values()
                        if is_container_opened(name, (entity,)))
             no.extend(("open", fact[1]) for fact in yes if fact[0] == "closed")
+        revision = ()
+        if self.rule_revision is not None and skill in ("open_door", "close_door"):
+            from test_regr.embodied_rule_revision import articulation_transition
+
+            affected = tuple(name for name in self.entities.values() if is_container_opened(name, (entity,)))
+            op, yes, no, revision = articulation_transition(
+                self.rule_revision, op, affected, state.grounded.facts, yes, no, self.planning.capability,
+            )
+            yes, no = list(yes), list(no)
         for monitor in self.planning.monitors:
             effects = getattr(monitor, "effects", None)
             if callable(effects):
@@ -214,8 +233,57 @@ class PlanSemantics:
         if skill == "push" and subject is not None and container is not None:
             yes.append(("pushed_to", subject, container))
         return self.planning.evaluate(state.grounded, op, positive=yes, negative=no, clear_relations=clear,
+                                      revised_precondition=revision,
                                       holding_fact=lambda hand, obj: ("held", hand, obj))
 
+    def revision_action(self, skill, params):
+        errors = operation_schema_errors(skill, params, self.skill_arguments, self.entities)
+        if errors:
+            raise ValueError("; ".join(errors))
+        return GroundedAction(skill, tuple(resolve_pointer(params[role], self.entities)[0]
+                                           for role in self.skill_arguments[skill]))
+
+    def dispatch_revision_skill(self, skill, params, state, native_executor, *, on_step=None):
+        """Execute a new skill with this episode's pinned skill table."""
+        if self.rule_revision is None:
+            raise ValueError("skill dispatch requires a pinned rule revision")
+        action = self.revision_action(skill, params)
+        _, checks = self.grounded_transition(state, skill, params)
+        facts = state.grounded.facts
+        if any(check.satisfied is False for check in checks):
+            return Outcome.PRECONDITION_REJECTED, facts
+        return self.rule_revision.dispatch(action, facts, native_executor, on_step=on_step)
+
+    def _revision_transition(self, state, definition, params):
+        snapshot = self.rule_revision
+        try:
+            action = self.revision_action(definition.schema.name, params)
+        except ValueError:
+            return state.grounded, (combined("affordance", [False]),)
+        guard = snapshot.applicability(action, state.grounded.facts)
+        writes = snapshot.effects(action, state.grounded.facts)
+        if not definition.steps:
+            entity, container = self._arguments(params)
+            operation = Operation(action.name, entity, container, writes=action.arguments)
+            return self.planning.evaluate(state.grounded, operation, positive=writes.positive,
+                                          negative=writes.negative, revised_precondition=(guard,))
+        checks = [combined("affordance", [guard], labels=("composed skill preconditions hold",))]
+        for template in definition.steps:
+            step = template.ground(action.arguments)
+            bound = dict(zip(self.skill_arguments[step.name], step.arguments))
+            predicates = self.evaluate_operation(state, step.name, bound)
+            valid = predicates.valid_operation and predicates.valid_pointer and not (
+                predicates.is_self_placement or predicates.targets_static_fixture or predicates.repeated_pick_entity
+                or predicates.inconsistent_container or predicates.unopened_container_placement
+            )
+            successor, step_checks = self.grounded_transition(state, step.name, bound)
+            checks.append(combined("affordance", [valid], labels=(f"expanded skill {step.name} is valid",)))
+            checks.extend(step_checks)
+            state = self.advance(state, step.name, bound, grounded=successor)
+        values = [state.grounded.facts.truth(fact) == writes.truth(fact) for fact in writes.positive | writes.negative]
+        if values:
+            checks.append(combined("affordance", [all(values)], labels=("composed skill effects match expansion",)))
+        return state.grounded, tuple(checks)
 
     def _arguments(self, params):
         entity = params.get("target_entity_name")
@@ -322,9 +390,13 @@ class PlanSemantics:
             held = None
         # Pouring retains the held vessel. Opening a door does not release it.
         opened = state.opened_entities
-        if skill == "open_door" and entity is not None:
+        if self.rule_revision is not None and (skill in ("open_door", "close_door") or
+                self.rule_revision.extensions is not None and self.rule_revision.extensions.skill(skill) is not None):
+            opened = frozenset(name for name in opened if grounded.facts.truth(("open", name)) is not False)
+            opened |= frozenset(fact[1] for fact in grounded.facts.positive if fact[0] == "open")
+        elif skill == "open_door" and entity is not None:
             opened = opened | {entity}
-        if skill == "close_door" and entity is not None:
+        elif skill == "close_door" and entity is not None:
             opened = frozenset(name for name in opened if grounded.facts.truth(("closed", name)) is not True)
         # Explicit release effects override the legacy held-object mirror.
         held = dict(grounded.holdings).get("right", held)

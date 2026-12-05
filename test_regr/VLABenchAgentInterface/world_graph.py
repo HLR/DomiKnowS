@@ -6,6 +6,7 @@ knowledge level activates groups; it never changes their logical meaning.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from hashlib import sha256
 from itertools import count
 from types import MappingProxyType
 from typing import Any, Callable, Iterable, Mapping
@@ -249,6 +250,7 @@ def build_vlabench_world_graph(
     task_knowledge: Any = None,
     task_identity: str | None = None,
     skill_arguments: Mapping[str, tuple[str, ...]] = SKILL_ARGUMENTS,
+    extra_skill_patterns: tuple[tuple[str, ...], ...] = (),
 ) -> VLABenchWorldGraphBundle:
     """Define the DomiKnowS plan ontology and its hard logical constraints.
 
@@ -305,7 +307,7 @@ def build_vlabench_world_graph(
 
         skills = {
             name: operation(name=f"skill__{name}")
-            for name in sorted(SKILL_ARGUMENTS)
+            for name in sorted(set(SKILL_ARGUMENTS) | set(skill_arguments))
         }
         has_target_entity = operation(name="operation__has_target_entity")
         has_target_container = operation(name="operation__has_target_container")
@@ -363,9 +365,11 @@ def build_vlabench_world_graph(
             }),
             skills=MappingProxyType(skills),
             skill_arguments=MappingProxyType(dict(skill_arguments)),
-            subtask_patterns=SUBTASK_PATTERNS,
+            subtask_patterns=(*SUBTASK_PATTERNS, *extra_skill_patterns),
             primitive_task_patterns=PRIMITIVE_TASK_PATTERNS,
-            domain_checksum=VLABENCH_DOMAIN_CHECKSUM,
+            domain_checksum=(VLABENCH_DOMAIN_CHECKSUM if not extra_skill_patterns else
+                             sha256(repr((VLABENCH_DOMAIN_CHECKSUM, sorted(skill_arguments.items()),
+                                          extra_skill_patterns)).encode()).hexdigest()),
             has_target_entity=has_target_entity,
             has_target_container=has_target_container,
             valid_skill_type=valid_skill_type,

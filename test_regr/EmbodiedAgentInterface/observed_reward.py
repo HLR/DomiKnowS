@@ -262,7 +262,7 @@ def _events(tokens, aliases):
     return result
 
 
-def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle):
+def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule_revision=None):
     """Score generated effects against the goal using exact scene identities."""
     if goal.unresolved:
         return {"is_success": False, "recall": 0.0, "unresolved": goal.unresolved}
@@ -285,13 +285,45 @@ def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle):
             # action labels carry numeric IDs. Keep IDs distinct in effects
             # and action predicates. Never copy class facts to the new IDs.
             goal = replace(goal, types={**goal.types, **extra_types})
-        executor = EAIExecutor(world_bundle, goal.policy_context(), goal.types)
+        context = goal.policy_context()
+        if rule_revision is not None:
+            context["rule_revision"] = rule_revision
+        executor = EAIExecutor(world_bundle, context, goal.types)
         state = executor.planning.initial
         states = [state.facts.positive]
         for event in events:
-            state, _, _ = executor.advance(state, event.name, event.args)
+            state, checks, _ = executor.advance(state, event.name, event.args)
+            if rule_revision is not None and any(check.satisfied is False for check in checks):
+                return {"is_success": False, "recall": 0.0, "unresolved": ()}
             states.append(state.facts.positive)
         timeline = (None, *events)
         parts = goal.ast.args if isinstance(goal.ast, _And) else (goal.ast,)
         outcomes = [_top_level_score(part, states, timeline, goal) for part in parts]
         return {"is_success": all(outcomes), "recall": sum(outcomes) / len(outcomes), "unresolved": ()}
+
+
+def prepare_versioned_eai_goals(sample, *, world_bundle, rule_revision, task_scope):
+    """Bind each goal to the same independently observed initial scene."""
+    original = sample["tl_goal"]
+    state = rule_revision.extensions if rule_revision is not None else None
+    goals = {"original": prepare_observed_eai_goal(sample, world_bundle=world_bundle)}
+    if state is not None:
+        for kind in ("task_goal", "working_goal"):
+            revision = state.task(task_scope, kind)
+            if revision is not None:
+                if revision.original != original:
+                    raise ValueError("EAI goal revision does not match the original task specification")
+                goals[kind] = prepare_observed_eai_goal(dict(sample, tl_goal=revision.replacement), world_bundle=world_bundle)
+    return goals
+
+
+def score_versioned_eai_goal(labels, sample, vocabulary=None, *, world_bundle, rule_revision, task_scope):
+    goals = prepare_versioned_eai_goals(sample, world_bundle=world_bundle, rule_revision=rule_revision,
+                                       task_scope=task_scope)
+    scores = {kind: score_observed_eai_goal(labels, goal, vocabulary, world_bundle=world_bundle,
+                                           rule_revision=rule_revision) for kind, goal in goals.items()}
+    return {"rule_version": rule_revision.version if rule_revision is not None else None,
+            "original_goal_success": scores["original"]["is_success"],
+            "revised_goal_success": scores.get("task_goal", scores["original"])["is_success"],
+            "working_goal_success": scores.get("working_goal", scores.get("task_goal", scores["original"]))["is_success"],
+            "scores": scores}

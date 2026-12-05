@@ -115,6 +115,10 @@ def materialize_plan(
             requirements = replace(requirements, allowed_sequences=request_sequences(bundle, max(8,len(plan)), requirements))
         from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
         monitor = find_predicate_monitor(policy) if policy is not None else None
+        if monitor is not None:
+            rule_revision = getattr(getattr(monitor.adapter, "semantics", None), "rule_revision", None)
+        else:
+            rule_revision = (task_context or {}).get("rule_revision")
         progress = getattr(getattr(monitor, "adapter", None), "pattern_dfa", None)
         if progress is None:
             progress = pattern_progress_for(bundle, requirements)
@@ -123,7 +127,8 @@ def materialize_plan(
         from domiknows.generation.grounded import observations, report
         semantics = PlanSemantics(entities, bundle.skill_arguments, requirements.planning,
                                    visible_entities=requirements.visible_entities,
-                                   object_candidates=requirements.object_candidates)
+                                   object_candidates=requirements.object_candidates,
+                                   rule_revision=rule_revision)
         root.attributes["visibility_report"] = {
             "status": "unavailable" if requirements.visible_entities is None else "supplied",
             "visible_ids": None if requirements.visible_entities is None else sorted(requirements.visible_entities),
@@ -137,7 +142,7 @@ def materialize_plan(
             grounded_checks.extend(checks)
             operation_predicates.append(semantics.evaluate_operation(state, operation["name"], operation["params"]))
             primitive_observations.append(semantics.primitive_observations(state, operation["name"], operation["params"]))
-            state = semantics.advance(state, operation["name"], operation["params"])
+            state = semantics.advance(state, operation["name"], operation["params"], grounded=_successor)
         is_premature_composite = semantics.premature_composite_eos(
             state, min_operations=min_operations, required_skills=required_skills,
         )

@@ -45,11 +45,28 @@ class PlannerConstraintRuntime:
     world_bundle: Any
     max_operations: int
     max_tokens: int
+    rule_revision: Any = None
 
     def dfa_for(self, domain: str, context=None):
         if domain != "vlabench":
             raise ValueError(f"unsupported planner domain {domain!r}")
-        return bind_vlabench_contextual_dfa(self.dfa, self.vocabulary, context or {})
+        context = context or {}
+        if self.rule_revision is not None:
+            if context.get("rule_revision", self.rule_revision) is not self.rule_revision:
+                raise ValueError("the VLABench runtime is pinned to another rule revision")
+            context = {**context, "rule_revision": self.rule_revision}
+        return bind_vlabench_contextual_dfa(self.dfa, self.vocabulary, context)
+
+    def dispatch_revision_skill(self, policy, operation, *, state=None, native_executor=None, on_step=None):
+        from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
+
+        monitor = find_predicate_monitor(policy)
+        semantics = getattr(getattr(monitor, "adapter", None), "semantics", None)
+        if self.rule_revision is None or semantics is None or semantics.rule_revision is not self.rule_revision:
+            raise ValueError("skill execution requires a policy bound to this runtime's rule revision")
+        return semantics.dispatch_revision_skill(operation["name"], operation["params"],
+                                                semantics.initial_state() if state is None else state,
+                                                native_executor, on_step=on_step)
 
 
 STANDALONE_CHECKPOINT_VERSION = 5
@@ -163,7 +180,30 @@ def build_constraint_runtime(
     max_entities: int = 64,
     max_operations: int = 12,
     name_prefix: str = "vlabench",
+    rule_revision=None,
 ) -> PlannerConstraintRuntime:
+    if rule_revision is not None:
+        from test_regr.embodied_rule_revision import VLABENCH_RULE_DOMAIN, bind_rule_set
+        from .world_domain import SKILL_ARGUMENTS
+
+        bind_rule_set(rule_revision, VLABENCH_RULE_DOMAIN)
+        definitions = rule_revision.extensions.skills if rule_revision.extensions is not None else ()
+        if definitions:
+            if world_bundle is not None:
+                raise ValueError("build the skill vocabulary from the revision snapshot")
+            arguments = dict(SKILL_ARGUMENTS)
+            roles = ("target_entity_name", "target_container_name")
+            for definition in definitions:
+                schema = definition.schema
+                if not schema.name or schema.name != schema.name.strip().lower().replace("-", "_"):
+                    raise ValueError("VLABench revision skill names must use canonical spelling")
+                if len(schema.parameter_types) > len(roles) or any(kind != "entity" for kind in schema.parameter_types):
+                    raise ValueError("VLABench revision skills support up to two entity arguments")
+                arguments[schema.name] = roles[:len(schema.parameter_types)]
+            world_bundle = build_vlabench_world_graph(
+                f"{name_prefix}_world", skill_arguments=arguments,
+                extra_skill_patterns=tuple((item.schema.name,) for item in definitions),
+            )
     world_bundle = world_bundle or build_vlabench_world_graph(f"{name_prefix}_world")
     vocabulary = PlanVocabulary.from_world(world_bundle, max_entities=max_entities)
     graph, bundle = create_planner_generation_graph(
@@ -182,6 +222,7 @@ def build_constraint_runtime(
         world_bundle=world_bundle,
         max_operations=max_operations,
         max_tokens=max_operations * 5 + 1,
+        rule_revision=rule_revision,
     )
 
 

@@ -128,6 +128,13 @@ def task_requirements(context, world, entities):
     if expected is None:
         # The declared sequence is knowledge: the task LCs enforce it; it is read here only to bound the grammar roots.
         expected = knowledge.expected(task, interface)
+    snapshot = get("rule_revision")
+    if snapshot is not None and snapshot.extensions is not None:
+        revision = snapshot.extensions.task(get("rule_task_scope") or task, "sequence")
+        if revision is not None:
+            if expected is not None and tuple(expected) != revision.original:
+                raise ValueError("sequence revision does not match the original task sequence")
+            expected, explicit_sequence = revision.replacement, True
     if expected is not None:
         if isinstance(expected, str):
             raise ValueError("task_skill_sequence must be a sequence of skill names")

@@ -335,6 +335,12 @@ def validate_plan(
     if requirements is None and policy is not None:
         from test_regr.VLABenchAgentInterface.constraint_compiler import requirements_for_policy
         requirements = requirements_for_policy(policy)
+    if policy is not None:
+        from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
+
+        bound = find_predicate_monitor(policy)
+        if bound is not None and skill_arguments is SKILL_ARGUMENTS:
+            skill_arguments = bound.adapter.world.skill_arguments
     try:
         from .visibility import visible_entity_ids, reference_is_visible
     except ImportError:

@@ -9,6 +9,9 @@ from collections.abc import Mapping
 
 KNOWLEDGE_CONTEXT_FIELDS = (
     "planning_facts",
+    "rule_revision",
+    "rule_task_scope",
+    "rule_original_goal",
     "research_config",
     "research_matched",
     "visible_entities",
@@ -63,6 +66,18 @@ def planner_context(domain, source=None, *, context=None):
         if not isinstance(context, Mapping):
             raise TypeError("planner context must be a mapping")
         result.update(context)
+    if domain == "eai" and result.get("rule_task_scope"):
+        snapshot = result.get("rule_revision")
+        definitions = getattr(snapshot, "extensions", None)
+        if definitions is not None:
+            scope = result["rule_task_scope"]
+            revision = definitions.task(scope, "working_goal") or definitions.task(scope, "task_goal")
+            if revision is not None:
+                original = get("tl_goal") or result.get("rule_original_goal") or result.get("goal")
+                if revision.original != original:
+                    raise ValueError("planner goal revision does not match the original EAI specification")
+                result["rule_original_goal"] = original
+                result["goal"] = revision.replacement
     if domain=="vlabench":
         from test_regr.VLABenchAgentInterface.research.config import observation_context
         result=observation_context(result)
