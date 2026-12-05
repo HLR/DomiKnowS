@@ -1,7 +1,9 @@
 {
   "version": "joint-stage2-motion-limits-v1",
-  "source": "Predeclared source-simulator screen. A 70 N per-body-pair sum of contact magnitudes uses the Franka Hand continuous-force specification as a conservative experimental reference, not as an equivalent external-wrench or hardware limit. Arm ranges and derivative references use the FER joint table. Finger speed uses the Franka Hand per-finger travel specification. https://download.franka.de/documents/220010_Product%20Manual%20Franka%20Hand_1.0_EN.pdf https://frankarobotics.github.io/docs/robot_specifications.html#limits-for-franka-emika-robot-fer",
+  "source": "Predeclared source-simulator screen. A 70 N per-body-pair sum of contact magnitudes uses the Franka Hand continuous-force specification as a conservative experimental reference, not as an equivalent external-wrench or hardware limit. Arm ranges and derivative references use the FER joint table. Finger speed uses the Franka Hand per-finger travel specification. Franka publishes no finger acceleration; the finger acceleration screen borrows the 5000 mm/s^2 finger acceleration of the Weiss WSG 32 finger-load rating (a comparable electric parallel gripper) as an experimental reference, not a Franka specification. The workspace box is the FER flange reach (0.855 m radial, 1.188 m flange to base) plus a 0.15 m hand-and-payload allowance, with a floor 0.10 m below the robot mounting plane so the arm stays above the work surface. Grasp slip allows 5 mm of payload travel in the hand frame per 0.1 s command. https://download.franka.de/documents/220010_Product%20Manual%20Franka%20Hand_1.0_EN.pdf https://frankarobotics.github.io/docs/robot_specifications.html#limits-for-franka-emika-robot-fer https://www.manualslib.com/manual/1506891/Weiss-Wsg-32.html?page=16",
   "max_contact_force_n": 70.0,
+  "max_grasp_slip_m": 0.005,
+  "workspace_box_m": {"frame_body": "franka/link0", "min": [-1.005, -1.005, -0.10], "max": [1.005, 1.005, 1.338]},
   "joint_position_ranges": {
     "franka/joint1": [-2.8973, 2.8973],
     "franka/joint2": [-1.7628, 1.7628],
@@ -29,6 +31,8 @@
     "franka/joint4": 12.5,
     "franka/joint5": 15.0,
     "franka/joint6": 20.0,
-    "franka/joint7": 20.0
+    "franka/joint7": 20.0,
+    "franka/finger_joint1": 5.0,
+    "franka/finger_joint2": 5.0
   }
 }

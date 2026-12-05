@@ -34,6 +34,9 @@ class ClearanceModel:
         self.model = model
         self.data = mujoco.MjData(model)
         self.kinematics = mujoco.mj_kinematics
+        # Exact convex distance, the same hull MuJoCo's narrow phase collides.
+        self.distance = mujoco.mj_geomDistance
+        self.fromto = np.zeros(6)
         self.plane = int(mujoco.mjtGeom.mjGEOM_PLANE)
         self.supported_types = {int(t) for t in (
             mujoco.mjtGeom.mjGEOM_SPHERE, mujoco.mjtGeom.mjGEOM_CAPSULE, mujoco.mjtGeom.mjGEOM_ELLIPSOID,
@@ -151,4 +154,11 @@ class ClearanceModel:
             gap = (np.sum((centers[b] - origins[a]) * normal, axis=1)
                    - (np.abs(normal[:, None, :] @ basis[b]) @ half[b]).reshape(-1))
             result[mask] = gap > needed[mask]
+        # Boxes around meshes overlap for adjacent links that never touch. A
+        # static convex distance at the interval start is a tighter gap, and
+        # the same travel bound still covers the whole interpolant.
+        for index in np.flatnonzero(both & ~result & np.isfinite(needed)):
+            a, b = (int(geom) for geom in pairs[index])
+            gap = self.distance(self.model, self.data, a, b, float(needed[index]) + 1e-3, self.fromto)
+            result[index] = gap > needed[index]
         return result

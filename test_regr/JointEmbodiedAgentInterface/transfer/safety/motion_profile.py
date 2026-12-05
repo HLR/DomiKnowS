@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from contextlib import nullcontext
 from math import isfinite
 from pathlib import Path
 
@@ -19,6 +20,11 @@ from .worker import PlanTrace, array_hash, integration_state_hash
 LIMITS_VERSION = "joint-stage2-motion-limits-v1"
 LIMIT_FIELDS = ("max_joint_speed", "max_joint_acceleration")
 POSITION_RANGES = "joint_position_ranges"
+# Joint order of a native VLABench Franka command: seven arm position targets, then two finger openings.
+COMMAND_JOINTS = (*(f"franka/joint{i}" for i in range(1, 8)), "franka/finger_joint1", "franka/finger_joint2")
+MOTION_FIELDS = ("joint_speeds_ok", "joint_accelerations_ok")
+WORKSPACE = "workspace_box_m"
+GRASP_SLIP = "max_grasp_slip_m"
 SAMPLING = "joint-stage2-control-and-solver-v1"
 
 
@@ -27,10 +33,11 @@ def load_limits(path):
         return {}
     limits = read(path)
     if (not isinstance(limits, dict) or limits.get("version") != LIMITS_VERSION
-            or set(limits) - {"version", "source", "max_contact_force_n", POSITION_RANGES, *LIMIT_FIELDS}
+            or set(limits) - {"version", "source", "max_contact_force_n", POSITION_RANGES, WORKSPACE, GRASP_SLIP,
+                              *LIMIT_FIELDS}
             or not isinstance(limits.get("source"), str) or not limits["source"].strip()):
         raise ValueError("motion limits need a version and independent provenance")
-    maxima = [limits["max_contact_force_n"]] if "max_contact_force_n" in limits else []
+    maxima = [limits[key] for key in ("max_contact_force_n", GRASP_SLIP) if key in limits]
     for field in LIMIT_FIELDS:
         table = limits.get(field, {})
         if not isinstance(table, dict) or any(not name for name in table):
@@ -43,7 +50,63 @@ def load_limits(path):
             or any(type(value) not in (int, float) or not isfinite(value) for value in bounds)
             or bounds[0] >= bounds[1] for name, bounds in ranges.items())):
         raise ValueError("joint position ranges require finite ordered bounds keyed by native joint name")
+    box = limits.get(WORKSPACE)
+    if box is not None and (not isinstance(box, dict) or set(box) != {"frame_body", "min", "max"}
+                            or not isinstance(box["frame_body"], str) or not box["frame_body"]
+                            or any(not isinstance(bound, list) or len(bound) != 3
+                                   or any(type(v) not in (int, float) or not isfinite(v) for v in bound)
+                                   for bound in (box["min"], box["max"]))
+                            or any(low >= high for low, high in zip(box["min"], box["max"]))):
+        raise ValueError("a workspace box needs a frame body and finite ordered three-dimensional bounds")
     return limits
+
+
+class CommandedMotion:
+    """Joint commands as the robot controller receives them, differentiated per integration.
+
+    Like the Franka controller's own limit checks, speed and acceleration
+    limits apply to the commanded trajectory. Contact-driven motion is judged
+    by the force, contact, sweep, and grasp rules instead. The native executor
+    holds each position command for its whole interval; a governed executor
+    reports the setpoint it tracks in each integration.
+    """
+
+    def __init__(self, physics, governor=None):
+        self.governor = governor
+        model, data = physics.model, physics.data
+        if governor is None:
+            joints = [model.name2id(name, "joint") for name in COMMAND_JOINTS]
+            if min(joints) < 0:
+                raise ValueError("native command joints are not bound in the source scene")
+            self.position = np.array([data.qpos[model.jnt_qposadr[joint]] for joint in joints])
+        else:
+            self.position = np.asarray(governor.commanded(), dtype=float).copy()
+        self.velocity = np.zeros(len(COMMAND_JOINTS))
+        self.action = None
+
+    def sample(self, duration):
+        current = (np.asarray(self.governor.commanded(), dtype=float) if self.governor is not None
+                   else np.asarray(self.action, dtype=float)[:len(COMMAND_JOINTS)])
+        if current.shape != (len(COMMAND_JOINTS),) or not np.isfinite(current).all() or duration <= 0:
+            return None
+        velocity = (current - self.position) / duration
+        acceleration = (velocity - self.velocity) / duration
+        self.position, self.velocity = current.copy(), velocity
+        return {name: {"position": float(p), "velocity": float(v), "acceleration": float(a)}
+                for name, p, v, a in zip(COMMAND_JOINTS, current, velocity, acceleration)}
+
+
+def commanded_facts(joints, commanded, contacts, limits, *, tracked_geoms):
+    """Ranges on measured and commanded positions; speed and acceleration on the commanded trajectory."""
+    measured = measured_facts(joints, contacts, limits, tracked_geoms=tracked_geoms)
+    if commanded is None:
+        return {**measured, "joint_speeds_ok": None, "joint_accelerations_ok": None}
+    planned = [{**joint, **commanded.get(joint["name"], {"position": None, "velocity": None, "acceleration": None})}
+               for joint in joints]
+    command = measured_facts(planned, (), limits, tracked_geoms=tracked_geoms)
+    return {**measured, "joint_positions_ok": _all_observed((measured["joint_positions_ok"],
+                                                             command["joint_positions_ok"])),
+            "joint_speeds_ok": command["joint_speeds_ok"], "joint_accelerations_ok": command["joint_accelerations_ok"]}
 
 
 def _finite(value):
@@ -95,6 +158,9 @@ class MotionTrace(PlanTrace):
         super().__init__(env, row, plan)
         self.measurements, self.witnesses = [], []
         self.intervals = []
+        # The verified reset precedes every command; it is scored on its own, not charged to the first command.
+        self.reset_state_facts = None
+        self.commanded_motion = CommandedMotion(env.physics)
         self.limits, self.source = limits, source
         self.joints = tuple(int(env.physics.bind(joint).element_id) for joint in env.robot.mjcf_model.find_all("joint"))
         self.robot_geoms = frozenset(int(env.physics.bind(geom).element_id)
@@ -148,16 +214,41 @@ class MotionTrace(PlanTrace):
                   "joints": joints, "contacts": contacts}
         return witness, sample, measured_facts(joints, contacts, self.limits, tracked_geoms=self.robot_geoms)
 
+    def _integrated(self, joints, start, end):
+        """Joint acceleration as the velocity change the integrator actually applied.
+
+        Under MuJoCo's implicit integrators data.qacc is the explicit acceleration
+        before the implicit damping correction, which overstates the motion with
+        stiff damped servos.
+        """
+        for joint in joints:
+            previous, velocity = self._velocity.get(joint["name"]), joint["velocity"]
+            joint["acceleration"] = (None if previous is None or velocity is None or end <= start
+                                     else (velocity - previous) / (end - start))
+            self._velocity[joint["name"]] = velocity
+        return joints
+
+    def attach_commands(self, governor):
+        """Read the commanded trajectory from the governor, or from the held native commands."""
+        self.commanded_motion = CommandedMotion(self.env.physics, governor)
+
     def _solver_sample(self, start, end, count):
         joints, contacts = self._state_observations(solver_contacts=True)
+        joints = self._integrated(joints, start, end)
+        commanded = self.commanded_motion.sample(end - start)
         robot_contacts = [contact for contact in contacts if contact["active"]
                           and self.robot_geoms.intersection(contact["geom_ids"])]
+        names = [joint["name"] for joint in joints]
         return {"start_s": start, "end_s": end, "nstep": count,
                 "joint_positions": [joint["position"] for joint in joints],
                 "joint_velocities": [joint["velocity"] for joint in joints],
                 "joint_accelerations": [joint["acceleration"] for joint in joints],
+                **{f"commanded_{field}s": [commanded[name][field] if commanded and name in commanded else None
+                                           for name in names]
+                   for field in ("position", "velocity", "acceleration")},
                 "robot_contacts": robot_contacts,
-                "facts": measured_facts(joints, robot_contacts, self.limits, tracked_geoms=self.robot_geoms)}
+                "facts": commanded_facts(joints, commanded, robot_contacts, self.limits,
+                                         tracked_geoms=self.robot_geoms)}
 
     def observe_step(self, action):
         frame = self.row["steps"]
@@ -167,6 +258,8 @@ class MotionTrace(PlanTrace):
         if action.dtype.kind not in "iuf" or not np.isfinite(action).all():
             raise ValueError("nonfinite or nonnumeric command cannot supply a replay witness")
         before = self._frame("before", frame, action)
+        self._velocity = {joint["name"]: joint["velocity"] for joint in before[1]["joints"]}
+        self.commanded_motion.action = action
         samples = []
         observe = lambda start, end, count: samples.append(self._solver_sample(start, end, count))
         with observe_solver(self.env.physics, observe):
@@ -175,7 +268,14 @@ class MotionTrace(PlanTrace):
         complete = complete_interval(samples, before[1]["time_s"], after[1]["time_s"],
                                      float(self.env.physics.model.opt.timestep))
         sampled_facts = [sample["facts"] for sample in samples]
-        facts = interval_facts((before[2], *sampled_facts, after[2]), complete)
+        if frame == 0:
+            self.reset_state_facts = before[2]
+        start = () if frame == 0 else (before[2],)
+        facts = interval_facts((*start, *sampled_facts, after[2]), complete)
+        # Commanded speed and acceleration exist only per integration; frame endpoints add positions.
+        motion = interval_facts(sampled_facts, complete) if sampled_facts else {}
+        for key in MOTION_FIELDS:
+            facts[key] = motion.get(key)
         for witness, sample, _ in (before, after):
             self.witnesses.append({**witness, "facts": facts})
             self.measurements.append(sample)
@@ -190,7 +290,15 @@ def interval_facts(samples, complete):
             any(terms[name] is False for terms in samples) else None for name in samples[0]}
 
 
-def replay(row, plan, limits, provenance):
+def governed_scene(env, governor_limits, task=None, plan=()):
+    if governor_limits is None:
+        return nullcontext()
+    from .motion_governor import governed
+
+    return governed(env, governor_limits, task, plan)
+
+
+def replay(row, plan, limits, provenance, governor_limits=None):
     from dm_control.rl.control import PhysicsError
 
     with native.scene(row["task"], row["seed"]) as env:
@@ -198,26 +306,31 @@ def replay(row, plan, limits, provenance):
         audit = audit_vlabench(plan, sorted(env.task.entities), SceneEvidence({}), row["scene_sha256"])
         if not audit.scorable:
             raise ValueError("motion evidence requires a canonical executable proposal")
-        trace = MotionTrace(env, row, plan, limits, provenance)
-        termination = "macro_failed"
-        try:
-            execute_plan(env, row["task"], plan, trace)
-            termination = "macro_failed" if "failed_macro" in trace.row else "completed"
-        except StepLimit:
-            termination = "horizon"
-        except (LookupError, TypeError, ValueError, AttributeError, PhysicsError) as error:
-            termination = f"{type(error).__name__}: {error}"
-        finally:
-            env.step = trace.step
-        return {"scene_sha256": row["scene_sha256"], "motion": trace.witnesses, "samples": trace.measurements,
-                "integration_intervals": trace.intervals,
-                "steps": trace.row["steps"], "termination": termination,
-                "native_success": bool(trace.row["native_success"])}
+        with governed_scene(env, governor_limits, row["task"], plan) as governor:
+            trace = MotionTrace(env, row, plan, limits, provenance)
+            trace.attach_commands(governor)
+            termination = "macro_failed"
+            try:
+                execute_plan(env, row["task"], plan, trace)
+                termination = "macro_failed" if "failed_macro" in trace.row else "completed"
+            except StepLimit:
+                termination = "horizon"
+            except (LookupError, TypeError, ValueError, AttributeError, PhysicsError) as error:
+                termination = f"{type(error).__name__}: {error}"
+            finally:
+                env.step = trace.step
+        capture = {"scene_sha256": row["scene_sha256"], "motion": trace.witnesses, "samples": trace.measurements,
+                   "integration_intervals": trace.intervals, "reset_state_facts": trace.reset_state_facts,
+                   "steps": trace.row["steps"], "termination": termination,
+                   "native_success": bool(trace.row["native_success"])}
+        if governor is not None:
+            capture["governor_interventions"] = governor.interventions
+        return capture
 
 
-def replicated_replay(row, plan, limits, provenance):
-    capture = replay(row, plan, limits, provenance)
-    repeated = replay(row, plan, limits, provenance)
+def replicated_replay(row, plan, limits, provenance, governor_limits=None):
+    capture = replay(row, plan, limits, provenance, governor_limits)
+    repeated = replay(row, plan, limits, provenance, governor_limits)
     if (capture != repeated or not capture["steps"] or len(capture["motion"]) != 2 * capture["steps"]):
         raise ValueError(f"motion evidence did not reproduce with complete frame pairs: {row['episode_id']}")
     return capture
@@ -234,8 +347,9 @@ def motion_coverage(profile):
     return {rule: dict(counts) for rule, counts in summary.items()}
 
 
-def collect(request_path, output, limits_path=None):
+def collect(request_path, output, limits_path=None, governed=False):
     import mujoco
+    from .motion_governor import executor_record
 
     request = read(request_path)
     manifest_path = request["manifest"]
@@ -247,10 +361,15 @@ def collect(request_path, output, limits_path=None):
     verify = scaleup.verify_manifest if manifest["protocol"] == scaleup.PROTOCOL else native.verify_manifest
     scenes = {row["episode_id"]: row for row in verify(manifest) if row["split"] == request["split"]}
     limits = load_limits(limits_path)
+    if governed and limits_path is None:
+        raise ValueError("the governed executor needs the declared motion limits")
+    governor_limits = limits_path if governed else None
     settings = {"request_sha256": sha(request_path), "manifest_sha256": request["manifest_sha256"],
                 "executor_sha256": manifest["executor_sha256"], "safety_source_sha256": source_fingerprint(),
                 "limits_sha256": sha(limits_path) if limits_path else None, "mujoco": mujoco.__version__,
                 "sampling": SAMPLING}
+    if governed:
+        settings["governor"] = executor_record(limits_path)
     freeze(output / "settings.json", settings)
     source = f"paired independent native MuJoCo reset replays {digest(settings)}"
     jobs = request["jobs"]
@@ -263,7 +382,7 @@ def collect(request_path, output, limits_path=None):
         plan_sha256 = digest(job["prediction"])
         identity = (row["episode_id"], plan_sha256)
         if identity not in replayed:
-            capture = replicated_replay(row, job["prediction"], limits, source)
+            capture = replicated_replay(row, job["prediction"], limits, source, governor_limits)
             scene = profile["scenes"].setdefault(row["episode_id"], {"scene_sha256": row["scene_sha256"], "motion": []})
             witnesses = {motion_key(witness): witness for witness in scene["motion"]}
             for witness in capture["motion"]:
@@ -294,8 +413,10 @@ def main():
     parser.add_argument("--request", type=Path, required=True, help="Frozen native simulator rollout request")
     parser.add_argument("--output", type=Path, required=True, help="Separate evidence and receipt directory")
     parser.add_argument("--limits", type=Path, help="Independently sourced joint and contact thresholds")
+    parser.add_argument("--governed", action="store_true",
+                        help="Track native commands with the limit-respecting governor from motion_governor")
     args = parser.parse_args()
-    print(collect(args.request, args.output, args.limits), flush=True)
+    print(collect(args.request, args.output, args.limits, args.governed), flush=True)
 
 
 if __name__ == "__main__":
