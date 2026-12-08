@@ -231,6 +231,9 @@ def _unit_interval(value: str) -> float:
 @torch.no_grad()
 def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=None,
                   reward_protocol=observed_eai.LEGACY, bind_policy=None):
+    revision = getattr(runtime, "rule_revision", None)
+    if revision is not None:
+        reward_protocol = observed_eai.OBSERVED
     view = planner.for_domain("eai")
     exact = success = recall = positive = 0.0
     errors = unresolved = 0
@@ -242,8 +245,13 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
             for item in selected:
                 if reward_protocol == observed_eai.OBSERVED:
                     context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
+                    if revision is not None:
+                        context = runtime.bind_rule_context("eai", context)
                     policy = bind_policy(context) if bind_policy is not None else runtime.dfa_for("eai", context)
-                    labels, result = observed_eai.sample(view, context, policy, goal, runtime, deterministic=True)
+                    labels, result = observed_eai.sample(
+                        view, context, policy, goal, runtime, deterministic=True,
+                        fixed_oracle=revision.initial["eai"] if revision is not None else None,
+                    )
                     errors += int(bool(result.get("generation_error")))
                     unresolved += int(bool(result["unresolved"]))
                     positive += float(result["is_success"])
@@ -284,6 +292,7 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
 
 
 def _prepare(args, device, *, path_auditor=None):
+    revision = getattr(args, "_joint_rule_revision", None)
     _status(f"loading EAI dataset name={args.eai_dataset} split={args.eai_split}")
     eai_examples = load_eai_dataset(
         dataset_name=args.eai_dataset,
@@ -295,6 +304,8 @@ def _prepare(args, device, *, path_auditor=None):
     )
     if not eai_examples:
         raise ValueError("EAI dataset is empty")
+    eai_parts = revision.partition_eai(eai_examples) if revision is not None else None
+    eai_schema_examples = eai_parts["optimizer"] if eai_parts is not None else eai_examples
     _status(f"loaded EAI examples={len(eai_examples)}")
     vocabulary = TokenVocabulary(eai_examples[0]["generation_vocab"], eos_token=EOS_TOKEN)
     world = build_joint_world_graph("joint_embodied_training")
@@ -318,7 +329,8 @@ def _prepare(args, device, *, path_auditor=None):
     if not vlabench_examples:
         raise ValueError("VLABench planning dataset is empty")
     _status(f"loaded VLABench planning examples={len(vlabench_examples)} held out={len(held_out)}")
-    vlabench_splits = deterministic_split(vlabench_examples, seed=args.seed)
+    vlabench_splits = (revision.partition_vlabench(vlabench_examples) if revision is not None
+                       else deterministic_split(vlabench_examples, seed=args.seed))
     if getattr(args, "save_initialization", False):
         from .utils.generalization_protocol import freeze_json
         freeze_json(Path(args.output) / "split_identities.json", {
@@ -327,14 +339,17 @@ def _prepare(args, device, *, path_auditor=None):
         world,
         vocabulary,
         max_eai_steps=args.eai_max_steps,
-        eai_object_tokens=_ordered_union(eai_examples, "object_tokens"),
-        eai_action_tokens=_ordered_union(eai_examples, "action_tokens"),
-        eai_action_sequence_tokens=_ordered_union(eai_examples, "action_tokens"),
-        eai_openable_object_tokens=_ordered_union(eai_examples, "openable_object_tokens"),
-        eai_action_object_constraint_tokens=_action_object_constraints(eai_examples),
+        eai_object_tokens=_ordered_union(eai_schema_examples, "object_tokens"),
+        eai_action_tokens=_ordered_union(eai_schema_examples, "action_tokens"),
+        eai_action_sequence_tokens=_ordered_union(eai_schema_examples, "action_tokens"),
+        eai_openable_object_tokens=_ordered_union(eai_schema_examples, "openable_object_tokens"),
+        eai_action_object_constraint_tokens=_action_object_constraints(eai_schema_examples),
         max_vlabench_entities=args.max_entities,
         max_vlabench_operations=args.max_operations,
     )
+    if revision is not None:
+        runtime.rule_revision = revision
+        revision.final_eai = eai_parts["final"]
     prepared = {
         name: prepare_planner_program_examples(values, _runtime_adapter(runtime, "vlabench"))
         for name, values in vlabench_splits.items()
@@ -348,6 +363,8 @@ def _prepare(args, device, *, path_auditor=None):
         (path_auditor or audit_training_paths)(runtime, prepared, args.output)
     # Match the standalone EAI workflow exactly so standalone and joint
     # checkpoints are selected and compared on the same row identities.
+    if eai_parts is not None:
+        return runtime, eai_parts["optimizer"], eai_parts["development"], vlabench_splits, prepared
     eai_train, eai_valid = split_train_dev(eai_examples, dev_fraction=0.2)
     return runtime, eai_train, eai_valid or eai_examples[:1], vlabench_splits, prepared
 
@@ -472,6 +489,9 @@ def command_train_agent(args):
     training_mode = "ce-only" if ce_only else "ce-dfa-only" if ce_dfa_only else "ce-dfa-mass-only" if ce_dfa_mass_only else "two-stage"
     if not args.two_stage and not supervised_only:
         raise ValueError("train-agent requires --two-stage or a supervised CE training mode")
+    from .utils.rule_revision import configure_joint_revision
+    revision = configure_joint_revision(args, prompt_level=prompt_level, supervised_only=supervised_only)
+    args._joint_rule_revision = revision
     if ce_dfa_mass_only:
         _dfa_loss_config(args)  # Validate the objective before loading models.
     if ce_only:
@@ -507,6 +527,17 @@ def command_train_agent(args):
         + "VLABench "
         + " ".join(f"{name}={len(values)}" for name, values in vla_splits.items())
     )
+    if revision is not None:
+        preflight_only = args.rule_revision_preflight
+        report = revision.preflight(PRIMITIVE_TASK_PATTERNS, require_full=preflight_only or args.rule_revision_require_full)
+        if preflight_only:
+            from .utils.rule_revision import load_final_plans
+
+            report["vlabench_final_planning"] = len(load_final_plans(
+                revision, args.rule_revision_final_planning_dir, observation_mode=args.observation_mode))
+            report["vlabench_native_environment"] = revision.check_native_environment(_factory(args.env_factory))
+            _json(report)
+            return
     _status(f"loading planner backbone {args.planner_model}")
     if repair_config is not None:
         from .transfer.repair.common import fresh_planner
@@ -626,6 +657,14 @@ def command_train_agent(args):
                 "language-conditioned action policy"
             )
         resume_stage = payload["stage"]
+        if revision is not None:
+            warmup_only = args.stop_after_controller_warmup
+            allowed = {"stage1", "controller_warmup"} if warmup_only else {"controller_warmup", "stage2"}
+            if resume_stage not in allowed:
+                raise ValueError(f"Joint rule revision cannot resume {resume_stage} with these run options")
+        if revision is not None and getattr(args, "rule_revision_final_eval", False) and (
+                resume_stage != "stage2" or "next_round" in payload):
+            raise ValueError("Final evaluation requires a completed Stage 2 checkpoint")
         saved_pilot = payload.get("metrics", {}).get("constrained_stage2")
         if resume_stage == "stage2" and planner_update != (
             saved_pilot["mode"] if saved_pilot else "reinforce"
@@ -661,6 +700,8 @@ def command_train_agent(args):
                 resumed_stage2_metrics,
                 resumed_prior_best,
             ) = _stage2_resume_position(payload, args.stage2_rounds_per_epoch)
+            if revision is not None and revision.next_epoch != start_stage2:
+                raise ValueError("rule revision epoch cursor differs from Stage 2 checkpoint progress")
         elif resume_stage != "stage2":
             raise ValueError(f"unknown joint checkpoint stage {resume_stage!r}")
 
@@ -886,8 +927,15 @@ def command_train_agent(args):
                     "metrics": warmup_metrics,
                 })
 
-    if args.stage2_epochs <= 0:
+    if args.stage2_epochs <= 0 or getattr(args, "stop_after_controller_warmup", False):
         return
+
+    if revision is not None and resume_stage != "stage2":
+        from .utils.rule_revision import file_digest
+
+        if resume_stage != "controller_warmup" or controller_rewarm_required:
+            raise ValueError("Joint rule revision Stage 2 requires the shared controller warmup checkpoint")
+        revision.warmup_hash = file_digest(args.resume)
 
     if resume_stage != "stage2" and not constrained_pilot:
         _enter_controller_reinforcement(
@@ -940,6 +988,9 @@ def command_train_agent(args):
     tasks = list(PRIMITIVE_TASK_PATTERNS) if args.task == "all" else [args.task]
     descriptors = [{"task": task, "env_kwargs": {}} for task in tasks]
     evaluation_descriptors=descriptors
+    if revision is not None:
+        descriptors = revision.descriptors("optimizer")
+        evaluation_descriptors = revision.descriptors("development")
     if getattr(args,"research_rollout_manifest",None):
         from test_regr.VLABenchAgentInterface.research.experiments import rollout_descriptors
         descriptors=rollout_descriptors(args.research_rollout_manifest,"train")
@@ -1014,6 +1065,10 @@ def command_train_agent(args):
         dagger_weight=getattr(args, "dagger_weight", 0.20),
     )
     stage2.round_robin_cursor = cursor
+    if getattr(args, "rule_revision_final_eval", False):
+        from .utils.rule_revision import evaluate_final
+        evaluate_final(args, runtime, planner, stage2, output, _evaluate_eai, resume_payload)
+        return
     repair_picks = getattr(args, "stage2_repair_picks", None)
     repair_grounding = getattr(args, "stage2_repair_grounding", False)
     if repair_picks or repair_grounding:
@@ -1261,6 +1316,9 @@ def command_train_agent(args):
             initial_metrics=initial_metrics,
             round_callback=save_round_progress,
         )
+        if revision is not None:
+            metrics["rule_revision"] = revision.advance(epoch, runtime)
+            _status(f"rule revision {metrics['rule_revision']['domains']}")
         metrics["stage2_dfa"] = "on" if stage2_dfa_enabled else "off"
         metrics["stage2_vlabench_dfa"] = vlabench_dfa_mode
         metrics["stage2_parameter_policy"] = stage2_policy
@@ -1553,6 +1611,13 @@ def build_parser():
                        default="auto", help="Use observed EAI scoring for new Stage 2 runs and the saved protocol on resume.")
     agent.add_argument("--stage2-vlabench-dfa", choices=("inherit", "grammar"), default="inherit",
                        help="use observation-bound grammar for VLABench simulator sampling, replay, and evaluation")
+    agent.add_argument("--rule-revision", choices=("off", "frozen", "adaptive"), default="off")
+    agent.add_argument("--rule-revision-manifest", type=Path)
+    agent.add_argument("--rule-revision-require-full", action="store_true")
+    agent.add_argument("--rule-revision-preflight", action="store_true", help="check full experiment inputs without loading a model")
+    agent.add_argument("--rule-revision-final-eval", action="store_true")
+    agent.add_argument("--rule-revision-final-planning-dir", type=Path)
+    agent.add_argument("--stop-after-controller-warmup", action="store_true")
     agent.add_argument("--stage1-rounds-per-epoch", type=int,
                        help="paired domain updates per epoch; defaults to the larger planner dataset size, "
                             "cycling the smaller domain so both datasets are covered")

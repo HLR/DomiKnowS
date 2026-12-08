@@ -65,6 +65,47 @@ class ExecutedStepRecorder:
         self.clone=None
 
 
+class BoundaryStepRecorder:
+    """Count real physics steps while omitting frames used only for control training."""
+
+    def __init__(self, env):
+        from VLABench.utils.skill_lib import SkillLib
+
+        self.env = env
+        self.original_step = env.step
+        self.original_observe = env.get_observation
+        self.skill_lib = SkillLib
+        self.original_trajectory = SkillLib.step_trajectory
+        self.in_trajectory = False
+        self.frames, self.states, self.actions = [], [], []
+        env.step = self.step
+        env.get_observation = self.observe
+        SkillLib.step_trajectory = staticmethod(self.step_trajectory)
+
+    def step(self, command):
+        result = self.original_step(command)
+        self.states.append(None)
+        return result
+
+    def observe(self, require_pcd=True):
+        env = self.env
+        if not self.in_trajectory:
+            return self.original_observe(require_pcd=require_pcd)
+        return {"ee_state": env.robot.get_ee_state(env.physics), "grasped_obj_name": env.get_grasped_entity()}
+
+    def step_trajectory(self, env, *args, **kwargs):
+        self.in_trajectory = env is self.env
+        try:
+            return self.original_trajectory(env, *args, **kwargs)
+        finally:
+            self.in_trajectory = False
+
+    def close(self):
+        self.env.step = self.original_step
+        self.env.get_observation = self.original_observe
+        self.skill_lib.step_trajectory = staticmethod(self.original_trajectory)
+
+
 def serial(value):
     if hasattr(value,"tolist"):return value.tolist()
     if isinstance(value,dict):return {str(k):serial(v) for k,v in value.items()}
@@ -84,10 +125,11 @@ def run_record(stage,root):
     result=subprocess.run(command,capture_output=True,text=True,check=False)
     revision=subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,check=False).stdout.strip() or os.environ.get("DOMINOWS_SOURCE_REVISION")
     source=Path(__file__).resolve().parents[3]/"research_source_manifest.json"
+    collector_digest = os.environ.get("DOMINOWS_COLLECTOR_SHA256") or hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return {"stage":stage,"pid":os.getpid(),"host":socket.gethostname(),"source_revision":revision,
         "physical_gpus":result.stdout.strip().splitlines(),"cuda_visible_devices":os.environ.get("CUDA_VISIBLE_DEVICES"),
         "source_manifest_sha256":hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else None,
-        "started_at":time.time(),"artifact_root":str(root),"log":str(root/"collection.log")}
+        "collector_sha256":collector_digest,"started_at":time.time(),"artifact_root":str(root),"log":str(root/"collection.log")}
 
 
 def cool_drink_expert(env):
@@ -165,14 +207,68 @@ def postcondition(env,skill,params,before):
     return None
 
 
+def revision_facts(env, skill, subject, destination):
+    """Observe only facts the simulator can attest at this skill boundary."""
+    signed = {"positive": [], "negative": []}
+    entities, physics = env.task.entities, env.physics
+    obj, container = entities.get(subject), entities.get(destination)
+    held = {}
+
+    def record(predicate, arguments, observe):
+        try:
+            value = observe()
+        except (AttributeError, TypeError, ValueError, IndexError, NotImplementedError):
+            return
+        if value is not None:
+            signed["positive" if bool(value) else "negative"].append([predicate, *arguments])
+
+    if skill in {"open_door", "close_door"}:
+        target = container if container is not None else obj
+        name = destination if container is not None else subject
+        record("open", [name], lambda: target.is_open(physics))
+        record("closed", [name], lambda: target.is_closed(physics))
+        if (["open", name] in signed["positive"] and ["closed", name] in signed["positive"]):
+            signed["positive"].clear()
+    if obj is not None:
+        record("held_object", [subject], lambda: obj.is_grasped(physics, env.robot))
+        if signed["positive"] and ["held_object", subject] in signed["positive"]:
+            held["right"] = subject
+    if skill in {"place", "insert"} and obj is not None and container is not None:
+        def located():
+            try:
+                return container.contain(np.asarray(obj.get_xpos(physics)), physics)
+            except IndexError:
+                return measured_support(obj, container, physics) if skill == "place" else None
+
+        record("at" if skill == "place" else "inside", [subject, destination], located)
+    return signed, held
+
+
+def revision_binding(task, env, native, params, last_subject):
+    skill = "insert" if task == "insert_flower" and (native == "place" or native == "lift" and
+                                                  params.get("lift_height", 0) < 0) else native
+    subject = params.get("target_entity_name") or last_subject
+    if skill in {"open_door", "close_door"}:
+        subject = params.get("target_container_name") or subject
+        return skill, "articulation", subject, None
+    if skill == "pick":
+        return skill, "grasp", subject, None
+    if skill in {"place", "insert"}:
+        return f"{skill}:held", "placement", subject, params.get("target_container_name") or getattr(env.task, "target_container", None)
+    return None
+
+
 def collect(args):
     gpu2_only()
     root=Path(args.output).resolve();root.mkdir(parents=True,exist_ok=True)
     run=run_record("measured_expert_collection",root)
+    receipt_only = getattr(args, "rule_revision_only", False)
+    receipt_mode = receipt_only or getattr(args, "rule_revision_receipts", False)
     (root/"run.json").write_text(json.dumps(run,indent=2)+"\n")
     import VLABench.robots,VLABench.tasks
     from VLABench.envs import load_env
     from ..simulation.agent import _task_success
+    from ..simulation.environment import create_environment
     from ..world_domain import SKILL_ARGUMENTS
     from ..dataset_protocol import protected_scene_fingerprints
     reserved=protected_scene_fingerprints()
@@ -190,27 +286,62 @@ def collect(args):
         for attempt in range(args.scenes_per_task):
             seed=args.seed_base+100000*task_index+attempt
             episode=f"{task}:{seed}"
+            folder=root/"episodes"/task/f"seed{seed}"
+            if receipt_only and (folder / "rule_revision.json").is_file() and (folder / "episode.json").is_file():
+                continue
             if any(r.get("episode_id")==episode for r in rows):continue
             random.seed(seed);np.random.seed(seed);env=None;recorder=None;native=None;operation_index=-1;params={}
             try:
                 def timeout(*_):raise TimeoutError("Measured scene collection exceeded its bounded time budget")
                 signal.signal(signal.SIGALRM,timeout);signal.alarm(args.scene_timeout)
-                env=load_env(task,random_init=True)
+                env = (create_environment(task, random_init=True, simulator_seed=seed) if receipt_mode
+                       else load_env(task, random_init=True))
                 instruction=str(env.task.get_instruction());instructions.setdefault(instruction,max(instructions.values(),default=-1)+1)
                 scene=serial(env.save())
                 from ..dataset_protocol import config_scene_fingerprint
                 group=config_scene_fingerprint(scene);groups.append(group)
                 if group in reserved:raise ValueError("Scene is reserved for official evaluation")
+                if receipt_mode:
+                    folder.mkdir(parents=True, exist_ok=True)
+                    (folder / "scene.json").write_text(json.dumps(scene, indent=2) + "\n")
                 experts=cool_drink_expert(env) if task=="cool_drink" else env.get_expert_skill_sequence()
                 if not experts:raise ValueError("No collection expert exists")
-                recorder=ExecutedStepRecorder(env)
+                recorder = BoundaryStepRecorder(env) if receipt_only else ExecutedStepRecorder(env)
                 frames=recorder.frames;states=recorder.states;actions=recorder.actions;segments=[];last_subject=None
+                revision_transitions = []
                 for operation_index,expert in enumerate(experts):
                     native=expert.func.__name__;params=dict(expert.keywords or {})
+                    binding = revision_binding(task, env, native, params, last_subject) if receipt_mode else None
+                    if binding is not None:
+                        action, family, subject, destination = binding
+                        if subject not in env.task.entities or (family == "placement" and destination not in env.task.entities):
+                            binding = None
+                        else:
+                            prior, held = revision_facts(env, action.removesuffix(":held"), subject, destination)
                     before={name:np.asarray(entity.get_xpos(env.physics)).copy() for name,entity in env.task.entities.items()}
                     start=len(states);result=expert(env)
                     if result is None or len(result)!=4:raise ValueError("Expert returned no measured trace")
                     observations,waypoints,stage_success,_=result
+                    if binding is not None:
+                        following, _ = revision_facts(env, action.removesuffix(":held"), subject, destination)
+                        measured = bool(stage_success) and len(states) > start and (
+                            postcondition(env, action.removesuffix(":held"),
+                                          {"target_entity_name": subject, "target_container_name": destination or subject},
+                                          before) is True)
+                        revision_transitions.append({
+                            "episode_id": episode, "group": group, "step_id": operation_index, "task": task,
+                            "simulator_seed": seed, "family": family, "action": action,
+                            "arguments": [subject, destination] if family == "placement" else [subject],
+                            "before": prior, "after": following,
+                            "outcome": "applied" if measured else "other_failure" if not stage_success else "unknown",
+                            "context": {"planning_facts": {"initial_state": {"held": held}}},
+                        })
+                        receipt = {"source": "native-simulator",
+                                   "provenance": f"VLABench measured expert skill boundaries, collector {run['collector_sha256']}",
+                                   "transitions": revision_transitions}
+                        temporary = folder / "rule_revision.tmp"
+                        temporary.write_text(json.dumps(receipt, sort_keys=True, indent=2), encoding="utf-8")
+                        temporary.replace(folder / "rule_revision.json")
                     skill="insert" if task=="insert_flower" and (native=="place" or native=="lift" and params.get("lift_height",0)<0) else native
                     if params.get("target_entity_name"):last_subject=params["target_entity_name"]
                     if skill not in SKILL_ARGUMENTS:continue
@@ -231,14 +362,14 @@ def collect(args):
                         "start_frame":start,"end_frame":len(states),"boundary_source":"expert_call",
                         "stage_success":verified,"postcondition_verified":verified})
                 success=_task_success(env)
-                folder=root/"episodes"/task/f"seed{seed}";folder.mkdir(parents=True,exist_ok=True)
+                folder.mkdir(parents=True,exist_ok=True)
                 (folder/"scene.json").write_text(json.dumps(scene,indent=2)+"\n")
                 archive=folder/"control.npz"
-                if states:np.savez_compressed(archive,state=np.asarray(states),actions=np.asarray(actions),images=np.asarray(frames),
+                if states and not receipt_only:np.savez_compressed(archive,state=np.asarray(states),actions=np.asarray(actions),images=np.asarray(frames),
                     simulator_time=np.asarray(recorder.times),simulator_step=np.arange(len(states)))
                 for row in segments:
                     row.update(measured_task_success=bool(success),file=str(archive.relative_to(root)))
-                    if success and row["stage_success"] and row["postcondition_verified"]:rows.append(row)
+                    if not receipt_only and success and row["stage_success"] and row["postcondition_verified"]:rows.append(row)
                 (folder/"episode.json").write_text(json.dumps({"task":task,"seed":seed,"instruction":instruction,
                     "scene_group":group,"measured_task_success":bool(success),"segments":segments},indent=2)+"\n")
                 print(json.dumps({"task":task,"seed":seed,"measured_success":success,"segments":len(segments)}),flush=True)
@@ -251,6 +382,9 @@ def collect(args):
                 signal.alarm(0)
                 if recorder is not None:recorder.close()
                 if env is not None:env.close()
+            if receipt_only:
+                (root/"collection_errors.json").write_text(json.dumps(errors,indent=2)+"\n")
+                continue
             split=group_assignments(groups,args.split_seed)
             for row in rows:row["split"]=split[row["scene_group"]]
             manifest.write_text("".join(json.dumps(r)+"\n" for r in rows))
@@ -258,6 +392,15 @@ def collect(args):
             (root/"collection_errors.json").write_text(json.dumps(errors,indent=2)+"\n")
             meta=root/"meta";meta.mkdir(exist_ok=True)
             (meta/"tasks.jsonl").write_text("".join(json.dumps({"task_index":i,"task":text})+"\n" for text,i in instructions.items()))
+    if receipt_only:
+        receipts = sorted((root / "episodes").rglob("rule_revision.json"))
+        hashes = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in receipts}
+        (root / "data_hashes.json").write_text(json.dumps(hashes, indent=2) + "\n")
+        run.update(status="receipts_collected" if receipts else "no_receipts",
+                   receipts=len(receipts), errors=len(errors), finished_at=time.time())
+        (root / "run.json").write_text(json.dumps(run, indent=2) + "\n")
+        print(json.dumps({"receipts": len(receipts), "errors": len(errors)}), flush=True)
+        return run
     gate=collection_gate(rows,args.minimum_per_skill)
     (root/"collection_gate.json").write_text(json.dumps(gate,indent=2)+"\n")
     config={"version":2,"trace_capture_version":2,"measured":True,"split_seed":args.split_seed}
@@ -283,6 +426,8 @@ def main():
     parser.add_argument("--output",required=True);parser.add_argument("--tasks",nargs="+",default=TASKS)
     parser.add_argument("--scenes-per-task",type=int,default=30)
     parser.add_argument("--minimum-per-skill",type=int,choices=(20,500),default=20)
+    parser.add_argument("--rule-revision-receipts", action="store_true", help="capture independently measured skill transitions")
+    parser.add_argument("--rule-revision-only", action="store_true", help="capture receipts without control training frames")
     parser.add_argument("--seed-base",type=int,default=319700000);parser.add_argument("--split-seed",type=int,default=42)
     parser.add_argument("--scene-timeout",type=int,default=180)
     parser.add_argument("--official-source");parser.add_argument("--official-splits")

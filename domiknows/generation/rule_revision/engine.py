@@ -677,3 +677,57 @@ class RuleRevisionEngine:
             restored = replace(self._versions[version], version=expected_version + 1)
             self._audit("rolled_back", baseline=self._active, restored_from=version, version=restored.version)
             return self._publish(restored, ("rollback", expected_version, version, restored.version))
+
+    def export_action_snapshots(self):
+        """Return portable snapshots for an action-rule-only campaign."""
+        with self._lock:
+            for snapshot in self._versions.values():
+                extensions = snapshot.extensions
+                if (snapshot.domain != self._versions[0].domain or extensions.predicates or
+                        extensions.skills or extensions.tasks or extensions.providers or extensions.executors):
+                    raise ValueError("action checkpoints cannot serialize domain extensions or callbacks")
+            return {
+                "domain": self._active.domain.name,
+                "domain_id": sha256(json.dumps(asdict(self._active.domain), sort_keys=True).encode()).hexdigest(),
+                "active_version": self._active.version,
+                "versions": [[version, [asdict(rule) for rule in snapshot.rules]]
+                             for version, snapshot in sorted(self._versions.items())],
+            }
+
+    def prepare_action_restore(self, payload):
+        """Validate portable action snapshots before a trainer restores tensors."""
+        with self._lock:
+            base = self._versions[0]
+        domain_id = sha256(json.dumps(asdict(base.domain), sort_keys=True).encode()).hexdigest()
+        if payload.get("domain") != base.domain.name or payload.get("domain_id") != domain_id:
+            raise ValueError("revision checkpoint belongs to another rule domain")
+
+        def parse(record):
+            effect = record.get("effect")
+            return Rule(record["id"], record["action"], tuple(Literal(**term) for term in record["conditions"]),
+                        None if effect is None else Literal(**effect), record["revisable"], record["p"])
+
+        versions = {}
+        protected = {rule.id: rule for rule in base.rules if base.protected(rule)}
+        for index, (version, rules) in enumerate(payload["versions"]):
+            if type(version) is not int or version != index:
+                raise ValueError("revision checkpoint versions must be contiguous")
+            snapshot = replace(base, version=version, rules=tuple(parse(rule) for rule in rules))
+            if {rule.id: rule for rule in snapshot.rules if snapshot.protected(rule)} != protected:
+                raise ValueError("action checkpoint cannot change protected rules")
+            versions[version] = snapshot
+        active_version = payload.get("active_version")
+        if versions.get(0) != base or type(active_version) is not int or active_version != len(versions) - 1:
+            raise ValueError("revision checkpoint has no compatible seed or active version")
+        return versions
+
+    def restore_action_snapshots(self, payload):
+        versions = self.prepare_action_restore(payload)
+        with self._lock:
+            restored = versions[payload["active_version"]]
+            self._audit("checkpoint_restored", baseline=self._active, version=restored.version)
+            self._versions = versions
+            self._active = restored
+            self._reports.clear()
+            self._history.clear()
+            return restored

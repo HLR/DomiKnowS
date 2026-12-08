@@ -378,6 +378,9 @@ def save_joint_checkpoint(
         "torch_rng": torch.get_rng_state(),
         "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
     }
+    revision = getattr(runtime, "rule_revision", None)
+    if revision is not None:
+        payload["joint_rule_revision"] = revision.export_state()
     if next_round is not None:
         if int(next_round) < 0:
             raise ValueError("next Stage 2 round cannot be negative")
@@ -508,6 +511,13 @@ def load_joint_checkpoint(
     if checkpoint_version not in SUPPORTED_JOINT_CHECKPOINT_VERSIONS:
         raise ValueError("unsupported or standalone checkpoint; a joint checkpoint is required")
     stage = payload.get("stage")
+    revision = getattr(runtime, "rule_revision", None)
+    revision_state = payload.get("joint_rule_revision")
+    if (revision is None) != (revision_state is None):
+        raise ValueError("Joint checkpoint and runtime must both use the frozen rule revision manifest")
+    revision_evaluation = planner_optimizer is None and controller_optimizer is None
+    if revision is not None:
+        revision.check_state(revision_state, stage, evaluation=revision_evaluation)
     if allow_failed_retention_evaluation and (planner_optimizer is not None or controller_optimizer is not None):
         raise ValueError("diagnostic checkpoint evaluation cannot restore training optimizers")
     if int(checkpoint_version) < JOINT_CHECKPOINT_VERSION and stage == "stage2":
@@ -718,6 +728,8 @@ def load_joint_checkpoint(
     np.random.set_state(payload["numpy_rng"])
     torch.set_rng_state(_cpu_rng_state(payload["torch_rng"]))
     _restore_cuda_rng_states(payload.get("cuda_rng"))
+    if revision is not None:
+        revision.restore(revision_state, stage, evaluation=revision_evaluation)
     runtime.activate_domain(None)
     runtime._domain_stack.clear()
     return payload

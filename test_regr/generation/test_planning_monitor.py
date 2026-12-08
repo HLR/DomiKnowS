@@ -184,3 +184,53 @@ def test_full_sidecar_binds_request_facts_on_generic_compile_route():
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_sar_revision_sidecar_checks_grounded_step_and_snapshot(monkeypatch):
+    import hashlib
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from domiknows.generation.applications.kaos_sar_revision import PROFILE, PROFILES, SURVEY_B
+    from domiknows.generation.applications.planning_monitor import canonical, step_contract_digest
+    from domiknows.generation.applications.planning_monitor_sidecar import _Handler, SEMANTIC_PROFILES
+
+    profile = PROFILES[PROFILE]
+    monkeypatch.setitem(SEMANTIC_PROFILES, PROFILE, profile)
+    step = dict(id="survey-b", actor="drone-2", actionClass=SURVEY_B, properties={"area": ["B"]})
+    spec = dict(scope="local", identity=dict(mission="sar", revision=1, domainFingerprint="d",
+                planDigest="p", actor=step["actor"], awardKey="survey-b", epoch=0),
+                nodes=[dict(id=step["id"], actionClass=SURVEY_B, actor=step["actor"],
+                            stepDigest=step_contract_digest(step))])
+    facts = dict(profile=PROFILE, ruleSnapshot=profile.identity(), step=step,
+                 positive=[["survey_sensor_ready", step["actor"]]], negative=[])
+    with ThreadingHTTPServer(("127.0.0.1", 0), _Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            def post(request_facts):
+                data = json.dumps(dict(spec=spec, requestFacts=request_facts)).encode()
+                return urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/compile", data)
+
+            with post(facts) as response:
+                result = json.load(response)
+            semantic = result.pop("semantic")
+            assert semantic == dict(profile=PROFILE, validated=True, ruleSnapshot=profile.identity(),
+                                    requestFactsDigest=hashlib.sha256(canonical(facts).encode()).hexdigest())
+            assert result["digest"] == artifact_digest(result)
+            for malformed in (
+                dict(facts, positive=[]),
+                dict(facts, positive=[], negative=facts["positive"]),
+                dict(facts, step=dict(step, properties={"area": ["C"]})),
+                dict(facts, ruleSnapshot=dict(facts["ruleSnapshot"], version=1)),
+                {key: value for key, value in facts.items() if key != "ruleSnapshot"},
+            ):
+                with pytest.raises(urllib.error.HTTPError) as refused:
+                    post(malformed)
+                assert refused.value.code == 422
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)

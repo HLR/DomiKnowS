@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 import hashlib
 from itertools import count
+from threading import RLock
 from typing import Mapping
 
 from domiknows.generation.dfa.core import DFA
@@ -19,6 +20,7 @@ except ImportError:
     from pattern_runtime import project_skill_progress
 
 _BUILD_IDS = count()
+_REQUEST_GRAMMAR_LOCK = RLock()
 
 def _legal_skill_sequences(world, max_operations: int):
     complete: set[tuple[str, ...]] = set()
@@ -196,6 +198,15 @@ class ObservationPlanGrammar(ProductiveDFA):
                      grammar.accepting_states, grammar.dead_states)
         super().__init__(syntax, completion_bound=completion_bound)
         self.alphabet = grammar.alphabet - self._unavailable
+        self._device_tables = {}
+
+    def device_table(self, label_count, device):
+        from domiknows.generation.dfa.device_table import DeviceDFATable
+
+        key = (label_count, device)
+        if key not in self._device_tables:
+            self._device_tables[key] = DeviceDFATable(self.base_dfa, label_count, device, blocked=self._unavailable)
+        return self._device_tables[key]
 
     def step(self, state, symbol):
         if symbol in self._unavailable:
@@ -211,6 +222,31 @@ def dfa_accepts_plan(dfa, bundle, plan, entity_table=None, *, world=None) -> boo
     if entity_table is not None:
         dfa = bind_vlabench_contextual_dfa(dfa, bundle.vocabulary, {"entities": entity_table})
     return bool(dfa.accepts(labels))
+
+
+def _compiled_request_grammar(base_dfa, vocabulary, sequences):
+    from domiknows.generation.dfa.core import product_dfa
+
+    world = base_dfa.world_constraint_bundle
+    if not sequences.allow_empty and frozenset(sequences.roots) == frozenset(world.subtask_patterns):
+        return base_dfa
+    cache = base_dfa.request_grammar_cache
+    with _REQUEST_GRAMMAR_LOCK:
+        if sequences in cache:
+            cache.move_to_end(sequences)
+            return cache[sequences]
+        operation_dfa, pattern_dfa = _domain_dfa(world, vocabulary, base_dfa.max_operations, sequences,
+                                                include_pattern=True)
+        grammar = type(base_dfa).from_dfa(
+            product_dfa([base_dfa.token_dfa, operation_dfa]), base_dfa.constraint_program,
+            world_constraint_bundle=world, token_dfa=base_dfa.token_dfa,
+            max_operations=base_dfa.max_operations, operation_dfa=operation_dfa,
+            pattern_dfa=pattern_dfa,
+        )
+        cache[sequences] = grammar
+        if len(cache) > 16:
+            cache.popitem(last=False)
+        return grammar
 
 
 def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
@@ -232,7 +268,6 @@ def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
     get = context.get if isinstance(context, Mapping) else lambda k, default=None: getattr(context, k, default)
     entities = get("entity_table") or get("entities") or ()
     from dataclasses import replace
-    from domiknows.generation.dfa.core import product_dfa
     try:
         from .task_policy import request_sequences
     except ImportError:
@@ -241,16 +276,7 @@ def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
     requirements = task_requirements(context, world, entities)
     sequences = request_sequences(world, base_dfa.max_operations, requirements)
     requirements = replace(requirements, allowed_sequences=sequences)
-    grammar = base_dfa
-    if sequences.allow_empty or frozenset(sequences.roots) != frozenset(world.subtask_patterns):
-        operation_dfa, pattern_dfa = _domain_dfa(world, vocabulary, base_dfa.max_operations, sequences,
-                                                include_pattern=True)
-        grammar = type(base_dfa).from_dfa(
-            product_dfa([base_dfa.token_dfa, operation_dfa]), base_dfa.constraint_program,
-            world_constraint_bundle=world, token_dfa=base_dfa.token_dfa,
-            max_operations=base_dfa.max_operations, operation_dfa=operation_dfa,
-            pattern_dfa=pattern_dfa,
-        )
+    grammar = _compiled_request_grammar(base_dfa, vocabulary, sequences)
     policy=WorldConstraintDFA(grammar, vocabulary, world, base_dfa.constraint_program, entities,
                               requirements=requirements, rule_revision=get("rule_revision"))
     from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context

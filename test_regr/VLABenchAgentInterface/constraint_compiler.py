@@ -1,4 +1,5 @@
 """VLABench predicate bindings and token/state adapter for the generic compiler."""
+from collections import OrderedDict
 from dataclasses import dataclass, field, fields, replace
 from typing import Any
 
@@ -35,6 +36,7 @@ class CompiledPlannerDFA(PredicateConstrainedDFA):
     operation_dfa: Any = None
     pattern_dfa: Any = None
     completion_bounds_cache: Any = field(default_factory=dict, compare=False, repr=False)
+    request_grammar_cache: Any = field(default_factory=OrderedDict, compare=False, repr=False)
 
     @property
     def world_constraint_rules(self):

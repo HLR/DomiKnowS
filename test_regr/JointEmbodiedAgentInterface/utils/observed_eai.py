@@ -46,11 +46,12 @@ def input_and_goal(item, world, *, archived_prompt=False):
     return {**prompt, **goal.policy_context()}, goal
 
 
-def score(labels, goal, runtime):
-    return score_observed_eai_goal(labels, goal, runtime.eai_vocabulary, world_bundle=runtime.world.eai)
+def score(labels, goal, runtime, *, rule_revision=None):
+    return score_observed_eai_goal(labels, goal, runtime.eai_vocabulary, world_bundle=runtime.world.eai,
+                                   rule_revision=rule_revision)
 
 
-def sample(view, context, policy, goal, runtime, *, deterministic, policy_trace=None):
+def sample(view, context, policy, goal, runtime, *, deterministic, policy_trace=None, fixed_oracle=None):
     """Retain unsuccessful draws and distinguish search limits from infeasibility."""
     try:
         trace_option = {"policy_trace": policy_trace} if policy_trace is not None else {}
@@ -71,7 +72,13 @@ def sample(view, context, policy, goal, runtime, *, deterministic, policy_trace=
     if not execution_policy.accepts(labels):
         return labels, {"is_success": False, "recall": 0.0, "unresolved": goal.unresolved,
                         "execution_error": "declared_precondition_or_schema_violation"}
-    return labels, score(labels, goal, runtime)
+    selected = context.get("rule_revision")
+    result = score(labels, goal, runtime, rule_revision=fixed_oracle if fixed_oracle is not None else selected)
+    if selected is not None:
+        result["rule_version"] = selected.version
+        if fixed_oracle is not None:
+            result["revision_conditioned_success"] = score(labels, goal, runtime, rule_revision=selected)["is_success"]
+    return labels, result
 
 
 def reward_protocol(requested, payload):

@@ -6,6 +6,7 @@ import json
 import math
 import random
 import time
+from collections import Counter
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
@@ -1451,9 +1452,12 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         measured_execution=research_config.enabled or descriptor.get("research_matched",False)
         descriptor={**descriptor,"research_config":research_config.as_dict()}
         research_context=descriptor
+        revision_dispatch = descriptor.get("rule_revision") is not None and not measured_execution
+        dispatched_operation = None
         research_decisions=[]
         planning_refresh_steps=set()
         research_started=time.monotonic()
+        phase_timings = Counter()
         base_assistance_enabled = (
             self._execution_assistance_override
             if self._execution_assistance_override is not None
@@ -1667,7 +1671,13 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                            if descriptor.get("task") == "add_condiment" else "")
                     )
                     last_progress_report = now
+                phase_started = time.perf_counter()
                 views, entities = numbered_views_from_observation(env, observation)
+                phase_timings["numbered_views_seconds"] += time.perf_counter() - phase_started
+                if revision_dispatch:
+                    from test_regr.embodied_rule_revision import vlabench_observed_rule_context
+
+                    research_context = vlabench_observed_rule_context(env, observation, entities, descriptor)
                 if measured_execution:
                     research_context={**research_context,"entities":entities,"entity_table":entities}
                     research_context,preflight=admit_with_refresh(env,research_context,self.runtime.world_bundle,step=steps)
@@ -1682,16 +1692,21 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         (str(name) for name, values in diagnostics.targets.items()
                          if int(values.get("samples", 0)) > 0), None))
                 try:
+                    phase_started = time.perf_counter()
                     sampling_dfa = self._sampling_dfa_for_entities(
                         entities, instruction=instruction, task=descriptor.get("task"), task_context=research_context,
                         expected_pattern=expected_pattern if not measured_execution else None, target_name=target_name)
                 except SemanticSearchLimitExceeded:
                     for image in views:image.close()
                     valid=False;termination_reason="budget_exhausted";break
+                finally:
+                    phase_timings["bind_constraints_seconds"] += time.perf_counter() - phase_started
+                    phase_timings["planning_cycles"] += 1
                 selected_plan = None
                 selected_logprob = None
                 selected_witness_score=float("-inf")
                 rejection_counts: dict[str, int] = {}
+                phase_started = time.perf_counter()
                 try:
                     encoded_context = None
                     prepared_context = None
@@ -1728,6 +1743,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                 max_steps=self.runtime.max_tokens,
                                 encoded_context=encoded_context,
                                 return_labels=prepared_context is not None,
+                                **({"phase_timings": phase_timings} if hasattr(self.planner_head, "joint") else {}),
                             )
                             if len(sampled) == 3:
                                 candidate, candidate_logprob, candidate_labels = sampled
@@ -1761,6 +1777,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                             planner_logprobs.append(candidate_evidence)
                             planner_transition_indices.append(-1)  # rejected candidate
                 finally:
+                    phase_timings["planner_total_seconds"] += time.perf_counter() - phase_started
                     for image in views:
                         image.close()
                 if selected_plan is None:
@@ -1843,6 +1860,18 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     operation_cursor = 0
                     condiment_pour_phase = -1
                 active_controller_context=controller_plan_context(plan,operation_cursor)
+                if revision_dispatch:
+                    from test_regr.embodied_rule_revision import vlabench_rule_dispatch_allowed
+
+                    operation = plan[min(operation_cursor, len(plan) - 1)]
+                    binding = (operation_cursor, operation, entities)
+                    if binding != dispatched_operation:
+                        if not vlabench_rule_dispatch_allowed(
+                                operation, entities, self.runtime.world_bundle.skill_arguments, research_context):
+                            valid = False
+                            termination_reason = "rule_revision_dispatch_rejected"
+                            break
+                        dispatched_operation = binding
                 if diagnostic is not None:
                     diagnostic.select(plan[min(operation_cursor, len(plan) - 1)], entities)
                 if measured_execution:
@@ -3154,7 +3183,9 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         research_context,path_check=geometry_admission(env,research_context,self.runtime.world_bundle,command)
                         if not path_check.accepted:
                             research_decisions.append(path_check.as_dict());valid=False;termination_reason=path_check.status;break
+                    phase_started = time.perf_counter()
                     timestep = env.step(command)
+                    phase_timings["simulator_step_seconds"] += time.perf_counter() - phase_started
                     _refresh_kinematics(env)
                     previous_finger_positions = finger_positions
                     # Keep lifted free entities aligned after the simulator
@@ -3226,7 +3257,9 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     consecutive_ik_rejections = 0
                     steps += 1
                     executed += 1
+                    phase_started = time.perf_counter()
                     observation = env.get_observation(require_pcd=False) if hasattr(env, "get_observation") else timestep.observation
+                    phase_timings["simulator_observation_seconds"] += time.perf_counter() - phase_started
                     observations.append(observation)
                     measured_completion=False
                     if measured_execution:
@@ -3429,7 +3462,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     if _last(timestep):
                         termination_reason = "terminal"
                         break
-                    if measured_completion:break
+                    if measured_completion or (revision_dispatch and chunk_advanced):
+                        break
                     if steps >= self.max_steps:
                         break
                 # Keep a fully rejected sampled action as separate feasibility
@@ -3555,6 +3589,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
             research_ledger=EvidenceLedger.parse(research_context.get("planning_facts",{}).get("research",{}).get("evidence"))
             diagnostic_result = {
                 **diagnostics.result(),
+                "phase_timings": dict(phase_timings),
                 "research": {"configuration":research_config.as_dict(),"decisions":research_decisions,
                     "measured_execution":bool(measured_execution),"measured_task_success":_task_success(env),
                     "family":descriptor.get("research_family",descriptor.get("task","unknown")),
@@ -4346,6 +4381,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         assistance: bool | None = None,
         assist_components: Any = None,
         valid_success_only: bool = False,
+        episode_observer=None,
     ) -> dict[str, Any]:
         """Run fixed-seed simulator evaluation without optimizer updates.
 
@@ -4382,7 +4418,11 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
             for task_offset, descriptor in enumerate(descriptors):
                 task_name = str(descriptor.get("task", "unknown"))
                 for rollout_offset in range(int(rollouts_per_task)):
-                    rollout_seed = int(seed) + 1009 * task_offset + rollout_offset
+                    fixed_seed = descriptor.get("rule_revision_rollout_seed")
+                    if fixed_seed is not None and rollouts_per_task != 1:
+                        raise ValueError("each fixed-seed descriptor identifies one native episode")
+                    rollout_seed = (int(seed) + 1009 * task_offset + rollout_offset
+                                    if fixed_seed is None else int(fixed_seed))
                     random.seed(rollout_seed)
                     np.random.seed(rollout_seed % (2**32 - 1))
                     torch.manual_seed(rollout_seed)
@@ -4391,10 +4431,13 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     # Evaluation needs outcomes and diagnostics. Release the CPU
                     # image tensors and planner inputs before collecting again.
                     episode = self.collect_episode(descriptor)
-                    episodes.append(replace(
+                    outcome = replace(
                         episode, success=bool(episode.success and (episode.valid or not valid_success_only)),
                         planner_logprobs=[], controller=[], planner_returns=None,
-                    ))
+                    )
+                    episodes.append(outcome)
+                    if episode_observer is not None:
+                        episode_observer(descriptor, rollout_seed, outcome)
                     del episode
                     names.append(task_name)
         finally:

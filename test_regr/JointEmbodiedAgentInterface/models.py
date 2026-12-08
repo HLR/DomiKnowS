@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from inspect import signature
 from pathlib import Path
+from time import perf_counter
 from typing import Any, Mapping, Sequence
 
 import torch
@@ -607,6 +608,7 @@ class JointQwenVLPlanner(nn.Module):
         stop_policy: StopPolicy | None = None,
         deterministic: bool = False,
         policy_trace: list | None = None,
+        phase_timings: dict | None = None,
     ) -> tuple[list[int], torch.Tensor]:
         """Sample a valid plan autoregressively through the causal transformer with DFA constraints."""
         policy = stop_policy_from_legacy(max_new_tokens=max_steps, stop_policy=stop_policy)
@@ -615,6 +617,13 @@ class JointQwenVLPlanner(nn.Module):
             from test_regr.VLABenchAgentInterface.research.runtime import policy_context
             context=policy_context(dfa,context)
         vocabulary = self.vocabulary(domain)
+        from test_regr.VLABenchAgentInterface.generation_runtime import ObservationPlanGrammar
+
+        table = None
+        if (getattr(self, "sampling_device_grammar", True) and isinstance(dfa, ObservationPlanGrammar)
+                and torch.device(self.device).type == "cuda"
+                and len(dfa.base_dfa.states) * vocabulary.label_count <= 8_000_000):
+            table = dfa.device_table(vocabulary.label_count, self.device)
         eos_label = int(vocabulary.eos_label)
         state = dfa.start_state
         labels: list[int] = []
@@ -630,6 +639,7 @@ class JointQwenVLPlanner(nn.Module):
                                        generated_labels=labels, accepted=dfa.is_accepting(state))
             if should_stop_decoding(policy, progress):
                 break
+            model_started = perf_counter() if phase_timings is not None else 0.0
             inputs, boundaries = self._prepare_inputs_and_boundaries(domain, context, token_strings)
             model_inputs = self._inputs_to_model_device(inputs)
             full_ids = model_inputs.get("input_ids")
@@ -681,27 +691,42 @@ class JointQwenVLPlanner(nn.Module):
             hidden = hidden_states[-1][0, last_idx, :].float().to(self.device)
             logits = self.label_heads[domain](hidden)
 
-            allowed = dfa.allowed_tokens(state, remaining_steps=remaining_steps_for(policy, step))
-            if not allowed:
+            constraint_started = perf_counter() if phase_timings is not None else 0.0
+            remaining = remaining_steps_for(policy, step)
+            observer = getattr(self, "decision_observer", None)
+            allowed = None
+            if table is None or policy_trace is not None or observer is not None:
+                allowed = dfa.allowed_tokens(state, remaining_steps=remaining)
+            has_allowed = bool(allowed) if allowed is not None else table.has_allowed(state, remaining)
+            if not has_allowed:
                 raise RuntimeError(
                     f"{domain} planner DFA has no productive transition at step {step}/{policy.max_steps}: "
                     f"tokens_so_far={token_strings}, state={state}, dfa_type={type(dfa).__name__}"
                 )
-            masked = torch.full_like(logits, float("-inf"))
-            indices = torch.tensor(sorted(int(label) for label in allowed), device=logits.device)
-            masked[indices] = logits[indices]
+            if table is not None:
+                masked = logits.masked_fill(~table.allowed_mask(table.state_ids[state], remaining), float("-inf"))
+            else:
+                masked = torch.full_like(logits, float("-inf"))
+                indices = torch.tensor(sorted(int(label) for label in allowed), device=logits.device)
+                masked[indices] = logits[indices]
             log_bias = {}
-            if domain=="vlabench":
+            if domain == "vlabench" and table is None:
                 from test_regr.VLABenchAgentInterface.research.runtime import joint_log_bias
                 log_bias = joint_log_bias(dfa,state,allowed)
                 for choice,bias in log_bias.items():masked[choice]+=bias
+            if phase_timings is not None:
+                phase_timings["model_and_prompt_seconds"] = (
+                    phase_timings.get("model_and_prompt_seconds", 0.0) + constraint_started - model_started
+                )
+                phase_timings["constraint_mask_seconds"] = (
+                    phase_timings.get("constraint_mask_seconds", 0.0) + perf_counter() - constraint_started
+                )
             distribution = torch.distributions.Categorical(logits=masked)
             label = torch.argmax(masked) if deterministic else distribution.sample()
             selected_logprob = distribution.log_prob(label)
             if policy_trace is not None:
-                policy_trace.append({"label": int(label), "allowed": indices.tolist(),
+                policy_trace.append({"label": int(label), "allowed": sorted(int(token) for token in allowed),
                                      "logprob": float(selected_logprob.detach())})
-            observer = getattr(self, "decision_observer", None)
             if observer is not None:
                 from domiknows.generation.decision_trace import decision_record
                 record = decision_record(logits, allowed, label, vocabulary, token_strings,
@@ -939,7 +964,8 @@ class JointPlannerDomainView(nn.Module):
     def sequence_logits(self, context, prefix_labels):
         return self.joint.sequence_logits(self.domain, context, prefix_labels)
 
-    def sample_labels(self, context, dfa, *, max_steps=None, deterministic=False, stop_policy=None, policy_trace=None):
+    def sample_labels(self, context, dfa, *, max_steps=None, deterministic=False, stop_policy=None,
+                      policy_trace=None, phase_timings=None):
         return self.joint.sample_labels(
             self.domain,
             context,
@@ -948,6 +974,7 @@ class JointPlannerDomainView(nn.Module):
             stop_policy=stop_policy,
             deterministic=deterministic,
             policy_trace=policy_trace,
+            phase_timings=phase_timings,
         )
 
     def encode_context(self, context):
@@ -1021,6 +1048,7 @@ class JointPlannerDomainView(nn.Module):
                 dfa,
                 max_steps=kwargs.get("max_steps", None if kwargs.get("stop_policy") is not None else 60),
                 stop_policy=kwargs.get("stop_policy"),
+                phase_timings=kwargs.get("phase_timings"),
             )
         else:
             labels, logprob = self.sample_labels_from_context(

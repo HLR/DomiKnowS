@@ -7,29 +7,33 @@ through their own local service boundary.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 try:
-    from .planning_monitor import compile_local_monitor, compile_mission_monitor
+    from .planning_monitor import canonical, compile_local_monitor, compile_mission_monitor
 except ImportError:  # A standalone sidecar needs no DomiKnowS runtime dependencies.
-    from planning_monitor import compile_local_monitor, compile_mission_monitor
+    from planning_monitor import canonical, compile_local_monitor, compile_mission_monitor
 
 
 SEMANTIC_PROFILES = {}
 
 
-def _validate_request_facts(run):
-    facts = run.get('requestFacts')
+def _validate_facts(facts, artifact):
     if facts is None:
         return
-    _validate_facts(facts)
-
-
-def _validate_facts(facts):
     if not isinstance(facts, dict) or facts.get('profile') not in SEMANTIC_PROFILES:
         raise ValueError('request facts name no installed semantic profile')
+    from domiknows.generation.applications.revision_monitor import SingleActionRevisionProfile
+    profile = SEMANTIC_PROFILES[facts['profile']]
+    if isinstance(profile, SingleActionRevisionProfile):
+        identity = profile.validate(artifact, facts)
+        return {"profile": facts["profile"], "validated": True, "ruleSnapshot": identity,
+                "requestFactsDigest": hashlib.sha256(canonical(facts).encode()).hexdigest()}
+    if "ruleSnapshot" in facts:
+        raise ValueError("semantic profile does not support a rule snapshot")
     from domiknows.graph.dataNode import DataNode
     try:
         from .planning_monitor import validate_action_candidate
@@ -38,7 +42,7 @@ def _validate_facts(facts):
     nodes = [DataNode(instanceID=item['instanceID'], attributes=item.get('attributes') or {})
              for item in facts['dataNodes']]
     validate_action_candidate(
-        SEMANTIC_PROFILES[facts['profile']], facts['actions'], nodes,
+        profile, facts['actions'], nodes,
         expected=facts.get('expected'), request_values=facts.get('requestValues'),
     )
 
@@ -59,13 +63,12 @@ class _Handler(BaseHTTPRequestHandler):
             if size < 1 or size > 2_000_000:
                 raise ValueError("compiler request must be 1..2000000 bytes")
             body = json.loads(self.rfile.read(size))
+            facts = body.get("requestFacts")
             if self.path == "/compile":
                 from domiknows_planning_monitor import compile_monitor
-                if body.get("requestFacts") is not None:
-                    _validate_facts(body["requestFacts"])
                 artifact = compile_monitor(body["spec"])
             elif self.path == "/compile/local":
-                _validate_request_facts(body["run"])
+                facts = body["run"].get("requestFacts")
                 artifact = compile_local_monitor(
                     body["run"], domain_fingerprint=body["domainFingerprint"],
                     award_key=body["awardKey"], epoch=body["epoch"],
@@ -74,6 +77,9 @@ class _Handler(BaseHTTPRequestHandler):
                 artifact = compile_mission_monitor(
                     body["board"], domain_fingerprint=body["domainFingerprint"],
                 )
+            semantic = _validate_facts(facts, artifact)
+            if semantic is not None:
+                artifact = dict(artifact, semantic=semantic)
         except (ValueError, KeyError, TypeError) as exc:
             self._reply(422, {"error": str(exc)})
             return

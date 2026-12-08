@@ -232,12 +232,31 @@ class EAIExecutor:
         positive = predicted_signed.positive - source
         negative = (source - predicted_signed.positive) | predicted_signed.negative
         revision = ()
+        preserve_location = frozenset()
         if self.rule_revision is not None:
-            from test_regr.embodied_rule_revision import articulation_transition
+            from domiknows.generation.rule_revision import GroundedAction
+            from test_regr.embodied_rule_revision import (
+                EAI_GRASPS, EAI_RELEASES, action_rule_transition, articulation_transition,
+            )
 
             op, positive, negative, revision = articulation_transition(
                 self.rule_revision, op, (entity,), state.facts, positive, negative, self.planning.capability,
             )
+            actions = {schema.name for schema in self.rule_revision.domain.actions}
+            if subject is not None and relation and destination is not None and effect_name in actions:
+                preserve_location = frozenset({(relation, subject, destination)})
+                positive, negative, revision = action_rule_transition(
+                    self.rule_revision, GroundedAction(effect_name, (subject, destination)), state.facts,
+                    positive, negative, self.planning.capability, held=(subject, True), managed=preserve_location,
+                )
+            elif subject is not None and name in actions and name in EAI_GRASPS | EAI_RELEASES:
+                if name in EAI_GRASPS:
+                    op = replace(op, affordances=tuple(pair for pair in op.affordances if pair[1] != "graspable"))
+                known = holdings.get(hand) == subject if hand in holdings else None
+                positive, negative, revision = action_rule_transition(
+                    self.rule_revision, GroundedAction(name, (subject,)), state.facts, positive, negative,
+                    self.planning.capability, held=(subject, known),
+                )
         next_state, checks = self.planning.evaluate(
             state,
             op,
@@ -254,6 +273,7 @@ class EAIExecutor:
                 for r in ("inside", "ontop", "under", "onfloor")
                 if subject and (grasp or relation)
             ),
+            preserve_clear_facts=preserve_location,
         )
         values = {"operation": True, **observations(checks)}
         values.update({"action:" + action: name == action for action in self.world.actions})

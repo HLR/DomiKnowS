@@ -216,6 +216,7 @@ class PlanSemantics:
                        if is_container_opened(name, (entity,)))
             no.extend(("open", fact[1]) for fact in yes if fact[0] == "closed")
         revision = ()
+        preserve_location = frozenset()
         if self.rule_revision is not None and skill in ("open_door", "close_door"):
             from test_regr.embodied_rule_revision import articulation_transition
 
@@ -245,8 +246,29 @@ class PlanSemantics:
             positive.update(("closed", *fact[1:]) for fact in effects.writes.negative if fact[0] == "open")
             negative.update(("closed", *fact[1:]) for fact in effects.writes.positive if fact[0] == "open")
             yes, no = (set(yes) - negative) | positive, (set(no) - positive) | negative
+        if self.rule_revision is not None:
+            from test_regr.embodied_rule_revision import VLA_HELD_SKILLS, action_rule_transition
+
+            definitions = {schema.name for schema in self.rule_revision.domain.actions}
+            if skill == "pick" and entity and "place:held" in definitions:
+                op = replace(op, affordances=tuple(pair for pair in op.affordances if pair[1] != "graspable"))
+                yes, no, revision = action_rule_transition(
+                    self.rule_revision, GroundedAction(skill, (entity,)), state.grounded.facts,
+                    yes, no, self.planning.capability,
+                )
+            managed_action = f"{skill}:held"
+            if managed_action in definitions and skill in VLA_HELD_SKILLS and subject and container:
+                preserve_location = frozenset({(VLA_HELD_SKILLS[skill], subject, container)})
+                actually_held = dict(state.grounded.holdings)
+                holding = actually_held.get("right") == subject if "right" in actually_held else None
+                yes, no, contextual = action_rule_transition(
+                    self.rule_revision, GroundedAction(managed_action, (subject, container)), state.grounded.facts,
+                    yes, no, self.planning.capability, held=(subject, holding), managed=preserve_location,
+                )
+                checks = (*revision, *contextual)
+                revision = (False if False in checks else None if None in checks else True,)
         return self.planning.evaluate(state.grounded, op, positive=yes, negative=no, clear_relations=clear,
-                                      revised_precondition=revision,
+                                      revised_precondition=revision, preserve_clear_facts=preserve_location,
                                       holding_fact=lambda hand, obj: ("held", hand, obj))
 
     def revision_action(self, skill, params):

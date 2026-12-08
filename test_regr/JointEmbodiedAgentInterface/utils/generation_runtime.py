@@ -52,6 +52,10 @@ class JointDomainRuntime:
     _lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
     _domain_stack: list[str | None] = field(default_factory=list, repr=False)
     _selected_domain: str | None = field(default=None, repr=False)
+    rule_revision: Any = field(default=None, repr=False)
+
+    def bind_rule_context(self, domain, context):
+        return self.rule_revision.bind(domain, context) if self.rule_revision is not None else context
 
     @property
     def knowledge_manifest(self):
@@ -96,6 +100,7 @@ class JointDomainRuntime:
         if domain == "vlabench":
             if not context:
                 return self.vlabench_dfa
+            context = self.bind_rule_context(domain, context)
             from test_regr.VLABenchAgentInterface.generation_runtime import (
                 bind_vlabench_contextual_dfa,
             )
@@ -111,7 +116,7 @@ class JointDomainRuntime:
             raise ValueError(f"unknown joint domain {domain!r}; expected one of {DOMAINS}")
         from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy
 
-        return bind_eai_policy(self.eai_dfa, self.eai_vocabulary, context or {})
+        return bind_eai_policy(self.eai_dfa, self.eai_vocabulary, self.bind_rule_context(domain, context) or {})
 
     @contextmanager
     def domain_scope(

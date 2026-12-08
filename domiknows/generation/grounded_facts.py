@@ -439,7 +439,7 @@ class PlanningFacts:
         return self.goals.positive | self.goals.negative | self.preserve.positive | self.preserve.negative
 
     def evaluate(self, state, op, *, positive=(), negative=(), clear_relations=(), holding_fact=None,
-                 revised_precondition=()):
+                 revised_precondition=(), preserve_clear_facts=()):
         """Source checks followed by symbolic effects and invariant checks."""
         holdings = dict(state.holdings)
         held = holdings.get(op.hand)
@@ -511,7 +511,8 @@ class PlanningFacts:
             return state.facts.positive | self._goal_and_preserved_facts
         candidates = candidate_facts() if clear_relations or holding_fact is not None else frozenset()
         for relation, obj in clear_relations:
-            no.update(f for f in candidates if len(f) >= 2 and f[:2] == (relation, obj) and f not in yes)
+            no.update(f for f in candidates if len(f) >= 2 and f[:2] == (relation, obj)
+                      and f not in yes and f not in preserve_clear_facts)
         if op.grasp and subject is not None:
             holdings[op.hand] = subject
         elif op.release and hand_known:

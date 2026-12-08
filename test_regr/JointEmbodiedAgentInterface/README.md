@@ -1,5 +1,8 @@
 # Unified EAI/VLABench two-stage agent
 
+See the [QuickStart](QuickStart.md) for dataset and model setup, training commands, and snapshot evaluation.
+See the [Joint rule revision run](RULE_REVISION_RUN.md) for the matched frozen and adaptive protocol.
+
 This package is the canonical workflow for training EmbodiedAgentInterface
 (EAI) and VLABench together. It creates one DomiKnowS root graph, one
 Qwen3-VL-8B-Instruct backbone with one 4-bit LoRA adapter, two compact label heads,

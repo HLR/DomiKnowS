@@ -820,6 +820,8 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
         return super()._sampling_dfa_for_entities(entities, **kwargs)
 
     def collect_episode(self, descriptor, *, diagnostic=None):
+        if getattr(self.joint_runtime, "rule_revision", None) is not None:
+            descriptor = self.joint_runtime.bind_rule_context("vlabench", descriptor)
         with self.joint_runtime.domain_scope("vlabench", parameter_policy=self.parameter_policy):
             # The parent implementation invokes methods through planner_head;
             # temporarily expose its non-owning VLABench view.
@@ -859,6 +861,8 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
         observed = self.eai_reward_protocol == observed_eai.OBSERVED
         if observed:
             context, observed_goal = observed_eai.input_and_goal(item, self.joint_runtime.world.eai)
+            if getattr(self.joint_runtime, "rule_revision", None) is not None:
+                context = self.joint_runtime.bind_rule_context("eai", context)
         else:
             reward_fn = item.get("reward_function")
             if not callable(reward_fn):
