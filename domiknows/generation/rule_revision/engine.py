@@ -664,6 +664,21 @@ class RuleRevisionEngine:
             self._audit("no_revision", baseline=active, active_version=self._active.version)
             return self._active
 
+    def revise_rollouts(self, discovery, held_out, regression_check, **options) -> RuleSet:
+        """Revise from measured transitions in disjoint rollout cohorts."""
+        from ..rollouts import rollout_index
+
+        discovery_records = rollout_index(discovery)
+        held_out_records = rollout_index(held_out)
+        if discovery_records.keys() & held_out_records.keys():
+            raise ValueError("rule revision rollout cohorts must be disjoint by episode")
+        return self.revise(
+            (step for record in discovery_records.values() for step in record.transitions),
+            (step for record in held_out_records.values() for step in record.transitions),
+            regression_check,
+            **options,
+        )
+
     def rollback(self, version: int, *, expected_version: int) -> RuleSet:
         with self._lock:
             if expected_version != self._active.version:

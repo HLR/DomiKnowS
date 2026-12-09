@@ -576,15 +576,11 @@ The joint static planning track is distinct from the standalone official VLM
 protocol. Use `eval_planning.py` for full planning reports and
 `utils/paired_eai_eval.py` for explicit EAI comparison selections.
 
-Two implementation details limit claims about rollout probability replay:
-`prepare_replay_context()` currently returns processor tensors, while subsequent
-joint sampling/replay helpers rebuild a prompt from the mapping as though it
-contained observation fields. The original instruction/image/entity fields
-are not explicitly retained in that returned mapping. In addition, joint
-training sampling and replay do not impose the standalone EAI sampler's
-dropout-disabled evaluation-mode block. Reapplying a DFA and obtaining a
-gradient therefore do not, by themselves, establish identical observation
-conditioning or probabilities between collection and replay.
+`prepare_replay_context()` retains the observation alongside CPU processor
+inputs so Joint sampling and replay rebuild prefixes with the same instruction,
+images, and entities. Joint training sampling and replay can still differ in
+probability when the backbone uses dropout. The standalone EAI sampler uses a
+dropout-disabled evaluation block.
 
 The current unit tests verify graph activation, parameter ownership, losses,
 gradient flow, checkpoint compatibility, and lightweight pipeline behavior.

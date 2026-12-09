@@ -11,6 +11,8 @@ import math
 
 import torch
 
+from domiknows.generation.rollouts import PolicyDecision
+
 
 @dataclass
 class PolicyReplay:
@@ -147,10 +149,13 @@ class ReplayScoreDrift(ValueError):
 def collection_replay_audit(replay, collection, labels, *, max_token_delta, max_sequence_delta):
     if not labels or not (len(collection) == len(labels) == len(replay.allowed_ids) == len(replay.chosen_log_probs)):
         raise ValueError("collection/replay trajectory lengths differ")
-    for row, label, allowed in zip(collection, labels, replay.allowed_ids, strict=True):
-        if row["label"] != label or tuple(row["allowed"]) != allowed or label not in allowed:
+    decisions = [row if isinstance(row, PolicyDecision) else PolicyDecision.from_trace(row) for row in collection]
+    for row, label, allowed in zip(decisions, labels, replay.allowed_ids, strict=True):
+        if row.chosen_id != label or row.allowed_ids != allowed:
             raise ValueError("collection/replay legal label IDs or choices differ")
-    collected = replay.logprob.new_tensor([row["logprob"] for row in collection])
+        if row.log_probability is None:
+            raise ValueError("collection is missing a selected log probability")
+    collected = replay.logprob.new_tensor([row.log_probability for row in decisions])
     chosen = torch.stack(replay.chosen_log_probs).detach()
     delta = chosen - collected
     sequence_delta = float(delta.sum())

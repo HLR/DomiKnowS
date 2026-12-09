@@ -312,3 +312,29 @@ constraints in their existing executors.
 - The integration tests exercise both revision kinds with simulator-style
   fixtures. Collecting physical or simulated transition observations is the
   responsibility of the caller running the agent.
+
+## Batched grounded search on CUDA
+
+Use `DeviceGroundedSearch` for a finite action inventory using primitive scene
+facts. The compiled object stores a pinned rule snapshot. Compile a new object
+when the snapshot or action inventory changes.
+
+```python
+from domiknows.generation.rule_revision.device_search import DeviceGroundedSearch
+
+search = DeviceGroundedSearch(snapshot, grounded_actions, facts=scene_and_goal_facts, device="cuda")
+transitions = search.expand(search.encode(initial_states))
+answers = search.can_reach(initial_states, goals, max_actions=6)
+```
+
+`expand` returns separate signed write, conflict, and unknown planes for each
+state and action. An optional `grammar` constrains ordered actions using their
+indices in `grounded_actions`. The search returns one answer per initial state
+and goal. `None` means a candidate completion depends on missing observations.
+Exhausting the expansion budget raises `SemanticSearchLimitExceeded`.
+
+The CUDA path covers conjunctive conditions and guarded effects. It retains
+rule priority and protected-rule precedence, including conflicts after action
+arguments are grounded. Predicate providers, composed skills, task extensions,
+and the benchmark adapters' action monitors use the application planner. The
+Joint rollout path continues to use its existing grounded predicate monitor.

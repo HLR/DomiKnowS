@@ -24,6 +24,7 @@ from typing import Any
 import torch
 import re
 
+from ..candidate_selection import rank_feasible_candidates
 from .adapters import GenerationResult, HuggingFaceGenerationAdapter, OpenAIResponsesAdapter
 from .hmm_dfa_decoder import (
     HMMDFADecodeResult,
@@ -261,11 +262,10 @@ class HybridController:
             ScoredCandidate(candidate_n, self.score_candidate(prompt_ids_t, candidate_n, explain=explain))
             for candidate_n in (self._normalise_candidate(candidate, prompt_ids_t) for candidate in candidates)
         ]
-        if not keep_rejected:
-            accepted = [item for item in with_scores if item.score.accepted]
-            if accepted:
-                with_scores = accepted
-        return sorted(with_scores, key=lambda item: item.score.total, reverse=True)
+        accepted = [item.score.accepted for item in with_scores]
+        eligible = [True] * len(with_scores) if keep_rejected or not any(accepted) else accepted
+        order = rank_feasible_candidates((item.score.total for item in with_scores), eligible)
+        return [with_scores[index] for index in order]
 
     def score_candidate(
         self,

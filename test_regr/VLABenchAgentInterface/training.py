@@ -14,6 +14,8 @@ import numpy as np
 import torch
 from PIL import Image
 
+from domiknows.generation.model_batching import BatchTransfer
+
 try:
     from .planning_metrics import PlanningMetrics, planning_metadata, score_planning_metrics, strict_plan_match
     from .diagnostics import ControllerMetrics
@@ -309,6 +311,16 @@ def _autocast(device: torch.device, enabled: bool):
     return torch.autocast(device_type="cuda", dtype=torch.bfloat16)
 
 
+def _transfer_controller_batch(batch, transfer):
+    images, state, task_index, target = transfer.move(batch["images"], batch["state"], batch["task_index"],
+                                                     batch["actions"])
+    inputs = images, state, task_index
+    plan_context = batch.get("plan_context")
+    if plan_context is not None:
+        inputs += transfer.move(plan_context)
+    return inputs, target
+
+
 def train_controller_epoch(
     model: torch.nn.Module,
     loader: Iterable[Mapping[str, torch.Tensor]],
@@ -319,26 +331,19 @@ def train_controller_epoch(
     mixed_precision: bool = True,
     max_grad_norm: float = 1.0,
 ) -> dict[str, float]:
-    device = torch.device(device)
+    transfer = BatchTransfer(device)
     model.train()
     optimizer.zero_grad(set_to_none=True)
     totals = {"loss": 0.0, "pose_loss": 0.0, "gripper_loss": 0.0}
     steps = 0
     for steps, batch in enumerate(loader, start=1):
-        images = batch["images"].to(device)
-        state = batch["state"].to(device)
-        task_index = batch["task_index"].to(device)
-        target = batch["actions"].to(device)
-        with _autocast(device, mixed_precision):
-            plan_context = batch.get("plan_context")
-            inputs = (images, state, task_index)
-            if plan_context is not None:
-                inputs += (plan_context.to(device),)
+        inputs, target = _transfer_controller_batch(batch, transfer)
+        with _autocast(transfer.device, mixed_precision):
             prediction = model(*inputs)
             loss, metrics = controller_loss(
                 prediction,
                 target,
-                state=state,
+                state=inputs[1],
                 pose_step_scale=getattr(model, "pose_step_scale", None),
             )
             scaled_loss = loss / max(1, grad_accumulation)
@@ -372,7 +377,7 @@ def train_controller_steps(
     requested = int(steps)
     if requested <= 0:
         return {"loss": 0.0, "pose_loss": 0.0, "gripper_loss": 0.0, "steps": 0}
-    device = torch.device(device)
+    transfer = BatchTransfer(device)
     model.train()
     optimizer.zero_grad(set_to_none=True)
     totals = {"loss": 0.0, "pose_loss": 0.0, "gripper_loss": 0.0}
@@ -391,19 +396,12 @@ def train_controller_steps(
                 batch = next(iterator)
             except StopIteration as exc:
                 raise ValueError("controller warm-up loader is empty") from exc
-        images = batch["images"].to(device)
-        state = batch["state"].to(device)
-        task_index = batch["task_index"].to(device)
-        target = batch["actions"].to(device)
-        plan_context = batch.get("plan_context")
-        inputs = (images, state, task_index)
-        if plan_context is not None:
-            inputs += (plan_context.to(device),)
-        with _autocast(device, mixed_precision):
+        inputs, target = _transfer_controller_batch(batch, transfer)
+        with _autocast(transfer.device, mixed_precision):
             loss, metrics = controller_loss(
                 model(*inputs),
                 target,
-                state=state,
+                state=inputs[1],
                 pose_step_scale=getattr(model, "pose_step_scale", None),
             )
             scaled_loss = loss / max(1, grad_accumulation)
@@ -434,7 +432,7 @@ def evaluate_controller(
     device: str | torch.device,
     max_batches: int | None = None,
 ) -> dict[str, Any]:
-    device = torch.device(device)
+    transfer = BatchTransfer(device)
     was_training = model.training
     metrics = ControllerMetrics(getattr(model, "pose_step_scale", None))
     model.eval()
@@ -442,16 +440,8 @@ def evaluate_controller(
         for batch_index, batch in enumerate(loader):
             if max_batches is not None and batch_index >= int(max_batches):
                 break
-            plan_context = batch.get("plan_context")
-            inputs = (
-                batch["images"].to(device),
-                batch["state"].to(device),
-                batch["task_index"].to(device),
-            )
-            if plan_context is not None:
-                inputs += (plan_context.to(device),)
+            inputs, target = _transfer_controller_batch(batch, transfer)
             prediction = model(*inputs)
-            target = batch["actions"].to(device)
             metrics.update(prediction, target, inputs[1], inputs[0])
     finally:
         model.train(was_training)

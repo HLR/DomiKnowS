@@ -93,7 +93,8 @@ def test_cached_sampling_matches_dense_and_replay_with_less_prefill_work(joint_f
     assert sum(call[0] for call in planner.model.calls) < dense_work
     assert planner.model.gradient_checkpointing and planner.model.training
     # Replay still builds a full differentiable trajectory, with checkpointing restored.
-    policy_replay = planner.replay_labels_policy(domain, context, cached_labels, None, max_steps=4)
+    prepared = planner.prepare_replay_context(domain, context)
+    policy_replay = planner.replay_labels_policy(domain, prepared, cached_labels, None, max_steps=4)
     replayed = policy_replay.logprob
     assert [row["label"] for row in collection] == cached_labels
     assert [tuple(row["allowed"]) for row in collection] == list(policy_replay.allowed_ids)
@@ -118,6 +119,61 @@ def test_cacheless_backbones_keep_working(joint_fixture):
     assert len(labels) == 3
     assert all(call[0] > 3 for call in planner.model.calls)
     assert planner.model.gradient_checkpointing
+
+
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="requires CUDA"))])
+def test_text_prefix_batch_matches_individual_forwards_and_gradients(joint_fixture, device):
+    _, runtime = joint_fixture
+    planner = planner_for(runtime).to(device)
+    eos = planner.vocabulary("eai").eos_label
+    first, second = [i for i in range(3) if i != eos][:2]
+    prefixes = torch.tensor([[eos, first, eos, eos], [eos, first, second, first]], device=device)
+    context = {"instruction": "test"}
+    batch = planner.sequence_logits("eai", context, prefixes)
+    assert len(planner.model.calls) == 1
+    individual = torch.cat([planner.sequence_logits("eai", context, row) for row in prefixes])
+    torch.testing.assert_close(batch, individual)
+    weight = planner.label_heads["eai"].weight
+    batch_gradient, = torch.autograd.grad(batch.sum(), weight)
+    individual_gradient, = torch.autograd.grad(individual.sum(), weight)
+    torch.testing.assert_close(batch_gradient, individual_gradient)
+
+
+def test_joint_image_batches_restore_observation_order_and_keep_adapter_fallback(joint_fixture, monkeypatch):
+    _, runtime = joint_fixture
+
+    class ImageBackbone(CachedBackbone):
+        def forward(self, input_ids, pixel_values, **kwargs):
+            output = super().forward(input_ids, **kwargs)
+            output.hidden_states = (output.hidden_states[-1] + pixel_values[:, None, :1],)
+            return output
+
+    model = ImageBackbone()
+    model.config.model_type = "qwen3_vl"
+    planner = JointQwenVLPlanner(model, Processor(), eai_vocabulary=runtime.eai_vocabulary,
+                                vlabench_vocabulary=runtime.vlabench_vocabulary)
+
+    def prepare(_domain, context, tokens):
+        length = context["length"]
+        return {"input_ids": torch.arange(length)[None, :], "pixel_values": torch.tensor([[context["image"]]]),
+                "image_grid_thw": torch.tensor([[1, 1, 1]])}, [length - 2, length - 1]
+
+    monkeypatch.setattr(planner, "_prepare_inputs_and_boundaries", prepare)
+    rows = [({"length": 7, "image": 3.0}, ("x",)), ({"length": 3, "image": 5.0}, ("y",))]
+    expected = tuple(planner.causal_label_features("vlabench", context, tokens) for context, tokens in rows)
+    model.calls.clear()
+    actual = planner.batched_causal_label_features("vlabench", rows)
+    assert len(model.calls) == 1
+    for output, single in zip(actual, expected):
+        torch.testing.assert_close(output, single)
+
+    model.calls.clear()
+    model.config.model_type = "custom-vision-model"
+    fallback = planner.batched_causal_label_features("vlabench", rows)
+    assert len(model.calls) == 2
+    for output, single in zip(fallback, expected):
+        torch.testing.assert_close(output, single)
 
 
 def test_graph_policy_replay_keeps_one_native_logit_position(joint_fixture):

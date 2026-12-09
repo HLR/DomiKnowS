@@ -1,8 +1,8 @@
-"""Offline constrained decoding and ILP feasibility evaluation.
+"""Offline constrained decoding and complete-candidate selection.
 
-ILP is deliberately applied only to complete autoregressive candidates. The
-model supplies a joint log-probability for each candidate, while the active
-DomiKnowS domain supplies the hard feasibility tests.
+The model supplies a joint log-probability for each candidate, while the active
+DomiKnowS domain supplies the hard feasibility tests. The one-choice ILP is
+solved exactly by selecting the highest scoring feasible candidate.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 import torch
 
+from domiknows.generation.candidate_selection import select_feasible_candidate
 from domiknows.generation.dfa.stop_policy import StopPolicy, remaining_steps_for, should_stop_on_token
 
 from test_regr.VLABenchAgentInterface.plan_codec import labels_to_plan
@@ -86,6 +87,8 @@ def constrained_dfa_beam_search(
     eos_label: int,
     max_steps: int,
     beam_width: int = 16,
+    *,
+    logit_bias: Callable[[Any, Sequence[int]], Mapping[int, float]] | None = None,
 ) -> tuple[LabelSequenceCandidate, ...]:
     """Return complete DFA-valid paths scored by autoregressive log probability."""
     if beam_width <= 0 or max_steps <= 0:
@@ -112,9 +115,15 @@ def constrained_dfa_beam_search(
             if not allowed:
                 continue
             allowed_tensor = torch.as_tensor(allowed, device=row.device, dtype=torch.long)
-            log_probabilities = torch.log_softmax(row.index_select(0, allowed_tensor), dim=0)
+            allowed_logits = row.index_select(0, allowed_tensor)
+            if logit_bias is not None:
+                bias = logit_bias(state, allowed)
+                if bias:
+                    allowed_logits = allowed_logits + allowed_logits.new_tensor([bias.get(label, 0.0) for label in allowed])
+            log_probabilities = torch.log_softmax(allowed_logits, dim=0)
             count = min(beam_width, len(allowed))
-            values, positions = torch.topk(log_probabilities, count)
+            positions = log_probabilities.argsort(descending=True, stable=True)[:count]
+            values = log_probabilities[positions]
             for value, position in zip(values.tolist(), positions.tolist()):
                 label = int(allowed[position])
                 next_state = dfa.step(state, label)
@@ -189,7 +198,7 @@ def select_candidate_with_ilp(
     domain: str,
     *,
     time_limit_ms: int = 250,
-    solver: Callable[[Sequence[float], Sequence[int], int], tuple[int, str]] = _solve_binary_choice,
+    solver: Callable[[Sequence[float], Sequence[int], int], tuple[int, str]] | None = None,
 ) -> DecoderSelection:
     """Select the maximum-likelihood complete plan satisfying active constraints."""
     if domain not in {"eai", "vlabench"}:
@@ -197,16 +206,24 @@ def select_candidate_with_ilp(
     if not candidates:
         raise ValueError("ILP selection requires at least one candidate")
     started = time.perf_counter()
-    eligible = [index for index, candidate in enumerate(candidates) if candidate.hard_valid]
-    if not eligible:
+    feasible = [candidate.hard_valid for candidate in candidates]
+    scores = [float(candidate.log_probability) for candidate in candidates]
+    exact = select_feasible_candidate(scores, feasible, index_penalty=1e-9)
+    if exact is None:
         return DecoderSelection(
             "ilp", StructuredPlanCandidate((), float("-inf"), (), False, False, False, 0.0),
             (time.perf_counter() - started) * 1000.0,
             solver_status="infeasible", fallback_reason="no hard-valid candidate",
         )
+    if solver is None:
+        return DecoderSelection(
+            "ilp", candidates[exact], (time.perf_counter() - started) * 1000.0,
+            solver_status="optimal_exact",
+        )
+    eligible = [index for index, allowed in enumerate(feasible) if allowed]
     try:
         selected, status = solver(
-            [candidate.log_probability for candidate in candidates], eligible, time_limit_ms
+            scores, eligible, time_limit_ms
         )
         if selected not in eligible:
             raise ILPSolverUnavailable("ILP solver returned an ineligible candidate")
@@ -215,9 +232,8 @@ def select_candidate_with_ilp(
             solver_status=status,
         )
     except ILPSolverUnavailable as error:
-        selected = max(eligible, key=lambda idx: (float(candidates[idx].log_probability), -idx))
         return DecoderSelection(
-            "ilp", candidates[selected], (time.perf_counter() - started) * 1000.0,
+            "ilp", candidates[exact], (time.perf_counter() - started) * 1000.0,
             solver_available=False, solver_status="optimal_exact_fallback", fallback_reason=str(error),
         )
 
@@ -371,7 +387,7 @@ def evaluate_structured_decoders(
     ilp_time_limit_ms: int = 250,
 ) -> dict[str, Any]:
     """Run the offline ILP feasibility gate on held-out examples."""
-    probe = probe_ilp_solver()
+    probe = ILPProbe(True, "Exact selection over hard-valid candidates")
     metrics = {
         domain: {mode: _empty_metrics(domain) for mode in ("greedy", "beam", "ilp")}
         for domain in ("eai", "vlabench")
@@ -447,6 +463,7 @@ def evaluate_structured_decoders(
         recommendation = "keep DFA decoding as default; the EAI ILP benefit gate did not pass"
     return {
         "ilp_probe": asdict(probe),
+        "candidate_selection_backend": "exact",
         "ilp_available_for_all_examples": all_ilp_available,
         "ilp_fallbacks": ilp_fallbacks,
         "beam_width": int(beam_width),

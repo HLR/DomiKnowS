@@ -2,13 +2,17 @@
 
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
 
 from domiknows.generation.grounded_facts import FactState
+from domiknows.generation.rollout_evaluation import (
+    PairedRolloutEvaluation, compare_rollouts, evaluate_paired_rollouts, validate_rollout_cohort,
+)
+from domiknows.generation.rollouts import RolloutCase, RolloutRecord, RolloutResult
 from domiknows.generation.rule_revision import (
     CertaintyEdit, CertaintyEvidence, CertaintyTarget, GroundedAction, Outcome, RuleRevisionEngine, TransitionEvidence,
 )
@@ -72,6 +76,18 @@ class MeasuredStep:
     context: dict
     available_epoch: int
     simulator_seed: int | None
+
+
+def _evidence_rollouts(rows):
+    cases, transitions = {}, {}
+    for row in rows:
+        episode_id = row.transition.episode_id
+        case = RolloutCase(episode_id, row.task, row.simulator_seed)
+        if cases.setdefault(episode_id, case) != case:
+            raise ValueError(f"inconsistent measured rollout identity for {episode_id}")
+        transitions.setdefault(episode_id, []).append(row.transition)
+    return tuple(RolloutRecord(case, transitions=sorted(transitions[key], key=lambda row: row.step_id))
+                 for key, case in cases.items())
 
 
 class JointRuleRevision:
@@ -319,8 +335,8 @@ class JointRuleRevision:
                 targets = tuple(target for target in discovery_labels if target in validation_labels)
                 validation_transitions = tuple(row.transition for row in validation)
                 if (discoveries and validation) or targets:
-                    engine.revise(
-                        (row.transition for row in discoveries), validation_transitions,
+                    engine.revise_rollouts(
+                        _evidence_rollouts(discoveries), _evidence_rollouts(validation),
                         lambda candidate: replay_check(runtime, domain, engine.active, candidate, validation),
                         certainty=tuple(CertaintyEdit(target, discovery_labels[target]) for target in targets),
                         certainty_held_out=validation_labels,
@@ -499,52 +515,160 @@ def load_final_plans(revision, path, *, observation_mode):
     return [rows[key] for key in final]
 
 
+def _final_pair(revision, domain, cases, evaluate, *, active=None):
+    initial = revision.initial[domain]
+    active = revision.snapshot(domain) if active is None else active
+    metrics, episode_rows = {}, {}
+
+    def collect(cohort, snapshot):
+        previous = revision.eval_version_zero
+        is_baseline = snapshot is initial and snapshot is not active
+        revision.eval_version_zero = is_baseline
+        try:
+            if revision.snapshot(domain) is not snapshot:
+                raise ValueError(f"{domain} rule snapshot changed before paired evaluation")
+            arm = "version_zero" if is_baseline else "active"
+            metrics[arm], episode_rows[arm], rows = evaluate(cohort)
+            if revision.snapshot(domain) is not snapshot:
+                raise ValueError(f"{domain} rule snapshot changed during paired evaluation")
+            return rows
+        finally:
+            revision.eval_version_zero = previous
+
+    reused = initial is active
+    if reused:
+        candidate = validate_rollout_cohort(cases, collect(cases, active), rule_version=active.version)
+        # A single deterministic evaluation can serve both arms. Its duration
+        # provides no timing contrast, so leave the reused arm untimed.
+        baseline = tuple(replace(row, result=replace(row.result, elapsed_seconds=None)) for row in candidate)
+        paired = PairedRolloutEvaluation(baseline, candidate)
+        metrics["version_zero"] = dict(metrics["active"])
+        episode_rows["version_zero"] = [{**row, "elapsed_seconds": None} for row in episode_rows["active"]]
+    else:
+        paired = evaluate_paired_rollouts(cases, collect, baseline_snapshot=initial, candidate_snapshot=active)
+    return metrics, episode_rows, {"baseline_reused": reused, **paired.summarize()}
+
+
+def _evaluation_record(case, row):
+    return RolloutRecord(case, rule_version=row.get("rule_version"), result=RolloutResult(
+        row.get("original_goal_success", bool(row["success"])), row.get("revised_goal_success"),
+        row.get("valid"), row.get("elapsed_seconds"),
+    ))
+
+
 def evaluate_final(args, runtime, planner, stage2, output, evaluate_eai, checkpoint):
     from test_regr.VLABenchAgentInterface.training import evaluate_planner
     from ..program import _runtime_adapter
+    from . import observed_eai
 
     if checkpoint["stage"] != "stage2" or "next_round" in checkpoint:
         raise ValueError("Final evaluation requires a completed Stage 2 checkpoint")
     revision = runtime.rule_revision
     examples = load_final_plans(revision, args.rule_revision_final_planning_dir, observation_mode=args.observation_mode)
-    eai_rows, rollout_rows = [], []
-    eai_keys = dict(zip(map(id, revision.final_eai), revision.data["eai"]["final"]))
+    active = {domain: revision.snapshot(domain) for domain in DOMAINS}
+    eai_items = {}
+    revised_goals = {}
+    goal_definitions = {}
+    active_eai = active["eai"]
+    for item, (key, fingerprint) in zip(revision.final_eai, revision.data["eai"]["final"].items(), strict=True):
+        nested = item.get("planner_context")
+        scope = item.get("rule_task_scope") or (nested.get("rule_task_scope") if isinstance(nested, Mapping) else None)
+        edited = active_eai.extensions.task(scope, "task_goal") if scope and active_eai.extensions else None
+        revised_goal_id = None
+        if edited is not None:
+            if edited.original != item["tl_goal"]:
+                raise ValueError("paired EAI revised goal does not match the original task specification")
+            revised_goal_id = _digest(edited.replacement)
+            _, revised_goals[key] = observed_eai.input_and_goal({**item, "tl_goal": edited.replacement}, runtime.world.eai)
+            goal_definitions[key] = {"original": edited.original, "revised": edited.replacement}
+        eai_items[key] = (item, RolloutCase(key, _eai_backend(item), input_fingerprint=fingerprint,
+                                          revised_goal_id=revised_goal_id))
+    eai_keys = {id(item): key for key, (item, _) in eai_items.items()}
+    native_cases = revision.descriptors("final")
+    native_descriptors = {row["episode_id"]: row for row in native_cases}
+    eai_cohort = tuple(case for _, case in eai_items.values())
+    native_cohort = tuple(RolloutCase(row["episode_id"], row["task"], row["rule_revision_rollout_seed"], _digest(row))
+                          for row in native_cases)
 
-    def observe_eai(item, labels, result):
-        eai_rows.append({"id": eai_keys[id(item)], "backend": _eai_backend(item),
-                         "labels": labels, "success": result["is_success"],
-                         "recall": result["recall"], "rule_version": revision.snapshot("eai").version,
-                         "generation_error": result.get("generation_error"), "unresolved": result["unresolved"],
-                         "revision_conditioned_success": result.get("revision_conditioned_success")})
+    def eai_evaluator(cohort):
+        rows, records = [], []
+        version = revision.snapshot("eai").version
 
-    def observe_rollout(descriptor, seed, episode):
-        rollout_rows.append({"id": descriptor["episode_id"], "task": descriptor["task"], "seed": seed,
-                             "success": bool(episode.success), "valid": bool(episode.valid),
-                             "termination_reason": episode.termination_reason})
+        def observe(item, labels, result):
+            key = eai_keys[id(item)]
+            _, case = eai_items[key]
+            unresolved = result["unresolved"]
+            revised_success = None
+            if key in revised_goals:
+                if result.get("generation_error") or result.get("execution_error"):
+                    revised_success = False
+                else:
+                    revised_score = observed_eai.score(labels, revised_goals[key], runtime,
+                                                       rule_revision=revision.initial["eai"])
+                    if not revised_score["unresolved"]:
+                        revised_success = bool(revised_score["is_success"])
+            row = {"id": key, "backend": case.group, "labels": labels, "success": result["is_success"],
+                   "original_goal_success": None if unresolved else bool(result["is_success"]),
+                   "recall": result["recall"], "rule_version": result.get("rule_version", version),
+                   "generation_error": result.get("generation_error"), "unresolved": unresolved,
+                   "valid": None if result.get("generation_error") else not bool(result.get("execution_error")),
+                   "revision_conditioned_success": result.get("revision_conditioned_success"),
+                   "input_fingerprint": case.input_fingerprint, "revised_goal_id": case.revised_goal_id,
+                   "revised_goal_success": revised_success, "elapsed_seconds": result.get("elapsed_seconds")}
+            rows.append(row)
+            records.append(_evaluation_record(case, row))
+
+        metrics = evaluate_eai(planner, runtime, [eai_items[case.episode_id][0] for case in cohort], limit=None,
+                               prediction_observer=observe)
+        return {**metrics, "by_backend": binary_totals(rows, "backend")}, rows, records
+
+    def native_evaluator(cohort):
+        rows, records = [], []
+        version = revision.snapshot("vlabench").version
+        cases = {case.episode_id: case for case in cohort}
+
+        def observe(descriptor, seed, episode):
+            key = descriptor["episode_id"]
+            case = replace(cases[key], seed=seed, group=descriptor["task"], input_fingerprint=_digest(descriptor))
+            row = {"id": key, "task": case.group, "seed": seed, "success": bool(episode.success),
+                   "valid": bool(episode.valid), "termination_reason": episode.termination_reason,
+                   "input_fingerprint": case.input_fingerprint, "rule_version": version,
+                   "elapsed_seconds": getattr(episode, "elapsed_seconds", None)}
+            rows.append(row)
+            records.append(_evaluation_record(case, row))
+
+        metrics = stage2.evaluate_rollouts([native_descriptors[case.episode_id] for case in cohort],
+                                           rollouts_per_task=1, assistance=False, episode_observer=observe)
+        return metrics, rows, records
 
     report = {"manifest_id": revision.manifest_id, "mode": revision.mode, "checkpoint": str(args.resume),
               "training_seed": args.seed, "epoch": checkpoint["epoch"],
               "warmup_hash": revision.warmup_hash,
               "retention_eligible": checkpoint.get("metrics", {}).get("retention_eligible"),
-              "versions": {domain: revision.snapshot(domain).version for domain in DOMAINS}}
-    report["eai"] = evaluate_eai(planner, runtime, revision.final_eai, limit=None, prediction_observer=observe_eai)
-    report["eai"]["by_backend"] = binary_totals(eai_rows, "backend")
-    report["vlabench_native"] = stage2.evaluate_rollouts(
-        revision.descriptors("final"), rollouts_per_task=1, assistance=False, episode_observer=observe_rollout,
-    )
+              "versions": {domain: snapshot.version for domain, snapshot in active.items()}}
+    report["paired_cohorts"] = {"eai": [asdict(case) for case in eai_cohort],
+                                "vlabench_native": [asdict(case) for case in native_cohort]}
+    report["eai_revised_goal_definitions"] = goal_definitions
+    report["paired_snapshots"] = {}
+    for name, domain, cohort, evaluator in (("eai", "eai", eai_cohort, eai_evaluator),
+                                            ("vlabench_native", "vlabench", native_cohort, native_evaluator)):
+        metrics, episode_rows, report["paired_snapshots"][name] = _final_pair(
+            revision, domain, cohort, evaluator, active=active[domain],
+        )
+        report[f"{name}_episodes"] = episode_rows["active"]
+        report[name] = metrics["active"]
+        report[f"{name}_version_zero_episodes"] = episode_rows["version_zero"]
+        report[f"{name}_version_zero"] = metrics["version_zero"]
     report["vlabench_planning"] = {}
     try:
         for name, zero in (("active", False), ("version_zero", True)):
             revision.eval_version_zero = zero
-            if zero:
-                report["eai_version_zero"] = evaluate_eai(planner, runtime, revision.final_eai, limit=None)
             with runtime.domain_scope("vlabench"):
                 report["vlabench_planning"][name] = evaluate_planner(
                     planner.for_domain("vlabench"), examples, _runtime_adapter(runtime, "vlabench"),
                 )
     finally:
         revision.eval_version_zero = False
-    report.update(eai_episodes=eai_rows, vlabench_native_episodes=rollout_rows)
     output.mkdir(parents=True, exist_ok=True)
     destination = output / "rule_revision_final.json"
     temporary = destination.with_suffix(".tmp")
@@ -571,26 +695,45 @@ def compare_final(frozen, adaptive):
     report = {"manifest_id": frozen["manifest_id"], "training_seed": frozen["training_seed"], "epoch": frozen["epoch"],
               "warmup_hash": frozen["warmup_hash"],
               "active_versions": {"frozen": frozen["versions"], "adaptive": adaptive["versions"]}}
-    for name, key, grouping in (("eai", "eai_episodes", ("backend",)),
-                                ("vlabench_native", "vlabench_native_episodes", ("task", "seed"))):
-        left = {row["id"]: row for row in frozen[key]}
-        right = {row["id"]: row for row in adaptive[key]}
-        if not left or len(left) != len(frozen[key]) or len(right) != len(adaptive[key]) or left.keys() != right.keys():
-            raise ValueError(f"unpaired {name} episodes")
-        rows = {}
-        for identity, before in left.items():
-            after = right[identity]
-            if any(before[field] != after[field] for field in grouping):
-                raise ValueError(f"unpaired {name} episode {identity}")
-            counts = rows.setdefault(before[grouping[0]], {"episodes": 0, "frozen_successes": 0,
-                                                          "adaptive_successes": 0, "wins": 0, "losses": 0})
-            counts["episodes"] += 1
-            counts["frozen_successes"] += int(before["success"])
-            counts["adaptive_successes"] += int(after["success"])
-            counts["wins"] += int(not before["success"] and after["success"])
-            counts["losses"] += int(before["success"] and not after["success"])
-        report[name] = {"groups": rows, "total": {field: sum(group[field] for group in rows.values())
-                                                  for field in next(iter(rows.values()))}}
+
+    def records(document, name, key, group, domain):
+        rows = tuple(_evaluation_record(RolloutCase(
+            str(row["id"]), row[group], row["seed"] if group == "task" else row.get("seed"),
+            row.get("input_fingerprint"), row.get("revised_goal_id"),
+        ), row) for row in document[key])
+        declared = document.get("paired_cohorts", {}).get(name)
+        if declared is not None:
+            return validate_rollout_cohort((RolloutCase(**case) for case in declared), rows,
+                                           rule_version=document["versions"][domain])
+        return rows
+
+    def legacy_counts(summary):
+        outcome = summary["original_goal_success"]
+        return {"episodes": summary["episodes"], "frozen_successes": outcome["baseline_successes"],
+                "adaptive_successes": outcome["candidate_successes"],
+                "wins": outcome["wins"], "losses": outcome["losses"]}
+
+    for name, key, group, domain in (("eai", "eai_episodes", "backend", "eai"),
+                                     ("vlabench_native", "vlabench_native_episodes", "task", "vlabench")):
+        baseline = records(frozen, name, key, group, domain)
+        candidate = records(adaptive, name, key, group, domain)
+        use_fingerprints = all(name in arm.get("paired_cohorts", {}) for arm in (frozen, adaptive))
+        base_goals = {row.case.episode_id: row.case.revised_goal_id for row in baseline}
+        unmatched = {row.case.episode_id for row in candidate if row.case.episode_id in base_goals and
+                     base_goals[row.case.episode_id] != row.case.revised_goal_id}
+
+        def align(rows):
+            for row in rows:
+                same_goal = row.case.episode_id not in unmatched
+                yield replace(row, case=replace(row.case,
+                                                input_fingerprint=row.case.input_fingerprint if use_fingerprints else None,
+                                                revised_goal_id=row.case.revised_goal_id if same_goal else None),
+                              result=row.result if same_goal else replace(row.result, revised_goal_success=None))
+
+        paired = compare_rollouts(align(baseline), align(candidate))
+        report[name] = {"groups": {group: legacy_counts(counts) for group, counts in paired["groups"].items()},
+                        "total": legacy_counts(paired["total"]), "paired_outcomes": paired,
+                        "unmatched_revised_goal_episodes": sorted(unmatched)}
     return report
 
 

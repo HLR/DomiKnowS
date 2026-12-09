@@ -186,6 +186,49 @@ def test_final_comparison_uses_same_warmup_and_native_episode_seed():
             [{**adaptive["vlabench_native_episodes"][0], "seed": 8}]})
 
 
+def test_final_comparison_rejects_omitted_cases_and_keeps_mismatched_rewrites_unpaired():
+    from dataclasses import asdict
+    from domiknows.generation import RolloutCase
+
+    eai = {"id": "scene", "backend": "virtualhome", "success": True, "rule_version": 0}
+    native = {"id": "native", "task": "open_door", "seed": 7, "success": True, "rule_version": 0}
+    cohorts = {"eai": [asdict(RolloutCase("scene", "virtualhome"))],
+               "vlabench_native": [asdict(RolloutCase("native", "open_door", 7))]}
+    frozen = {"mode": "frozen", "manifest_id": "manifest", "warmup_hash": "warmup", "training_seed": 42,
+              "epoch": 2, "versions": {"eai": 0, "vlabench": 0}, "paired_cohorts": cohorts,
+              "eai_episodes": [eai], "vlabench_native_episodes": [native]}
+    adaptive = {**frozen, "mode": "adaptive", "versions": {"eai": 1, "vlabench": 0},
+                "paired_cohorts": {**cohorts, "eai": [{**cohorts["eai"][0], "revised_goal_id": "revised"}]},
+                "eai_episodes": [{**eai, "success": False, "rule_version": 1,
+                                  "revised_goal_id": "revised", "revised_goal_success": True}]}
+    result = compare_final(frozen, adaptive)["eai"]
+    assert result["total"]["losses"] == 1
+    assert result["paired_outcomes"]["total"]["revised_goal_success"]["paired_episodes"] == 0
+    assert result["unmatched_revised_goal_episodes"] == ["scene"]
+    with pytest.raises(ValueError, match="missing=.*scene"):
+        compare_final({**frozen, "eai_episodes": []}, {**adaptive, "eai_episodes": []})
+
+
+def test_final_pair_reuses_an_identical_snapshot_without_reporting_a_timing_difference():
+    from types import SimpleNamespace
+    from domiknows.generation import RolloutCase, RolloutRecord, RolloutResult
+    from test_regr.JointEmbodiedAgentInterface.utils.rule_revision import _final_pair
+
+    snapshot = SimpleNamespace(version=0)
+    revision = SimpleNamespace(initial={"eai": snapshot}, snapshot=lambda _: snapshot, eval_version_zero=False)
+    case = RolloutCase("scene", "virtualhome")
+    calls = []
+
+    def evaluator(cohort):
+        calls.append(cohort)
+        return {}, [{"elapsed_seconds": 1.0}], [RolloutRecord(case, 0, result=RolloutResult(elapsed_seconds=1.0))]
+
+    _, rows, summary = _final_pair(revision, "eai", (case,), evaluator)
+    assert calls == [(case,)]
+    assert summary["baseline_reused"] and summary["total"]["timing"]["paired_episodes"] == 0
+    assert rows["version_zero"][0]["elapsed_seconds"] is None
+
+
 def test_joint_can_activate_certainty_from_exact_definition_labels(tmp_path):
     from types import SimpleNamespace
 

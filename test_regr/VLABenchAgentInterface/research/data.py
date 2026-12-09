@@ -101,7 +101,7 @@ class SegmentedControlDataset(Dataset):
             "episode_index":torch.tensor(row["episode_index"])}
 
 
-def build_control_loaders(args):
+def build_control_loaders(args, *, pin_memory=False):
     from ..dataset import load_control_task_instructions,LeRobotWindowDataset
     from datasets import load_dataset
     root=Path(args.control_source);config=json.loads((root/"research_control.json").read_text())
@@ -129,7 +129,8 @@ def build_control_loaders(args):
             if any(totals[s]==0 for s in SKILL_ARGUMENTS):raise ValueError("training split lacks measured examples for a controller skill")
             frames=Counter(ds.rows[i]["skill"] for i,_ in ds.index)
             sampler=WeightedRandomSampler([1./frames[ds.rows[i]["skill"]] for i,_ in ds.index],len(ds),replacement=True)
-        result[split]=DataLoader(ds,batch_size=args.batch_size,sampler=sampler,num_workers=args.workers)
+        result[split]=DataLoader(ds,batch_size=args.batch_size,sampler=sampler,num_workers=args.workers,
+                                 pin_memory=pin_memory)
     if config.get("official_source"):
         source=Path(config["official_source"]);original=load_control_task_instructions(source)
         mapping={i:next(j for j,text in instructions.items() if text==value) for i,value in original.items()}
@@ -143,6 +144,7 @@ def build_control_loaders(args):
         windows=LeRobotWindowDataset(MappedRecords(),video_root=source,action_horizon=args.action_horizon,plan_pattern=())
         assignment=config["official_episode_splits"]
         indices=[i for i,(ep,_) in enumerate(windows.index) if assignment[str(ep)]=="train"]
-        result["warmup_official"]=DataLoader(Subset(windows,indices),batch_size=args.batch_size,shuffle=True,num_workers=args.workers)
+        result["warmup_official"]=DataLoader(Subset(windows,indices),batch_size=args.batch_size,shuffle=True,
+                                             num_workers=args.workers,pin_memory=pin_memory)
     result["warmup_segmented"]=result["train"]
     return result

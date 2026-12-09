@@ -69,6 +69,12 @@ from .dfa import (
     union_dfa,
 )
 from .applications import GenerationResult, HuggingFaceGenerationAdapter, OpenAIResponsesAdapter
+from .candidate_selection import rank_feasible_candidates, select_feasible_candidate, select_feasible_candidate_batch
+from .model_batching import BatchTransfer, bucket_sequence_batches, collate_sequence_inputs, gather_sequence_positions
+from .policy_replay import MaskedPolicyReplay, replay_masked_policy
+from .rollout_evaluation import PairedRolloutEvaluation, compare_rollouts, evaluate_paired_rollouts, validate_rollout_cohort
+from .rollout_scheduler import collect_batched_rollouts
+from .rollouts import PolicyDecision, RolloutCase, RolloutRecord, RolloutResult
 from .learners import (
     AllowedEmissionsSpec,
     AllowedTransitionsSpec,
@@ -333,6 +339,13 @@ __all__ = [
     "GraphLatentCompiler",
     "GraphLatentCompilerResult",
     "GenerationResult",
+    "MaskedPolicyReplay",
+    "BatchTransfer",
+    "PolicyDecision",
+    "PairedRolloutEvaluation",
+    "RolloutCase",
+    "RolloutRecord",
+    "RolloutResult",
     "GraphSpectralAutomaton",
     "GraphSpectralFitResult",
     "GraphHMMGenerationHead",
@@ -482,6 +495,17 @@ __all__ = [
     "project_distribution",
     "project_matrix",
     "project_matrix_rows",
+    "replay_masked_policy",
+    "collect_batched_rollouts",
+    "collate_sequence_inputs",
+    "bucket_sequence_batches",
+    "gather_sequence_positions",
+    "compare_rollouts",
+    "evaluate_paired_rollouts",
+    "validate_rollout_cohort",
+    "select_feasible_candidate",
+    "select_feasible_candidate_batch",
+    "rank_feasible_candidates",
     "product_trace_to_dot",
     "product_dfa",
     "projection_summary",

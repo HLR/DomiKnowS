@@ -1,5 +1,7 @@
 import copy
 from contextlib import nullcontext
+from dataclasses import replace
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -95,6 +97,101 @@ def test_eai_dfa_accepts_empty_plan_from_observed_context(joint_fixture):
     with runtime.domain_scope("eai"):
         dfa = runtime.dfa_for("eai", goal.policy_context())
         assert dfa.accepts([runtime.eai_vocabulary.eos_label])
+
+
+def test_structured_evaluation_reaches_candidate_selection_with_the_joint_planner(joint_fixture):
+    from ..utils.structured_inference import compare_structured_decoders
+
+    _, runtime = joint_fixture
+    planner = make_planner(runtime).eval()
+    eos = runtime.eai_vocabulary.eos_label
+    with torch.no_grad():
+        planner.label_heads["eai"].weight.zero_()
+        planner.label_heads["eai"].bias.zero_()
+        planner.label_heads["eai"].bias[eos] = 10
+    evaluated = compare_structured_decoders(planner, runtime, "eai", sample("open(cabinet)"), beam_width=1)
+    assert evaluated.ilp.solver_status == "optimal_exact"
+    assert evaluated.ilp.selected.labels == (eos,)
+    assert evaluated.ilp.selected.hard_valid and evaluated.ilp.selected.goal_success
+
+
+def test_vlabench_structured_evaluation_selects_a_schema_valid_plan(joint_fixture):
+    from ..utils.structured_inference import compare_structured_decoders
+
+    _, runtime = joint_fixture
+    planner = make_planner(runtime).eval()
+    vocabulary = runtime.vlabench_vocabulary
+    with torch.no_grad():
+        planner.label_heads["vlabench"].weight.zero_()
+        bias = planner.label_heads["vlabench"].bias
+        bias.zero_()
+        bias[vocabulary.eos_label] = 12
+        for token in ("skill:press", "arg:target_entity_name", "obj:0"):
+            bias[vocabulary.label_for_token(token)] = 11
+    evaluated = compare_structured_decoders(planner, runtime, "vlabench",
+                                           {"instruction": "Press the button", "entities": ("button",)},
+                                           beam_width=2)
+    assert evaluated.ilp.solver_status == "optimal_exact"
+    assert evaluated.ilp.selected.hard_valid
+    assert evaluated.ilp.selected.plan[0]["name"] == "press"
+
+
+def test_final_evaluation_pairs_fixed_native_seeds_and_scores_both_eai_goals(joint_fixture, monkeypatch, tmp_path):
+    from domiknows.generation.rule_revision import RuleRevisionEngine, TaskEdit
+    from test_regr.embodied_rule_revision import joint_revision_domains
+    from ..utils import observed_eai, rule_revision
+
+    _, initial_runtime = joint_fixture
+    eai = {**sample("open(fridge)"), "rule_task_scope": "fixture"}
+    descriptor = {"episode_id": "native", "task": "open_door", "rule_revision_rollout_seed": 52,
+                  "env_kwargs": {"simulator_seed": 52}}
+    initial = {name: RuleRevisionEngine(domain).active for name, domain in joint_revision_domains().items()}
+    task_goal = TaskEdit("fixture", "task_goal", "open(fridge)", "closed(fridge)", discovery_episodes=("evidence",))
+    active = {name: replace(snapshot, version=1) for name, snapshot in initial.items()}
+    active["eai"] = replace(active["eai"], extensions=replace(initial["eai"].extensions, tasks=(task_goal,)))
+    revision = SimpleNamespace(
+        initial=initial, eval_version_zero=False, final_eai=[eai], data={"eai": {"final": {"scene": "fingerprint"}}},
+        descriptors=lambda split: [descriptor], manifest_id="manifest", warmup_hash="warmup", mode="adaptive",
+    )
+    revision.snapshot = lambda domain: (initial if revision.eval_version_zero else active)[domain]
+    runtime = replace(initial_runtime, rule_revision=revision)
+    monkeypatch.setattr(rule_revision, "load_final_plans", lambda *args, **kwargs: ())
+    monkeypatch.setattr("test_regr.VLABenchAgentInterface.training.evaluate_planner", lambda *args: {"recall": 0.0})
+    calls = []
+
+    def evaluate_eai(_planner, runtime, items, *, limit, prediction_observer):
+        calls.append(("eai", revision.snapshot("eai").version))
+        item, = items
+        labels = [runtime.eai_vocabulary.eos_label]
+        _, goal = observed_eai.input_and_goal(item, runtime.world.eai)
+        original = observed_eai.score(labels, goal, runtime, rule_revision=initial["eai"])
+        prediction_observer(item, labels, {**original, "elapsed_seconds": 0.1})
+        return {"goal_success": float(original["is_success"])}
+
+    def evaluate_native(descriptors, *, rollouts_per_task, assistance, episode_observer):
+        assert rollouts_per_task == 1 and assistance is False
+        row, = descriptors
+        version = revision.snapshot("vlabench").version
+        seed = row["env_kwargs"]["simulator_seed"]
+        calls.append(("vlabench", version, seed))
+        episode_observer(row, seed, SimpleNamespace(success=bool(version), valid=True,
+                                                   termination_reason="done", elapsed_seconds=1.0))
+        return {"episodes": 1, "success_rate": float(version)}
+
+    args = SimpleNamespace(rule_revision_final_planning_dir=tmp_path, observation_mode="public", resume="fixture", seed=5)
+    rule_revision.evaluate_final(args, runtime, make_planner(runtime), SimpleNamespace(evaluate_rollouts=evaluate_native),
+                                 tmp_path, evaluate_eai, {"stage": "stage2", "epoch": 2})
+    report = json.loads((tmp_path / "rule_revision_final.json").read_text())
+    assert calls == [("eai", 0), ("eai", 1), ("vlabench", 0, 52), ("vlabench", 1, 52)]
+    assert report["vlabench_native"]["episodes"] == 1
+    assert report["paired_snapshots"]["vlabench_native"]["total"]["original_goal_success"]["wins"] == 1
+    eai_pair, = report["paired_snapshots"]["eai"]["episodes"]
+    assert eai_pair["case"]["revised_goal_id"]
+    for arm in ("baseline", "candidate"):
+        assert eai_pair[arm]["original_goal_success"] is False
+        assert eai_pair[arm]["revised_goal_success"] is True
+        assert eai_pair[arm]["valid"] is True
+    assert revision.eval_version_zero is False
 
 
 def test_joint_cli_uses_only_the_constrained_pilot(joint_fixture, monkeypatch, tmp_path):

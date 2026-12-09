@@ -293,9 +293,12 @@ def command_build_vocab(args) -> None:
 
 
 def _control_loaders(args):
+    from domiknows.generation.model_batching import BatchTransfer
+
+    pin_memory = BatchTransfer(_device(getattr(args, "device", None))).pin_memory
     if (Path(args.control_source)/"research_control.json").is_file():
         from .research.data import build_control_loaders
-        return build_control_loaders(args)
+        return build_control_loaders(args, pin_memory=pin_memory)
     info_path = Path(args.control_source) / "meta" / "info.json"
     info = json.loads(info_path.read_text()) if info_path.is_file() else {}
     composite = "observation.state.eef" in info.get("features", {})
@@ -343,6 +346,7 @@ def _control_loaders(args):
             batch_size=args.batch_size,
             shuffle=name == "train",
             num_workers=args.workers,
+            pin_memory=pin_memory,
         )
         for name, parts in split_parts.items()
     }

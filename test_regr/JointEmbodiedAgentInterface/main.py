@@ -9,6 +9,7 @@ import math
 import random
 import sys
 from pathlib import Path
+from time import perf_counter
 
 import torch
 from .utils.stage2_training import resolve_parameter_policy, selection_rejections, eai_retention_rejections
@@ -243,6 +244,7 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
     try:
         with torch.no_grad(), runtime.domain_scope("eai"):
             for item in selected:
+                started = perf_counter() if prediction_observer is not None else None
                 if reward_protocol == observed_eai.OBSERVED:
                     context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
                     if revision is not None:
@@ -275,7 +277,7 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
                 success += float(result["is_success"])
                 recall += float(result["recall"])
                 if prediction_observer is not None:
-                    prediction_observer(item, labels, result)
+                    prediction_observer(item, labels, {**result, "elapsed_seconds": perf_counter() - started})
     finally:
         planner.train(was_training)
     count = max(1, len(selected))

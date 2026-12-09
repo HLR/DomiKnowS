@@ -4,6 +4,7 @@ import copy
 import random
 import threading
 from contextlib import nullcontext
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -1441,7 +1442,7 @@ def test_vlabench_contextual_dfa_restricts_button_tasks(joint_fixture):
     assert runtime.dfa_for("vlabench", {}) is runtime.vlabench_dfa
 
 
-def test_select_candidate_with_ilp_exact_fallback():
+def test_select_candidate_with_ilp_exact_selection():
     from test_regr.JointEmbodiedAgentInterface.utils.structured_inference import (
         StructuredPlanCandidate,
         select_candidate_with_ilp,
@@ -1455,6 +1456,38 @@ def test_select_candidate_with_ilp_exact_fallback():
     res = select_candidate_with_ilp([c1, c2, c3], domain="vlabench")
     assert res.selected.labels == (3,)
     assert res.selected.constraint_valid
+    assert res.solver_status == "optimal_exact"
+    equally_likely = replace(c3, labels=(4,))
+    assert select_candidate_with_ilp([c3, equally_likely], "eai").selected is c3
+
+
+@pytest.mark.parametrize("domain", ["eai", "vlabench"])
+def test_joint_beam_produces_complete_candidates_for_selection(joint_fixture, domain):
+    from domiknows.generation import DFA
+    from test_regr.JointEmbodiedAgentInterface.utils.structured_inference import (
+        StructuredPlanCandidate, select_candidate_with_ilp,
+    )
+
+    _, runtime = joint_fixture
+    planner = make_planner(runtime)
+    view = planner.for_domain(domain)
+    eos = view.vocabulary.eos_label
+    first, second = [label for label in range(3) if label != eos][:2]
+    policy = DFA(frozenset({0, 1, 2}), frozenset({first, second, eos}),
+                 {(0, first): 1, (0, second): 1, (1, eos): 2}, 0, frozenset({2}))
+    with torch.no_grad():
+        planner.label_heads[domain].weight.zero_()
+        planner.label_heads[domain].bias.zero_()
+        planner.label_heads[domain].bias[first] = 2
+        context = view.encode_context({"instruction": "Sort the parcel."})
+        beams = view.beam_labels_from_context(context, policy, max_steps=2, beam_width=2)
+        greedy, greedy_score = view.sample_labels_from_context(context, policy, max_steps=2, deterministic=True)
+    assert [beam.labels for beam in beams] == [(first, eos), (second, eos)]
+    assert beams[0].labels == tuple(greedy)
+    assert beams[0].log_probability == pytest.approx(float(greedy_score))
+    candidates = [StructuredPlanCandidate(beam.labels, beam.log_probability, (), policy.accepts(beam.labels),
+                                           True, beam.labels[0] == second, 0.0) for beam in beams]
+    assert select_candidate_with_ilp(candidates, domain).selected.labels == (second, eos)
 
 
 def test_vlabench_policy_rebinds_after_scene_context_changes(joint_fixture):

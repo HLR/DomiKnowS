@@ -286,14 +286,14 @@ class JointSolverPOIProgram(SolverPOIProgram):
             if not decision.accepted:
                 parameter=next(p for p in self.planner_head.parameters() if p.requires_grad)
                 return parameter.reshape(-1)[:1].sum()*0,{"blocked_samples":1.,"admission":decision.status}
-        labels = _labels(item, domain).to(self.planner_head.device)
+        labels = _labels(item, domain).cpu()
         if self.dfa_loss is None or domain not in self.dfa_loss.domains:
             return self.planner_head.supervised_loss(domain, context=context, target_labels=labels), {}
         keep = ((labels == int(self.planner_head.vocabulary(domain).eos_label)).cumsum(dim=-1) <= 1)
         program = self.pmd_programs.get(domain)
         if program is not None:
             data = {"planner_context": context, "token_positions": torch.arange(labels.numel()),
-                    "target_plan_labels": labels}
+                    "target_plan_labels": labels.to(self.planner_head.device)}
             # One planner forward: the program builds the DataNode graph for the primal-dual constraint loss and
             # the planner leaves its logits behind; the cross entropy is the same as ``supervised_loss``.
             _model_loss, _metric, _node, builder = program.model(data)
@@ -301,18 +301,19 @@ class JointSolverPOIProgram(SolverPOIProgram):
             logits = self.planner_head.last_logits
         else:
             logits = self.planner_head.sequence_logits(
-                domain, context, self.planner_head.shift_right(domain, labels)).squeeze(0)
+                domain, context, self.planner_head.shift_right(domain, labels, device="cpu")).squeeze(0)
             pmd = logits.new_zeros(())
         dfa = self.runtime.dfa_for(domain, {**dict(item), **dict(context)})
         kept = int(keep.sum())
-        targets = labels[keep]
-        kept_logits = logits[keep]
+        path = labels[:kept]
+        targets = path.to(logits.device)
+        kept_logits = logits[:kept]
         cap = self.dfa_loss.mass_steps
         # The masked cross entropy needs every step's set; a mass term alone is scored on a random subset.
         masked = domain in self.dfa_loss.masked_ce_domains
         steps = None if masked or not cap or kept <= cap else sorted(random.sample(range(kept), cap))
         try:
-            sets = allowed_label_sets(dfa, targets, self.planner_head.vocabulary(domain).label_count, score_steps=steps,
+            sets = allowed_label_sets(dfa, path, self.planner_head.vocabulary(domain).label_count, score_steps=steps,
                                       lookahead=domain in self.dfa_loss.lookahead_domains,
                                       max_steps=_runtime_adapter(self.runtime, domain).max_tokens)
         except SemanticSearchLimitExceeded:
@@ -442,23 +443,22 @@ class JointSolverPOIProgram(SolverPOIProgram):
         return {"loss": total / steps, "steps": steps}
 
     def _controller_step(self, batch: Mapping[str, torch.Tensor] | None) -> float:
+        from domiknows.generation.model_batching import BatchTransfer
+
         if batch is None or self.controller is None or self.controller_optimizer is None:
             return 0.0
         with self.runtime.domain_scope("vlabench"):
             self.controller.train()
-            device = next(self.controller.parameters()).device
-            controller_inputs = (
-                batch["images"].to(device),
-                batch["state"].to(device),
-                batch["task_index"].to(device),
-            )
+            transfer = BatchTransfer(next(self.controller.parameters()).device)
+            controller_inputs = transfer.move(batch["images"], batch["state"], batch["task_index"])
             plan_context = batch.get("plan_context")
             if plan_context is not None:
-                controller_inputs += (plan_context.to(device),)
+                controller_inputs += transfer.move(plan_context)
             prediction = self.controller(*controller_inputs)
+            target, = transfer.move(batch["actions"])
             loss = controller_loss(
                 prediction,
-                batch["actions"].to(device),
+                target,
                 state=controller_inputs[1],
                 pose_step_scale=getattr(self.controller, "pose_step_scale", None),
             )[0]
@@ -472,11 +472,9 @@ class JointSolverPOIProgram(SolverPOIProgram):
                 error_if_nonfinite=True,
             )
             self.controller_optimizer.step()
-            if not all(
-                bool(torch.isfinite(parameter).all())
-                for parameter in self.controller.parameters()
-                if parameter.requires_grad
-            ):
+            finite = [torch.isfinite(parameter).all() for parameter in self.controller.parameters()
+                      if parameter.requires_grad]
+            if finite and not torch.stack(finite).all():
                 raise RuntimeError("controller behavior-cloning update produced non-finite parameters")
             return float(loss.detach())
 

@@ -35,6 +35,7 @@ The detail learner-focused notes are:
 | `discover_generation_enforcement(...)` | Routes graph constraints into the hard DFA and soft latent specs. |
 | `HuggingFaceGenerationAdapter` | Runs true hard constrained decoding by masking logits with a DFA. |
 | `OpenAIResponsesAdapter` | Calls the OpenAI Responses API, then encodes and verifies output post hoc. |
+| `replay_masked_policy` | Scores recorded categorical decisions on their legal supports in one differentiable batch. |
 | `latent/` | Soft enforcement discovery, product t-norm latent losses, transition potentials, compiler recipes, and generation-level loss aggregation. |
 | `learners/compact/` | Shared compact-label head protocol plus GRU, Transformer, neural n-gram, local energy, and CRF heads for PMD, DFA-constrained label decoding, and hybrid scoring. |
 | `dfa/` | DFA/product automata, vocabulary and graph-encoder helpers, constraint compilation/discovery, constrained decoders, tracing, DOT/export helpers, and the optional debug server. |
@@ -48,6 +49,128 @@ The package has three related automata layers:
 - **Hard DFA decoding** masks invalid local HuggingFace tokens or compact labels during generation.
 - **DFA infrastructure** in `domiknows.generation.dfa` provides reusable DFA primitives, vocabulary and graph-encoder helpers, hard constrained decoding, graph constraint discovery, compiler helpers, tracing, and visualization support.
 - **Graph-aware HMM/spectral learning** in `domiknows.generation.learners.hmm` and `domiknows.generation.learners.wfa` learns `P(x_1:T | G, C)` from compact sequences typed and restricted by DomiKnowS graph structure.
+
+## Replay constrained decisions
+
+Use `replay_masked_policy` to score actions from completed rollouts. The adapter
+provides the model logits, selected labels, and legal label IDs used by the
+collector at each decision. Pass any collection-time bias as a mapping from
+label ID to logit adjustment per row. The adapter still checks trajectory
+validity, stop conditions, and task outcomes.
+
+```python
+from domiknows.generation import replay_masked_policy
+
+# Each row is one decision. Concatenate rows across episodes if desired.
+replay = replay_masked_policy(logits, chosen_ids, allowed_ids, logit_biases=biases)
+loss = -(advantages * replay.chosen_log_probs).mean()
+loss.backward()
+```
+
+The result also contains `allowed_log_probs` and `allowed_ids` for comparing
+policies on the same support. Values stay on the logits device and use the
+input support order. Any labels disabled by the collector's grammar, search
+budget, or sampling policy must already be excluded from `allowed_ids`.
+
+## Share rollout records across experiments
+
+A `RolloutCase` identifies an episode by ID, group, and optional seed. Create
+one `RolloutRecord` per case and capture the active rule version before the
+episode starts. Put token decisions and measured action transitions in their
+own ordered collections. One action can span several token decisions.
+
+- `RolloutRecord.replay(logits)` uses the recorded choices, supports, and
+  biases. The adapter keeps observation encoding and model inference.
+- `RuleRevisionEngine.revise_rollouts(...)` reads the supplied
+  `TransitionEvidence` from disjoint discovery and validation episodes.
+  Record simulator failures and unknown or missing observations as such.
+- `compare_rollouts(baseline, candidate)` matches case IDs, groups, seeds, and
+  optional input fingerprints and revised goal IDs. It reports original-goal
+  success, revised-goal success, validity coverage, and paired timings. Supply
+  `None` when the corresponding evaluator or measurement is unavailable.
+- `select_feasible_candidate(...)` chooses a complete candidate from scores
+  and feasibility flags. `collate_sequence_inputs(...)` batches aligned text
+  tensors with adapter-provided padding values. Its `None` result lets the
+  adapter use its own multimodal collation. `BatchTransfer(device)` exposes
+  a loader pinning flag and applies the matching policy when moving tensors.
+
+`collect_batched_rollouts(cases, run_episode, predict_batch, batch_size=8)`
+is an opt-in scheduler. Write `run_episode(case)` as a generator that yields a
+policy input, receives its prediction, and returns a `RolloutRecord`. Each
+episode runs and closes on its worker thread. `predict_batch` runs on the
+caller's thread and can execute one GPU forward for the active requests. The
+adapter owns simulator resources, episode-local RNG, and snapshot binding.
+Simulators that depend on process-global mutable state or RNG can continue to
+use their existing sequential loop.
+
+## Run a fixed-cohort evaluation
+
+Declare the held-out cases before running either arm. The evaluator receives
+the same ordered cohort and the assigned rule snapshot. It owns environment
+reset, action execution, and independent scoring. Record the snapshot version
+in each returned `RolloutRecord`.
+
+```python
+from domiknows.generation import evaluate_paired_rollouts
+
+paired = evaluate_paired_rollouts(
+    cases, evaluate, baseline_snapshot=frozen_rules, candidate_snapshot=revised_rules,
+)
+report = paired.summarize()
+```
+
+For checkpoint comparisons, pass a separate `evaluate_candidate` callback and
+omit snapshots if rules are unused. Give each case an `input_fingerprint` to
+match the scene and original objective. When a goal changes, set a stable
+`revised_goal_id` and score both arms against that revised specification in
+addition to the original goal. Keep search failures or unknown observations in
+the cohort rather than dropping their rows. The runner rejects duplicates,
+missing cases, mismatched seeds or inputs, and unexpected rule versions. The
+report includes matched per-episode scores and timings as well as group totals.
+
+## Batch model inputs and transfer tensors
+
+Use `bucket_sequence_batches` to group compatible model inputs by length and
+cap the number of rows and padded tokens in each forward pass. It returns
+original row indices so results can be put back in input order. Sequences
+larger than the budget run alone.
+
+`collate_sequence_inputs` right-pads explicitly named sequence tensors and
+creates an attention mask when one is absent. For processors that flatten image
+patches and grids across images, declare those keys with `concatenate`. The
+adapter supplies its valid layout and causal positions. Use
+`gather_sequence_positions` after the forward pass to pick those positions for
+each row. Incompatible input layouts can use adapter-specific collation or
+individual forwards.
+
+`BatchTransfer(device).pin_memory` configures a DataLoader for that device.
+`move(...)` transfers selected tensors, and `move_inputs(...)` also handles
+nested model inputs and leaves ordinary metadata in place. CUDA copies are
+issued with `non_blocking=True`. Pin host batches in the DataLoader so copies
+can overlap with other host work without pinning each tensor in the training loop.
+
+## Select among complete candidates
+
+Adapters provide a score and an explicit feasibility flag for each complete
+candidate. Combine checks such as grammar acceptance, schema validity, and
+plan verification into the flag. Soft scores rank candidates only after this
+filter. The selector breaks exact ties by input order.
+
+```python
+from domiknows.generation import (
+    rank_feasible_candidates, select_feasible_candidate, select_feasible_candidate_batch,
+)
+
+winner = select_feasible_candidate(scores, feasible)  # None if all are rejected
+ranking = rank_feasible_candidates(scores, feasible)   # feasible indices only
+winners = select_feasible_candidate_batch(score_tensor, mask_tensor)
+```
+
+The tensor API accepts `[batch, candidates]` scores and a Boolean mask on the
+same device. Mark padding as infeasible. It returns `-1` for rows without a
+winner, and even a feasible `-inf` outranks a rejected candidate. This solves
+the one-of-many choice among complete candidates. An adapter with constraints
+that couple several chosen candidates needs a separate optimizer.
 
 ## Basic DFA Constraints
 

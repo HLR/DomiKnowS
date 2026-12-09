@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 import torch
 
 from domiknows.generation.dfa._constraints import (
@@ -227,3 +228,24 @@ def test_allowed_label_sets_follow_the_path_and_respect_score_steps():
               transitions={(0, 0): 1, (1, 1): 2, (2, 0): 2}, start_state=0, accepting_states=frozenset({2}))
     assert allowed_label_sets(dfa, [0, 1, 0], 2, lookahead=False) == {0: [0], 1: [1], 2: [0]}
     assert allowed_label_sets(dfa, [0, 1, 0], 2, score_steps=[1], lookahead=False) == {1: [1]}
+
+
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="requires CUDA"))])
+def test_packed_allowed_reductions_match_scalar_values_and_gradients(device):
+    from domiknows.generation.learners import allowed_log_mass, masked_cross_entropy
+
+    logits = torch.randn((5, 8), generator=torch.Generator().manual_seed(41)).to(device).requires_grad_()
+    targets = torch.tensor([1, 3, 2, 5, 4], device=device)
+    sets = {4: [4], 1: [0, 1, 7], 0: [1, 3], 3: []}
+    log_probs = logits.log_softmax(-1)
+    packed_loss, misses = masked_cross_entropy(logits, targets, sets)
+    packed_mass = allowed_log_mass(log_probs, {k: v for k, v in sets.items() if v})
+    full = -log_probs.gather(1, targets[:, None]).flatten()
+    scalar_loss = (full.sum() + log_probs[0, [1, 3]].logsumexp(0) + log_probs[4, 4]) / len(full)
+    scalar_mass = torch.stack([log_probs[row, sets[row]].logsumexp(0) for row in (0, 1, 4)])
+    assert misses == 2
+    torch.testing.assert_close(packed_loss, scalar_loss)
+    torch.testing.assert_close(packed_mass, scalar_mass)
+    torch.testing.assert_close(torch.autograd.grad(packed_loss + packed_mass.sum(), logits, retain_graph=True)[0],
+                               torch.autograd.grad(scalar_loss + scalar_mass.sum(), logits)[0])

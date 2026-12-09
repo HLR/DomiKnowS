@@ -209,6 +209,7 @@ class JointEpisode:
     ik_recoveries: int = 0
     termination_reason: str = "unknown"
     diagnostics: dict[str, Any] | None = None
+    elapsed_seconds: float | None = None
 
 
 @dataclass
@@ -4430,10 +4431,12 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         torch.cuda.manual_seed_all(rollout_seed)
                     # Evaluation needs outcomes and diagnostics. Release the CPU
                     # image tensors and planner inputs before collecting again.
+                    started = time.perf_counter()
                     episode = self.collect_episode(descriptor)
                     outcome = replace(
                         episode, success=bool(episode.success and (episode.valid or not valid_success_only)),
                         planner_logprobs=[], controller=[], planner_returns=None,
+                        elapsed_seconds=time.perf_counter() - started,
                     )
                     episodes.append(outcome)
                     if episode_observer is not None:

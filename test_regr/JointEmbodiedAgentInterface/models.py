@@ -17,7 +17,12 @@ from domiknows.generation.dfa.stop_policy import (
     StopPolicy, make_progress_tracker, remaining_steps_for, should_stop_decoding,
     should_stop_on_token, stop_policy_from_legacy,
 )
-from test_regr.common_backbone import COMMON_VLM_MODEL_ID
+from domiknows.generation.policy_replay import replay_masked_policy
+from domiknows.generation.rollouts import PolicyDecision
+from domiknows.generation.model_batching import (
+    BatchTransfer, bucket_sequence_batches, collate_sequence_inputs, gather_sequence_positions,
+)
+from test_regr.common_backbone import COMMON_VLM_MODEL_ID, is_vision_language_config
 from test_regr.VLABenchAgentInterface.plan_codec import labels_to_plan, plan_to_tokens
 from test_regr.VLABenchAgentInterface.models import (
     planner_prompt,
@@ -69,6 +74,14 @@ class EncodedContext(torch.Tensor):
         return obj
 
 
+class PreparedReplayContext(dict):
+    """CPU processor inputs with the observation needed to rebuild labeled prefixes."""
+
+    def __init__(self, inputs, observation):
+        super().__init__(inputs)
+        self.observation = dict(observation)
+
+
 class JointQwenVLPlanner(nn.Module):
     """A single Qwen-VL/LoRA causal transformer policy with domain-specific label heads.
 
@@ -81,6 +94,9 @@ class JointQwenVLPlanner(nn.Module):
     supports_batched_prefixes = True
     graph_decoder_version = 2
     causal_decoder_version = 2
+    causal_text_batch_size = 16
+    causal_image_batch_size = 4
+    causal_batch_max_tokens = 8192
 
     def __init__(
         self,
@@ -448,14 +464,16 @@ class JointQwenVLPlanner(nn.Module):
             model_device = next(self.model.parameters()).device
         except StopIteration:
             model_device = self.device
-        return {
-            key: value.to(model_device) if hasattr(value, "to") else value
-            for key, value in inputs.items()
-        }
+        return BatchTransfer(model_device).move_inputs(inputs)
 
     def causal_label_features(self, domain, context, active_tokens):
         """Hidden states from which the decoder predicts each successive label."""
         inputs, positions = self._prepare_inputs_and_boundaries(domain, context, active_tokens)
+        hidden = self._causal_hidden_states(inputs)[0]
+        indices = torch.as_tensor(positions[:len(active_tokens) + 1], device=hidden.device, dtype=torch.long)
+        return hidden.index_select(0, indices.clamp(max=hidden.shape[0] - 1)).float().to(self.device)
+
+    def _causal_hidden_states(self, inputs):
         model_inputs = self._inputs_to_model_device(inputs)
         if self._supports_logits_to_keep:
             # Graph-label heads only read hidden states, so projecting the whole
@@ -465,9 +483,68 @@ class JointQwenVLPlanner(nn.Module):
         states = getattr(output, "hidden_states", None) or getattr(output, "decoder_hidden_states", None)
         if states is None:
             raise RuntimeError("vision-language backbone did not return hidden states")
-        hidden = states[-1][0]
-        indices = torch.as_tensor(positions[:len(active_tokens) + 1], device=hidden.device, dtype=torch.long)
-        return hidden.index_select(0, indices.clamp(max=hidden.shape[0] - 1)).float().to(self.device)
+        return states[-1]
+
+    def batched_causal_label_features(self, domain, rows):
+        """Encode (observation, token prefix) pairs and retain input row order."""
+        prepared = [self._prepare_inputs_and_boundaries(domain, context, tokens) for context, tokens in rows]
+        tokenizer = getattr(self.processor, "tokenizer", self.processor)
+        pad_id = getattr(tokenizer, "pad_token_id", None) or 0
+        padding = {
+            "input_ids": pad_id, "attention_mask": 0, "token_type_ids": 0, "mm_token_type_ids": 0,
+        }
+        # Qwen processors flatten image patches and grids by image rather than
+        # by prompt. Preserve that ordering when combining complete inputs.
+        image_fields = {"pixel_values", "image_grid_thw"}
+        qwen_images = is_vision_language_config(getattr(self.model, "config", None))
+        groups = {}
+        result = [None] * len(prepared)
+
+        def encode_single(index):
+            inputs, positions = prepared[index]
+            hidden = self._causal_hidden_states(inputs)
+            selected, = gather_sequence_positions(hidden, (positions,))
+            result[index] = selected.float().to(self.device)
+
+        for index, (inputs, _) in enumerate(prepared):
+            keys = frozenset(inputs)
+            image_inputs = keys & image_fields
+            sequence = inputs.get("input_ids")
+            image_layout = (qwen_images and image_inputs == image_fields
+                            and torch.is_tensor(inputs["pixel_values"]) and inputs["pixel_values"].ndim == 2
+                            and torch.is_tensor(inputs["image_grid_thw"]) and inputs["image_grid_thw"].ndim == 2
+                            and inputs["image_grid_thw"].shape[1] == 3)
+            if (not (keys - image_fields) <= padding.keys()
+                    or (image_inputs and not image_layout)
+                    or not torch.is_tensor(sequence) or sequence.ndim != 2 or sequence.shape[0] != 1
+                    or not sequence.shape[1]):
+                encode_single(index)
+                continue
+            groups.setdefault(keys, []).append(index)
+
+        for keys, indices in groups.items():
+            concatenate = keys & image_fields
+            lengths = [prepared[index][0]["input_ids"].shape[1] for index in indices]
+            batches = bucket_sequence_batches(
+                lengths, max_batch_size=self.causal_image_batch_size if concatenate else self.causal_text_batch_size,
+                max_padded_tokens=self.causal_batch_max_tokens,
+            )
+            for batch in batches:
+                indices_in_batch = [indices[index] for index in batch]
+                if len(batch) == 1:
+                    encode_single(indices_in_batch[0])
+                    continue
+                inputs = collate_sequence_inputs([prepared[index][0] for index in indices_in_batch], padding,
+                                                 concatenate=concatenate)
+                if inputs is None:
+                    for index in indices_in_batch:
+                        encode_single(index)
+                    continue
+                hidden = self._causal_hidden_states(inputs)
+                positions = [prepared[index][1] for index in indices_in_batch]
+                for index, row in zip(indices_in_batch, gather_sequence_positions(hidden, positions), strict=True):
+                    result[index] = row.float().to(self.device)
+        return tuple(result)
 
     def sequence_logits(
         self,
@@ -476,35 +553,38 @@ class JointQwenVLPlanner(nn.Module):
         prefix_labels: torch.Tensor,
     ) -> torch.Tensor:
         """Compute next-token logits for every step across the causal sequence."""
-        prefix = torch.as_tensor(prefix_labels, dtype=torch.long, device=self.device)
+        # Label IDs become prompt strings. Read the batch once on the host,
+        # avoiding a device synchronization for each row's EOS and token IDs.
+        prefix = torch.as_tensor(prefix_labels, dtype=torch.long).cpu()
         if prefix.dim() == 1:
             prefix = prefix.unsqueeze(0)
         vocabulary = self.vocabulary(domain)
         eos_label = int(vocabulary.eos_label)
         label_count = int(vocabulary.label_count)
 
+        token_rows = []
+        for labels in prefix.tolist():
+            padding_start = labels.index(eos_label, 1) if eos_label in labels[1:] else len(labels)
+            token_rows.append([vocabulary.token_for_label(label) for label in labels[1:padding_start]])
+        if len(token_rows) > 1:
+            features = self.batched_causal_label_features(domain, ((context, tokens) for tokens in token_rows))
+        else:
+            features = (self.causal_label_features(domain, context, tokens) for tokens in token_rows)
+
         rows = []
-        for row in prefix:
-            eos_positions = (row[1:] == eos_label).nonzero(as_tuple=False)
-            padding_start = row.numel() if eos_positions.numel() == 0 else int(eos_positions[0].item()) + 1
-            active_labels = row[1:padding_start].tolist()
-            active_tokens = [vocabulary.token_for_label(int(l)) for l in active_labels]
-
-            active_hidden = self.causal_label_features(domain, context, active_tokens)
-            active_logits = self.label_heads[domain](active_hidden)
-
-            logits_list = [active_logits[i] for i in range(active_logits.shape[0])]
-            if len(logits_list) < row.numel():
+        width = prefix.shape[1]
+        for active_hidden in features:
+            active_logits = self.label_heads[domain](active_hidden)[:width]
+            if active_logits.shape[0] < width:
                 constant_eos = torch.full((label_count,), -8.0, device=self.device, dtype=active_logits.dtype)
                 constant_eos[eos_label] = 8.0
-                while len(logits_list) < row.numel():
-                    logits_list.append(constant_eos)
-            rows.append(torch.stack(logits_list[:row.numel()], dim=0))
+                active_logits = torch.cat((active_logits, constant_eos.expand(width - len(active_logits), -1)))
+            rows.append(active_logits)
 
         return torch.stack(rows, dim=0)
 
-    def shift_right(self, domain: str, labels: torch.Tensor) -> torch.Tensor:
-        labels = torch.as_tensor(labels, dtype=torch.long, device=self.device)
+    def shift_right(self, domain: str, labels: torch.Tensor, *, device=None) -> torch.Tensor:
+        labels = torch.as_tensor(labels, dtype=torch.long, device=self.device if device is None else device)
         if labels.ndim == 1:
             labels = labels.unsqueeze(0)
         eos = int(self.vocabulary(domain).eos_label)
@@ -512,7 +592,7 @@ class JointQwenVLPlanner(nn.Module):
         return torch.cat((start, labels[:, :-1]), dim=1)
 
     def forward(self, domain: str, context: Mapping[str, Any], target_labels: torch.Tensor) -> torch.Tensor:
-        logits = self.sequence_logits(domain, context, self.shift_right(domain, target_labels))
+        logits = self.sequence_logits(domain, context, self.shift_right(domain, target_labels, device="cpu"))
         return logits.squeeze(0) if logits.shape[0] == 1 else logits
 
     def supervised_loss(
@@ -523,14 +603,14 @@ class JointQwenVLPlanner(nn.Module):
         target_labels: torch.Tensor,
     ) -> torch.Tensor:
         """Compute standard teacher-forced causal cross-entropy loss through the shared backbone."""
-        labels = torch.as_tensor(target_labels, dtype=torch.long, device=self.device)
+        labels = torch.as_tensor(target_labels, dtype=torch.long).cpu()
         if labels.ndim == 1:
             labels = labels.unsqueeze(0)
-        shifted = self.shift_right(domain, labels)
-        logits = self.sequence_logits(domain, context, shifted)
         eos = int(self.vocabulary(domain).eos_label)
+        shifted = self.shift_right(domain, labels, device="cpu")
+        logits = self.sequence_logits(domain, context, shifted)
         keep = ((labels == eos).cumsum(dim=-1) <= 1)
-        return F.cross_entropy(logits[keep], labels[keep])
+        return F.cross_entropy(logits[keep.to(logits.device)], labels[keep].to(logits.device))
 
     def encode_context(self, domain: str, context: Mapping[str, Any]) -> EncodedContext:
         """Encode the initial prompt observation into an EncodedContext tensor."""
@@ -547,7 +627,7 @@ class JointQwenVLPlanner(nn.Module):
     def prepare_replay_context(self, domain: str, context: Mapping[str, Any]) -> dict[str, Any]:
         """Preprocess an observation into CPU tensors for bounded-memory RL replay."""
         inputs, _ = self._prepare_inputs_and_boundaries(domain, context, ())
-        return inputs
+        return PreparedReplayContext(inputs, context)
 
     def encode_replay_context(
         self,
@@ -561,7 +641,8 @@ class JointQwenVLPlanner(nn.Module):
         if hidden_states is None:
             raise RuntimeError("vision-language backbone did not return hidden states")
         prompt_hidden = hidden_states[-1][:, -1, :].float().to(self.device)
-        return EncodedContext(prompt_hidden, context=prepared_context, domain=domain)
+        observation = getattr(prepared_context, "observation", prepared_context)
+        return EncodedContext(prompt_hidden, context=observation, domain=domain)
 
     def _planning_dfa(self, domain, context, dfa):
         if domain == "vlabench":
@@ -725,8 +806,9 @@ class JointQwenVLPlanner(nn.Module):
             label = torch.argmax(masked) if deterministic else distribution.sample()
             selected_logprob = distribution.log_prob(label)
             if policy_trace is not None:
-                policy_trace.append({"label": int(label), "allowed": sorted(int(token) for token in allowed),
-                                     "logprob": float(selected_logprob.detach())})
+                decision = PolicyDecision(int(label), tuple(sorted(map(int, allowed))),
+                                          tuple(log_bias.items()), float(selected_logprob.detach()))
+                policy_trace.append(decision.to_trace())
             if observer is not None:
                 from domiknows.generation.decision_trace import decision_record
                 record = decision_record(logits, allowed, label, vocabulary, token_strings,
@@ -805,11 +887,12 @@ class JointQwenVLPlanner(nn.Module):
                             stop_policy=None, prefixwise=False):
         """Yield legal-token distributions, optionally using the collector's prefix shape."""
         policy = stop_policy_from_legacy(max_new_tokens=max_steps, stop_policy=stop_policy)
+        prepared_context = getattr(prepared_context, "observation", prepared_context)
         dfa = self._planning_dfa(domain, prepared_context, dfa)
         if domain == "vlabench":
             from test_regr.VLABenchAgentInterface.research.runtime import policy_context
             prepared_context = policy_context(dfa, prepared_context)
-        label_list = [int(x) for x in labels]
+        label_list = [int(x) for x in (labels.tolist() if torch.is_tensor(labels) else labels)]
         if not label_list:
             if not dfa.is_accepting(dfa.start_state):
                 raise RuntimeError(f"{domain} replay trajectory is not accepting")
@@ -826,30 +909,35 @@ class JointQwenVLPlanner(nn.Module):
             all_logits = self.label_heads[domain](step_hidden)
 
         state = dfa.start_state
+        supports, biases = [], []
         replay_policy = replace(policy, timeout_seconds=None, external_stop_fn=None)
         update_progress = make_progress_tracker()
+        if domain == "vlabench":
+            from test_regr.VLABenchAgentInterface.research.runtime import joint_log_bias
         for step, label_value in enumerate(label_list):
             progress = update_progress(step_index=step, dfa_state=state, prompt_token_count=0,
                                        generated_labels=label_list[:step], accepted=dfa.is_accepting(state))
             if should_stop_decoding(replay_policy, progress):
                 raise RuntimeError(f"{domain} replay trajectory exceeds its stop-policy budget")
-            if prefixwise:
-                hidden = self.causal_label_features(domain, prepared_context, active_tokens[:step])[-1]
-                logits = self.label_heads[domain](hidden)
-            else:
-                logits = all_logits[step]
             allowed = dfa.allowed_tokens(state, remaining_steps=remaining_steps_for(policy, step))
             if label_value not in allowed:
                 raise RuntimeError(f"{domain} replay trajectory contains a rejected DFA transition")
-            masked = torch.full_like(logits, float("-inf"))
-            indices = torch.tensor(sorted(int(lbl) for lbl in allowed), device=logits.device)
-            masked[indices] = logits[indices]
-            if domain=="vlabench":
-                from test_regr.VLABenchAgentInterface.research.runtime import joint_log_bias
-                for choice,bias in joint_log_bias(dfa,state,allowed).items():masked[choice]+=bias
-            dist = torch.distributions.Categorical(logits=masked)
-            target = torch.tensor(label_value, dtype=torch.long, device=logits.device)
-            yield dist.log_prob(target), dist.logits.index_select(0, indices), indices
+            support = sorted(int(label) for label in allowed)
+            bias = joint_log_bias(dfa, state, allowed) if domain == "vlabench" else {}
+            if prefixwise:
+                hidden = self.causal_label_features(domain, prepared_context, active_tokens[:step])[-1]
+                logits = self.label_heads[domain](hidden)
+                masked = torch.full_like(logits, float("-inf"))
+                indices = torch.tensor(support, device=logits.device)
+                masked[indices] = logits[indices]
+                for choice, value in bias.items():
+                    masked[choice] += value
+                dist = torch.distributions.Categorical(logits=masked)
+                target = torch.tensor(label_value, dtype=torch.long, device=logits.device)
+                yield dist.log_prob(target), dist.logits.index_select(0, indices), indices
+            else:
+                supports.append(support)
+                biases.append(bias)
             state = dfa.step(state, label_value)
             if state is None:
                 raise RuntimeError(f"{domain} replay trajectory contains a rejected DFA transition")
@@ -860,6 +948,11 @@ class JointQwenVLPlanner(nn.Module):
 
         if not dfa.is_accepting(state):
             raise RuntimeError(f"{domain} replay trajectory is not accepting")
+        if prefixwise:
+            return
+
+        replay = replay_masked_policy(all_logits, label_list, supports, logit_biases=biases)
+        yield from zip(replay.chosen_log_probs.unbind(), replay.allowed_log_probs, replay.allowed_ids)
 
     def replay_labels_policy(self, domain, prepared_context, labels, dfa, **kwargs):
         return self.replay_labels_logprob(domain, prepared_context, labels, dfa,
@@ -1008,6 +1101,34 @@ class JointPlannerDomainView(nn.Module):
             stop_policy=stop_policy,
             deterministic=deterministic,
         )
+
+    @torch.no_grad()
+    def beam_labels_from_context(self, context_vector, dfa, *, max_steps, beam_width=16):
+        from .utils.structured_inference import constrained_dfa_beam_search
+
+        context = getattr(context_vector, "context", context_vector)
+        if not isinstance(context, Mapping):
+            raise ValueError("beam search requires the planner observation")
+        policy = self.joint._planning_dfa(self.domain, context, dfa)
+        logit_bias = None
+        if self.domain == "vlabench":
+            from test_regr.VLABenchAgentInterface.research.runtime import joint_log_bias, policy_context
+
+            context = policy_context(policy, context)
+
+            def logit_bias(state, allowed):
+                return joint_log_bias(policy, state, allowed)
+
+        def next_logits(prefixes):
+            tokens = [[self.vocabulary.token_for_label(label) for label in prefix] for prefix in prefixes]
+            if len(tokens) > 1:
+                features = self.joint.batched_causal_label_features(self.domain, ((context, row) for row in tokens))
+            else:
+                features = (self.joint.causal_label_features(self.domain, context, row) for row in tokens)
+            return self.joint.label_heads[self.domain](torch.stack([row[-1] for row in features]))
+
+        return constrained_dfa_beam_search(next_logits, policy, int(self.vocabulary.eos_label), max_steps,
+                                          beam_width, logit_bias=logit_bias)
 
     def supervised_loss(self, **kwargs):
         if self.domain == "eai":

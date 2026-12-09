@@ -173,13 +173,25 @@ def allowed_label_sets(
     return sets
 
 
+def _gather_allowed_rows(log_probs: torch.Tensor, sets: dict[int, Sequence[int]]):
+    steps = sorted(sets)
+    width = max(1, max(len(sets[step]) for step in steps))
+    # The automaton returns CPU metadata. Pack it before transferring to the logits device.
+    indices = torch.tensor([
+        [*sets[step], *([-1] * (width - len(sets[step])))] for step in steps
+    ], dtype=torch.long, device=log_probs.device)
+    rows = torch.tensor(steps, dtype=torch.long, device=log_probs.device)
+    valid = indices != -1
+    values = log_probs[rows[:, None], indices.masked_fill(~valid, 0)]
+    return rows, indices, values.masked_fill(~valid, -torch.inf)
+
+
 def allowed_log_mass(log_probs: torch.Tensor, sets: dict[int, Sequence[int]]) -> torch.Tensor:
     """``log`` of the probability on the allowed labels at each step of ``sets`` (in step order)."""
-    steps = sorted(sets)
-    if not steps:
+    if not sets:
         return log_probs.new_zeros(0)
-    return torch.stack([torch.logsumexp(log_probs[step, torch.as_tensor(sets[step], device=log_probs.device)], dim=0)
-                        for step in steps])
+    _, _, values = _gather_allowed_rows(log_probs, sets)
+    return torch.logsumexp(values, dim=1)
 
 
 def masked_cross_entropy(
@@ -194,14 +206,14 @@ def masked_cross_entropy(
     full-softmax cross entropy; the second value counts those disagreements.
     """
     log_probs = F.log_softmax(logits.float(), dim=-1)
-    full = -log_probs.gather(1, targets.reshape(-1, 1)).squeeze(1)
-    losses = list(full.unbind(0))
-    misses = 0
-    for step, allowed in sets.items():
-        if int(targets[step]) not in set(int(label) for label in allowed):
-            misses += 1
-            continue
-        index = torch.as_tensor(list(allowed), device=log_probs.device)
-        losses[step] = full[step] + torch.logsumexp(log_probs[step, index], dim=0)
-    return torch.stack(losses).mean(), misses
+    targets = targets.reshape(-1)
+    full = -log_probs.gather(1, targets[:, None]).squeeze(1)
+    if not sets:
+        return full.mean(), 0
+    rows, indices, values = _gather_allowed_rows(log_probs, sets)
+    matches = (indices == targets[rows, None]).any(dim=1)
+    # Keep the fallback rows finite before reduction so their gradients remain zero.
+    correction = torch.logsumexp(values.masked_fill(~matches[:, None], 0), dim=1)
+    losses = full.index_copy(0, rows, full[rows] + correction.masked_fill(~matches, 0))
+    return losses.mean(), int((~matches).sum())
 
