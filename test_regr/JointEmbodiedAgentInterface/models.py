@@ -80,6 +80,16 @@ class PreparedReplayContext(dict):
     def __init__(self, inputs, observation):
         super().__init__(inputs)
         self.observation = dict(observation)
+        images = self.observation.get("images")
+        if images is not None:
+            from PIL import Image
+
+            # The simulator closes its camera views after sampling. Replay
+            # rebuilds the prompt later and needs its own copy of their pixels.
+            self.observation["images"] = tuple(
+                image.copy() if isinstance(image, Image.Image) else image
+                for image in images
+            )
 
 
 class JointQwenVLPlanner(nn.Module):

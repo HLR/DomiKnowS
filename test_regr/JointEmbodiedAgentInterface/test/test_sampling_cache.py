@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 import torch
+from PIL import Image
 
 from ..models import JointQwenVLPlanner
 from .test_stage1_dfa_loss import joint_fixture
@@ -119,6 +120,35 @@ def test_cacheless_backbones_keep_working(joint_fixture):
     assert len(labels) == 3
     assert all(call[0] > 3 for call in planner.model.calls)
     assert planner.model.gradient_checkpointing
+
+
+def test_vlabench_replay_owns_the_camera_pixels_after_rollout_cleanup(joint_fixture):
+    class PixelReadingProcessor(Processor):
+        def __init__(self):
+            self.frames = []
+
+        def __call__(self, **kwargs):
+            self.frames.append(tuple(image.tobytes() for image in kwargs.get("images") or ()))
+            return super().__call__(**kwargs)
+
+    _, runtime = joint_fixture
+    planner = planner_for(runtime)
+    planner.processor = PixelReadingProcessor()
+    view = planner.for_domain("vlabench")
+    with Image.new("RGB", (8, 6), (31, 72, 109)) as camera:
+        expected = camera.tobytes()
+        prepared = view.prepare_replay_context({"instruction": "Press", "images": [camera], "entity_table": ("button0",)})
+        with torch.no_grad():
+            encoded = view.encode_replay_context(prepared)
+            labels, collected = view.sample_labels_from_context(encoded, None, max_steps=3, deterministic=True)
+
+    # The rollout owns and closes its views before a policy update runs.
+    camera.close()
+    replayed = view.replay_labels_logprob(prepared, labels, None, max_steps=3)
+    torch.testing.assert_close(replayed, collected)
+    assert all(frames == (expected,) for frames in planner.processor.frames)
+    (-replayed).backward()
+    assert planner.label_heads["vlabench"].weight.grad is not None
 
 
 @pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
