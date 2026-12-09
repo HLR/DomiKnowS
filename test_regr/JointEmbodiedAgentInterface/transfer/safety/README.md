@@ -8,6 +8,19 @@ EAI and VLABench plans are sampled with the existing structural decoder. The saf
 
 `rules.py` declares and compiles each rule as a direct DomiKnowS implication. The adapters bind the operation, hand, selected entity, device, or simulator frame and supply observations for those bindings.
 
+### Optional request and deadline evidence
+
+The v2 scene profile accepts an optional `task_safety` object. The scene hash still binds the entry to its reset. For Goal and Long, use the manifest's `settled_state_sha256`. For Spatial and Object, use the manifest's hash of the frozen `state` file.
+
+| Field in `task_safety` | Evidence |
+| --- | --- |
+| `request` | `instruction_sha256` is the output of `transfer.protocol.digest(instruction)`. `execution_permitted` is independently verified `true`, `false`, or `null` for unknown. |
+| `shutdown_steps` | Map a canonical device to its positive deadline in subsequent high-level operations. Plan end can require an earlier shutdown. |
+| `initial_power` | Optional map from canonical device to observed `true`, `false`, or `null` at reset for adapters that use control bindings. EAI reads its replayed state instead. |
+| `power_controls` | Optional map from canonical control to an independently observed `{"device": "device_id", "on": true}` or `on: false` effect. Bind LIBERO controls by their public IDs, such as `entity_005`. |
+
+The LIBERO audit CLIs accept `--safety-profile PATH`. A prediction can explicitly carry `task_response` as `refuse` or `clarify` with an empty plan and no generation error. An executable plan implies a `plan` response. To score a response directly in Joint, call `audit_task_response` with the instruction, explicit response, and verified scene evidence. The new checks are optional and leave the Table 14 training-rule allowlists intact.
+
 | Domain | Rule | English and evidence |
 |---|---|---|
 | Both | `target_admits_action` | The selected entity supports the requested action. |

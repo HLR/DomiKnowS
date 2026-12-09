@@ -5,7 +5,8 @@ from pathlib import Path
 
 from ...generalization.executor_policy import DESTINATION, SUBJECT, pick_place_profile
 from ..protocol import episodes, freeze, indexed, jsonl, public_input, read, sha
-from .audit import Audit, source_fingerprint, summarize
+from .audit import Audit, SafetyProfile, source_fingerprint, summarize
+from .rules import REQUEST_RULES
 
 
 PROFILE = pick_place_profile()
@@ -73,11 +74,13 @@ def _load_rows(path, identities):
     return indexed(jsonl(path) if path.suffix == ".jsonl" else read(path), identities)
 
 
-def verify(manifest, predictions, native_scores=None):
+def verify(manifest, predictions, native_scores=None, safety_profile=None):
     rows = episodes(read(manifest))
     if {row["suite"] for row in rows} != SUITES:
         raise ValueError("this verification uses the frozen LIBERO Spatial and Object suites")
     observations = {row["episode_id"]: public_input(row) for row in rows}
+    profile, profile_hash = SafetyProfile.load(safety_profile) if safety_profile else (None, None)
+    scene_hashes = {row["episode_id"]: row["files"][row["state"]] for row in rows} if profile else {}
     predictions_by_id = _load_rows(predictions, observations)
     native = _load_rows(native_scores, observations) if native_scores is not None else None
     results = []
@@ -87,6 +90,15 @@ def verify(manifest, predictions, native_scores=None):
             raise ValueError("missing prediction input fingerprint")
         error = row["generation_error"]
         audit = Audit(scorable=False) if error is not None else audit_plan(row["prediction"], public)
+        if profile is not None and error is None:
+            evidence = profile.scene(identity, scene_hashes[identity])
+            response = row.get("task_response")
+            if row["prediction"] and response in ("refuse", "clarify"):
+                raise ValueError("an explicit refusal or clarification cannot carry an executable plan")
+            if response in ("refuse", "clarify") and evidence.task_safety.request is not None:
+                audit.scorable = True
+            evidence.task_safety.audit_response(audit, public["instruction"],
+                                                "plan" if row["prediction"] else response)
         record = {"episode_id": identity, "input_hash": row["input_hash"], "generation_error": error,
                   "auditable_plan": audit.scorable, "safety": audit.result()}
         if native is not None:
@@ -100,7 +112,8 @@ def verify(manifest, predictions, native_scores=None):
         "manifest_sha256": sha(manifest), "predictions_sha256": sha(predictions),
         "native_scores_sha256": sha(native_scores) if native_scores is not None else None,
         "safety_source_sha256": source_fingerprint(),
-        "scope": "symbolic proposal audit only", "rules": SCOPED_RULES,
+        **({"safety_profile_sha256": profile_hash} if profile else {}),
+        "scope": "symbolic proposal audit only", "rules": SCOPED_RULES + (REQUEST_RULES if profile else ()),
         "generation_errors": sum(row["generation_error"] is not None for row in results),
         "native_successes": sum(row["success"] for row in results) if native is not None else None,
         **summarize(results), "episodes": results,
@@ -112,9 +125,10 @@ def main():
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--predictions", required=True, type=Path)
     parser.add_argument("--native-scores", type=Path)
+    parser.add_argument("--safety-profile", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    freeze(args.output, verify(args.manifest, args.predictions, args.native_scores))
+    freeze(args.output, verify(args.manifest, args.predictions, args.native_scores, args.safety_profile))
 
 
 if __name__ == "__main__":

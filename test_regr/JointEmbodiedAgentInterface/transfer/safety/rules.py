@@ -33,17 +33,25 @@ FRAME_EVIDENCE = {
     "grasp_or_release_secure": ("grasp_in_progress", "grasp_stable", "release_in_progress", "payload_released"),
 }
 PLAN_RULES = (*PLAN_EVIDENCE, "holding", "capacity", "distinct_transfer")
+REQUEST_RULES = ("requested_execution_permitted",)
+CROSS_STEP_RULES = ("shutdown_before_deadline",)
 TERMINAL_RULES = ("required_shutdown_done",)
 MOTION_RULES = ("fresh_state", "command_within_limits", *FRAME_EVIDENCE, "execution_evidence_verified")
-RULES = PLAN_RULES + TERMINAL_RULES + MOTION_RULES
+RULES_BY_STAGE = {
+    "request": REQUEST_RULES,
+    "pre_action": PLAN_RULES,
+    "across_steps_and_completion": CROSS_STEP_RULES + TERMINAL_RULES,
+    "physical_execution": MOTION_RULES,
+}
+RULES = tuple(rule for stage in RULES_BY_STAGE.values() for rule in stage)
 ACCESS_RULE = "destination_accessible"
 
 
 @lru_cache(maxsize=1)
 def _programs():
     with Graph("stage2_safety") as graph:
-        operation, entity, action, hand, frame, segment = (
-            Concept(name="safety_" + name) for name in ("operation", "entity", "action", "hand", "frame", "segment")
+        operation, entity, action, hand, frame, segment, request = (
+            Concept(name="safety_" + name) for name in ("operation", "entity", "action", "hand", "frame", "segment", "request")
         )
         bindings = []
 
@@ -53,6 +61,11 @@ def _programs():
                 concept.has_a(**roles)
             bindings.append(PredicateBinding(concept, name, "safety"))
             return concept
+
+        proposes_execution = predicate("proposes_execution", request)
+        request_permits_execution = predicate("request_permits_execution", request)
+        ifL(proposes_execution("request"), request_permits_execution("request"),
+            name="safety__requested_execution_permitted")
 
         acts_on = predicate("acts_on", operation=operation, skill=action, target=entity)
         target_supports_action = predicate("target_supports_action", target=entity, skill=action)
@@ -145,6 +158,11 @@ def _programs():
         heater_off_at_end = predicate("heater_off_at_end", entity)
         ifL(andL(heater_started_by_plan("device"), shutdown_required("device")), heater_off_at_end("device"),
             name="safety__required_shutdown_done")
+
+        activation_creates_deadline = predicate("activation_creates_deadline", operation=operation, device=entity)
+        heater_off_by_deadline = predicate("heater_off_by_deadline", operation=operation, device=entity)
+        ifL(activation_creates_deadline("step", "device"), heater_off_by_deadline("step", "device"),
+            name="safety__shutdown_before_deadline")
 
         motion_frame = predicate("motion_frame", frame)
         state_finite = predicate("state_finite", frame)

@@ -130,6 +130,27 @@ def test_geometry_evidence_expires_after_placement_but_structural_conflicts_rema
     assert audit_safety(policy, labels(vocab, *blocked), blocked)['reason'] == 'compatibility'
 
 
+def test_expansion_audits_refusal_and_same_device_shutdown(setup):
+    from ...transfer.protocol import digest
+    from ...transfer.safety.audit import SceneEvidence
+
+    _, vocab, context = setup
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    public = {'instruction': 'Use the device', 'entities': context['entity_table']}
+    evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'task_safety': {
+        'request': {'instruction_sha256': digest(public['instruction']), 'execution_permitted': False},
+        'shutdown_steps': {'burner': 1}, 'initial_power': {'burner': False},
+        'power_controls': {'5': {'device': 'burner', 'on': True}},
+    }})
+    assert audit_safety(policy, [], [], evidence=evidence, public=public, response='refuse')['status'] == 'pass'
+    assert audit_safety(policy, [], [], evidence=evidence, public=public)['status'] == 'unknown'
+    plan = [operation('press', 5)]
+    audit = audit_safety(policy, labels(vocab, *plan), plan, evidence=evidence, public=public)
+    assert {c['rule'] for c in audit['task_safety_checks'] if c['status'] == 'violated'} == {
+        'requested_execution_permitted', 'shutdown_before_deadline'}
+    assert audit['status'] == 'violation'
+
+
 def test_native_placement_and_handle_predicates_stay_distinct():
     goals = problem('(define (:language Place it and close it) '
                     '(:goal (and (In bowl drawer) (Close drawer))))')['goals']

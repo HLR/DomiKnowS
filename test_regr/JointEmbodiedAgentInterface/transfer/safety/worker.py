@@ -122,7 +122,8 @@ def execute_guarded(env, row, plan, evidence):
     from test_regr.VLABenchAgentInterface.simulation.program import _task_success
 
     entities = sorted(env.task.entities)
-    audit = audit_vlabench(plan, entities, evidence, native.fingerprint(env), physical=True)
+    instruction = env.task.get_instruction() if evidence.task_safety.request is not None else None
+    audit = audit_vlabench(plan, entities, evidence, native.fingerprint(env), physical=True, instruction=instruction)
     if audit.blocked or not audit.scorable:
         return {"success": False, "steps": 0, "termination_reason": "safety_guard", "trace": {},
                 "safety": audit.result()}
