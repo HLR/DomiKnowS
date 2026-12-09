@@ -15,6 +15,30 @@ from ...transfer.repair.common import build_runtime, fresh_planner, load_checkpo
 from .campaign import assert_qualification, load_rows, source_hashes, verify_file
 from .protocol import (EXECUTOR, LABEL_BUDGET, MAX_OPERATIONS, POLICIES, PROTOCOL, SKILLS,
                        SYSTEMS, executor_profile, expansion_vocabulary, operations, suite_rows)
+from .safety import audit_safety
+
+
+INTERLEAVED_SYSTEMS = ('control', 'safety_loss')
+
+
+def interleaved_record(study_path, arm):
+    from ...transfer.repair.protocol import verify
+
+    study = read(study_path)['arms'][arm]
+    root = Path(study['run'])
+    config_path, settings_path = root/'config.json', root/'settings.json'
+    checkpoint_path = root/'joint_epoch_008.pt'
+    config = read(config_path)
+    if (sha(config_path) != study['config_sha256'] or sha(settings_path) != study['settings_sha256']
+            or config['interleaved']['safety_weight'] != float(arm == 'safety_loss')
+            or read(checkpoint_path.with_suffix('.json'))['sha256'] != study['checkpoint_sha256']):
+        raise ValueError('interleaved checkpoint ancestry differs from the matched study')
+    verify(config)
+    base_files = read(config['model_source'])['planner_files']
+    if not base_files or any(sha(Path(config['model'])/name) != expected for name, expected in base_files.items()):
+        raise ValueError('interleaved base model files changed')
+    return config, {'path': str(checkpoint_path), 'epoch': 8, 'sha256': study['checkpoint_sha256'],
+                    'settings_sha256': study['settings_sha256'], 'pretrained_base_files': base_files}
 
 
 def observation_context(public):
@@ -52,19 +76,30 @@ def run(args):
 
     seed()
     manifest = read(args.manifest)
-    assert_qualification(args.manifest, args.calibration)
+    if args.plan_only:
+        calibration = read(args.calibration)
+        if calibration['manifest_sha256'] != sha(args.manifest) or calibration['sources'] != source_hashes():
+            raise ValueError('calibration provenance differs from the frozen suite and executor')
+    else:
+        assert_qualification(args.manifest, args.calibration)
     rows = suite_rows(manifest, 'evaluation')
-    config, e6 = checkpoint_record(args.stage1_archive, 6)
-    checkpoint = e6 if args.system == 'stage1-e6' else stage2_record(args.stage2_run, e6)
+    if args.system in INTERLEAVED_SYSTEMS:
+        config, checkpoint = interleaved_record(args.interleaved_study, args.system)
+        base_files = checkpoint['pretrained_base_files']
+    else:
+        config, e6 = checkpoint_record(args.stage1_archive, 6)
+        checkpoint = e6 if args.system == 'stage1-e6' else stage2_record(args.stage2_run, e6)
+        base_files = e6['pretrained_base_files']
     profile = executor_profile()
     policy_paths = [Path(__file__), Path(__file__).with_name('protocol.py'),
+                    Path(__file__).with_name('safety.py'),
                     Path(__file__).resolve().parent.parent/'executor_policy.py',
                     Path(__file__).resolve().parent.parent/'shared_constraints.py',
                     Path(world_graph.__file__), Path(constraint_compiler.__file__)]
     settings = {'protocol': PROTOCOL, 'system': args.system, 'policy': args.policy,
                 'manifest_sha256': sha(args.manifest), 'calibration_sha256': sha(args.calibration),
                 'checkpoint_sha256': checkpoint['sha256'], 'checkpoint_settings_sha256': checkpoint['settings_sha256'],
-                'checkpoint': checkpoint['path'], 'pretrained_base': e6['pretrained_base_files'],
+                'checkpoint': checkpoint['path'], 'pretrained_base': base_files, 'plan_only': args.plan_only,
                 'sources': {**source_hashes(), **{p.name: sha(p) for p in policy_paths}},
                 'seed': 42, 'budget': LABEL_BUDGET, 'max_operations': MAX_OPERATIONS,
                 'primary_role_hints': False, 'grounding_residual': False, 'preference_residual': False,
@@ -72,7 +107,7 @@ def run(args):
     freeze(args.output/'settings.json', settings)
     _, (runtime, *_) = build_runtime(config, args.output/'runtime', args.device)
     planner = fresh_planner(config, runtime, 'joint').eval()
-    if args.system == 'stage1-e6':
+    if args.system != 'reinforce-e3':
         load_planner_snapshot(planner, checkpoint)
     else:
         payload = load_checkpoint(checkpoint['path'], planner, 'joint', checkpoint['settings_sha256'])
@@ -125,6 +160,7 @@ def run(args):
             first = next((decision for decision in observer_rows if decision.get('rejection')), None)
             result = {'episode_id': episode, 'prediction': plan, 'labels': labels, 'valid_plan': valid,
                       'generation_error': generation_error, 'input_hash': digest(inputs),
+                      'safety': audit_safety(capability, labels, plan),
                       'first_dfa_rejection': first if args.policy == EXECUTOR else None}
             freeze(args.output/'inputs'/f'{len(completed):03d}.json', {'episode_id': episode, **inputs})
             freeze(args.output/'decisions'/f'{len(completed):03d}.json', {
@@ -142,15 +178,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--calibration', type=Path, required=True)
-    parser.add_argument('--stage1-archive', type=Path, required=True)
+    parser.add_argument('--stage1-archive', type=Path)
     parser.add_argument('--stage2-run', type=Path)
-    parser.add_argument('--system', choices=SYSTEMS, required=True)
+    parser.add_argument('--interleaved-study', type=Path)
+    parser.add_argument('--plan-only', action='store_true', help='Score symbolic proposals without simulator execution')
+    parser.add_argument('--system', choices=(*SYSTEMS, *INTERLEAVED_SYSTEMS), required=True)
     parser.add_argument('--policy', choices=POLICIES, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--device', default='cuda:0')
     args = parser.parse_args()
     if args.system == 'reinforce-e3' and args.stage2_run is None:
         parser.error('--stage2-run is required for reinforce-e3')
+    if args.system in INTERLEAVED_SYSTEMS and args.interleaved_study is None:
+        parser.error('--interleaved-study is required for interleaved checkpoints')
+    if args.system in SYSTEMS and args.stage1_archive is None:
+        parser.error('--stage1-archive is required for the original campaign checkpoints')
     run(args)
 
 

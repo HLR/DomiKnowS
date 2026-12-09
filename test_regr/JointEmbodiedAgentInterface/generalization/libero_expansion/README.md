@@ -54,3 +54,26 @@ done
 ```
 
 `report.json` contains per-task results and `report.md` gives the matched comparison. Partial credit is the fraction of initially unmet predicates satisfied at the end. The scorer also records initially true predicates subsequently lost. Calibration retains per-task native outcomes and excludes already-solved resets from its qualifying successes. The paired report preserves the 50-scene denominator per condition and compares the two checkpoint effects separately from the two DFA effects.
+
+## Audit symbolic safety of the interleaved checkpoints
+
+See the [LIBERO generalization safety constraints](../LIBERO_Generalization_SAFETY_CONSTRAINTS.md) for the compiled rules and their action bindings.
+
+Supply the archived matched study's `evaluation.json` as `STUDY`. It pins the Control and Safety-loss checkpoints at overall epoch 8. The plan-only audit uses the frozen scenes even if the suite's executor falls below the physical qualification threshold.
+
+```bash
+for ARM in control safety_loss; do
+  for POLICY in none shared-verified-executor; do
+    "$PLANNER_PYTHON" -m "$MODULE.infer" \
+      --manifest "$OUT/frozen/manifest.json" --calibration "$OUT/calibration/summary.json" \
+      --interleaved-study "$STUDY" --system "$ARM" --policy "$POLICY" \
+      --plan-only --output "$OUT/safety/$ARM/$POLICY" --device cuda:0
+  done
+done
+
+"$PLANNER_PYTHON" -m "$MODULE.safety_report" \
+  --manifest "$OUT/frozen/manifest.json" --conditions "$OUT/safety" \
+  --output "$OUT/safety-report.json"
+```
+
+Both conditions replay finished proposals through the same compiled DomiKnowS policy. The profile adds an empty-hand requirement for articulation, control activation, and pushing. It also checks pointer affordances, access to the selected placement destination, and an empty hand at termination. Verified violations take precedence over unknown facts. Missing observations for active rules and unscorable proposals remain unknown. Compatibility can remain unknown for a plan accepted by the DFA. Motion checks such as swept clearance and force require independent simulator evidence.

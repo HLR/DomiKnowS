@@ -16,6 +16,7 @@ from .protocol import (DESTINATION, EXECUTOR, SUBJECT, constraint_observation, e
                        expansion_vocabulary, operation, operations, predicate_progress, public_observation,
                        suite_rows)
 from .scoring import calibration_plan, native_score, problem
+from .safety import audit_safety
 
 
 @pytest.fixture(scope='module')
@@ -80,6 +81,29 @@ def test_reference_goals_do_not_change_model_or_dfa_inputs():
     assert inputs(start) == inputs(hidden_changed)
     assert 'left_drawer' not in str(inputs(start))
     assert 'right_drawer' not in str(inputs(hidden_changed))
+
+
+def test_symbolic_safety_audit_reuses_compiled_preconditions_and_completion(setup):
+    _, vocab, context = setup
+    context = {**context, 'executor_compatibility': [{'subject': 0, 'destination': 2, 'allowed': True}]}
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    pick = operation('pick', 0)
+    closed = operation('place', destination=2)
+    open_drawer = operation('open_door', 2)
+    cases = [([open_drawer, pick, closed], 'pass'), ([pick, closed], 'violation'),
+             ([pick, open_drawer, closed], 'violation'), ([pick], 'violation'),
+             ([operation('press', 1)], 'violation'), ([operation('push', 0, 3)], 'violation')]
+    for plan, status in cases:
+        result = audit_safety(policy, labels(vocab, *plan), plan)
+        assert result['status'] == status, result
+    assert audit_safety(policy, [], [])['status'] == 'unknown'
+
+    context = {**context, 'executor_state': [row for row in context['executor_state'] if row[0] != 2]}
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    plan = [pick, closed]
+    assert policy.accepts(labels(vocab, *plan))
+    result = audit_safety(policy, labels(vocab, *plan), plan)
+    assert result['status'] == 'unknown' and 'affordance' in result['unknown_requirements']
 
 
 def test_native_placement_and_handle_predicates_stay_distinct():
