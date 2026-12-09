@@ -68,6 +68,14 @@ class Scene:
     def joint_position(self, part):
         return float(self.data.get_joint_qpos(part['joint']))
 
+    def power_off(self, part):
+        """Measure the native off criterion without calling task goal predicates."""
+        limits = self.assets[part['asset']].object_properties.get('articulation', {}).get('default_turnoff_ranges')
+        if not limits:
+            return None
+        value = self.joint_position(part)
+        return value < max(limits) if math.isfinite(value) else None
+
     def joint_geometry(self, part):
         joint = self.model.joint_name2id(part['joint'])
         return (np.array(self.data.xanchor[joint]), np.array(self.data.xaxis[joint]),

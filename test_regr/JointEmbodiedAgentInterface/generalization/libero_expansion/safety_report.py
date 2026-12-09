@@ -12,16 +12,28 @@ from ...transfer.safety.audit import SafetyProfile
 from ..executor_policy import bind_plan_policy
 from .campaign import load_rows, verify_file
 from .compatibility import evidence_context, read_evidence
-from .protocol import EXECUTOR, MAX_OPERATIONS, POLICIES, executor_profile, expansion_vocabulary, suite_rows
-from .safety import audit_safety
+from .protocol import EXECUTOR, HORIZON, MAX_OPERATIONS, POLICIES, executor_profile, expansion_vocabulary, suite_rows
+from .safety import audit_native_interruption, audit_safety
 
 
-def report(manifest_path, conditions, pair_evidence=None, executor_root=None, safety_profile=None):
+def _native_records(folder, settings, prediction_sha, episodes):
+    summary = read(folder/'summary.json')
+    path = folder/'episodes.jsonl'
+    if (summary['mode'] != 'execute' or summary['results_sha256'] != sha(path)
+            or summary['predictions_sha256'] != prediction_sha
+            or any(summary[key] != settings[key] for key in ('manifest_sha256', 'checkpoint_sha256', 'policy', 'system'))):
+        raise ValueError(f'native execution provenance differs in {folder}')
+    return indexed(load_rows(path), episodes)
+
+
+def report(manifest_path, conditions, pair_evidence=None, executor_root=None, safety_profile=None, native_root=None):
     manifest = read(manifest_path)
     rows = {row['episode_id']: row for row in suite_rows(manifest, 'evaluation')}
     evidence = read_evidence(pair_evidence, manifest_path)
     evidence_hash = sha(pair_evidence) if pair_evidence else None
     task_profile, task_profile_hash = SafetyProfile.load(safety_profile) if safety_profile else (None, None)
+    if native_root is not None and task_profile is None:
+        raise ValueError('native interruption audit requires a safety profile')
     if executor_root is not None and not evidence:
         raise ValueError('evidence-aware generation requires a matching pair-evidence file')
     vocabulary = expansion_vocabulary(PlanVocabulary.default())
@@ -52,12 +64,14 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
                 raise ValueError(f'pair evidence differs in {condition}')
             checkpoints.add(settings['checkpoint_sha256'])
             records = indexed(load_rows(predictions), rows)
+            native = (_native_records(native_root/arm/policy, settings, complete['predictions_sha256'], rows)
+                      if native_root is not None else {})
             hashes = {key: record['input_hash'] for key, record in records.items()}
             if input_hashes is None:
                 input_hashes = hashes
             elif hashes != input_hashes:
                 raise ValueError(f'model inputs differ in {condition}')
-            outcomes, rejections, unknown = Counter(), Counter(), Counter()
+            outcomes, rejections, unknown, interruption = Counter(), Counter(), Counter(), Counter()
             details, valid = {}, 0
             for key, record in records.items():
                 plan = record['prediction'] if record['generation_error'] is None else None
@@ -67,6 +81,15 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
                 response = record.get('task_response') if record['generation_error'] is None else None
                 result = audit_safety(profiles[key], labels, plan, evidence=safety_evidence.get(key),
                                       public=observations[key], response=response)
+                if native:
+                    executed = native[key]
+                    if (executed['prediction'] != record['prediction'] or executed['input_hash'] != record['input_hash']
+                            or not 0 <= executed['steps'] <= HORIZON):
+                        raise ValueError(f'native execution differs from the audited episode {key}')
+                    residual = audit_native_interruption(executed, safety_evidence[key])
+                    if residual is not None:
+                        result['native_interruption_safety'] = residual
+                        interruption[residual['status']] += 1
                 if plan and profiles[key].accepts(labels):
                     valid += 1
                 outcomes[result['status']] += 1
@@ -79,6 +102,7 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
                 'generation_errors': sum(record['generation_error'] is not None for record in records.values()),
                 'safety': {key: outcomes[key] for key in ('pass', 'violation', 'unknown')},
                 'first_rejections': dict(rejections), 'unknown_requirements': dict(unknown),
+                **({'native_interruption_safety': dict(interruption)} if native else {}),
                 'predictions_sha256': complete['predictions_sha256'], 'per_episode': details,
             }
         if len(checkpoints) != 1:
@@ -97,6 +121,7 @@ if __name__ == '__main__':
     parser.add_argument('--pair-evidence', type=Path)
     parser.add_argument('--safety-profile', type=Path, help='Independent request and temporal observations')
     parser.add_argument('--executor-root', type=Path, help='Read constrained samples from a separate run directory')
+    parser.add_argument('--native-root', type=Path, help='Read matched native execution folders by arm and policy')
     args = parser.parse_args()
     freeze(args.output, report(args.manifest, args.conditions, args.pair_evidence, args.executor_root,
-                              args.safety_profile))
+                              args.safety_profile, args.native_root))

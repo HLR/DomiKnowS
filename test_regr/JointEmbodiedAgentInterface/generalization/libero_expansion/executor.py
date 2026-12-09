@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from ..fixed_executor import FixedExecutor, bounded_osc_action
-from .protocol import DESTINATION, HORIZON, SKILLS, SUBJECT
+from .protocol import DESTINATION, EXECUTOR_SKILLS, HORIZON, SUBJECT
 from .scene import Scene, Z_UP
 
 
@@ -254,6 +254,39 @@ class ExpansionExecutor(FixedExecutor):
         if self.scene.joint_position(part) < threshold:
             raise ManipulationError('contact did not activate the predicted control')
 
+    def deactivate(self, part):
+        if part['kind'] != 'control' or 'joint' not in part:
+            raise ValueError('turn_off needs a power control pointer')
+        asset = self.scene.assets[part['asset']]
+        off_range = asset.object_properties.get('articulation', {}).get('default_turnoff_ranges')
+        if off_range is None:
+            raise ValueError('selected control has no native off state')
+        threshold = max(off_range)
+        start = self.scene.joint_position(part)
+        if start < threshold:
+            return
+
+        anchor, axis, (low, _) = self.scene.joint_geometry(part)
+        if low >= threshold:
+            raise ValueError('selected joint cannot enter the native off region')
+        for _ in range(3):
+            start = self.scene.joint_position(part)
+            radial = self.scene.handle(part) - anchor
+            tangent = direction(-np.cross(axis, radial))
+            approach = anchor + radial - .035 * tangent + .015 * Z_UP
+            self.move(approach + .10 * Z_UP, 1, limit=75)
+            self.move(approach, 1, limit=55, tolerance=.015)
+            for angle in np.linspace(.15, low - start - .40, 20):
+                contact = anchor + rotate(radial, axis, angle) + .014 * Z_UP
+                self.tick(contact, 1, count=7)
+                if self.scene.joint_position(part) < threshold:
+                    self.tick(contact, 1, count=8)
+                    break
+            self.move(contact + .11 * Z_UP, -1, limit=65)
+            if self.scene.joint_position(part) < threshold:
+                return
+        raise ManipulationError('contact did not leave the predicted control off')
+
     def push(self, part, target):
         if part['kind'] != 'object' or target['kind'] != 'zone':
             raise ValueError('push requires a movable source and a separate surface location')
@@ -290,7 +323,7 @@ class ExpansionExecutor(FixedExecutor):
                 raise ValueError('empty plan')
             for op in plan:
                 name, params = op['name'], op['params']
-                if name not in SKILLS or set(params) != set(SKILLS[name]):
+                if name not in EXECUTOR_SKILLS or set(params) != set(EXECUTOR_SKILLS[name]):
                     raise ValueError('unsupported skill or argument schema')
                 for pointer in params.values():
                     if type(pointer) is not int or not 0 <= pointer < len(self.catalog):
@@ -307,6 +340,8 @@ class ExpansionExecutor(FixedExecutor):
                     self.place_part(dest)
                 elif name == 'press':
                     self.activate(subject)
+                elif name == 'turn_off':
+                    self.deactivate(subject)
                 elif name == 'push':
                     self.push(subject, dest)
                 else:

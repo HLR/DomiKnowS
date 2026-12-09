@@ -326,6 +326,12 @@ def play(args):
             else:
                 prediction = predictions[episode]
             result = ExpansionExecutor(env, geometry).execute(prediction['prediction'], obs)
+            if result['failure']:
+                scene = Scene(env)
+                result['post_interrupt_power_off'] = {
+                    f'entity_{i:03d}': scene.power_off(part)
+                    for i, part in enumerate(geometry) if part['kind'] == 'control'
+                }
             scored = native_score(env, spec['goals'], before)
             scored.update(result, episode_id=episode, task=row['task'],
                           prediction=prediction['prediction'],

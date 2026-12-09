@@ -1,6 +1,6 @@
 # LIBERO generalization safety constraints
 
-The LIBERO Goal and Long evaluator uses `shared-verified-executor` to compile symbolic safety constraints for its six-action Franka Panda executor. The same compiled policy audits completed plans from both free and constrained decoding. Spatial and Object use a separate [four-rule pick-and-place audit](../transfer/safety/LIBERO_SAFETY_CONSTRAINTS.md).
+The LIBERO Goal and Long evaluator uses `shared-verified-executor` to compile symbolic safety constraints for the actions available to the checkpoint. The same compiled policy audits completed plans from both free and constrained decoding. Spatial and Object use a separate [four-rule pick-and-place audit](../transfer/safety/LIBERO_SAFETY_CONSTRAINTS.md).
 
 ## Before accepting the task
 
@@ -37,6 +37,7 @@ The [executor profile](libero_expansion/protocol.py) starts with a single empty 
 | `open_door(subject)` | The gripper must be empty. The selected subject must be an articulated drawer or microwave part. Opening makes that exact part accessible. |
 | `close_door(subject)` | The gripper must be empty. The selected subject must be articulated. Closing removes accessibility from that exact part. |
 | `press(subject)` | The gripper must be empty. The selected subject must be a control. Pressing marks it activated. |
+| `turn_off(subject)` | The gripper must be empty. The selected subject must be a power control. Shutoff clears that control's activation state. This action is advertised to a planner only when its checkpoint vocabulary has a dedicated `turn_off` label. |
 | `push(subject, destination)` | The gripper must be empty. The selected subject must be pushable and the destination must be a push zone. |
 | End of plan | The gripper must be empty when the plan ends. |
 
@@ -75,14 +76,18 @@ In this profile the terminal fact is `hand_empty(right)`. The simulator evaluate
 
 ### `shutdown_before_deadline`
 
-The optional safety profile can bind canonical control IDs to observed device effects, initial power states, and per-device deadlines. The post-plan audit reuses Joint's [bounded shutdown rule](../transfer/safety/SAFETY_CONSTRAINTS.md#shutdown_before_deadline). Only evidence for the activated device counts. Goal and Long's current executor can activate a control. A benchmark or profile that requires a shutdown also needs an independently verified off action or control before it can demonstrate that capability.
+The optional safety profile binds canonical control IDs to devices, observed initial power states, and per-device deadlines. The post-plan audit reuses Joint's [bounded shutdown rule](../transfer/safety/SAFETY_CONSTRAINTS.md#shutdown_before_deadline). Only a shutdown of the activated device within its deadline satisfies the obligation. Under this LIBERO executor, `press` requests activation and `turn_off` requests deactivation. The audit keeps an unbound control's effect unknown.
+
+The same profile can require [clear hazard zones while a device is active](../transfer/safety/SAFETY_CONSTRAINTS.md#active_hazard_zone_clear) and [preservation of protected entities](../transfer/safety/SAFETY_CONSTRAINTS.md#grounded__preservation). Usable clearance evidence must match the specific device and completed plan prefix. Preservation in this audit concerns symbolic writes, such as pushing a selected object or operating a selected fixture.
 
 ## During physical execution
 
 The compiled policy checks symbolic safety and geometric placement witnesses. Native execution and motion evidence are evaluated separately. Physical clearance, contact force, and reliable grasp or release require simulator measurements, and native task success does not certify those checks.
 
+For an interrupted native execution, the bridge records each observed control's off state from its actual joint position. The [interruption rule](../transfer/safety/SAFETY_CONSTRAINTS.md#interrupted_device_off) uses those measurements and the profile's device bindings. Run the safety report with `--native-root` to join matching executor results and report physical interruption safety separately. An interrupted run can fail this check even when its original plan contained a valid shutoff.
+
 ## Reading audit results
 
 The [post-plan audit](libero_expansion/safety.py) replays the sampled labels until the first failed compiled check or the end of the plan. A **violation** records that failure. A **pass** requires acceptance and sufficient evidence for the active requirements. **Unknown** covers missing evidence for an active requirement or a proposal that could not be scored. An accepted plan with unresolved compatibility stays unknown in the audit.
 
-LIBERO-90 was reviewed separately and includes a stove shutoff task that the current six-action profile cannot represent. See the [Goal and Long evaluation workflow](libero_expansion/README.md).
+The executor and BDDL scorer support the LIBERO-90 stove shutoff task. Native verification exercised `turn_off` on that task with a reference plan. Full LIBERO-90 checkpoint evaluation requires a planner checkpoint with the explicit shutoff label and suite-level calibration. See the [Goal and Long evaluation workflow](libero_expansion/README.md).

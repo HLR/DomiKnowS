@@ -22,13 +22,21 @@ SKILLS = {
     'press': (SUBJECT,),
     'push': (SUBJECT, DESTINATION),
 }
+EXECUTOR_SKILLS = {**SKILLS, 'turn_off': (SUBJECT,)}
+
+
+def action_schema(vocabulary=None):
+    """Advertise shutoff only when the checkpoint owns its distinct action label."""
+    if vocabulary is not None and 'turn_off' in vocabulary.skills:
+        return EXECUTOR_SKILLS
+    return SKILLS
 
 
 def expansion_vocabulary(saved):
     if not set(SKILLS) <= set(saved.skills) or not {SUBJECT, DESTINATION} <= set(saved.argument_keys):
         raise ValueError('checkpoint is missing existing expansion action/argument labels')
     signatures = {**saved.skill_argument_map, 'push': SKILLS['push']}
-    if any(signatures[name] != roles for name, roles in SKILLS.items()):
+    if any(signatures.get(name) != roles for name, roles in action_schema(saved).items()):
         raise ValueError('checkpoint action signatures differ from the expansion codec')
     updated = replace(saved, skill_arguments=tuple(sorted(signatures.items())),
                       optional_skill_arguments=tuple((name, roles) for name, roles in
@@ -55,10 +63,11 @@ def operations(vocabulary, labels, count):
     return plan
 
 
-def executor_profile():
+def executor_profile(vocabulary=None):
     hand = ('hand_empty', '$hand')
     access = ('accessible', '$subject')
     powered = ('activated', '$subject')
+    shutoff = 'turn_off' in action_schema(vocabulary)
     return ExecutorProfile((
         Action('pick', SKILLS['pick'], grasp=True, requires_empty=True,
                affordances=((SUBJECT, 'graspable'),)),
@@ -71,6 +80,8 @@ def executor_profile():
                affordances=((SUBJECT, 'articulated'),)),
         Action('press', SKILLS['press'], requires_empty=True,
                affordances=((SUBJECT, 'control'),)),
+        *((Action('turn_off', EXECUTOR_SKILLS['turn_off'], requires_empty=True,
+                  affordances=((SUBJECT, 'control'),)),) if shutoff else ()),
         Action('push', SKILLS['push'], requires_empty=True,
                affordances=((SUBJECT, 'pushable'), (DESTINATION, 'push_zone'))),
     ), capacities=(('right', 1),), initial_holdings=(('right', None),), effects=(
@@ -79,6 +90,7 @@ def executor_profile():
         ('open_door', (access,), (), ()),
         ('close_door', (), (access,), ()),
         ('press', (powered,), (), ()),
+        *((('turn_off', (), (powered,), ()),) if shutoff else ()),
     ), terminal_facts=(('hand_empty', 'right'),))
 
 

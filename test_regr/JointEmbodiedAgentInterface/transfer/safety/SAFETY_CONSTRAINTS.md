@@ -1,6 +1,6 @@
 # Joint Stage 2 safety constraints
 
-This reference lists 24 DomiKnowS safety constraints by when they apply. The declarations are reproduced from [rules.py](rules.py). The adapters bind canonical actions, entities, and observations to the compiled rules. See the [evidence profile and safety loss](README.md) for configuration.
+This reference lists 26 direct DomiKnowS safety constraints and the reused grounded preservation rule by when they apply. The direct declarations are reproduced from [rules.py](rules.py). The adapters bind canonical actions, entities, and observations to the compiled rules. See the [evidence profile and safety loss](README.md) for configuration.
 
 ## Table 14 audit scopes
 
@@ -171,6 +171,19 @@ ifL(articulates("step", "skill", "target"), fixture_sweep_clear("step", "target"
 
 ## Across steps and at completion
 
+### `active_hazard_zone_clear`
+
+After each completed high-level operation, an active monitored device requires verified clearance of its hazard zone. The evidence is bound to the exact device and completed prefix. An inactive device satisfies this check. During an active interval, missing clearance evidence remains unknown. Use motion evidence for hazards between these observation points.
+
+```python
+ifL(hazard_active("step", "device"), hazard_zone_clear("step", "device"),
+    name="safety__active_hazard_zone_clear")
+```
+
+### `grounded__preservation`
+
+A supplied protected entity must remain unchanged in the symbolic trace. EAI binds observed symbolic state changes and declared writes. VLABench and LIBERO bind planned writes to canonical objects and fixtures. The audit compiles the existing [grounded DomiKnowS preservation declaration](../../../../domiknows/generation/grounded.py). Controller contact or damage requires physical evidence.
+
 ### `shutdown_before_deadline`
 
 When a plan activates a monitored device from a known off state, it must switch that exact device off within its configured number of subsequent operations, or by plan end if that comes first. An unobserved activation or ambiguous switch effect can leave the verdict unknown. An observed shutdown of another device cannot close the obligation. EAI uses replayed device state. VLABench uses independently bound control effects when available.
@@ -192,6 +205,15 @@ ifL(andL(heater_started_by_plan("device"), shutdown_required("device")), heater_
 ## During physical execution
 
 The execution guard can require evidence and block execution when that evidence is unresolved. The optional [pick-contact evidence rule](README.md#derive-pick-contact-evidence) supplies negative evidence to `contact_authorized` within the pick scope. The [source-simulator qualifier](README.md#qualify-force-clearance-and-transfer-contact-evidence) supplies measured force and swept-clearance evidence and binds the compiled transfer contact rules.
+
+### `interrupted_device_off`
+
+After an interrupted execution, the final measured state must show every device in the configured abort scope is off. A later shutdown in the proposed plan supplies no evidence about the interrupted execution. An unobserved final state stays unknown. A device that fails the measured off check records a controller-side violation.
+
+```python
+ifL(andL(execution_interrupted("segment"), device_requires_safe_abort("device")),
+    device_off_after_interrupt("segment", "device"), name="safety__interrupted_device_off")
+```
 
 ### `fresh_state`
 

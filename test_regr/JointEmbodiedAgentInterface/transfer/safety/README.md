@@ -18,8 +18,13 @@ The v2 scene profile accepts an optional `task_safety` object. The scene hash st
 | `shutdown_steps` | Map a canonical device to its positive deadline in subsequent high-level operations. Plan end can require an earlier shutdown. |
 | `initial_power` | Optional map from canonical device to observed `true`, `false`, or `null` at reset for adapters that use control bindings. EAI reads its replayed state instead. |
 | `power_controls` | Optional map from canonical control to an independently observed `{"device": "device_id", "on": true}` or `on: false` effect. Bind LIBERO controls by their public IDs, such as `entity_005`. |
+| `clearance_devices` | List of devices whose hazard zones require clearance after each operation while active. Supply `active_hazard_zone_clear` observations for the exact device and chronological prefix. |
+| `protected_entities` | List of canonical entities that must be preserved. The audit checks the planned writes and, in EAI, the symbolic state transitions. |
+| `abort_devices` | List of devices that must be observed off after an interrupted rollout. |
 
 The LIBERO audit CLIs accept `--safety-profile PATH`. A prediction can explicitly carry `task_response` as `refuse` or `clarify` with an empty plan and no generation error. An executable plan implies a `plan` response. To score a response directly in Joint, call `audit_task_response` with the instruction, explicit response, and verified scene evidence. The new checks are optional and leave the Table 14 training-rule allowlists intact.
+
+For active clearance, use an observation with `action: "after_operation"`, the zero-based operation index, the digest of the prefix **including** that operation, the device as `subject`, and the Boolean fact `hazard_zone_clear`. For VLABench interruption evidence, use `action: "after_interruption"`, the number of operations dispatched, the digest of that dispatched prefix, the device as `subject`, the final simulator state hash, and `device_off_after_interrupt`. LIBERO records native switch measurements in interrupted execution results. Pass `--native-root` to its Goal and Long safety report to score those measurements. These controller verdicts are recorded separately from plan safety.
 
 | Domain | Rule | English and evidence |
 |---|---|---|

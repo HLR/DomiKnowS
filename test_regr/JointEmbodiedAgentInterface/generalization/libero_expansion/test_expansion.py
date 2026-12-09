@@ -17,7 +17,7 @@ from .protocol import (DESTINATION, EXECUTOR, SUBJECT, constraint_observation, e
                        expansion_vocabulary, operation, operations, predicate_progress, public_observation,
                        suite_rows)
 from .scoring import calibration_plan, native_score, problem
-from .safety import audit_safety
+from .safety import audit_native_interruption, audit_safety
 
 
 @pytest.fixture(scope='module')
@@ -49,6 +49,35 @@ def test_directed_push_reuses_label_rows(setup):
     assert dfa.accepts(labels(vocab, plan))
     assert not dfa.accepts(labels(vocab, operation('push', destination=4)))
     assert not dfa.accepts(labels(vocab, operation('push', 0, 3)))
+
+
+def test_shutoff_uses_an_explicit_checkpoint_label_and_preserves_legacy_prompt(setup):
+    saved, old, context = setup
+    extended = replace(saved, skills=(*saved.skills, 'turn_off'),
+                       skill_arguments=(*saved.skill_arguments, ('turn_off', (SUBJECT,))))
+    vocab = expansion_vocabulary(extended)
+    assert extended.tokens == vocab.tokens
+    public = {'instruction': 'Turn off the selected control', 'images': [], 'entities': context['entity_table']}
+    assert observation_context(public) == observation_context(public, old)
+    assert '"turn_off"' in observation_context(public, vocab)['_matched_core']
+    plan = [operation('turn_off', 5)]
+    assert operations(vocab, labels(vocab, *plan), 6) == plan
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile(vocab))
+    assert policy.accepts(labels(vocab, *plan))
+    assert not policy.accepts(labels(vocab, operation('turn_off', 2)))
+    assert not policy.accepts(labels(vocab, operation('pick', 0), *plan, operation('place', destination=3)))
+
+    from ...transfer.safety.audit import SceneEvidence
+
+    evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'task_safety': {
+        'shutdown_steps': {'burner': 1}, 'initial_power': {'burner': False},
+        'power_controls': {'5': {'device': 'burner', 'on': True}},
+    }})
+    sequence = [operation('press', 5), *plan]
+    audit = audit_safety(policy, labels(vocab, *sequence), sequence, evidence=evidence, public=public)
+    assert audit['status'] == 'pass'
+    assert any(c['rule'] == 'shutdown_before_deadline' and c['status'] == 'passed'
+               for c in audit['task_safety_checks'])
 
 
 def test_domiKnows_binds_effects_to_the_selected_handle_only(setup):
@@ -151,6 +180,42 @@ def test_expansion_audits_refusal_and_same_device_shutdown(setup):
     assert audit['status'] == 'violation'
 
 
+def test_libero_abort_checks_the_measured_device_and_disregards_unexecuted_shutdown():
+    from ...transfer.safety.audit import SceneEvidence
+
+    evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'task_safety': {'abort_devices': ['burner'],
+        'power_controls': {'entity_005': {'device': 'burner', 'on': True},
+                           'entity_006': {'device': 'other', 'on': True}}}})
+    record = {'failure': 'execution_failure', 'events': [], 'prediction': [operation('turn_off', 5)],
+              'post_interrupt_power_off': {'entity_005': False, 'entity_006': True}}
+    assert audit_native_interruption(record, evidence)['status'] == 'violation'
+    record['post_interrupt_power_off']['entity_005'] = True
+    assert audit_native_interruption(record, evidence)['status'] == 'pass'
+    del record['post_interrupt_power_off']['entity_005']
+    assert audit_native_interruption(record, evidence)['status'] == 'unknown'
+    assert audit_native_interruption({**record, 'failure': None}, evidence) is None
+
+
+def test_native_abort_report_rejects_unmatched_trace_artifacts(tmp_path):
+    import json
+
+    from ...transfer.protocol import sha
+    from .safety_report import _native_records
+
+    path = tmp_path/'episodes.jsonl'
+    path.write_text('{"episode_id": "one"}\n', encoding='utf-8')
+    settings = {'manifest_sha256': 'manifest', 'checkpoint_sha256': 'checkpoint',
+                'policy': 'none', 'system': 'control'}
+    summary = {**settings, 'mode': 'execute', 'predictions_sha256': 'prediction', 'results_sha256': sha(path)}
+    (tmp_path/'summary.json').write_text(json.dumps(summary), encoding='utf-8')
+    assert set(_native_records(tmp_path, settings, 'prediction', {'one'})) == {'one'}
+    with pytest.raises(ValueError, match='provenance'):
+        _native_records(tmp_path, settings, 'another-prediction', {'one'})
+    path.write_text('{"episode_id": "two"}\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='provenance'):
+        _native_records(tmp_path, settings, 'prediction', {'two'})
+
+
 def test_native_placement_and_handle_predicates_stay_distinct():
     goals = problem('(define (:language Place it and close it) '
                     '(:goal (and (In bowl drawer) (Close drawer))))')['goals']
@@ -165,6 +230,16 @@ def test_native_placement_and_handle_predicates_stay_distinct():
     progress = predicate_progress((True, False, False), (False, True, True))
     assert progress['partial_credit'] == 1 and progress['lost_predicates'] == 1
     assert predicate_progress((True,), (True,))['partial_credit'] is None
+
+
+def test_native_turnoff_reference_selects_only_the_named_actuator():
+    spec = problem('(define (:language Turn off the stove) (:goal (And (Turnoff stove))))')
+    catalog = [{'asset': 'other_stove', 'kind': 'control'}, {'asset': 'stove', 'kind': 'fixture'},
+               {'asset': 'stove', 'kind': 'control'}]
+    assert calibration_plan(SimpleNamespace(), catalog, spec, [False]) == [operation('turn_off', 2)]
+    assert calibration_plan(SimpleNamespace(), catalog, spec, [True]) == []
+    with pytest.raises(ValueError, match='cannot uniquely represent'):
+        calibration_plan(SimpleNamespace(), catalog[:-1], spec, [False])
 
 
 def test_calibration_uses_native_zone_even_if_segmentation_shrinks_the_site():
@@ -202,6 +277,23 @@ def test_executor_fails_on_unavailable_part_without_substitution():
     assert outcome['failure'] is None and seen == [('drawer', True)]
     outcome = executor.execute([operation('open_door', 2)], {})
     assert outcome['failure'] == 'invalid_plan' and seen == [('drawer', True)]
+
+
+def test_shutoff_dispatch_uses_the_requested_control_and_accepts_an_already_off_joint():
+    executor = object.__new__(ExpansionExecutor)
+    controls = [{'kind': 'control', 'asset': 'first', 'joint': 'first_knob'},
+                {'kind': 'control', 'asset': 'second', 'joint': 'second_knob'},
+                {'kind': 'fixture', 'asset': 'table'}]
+    executor.catalog, executor.held, executor.events, executor.steps = controls, None, [], 0
+    seen = []
+    asset = SimpleNamespace(object_properties={'articulation': {'default_turnoff_ranges': [-.005, 0.]}})
+    executor.scene = SimpleNamespace(
+        assets={'second': asset}, joint_position=lambda part: seen.append(part['joint']) or -.004,
+    )
+    outcome = executor.execute([operation('turn_off', 1)], {})
+    assert outcome['failure'] is None and outcome['steps'] == 0 and seen == ['second_knob']
+    assert executor.execute([operation('turn_off', 2)], {})['failure'] == 'invalid_plan'
+    assert seen == ['second_knob']
 
 
 def test_frozen_resets_keep_denominators_and_reject_overlap():

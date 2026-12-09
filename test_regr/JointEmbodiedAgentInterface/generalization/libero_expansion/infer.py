@@ -14,8 +14,8 @@ from ...transfer.protocol import digest, freeze, public_input, read, sha
 from ...transfer.repair.common import build_runtime, fresh_planner, load_checkpoint, seed
 from .campaign import assert_qualification, load_rows, source_hashes, verify_file
 from .compatibility import evidence_context, read_evidence
-from .protocol import (EXECUTOR, LABEL_BUDGET, MAX_OPERATIONS, POLICIES, PROTOCOL, SKILLS,
-                       SYSTEMS, executor_profile, expansion_vocabulary, operations, suite_rows)
+from .protocol import (EXECUTOR, LABEL_BUDGET, MAX_OPERATIONS, POLICIES, PROTOCOL,
+                       SYSTEMS, action_schema, executor_profile, expansion_vocabulary, operations, suite_rows)
 from .safety import audit_safety
 
 
@@ -42,13 +42,15 @@ def interleaved_record(study_path, arm):
                     'settings_sha256': study['settings_sha256'], 'pretrained_base_files': base_files}
 
 
-def observation_context(public):
+def observation_context(public, vocabulary=None):
+    skills = action_schema(vocabulary)
+    shutoff = 'For turn_off, select the control to deactivate. ' if 'turn_off' in skills else ''
     core = (
         'Return only a JSON array with robot operations. Each operation has keys "name" and "params". '
         'Arguments are integer IDs shown in the images. For press, select the control to activate. '
-        'For open_door and close_door, select the moving part by its handle. '
+        + shutoff + 'For open_door and close_door, select the moving part by its handle. '
         'For push, select the object and a surface location.\n'
-        'Operation API: ' + json.dumps(SKILLS) + '\n'
+        'Operation API: ' + json.dumps(skills) + '\n'
         'Instruction: ' + public['instruction']
     )
     return {'instruction': public['instruction'], 'images': tuple(public['images']),
@@ -94,7 +96,6 @@ def run(args):
         config, e6 = checkpoint_record(args.stage1_archive, 6)
         checkpoint = e6 if args.system == 'stage1-e6' else stage2_record(args.stage2_run, e6)
         base_files = e6['pretrained_base_files']
-    profile = executor_profile()
     policy_paths = [Path(__file__), Path(__file__).with_name('protocol.py'),
                     Path(__file__).with_name('safety.py'),
                     Path(__file__).with_name('compatibility.py'),
@@ -122,6 +123,7 @@ def run(args):
                 or provenance['initial_checkpoint_sha256'] != e6['sha256']):
             raise ValueError('loaded checkpoint metadata contradicts its recorded ancestry')
     vocabulary = expansion_vocabulary(runtime.vlabench_vocabulary)
+    profile = executor_profile(vocabulary)
     visible_gpu = os.environ.get('CUDA_VISIBLE_DEVICES')
     gpu = torch.cuda.get_device_properties(torch.device(args.device)) if args.device.startswith('cuda') else None
     launch = {'pid': os.getpid(), 'argv': [sys.executable, *sys.argv],
@@ -137,7 +139,7 @@ def run(args):
             if episode in completed:
                 continue
             public = public_input(row)
-            context = observation_context(public)
+            context = observation_context(public, vocabulary)
             bindings = read(verify_file(row, 'bindings'))
             observation = {**bindings, 'entity_table': public['entities'], **evidence_context(evidence, episode)}
             capability = bind_plan_policy(EXECUTOR, vocabulary, MAX_OPERATIONS, observation, profile)

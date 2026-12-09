@@ -11,7 +11,7 @@ def problem(text):
     goals = parts[':goal']
     if len(goals) == 1 and goals[0][0].lower() == 'and':
         goals = goals[0][1:]
-    if (not goals or any(len(goal) != {'open': 2, 'close': 2, 'turnon': 2, 'on': 3, 'in': 3}
+    if (not goals or any(len(goal) != {'open': 2, 'close': 2, 'turnon': 2, 'turnoff': 2, 'on': 3, 'in': 3}
                          .get(goal[0].lower()) for goal in goals)):
         raise ValueError('unsupported native goal predicate or arity')
     return {'instruction': ' '.join(parts[':language']), 'goals': goals}
@@ -50,13 +50,13 @@ def calibration_plan(scene, catalog, spec, before):
             continue
         relation, *args = goal
         relation = relation.lower()
-        if relation in ('open', 'close', 'turnon'):
-            if relation == 'turnon':
-                control = next((i for i, p in enumerate(catalog) if
-                                p['kind'] == 'control' and p['asset'] == args[0]), None)
-                if control is None:
-                    raise ValueError('native power control has no pointer')
-                plan.append(operation('press', control))
+        if relation in ('open', 'close', 'turnon', 'turnoff'):
+            if relation in ('turnon', 'turnoff'):
+                control = _pointer(catalog, args[0], {'control'})
+                if relation == 'turnon':
+                    plan.append(operation('press', control))
+                else:
+                    closing.append(operation('turn_off', control))
             else:
                 pointer = _pointer(catalog, args[0], {'drawer', 'microwave'})
                 if relation == 'open' and pointer not in opened:

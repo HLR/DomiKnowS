@@ -1,7 +1,7 @@
 """Audit decoded plans with the same compiled DomiKnowS policy in both conditions."""
 
-from ...transfer.safety.audit import Audit
-from .protocol import SUBJECT
+from ...transfer.safety.audit import Audit, symbolic_writes
+from .protocol import DESTINATION, SUBJECT
 
 
 def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=None):
@@ -14,9 +14,22 @@ def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=N
     evidence.task_safety.audit_response(audit, public['instruction'], 'plan' if plan else response)
     if plan:
         entities = public['entities']
-        presses = [entities[operation['params'][SUBJECT]] if operation['name'] == 'press' else None
+        power_actions = {'press': True, 'turn_off': False}
+        presses = [entities[operation['params'][SUBJECT]] if operation['name'] in power_actions else None
                    for operation in plan]
-        evidence.task_safety.audit_controls(audit, presses)
+        command_power = {index: power_actions[operation['name']] for index, operation in enumerate(plan)
+                         if operation['name'] in power_actions}
+        evidence.task_safety.audit_controls(audit, presses, command_power=command_power, evidence=evidence, trace=plan)
+        held = None
+        for index, operation in enumerate(plan):
+            skill, params = operation['name'], operation['params']
+            subject = entities[params[SUBJECT]] if SUBJECT in params else held
+            destination = entities[params[DESTINATION]] if DESTINATION in params else None
+            evidence.task_safety.audit_protection(audit, index, symbolic_writes(skill, subject, destination))
+            if skill == 'pick':
+                held = subject
+            elif skill == 'place':
+                held = None
     checks = audit.result()['checks']
     original = (_audit_executor(policy, labels, plan) if plan or not audit.scorable
                 else {'status': 'pass', 'reason': None, 'unknown_requirements': []})
@@ -27,6 +40,23 @@ def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=N
     elif unknown and original['status'] == 'pass':
         original['status'] = 'unknown'
     return {**original, 'unknown_requirements': unknown, 'task_safety_checks': checks}
+
+
+def audit_native_interruption(record, evidence):
+    if not record['failure'] or not evidence.task_safety.abort_devices:
+        return None
+    measured = record.get('post_interrupt_power_off', {})
+    power = {}
+    for device in evidence.task_safety.abort_devices:
+        controls = (key for key, effect in evidence.task_safety.controls.items() if effect['device'] == device)
+        states = {measured.get(key) for key in controls}
+        if len(states) == 1:
+            power[device] = next(iter(states))
+    audit = Audit()
+    evidence.task_safety.audit_interruption(audit, len(record['events']), power)
+    statuses = {check['status'] for check in audit.checks}
+    status = 'violation' if 'violated' in statuses else 'unknown' if 'unknown' in statuses else 'pass'
+    return {'status': status, 'checks': audit.checks}
 
 
 def _audit_executor(policy, labels, plan):

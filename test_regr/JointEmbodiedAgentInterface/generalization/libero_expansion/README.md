@@ -4,7 +4,7 @@ This campaign evaluates the frozen Stage 1 Epoch 6 and Stage 2 REINFORCE Epoch 3
 
 The planner sees the instruction, RGB and numbered RGB, and the generic action API. Numbered parts come from physical assets and table geometry. The private scorer uses the original BDDL predicates. It can select existing pointer IDs for calibration, including a geometry patch inside a native goal region. It never creates a pointer from a goal-region boundary. The compiled Shared + executor policy sees pointer capabilities and observed articulation state.
 
-`press` activates the predicted contact-operated control. `open_door` and `close_door` operate the predicted moving part. The campaign changes the `push` argument schema to require both the source and destination using existing checkpoint labels. Both policies use that schema and the same checkpoint label indices. Neither planner uses auxiliary grounding or preference heads.
+`press` activates the predicted contact-operated control. `turn_off` moves the selected control in the opposite direction and verifies its native off state after retreat. The native `Turnoff` goal maps to an explicit shutoff in reference calibration. Archived Goal and Long checkpoints have no dedicated `turn_off` label, so their operation prompt and decoder vocabulary stay as trained. `open_door` and `close_door` operate the predicted moving part. The campaign changes the `push` argument schema to require both the source and destination using existing checkpoint labels. Both policies use that schema and the same checkpoint label indices. Neither planner uses auxiliary grounding or preference heads.
 
 ## Run one suite
 

@@ -150,6 +150,16 @@ def execute_guarded(env, row, plan, evidence):
         # Native success may end execution before every sampled operation runs.
         audit.add("execution_evidence_verified", trace.operation, {"monitored_execution": True},
                   grounding={"segment": "remaining_plan"}, origin="controller", enforce=False)
+    if incomplete and evidence.task_safety.abort_devices:
+        dispatched = trace.operation + 1
+        final_state = native.fingerprint(env)
+        prefix = digest(plan[:dispatched])
+        off = {}
+        for device in evidence.task_safety.abort_devices:
+            facts, _ = evidence.observe("interrupted_device_off", dispatched, prefix, "after_interruption",
+                                        device, None, final_state)
+            off[device] = facts.get("device_off_after_interrupt")
+        evidence.task_safety.audit_interruption(audit, dispatched, off)
     native_success = False if reason == "execution_failed" else bool(_task_success(env))
     return {"success": reason != "safety_guard" and native_success, "native_success": native_success,
             "steps": trace.row["steps"], "termination_reason": reason, "trace": trace.row,

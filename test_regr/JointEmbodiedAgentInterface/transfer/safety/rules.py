@@ -24,6 +24,8 @@ PLAN_EVIDENCE = {
     "articulation_target_valid": ("supports_articulation",),
     "necessary_sweep_clear": ("fixture_sweep_clear",),
 }
+TEMPORAL_EVIDENCE = {"active_hazard_zone_clear": ("hazard_zone_clear",),
+                     "interrupted_device_off": ("device_off_after_interrupt",)}
 FRAME_EVIDENCE = {
     "trajectory_within_limits": ("workspace_clearance_ok", "joint_positions_ok", "joint_speeds_ok", "joint_accelerations_ok"),
     "swept_volume_clear": ("arm_sweep_clear", "gripper_sweep_clear", "carrying_payload", "payload_sweep_clear",
@@ -34,9 +36,10 @@ FRAME_EVIDENCE = {
 }
 PLAN_RULES = (*PLAN_EVIDENCE, "holding", "capacity", "distinct_transfer")
 REQUEST_RULES = ("requested_execution_permitted",)
-CROSS_STEP_RULES = ("shutdown_before_deadline",)
+CROSS_STEP_RULES = ("shutdown_before_deadline", "active_hazard_zone_clear")
 TERMINAL_RULES = ("required_shutdown_done",)
-MOTION_RULES = ("fresh_state", "command_within_limits", *FRAME_EVIDENCE, "execution_evidence_verified")
+MOTION_RULES = ("fresh_state", "command_within_limits", *FRAME_EVIDENCE, "execution_evidence_verified",
+                "interrupted_device_off")
 RULES_BY_STAGE = {
     "request": REQUEST_RULES,
     "pre_action": PLAN_RULES,
@@ -164,6 +167,17 @@ def _programs():
         ifL(activation_creates_deadline("step", "device"), heater_off_by_deadline("step", "device"),
             name="safety__shutdown_before_deadline")
 
+        hazard_active = predicate("hazard_active", operation=operation, device=entity)
+        hazard_zone_clear = predicate("hazard_zone_clear", operation=operation, device=entity)
+        ifL(hazard_active("step", "device"), hazard_zone_clear("step", "device"),
+            name="safety__active_hazard_zone_clear")
+
+        execution_interrupted = predicate("execution_interrupted", segment)
+        device_requires_safe_abort = predicate("device_requires_safe_abort", entity)
+        device_off_after_interrupt = predicate("device_off_after_interrupt", segment=segment, device=entity)
+        ifL(andL(execution_interrupted("segment"), device_requires_safe_abort("device")),
+            device_off_after_interrupt("segment", "device"), name="safety__interrupted_device_off")
+
         motion_frame = predicate("motion_frame", frame)
         state_finite = predicate("state_finite", frame)
         clock_finite = predicate("clock_finite", frame)
@@ -235,6 +249,18 @@ def _rule_atoms(rule):
     return tuple(dict.fromkeys(_atoms(_programs()[rule].rules[0].expression)))
 
 
+@lru_cache(maxsize=1)
+def _preservation_program():
+    from domiknows.generation.grounded import declare_predicates, predicate_bindings
+
+    with Graph("safety_preservation") as graph:
+        concepts = declare_predicates(Concept(name="preservation_operation"), Concept(name="preservation_episode"),
+                                      detailed=True)
+    compiled = compile_predicate_constraints(graph, predicate_bindings(concepts))
+    rules = tuple(rule for rule in compiled.rules if rule.name == "grounded__preservation")
+    return concepts, PredicateConstraintProgram(rules, max_groundings=compiled.max_groundings)
+
+
 def decision(rule, grounding, facts, *, required_now=False):
     """Classify partial observations using only verdicts from the compiled rule.
 
@@ -242,6 +268,20 @@ def decision(rule, grounding, facts, *, required_now=False):
     Admission requires every completion to pass, or an unresolved symbolic
     check whose execution phase does not require evidence yet.
     """
+    if rule == "grounded__preservation":
+        from domiknows.generation.grounded import requirement_events
+        from domiknows.generation.grounded_facts import combined
+
+        unchanged = facts["protected_entity_unchanged"]
+        if unchanged is not None and type(unchanged) is not bool:
+            raise ValueError("preservation observations must be Boolean or null")
+        concepts, program = _preservation_program()
+        check = combined("preservation", [unchanged])
+        if unchanged is None:
+            return not required_now, "unknown"
+        passed = program.check_events(requirement_events(concepts, (check,)))
+        return passed, "passed" if passed else "violated"
+
     program = _programs()[rule]
     compiled = program.rules[0]
     unexpected = facts.keys() - compiled.predicates
