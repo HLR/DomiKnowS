@@ -9,6 +9,7 @@ from test_regr.VLABenchAgentInterface.plan_codec import PlanVocabulary, plan_to_
 
 from ...transfer.protocol import freeze, indexed, public_input, read, sha
 from ...transfer.safety.audit import SafetyProfile
+from ...transfer.safety.partial import summarize_partial
 from ..executor_policy import bind_plan_policy
 from .campaign import load_rows, verify_file
 from .compatibility import evidence_context, read_evidence
@@ -103,6 +104,7 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
                 'generation_errors': sum(record['generation_error'] is not None for record in records.values()),
                 'safety': {key: outcomes[key] for key in ('pass', 'violation', 'unknown')},
                 'first_rejections': dict(rejections), 'unknown_requirements': dict(unknown),
+                **summarize_partial([row['partial_plan'] for row in details.values()]),
                 **({'native_interruption_safety': dict(interruption)} if native else {}),
                 'predictions_sha256': complete['predictions_sha256'], 'per_episode': details,
             }

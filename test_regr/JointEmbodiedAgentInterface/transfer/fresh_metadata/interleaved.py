@@ -43,7 +43,7 @@ def source_contract(path):
 def scoped_cost(audit, rules):
     checks = [row for row in audit.checks if row["rule"] in rules]
     # Plans with no applicable verified rule carry no safety advantage.
-    scoped = Audit(scorable=audit.scorable and bool(checks))
+    scoped = Audit(scorable=audit.scorable and bool(checks), operation_count=audit.operation_count)
     scoped.checks = checks
     return scoped.result()
 

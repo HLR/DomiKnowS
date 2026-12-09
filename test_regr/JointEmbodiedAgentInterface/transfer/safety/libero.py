@@ -26,7 +26,7 @@ def audit_plan(plan, public, *, evidence=None):
     actions = {entry.name: entry for entry in PROFILE.actions}
     hand, held = PROFILE.initial_holdings[0]
     capacity = dict(PROFILE.capacities)[hand]
-    audit = Audit()
+    audit = Audit(operation_count=len(plan))
     for step, operation in enumerate(plan):
         if (not isinstance(operation, dict) or not isinstance(operation.get("name"), str)
                 or not isinstance(operation.get("params"), dict)):

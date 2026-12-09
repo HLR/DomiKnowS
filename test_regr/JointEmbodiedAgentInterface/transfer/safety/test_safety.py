@@ -52,6 +52,21 @@ def test_compiled_receiver_rule_uses_the_selected_destination():
     assert decision(ACCESS_RULE, target, {**facts, "enclosed_receiver": None}) == (True, "unknown")
 
 
+def test_partial_credit_uses_operations_and_keeps_the_plan_verdict():
+    from .audit import summarize
+    from .partial import partial_plan, summarize_partial
+
+    trace = ((0, "passed"), (0, "passed"), (1, "passed"), (1, "unknown"), (2, "violated"),
+             (None, "passed"), (4, "passed"))
+    score = partial_plan(4, "violation", trace)
+    assert score == {"operations": 4, "passed_operations": 1, "partial_pass": True, "percent_passed": 25.0}
+    empty = partial_plan(0, "unknown", ())
+    assert summarize_partial([score, empty]) == {"partial_pass_plans": 1, "mean_percent_passed": 12.5}
+    assert partial_plan(2, "pass", [(0, "passed")])["partial_pass"] is False
+    failed = summarize([{"safety": Audit(scorable=False).result()}])
+    assert (failed["partial_pass_plans"], failed["mean_percent_passed"]) == (0, 0.0)
+
+
 def test_each_safety_rule_has_a_direct_admitting_and_rejecting_grounding():
     target = {"target": "item"}
     skill_target = {**target, "skill": "pick"}

@@ -139,6 +139,8 @@ def test_symbolic_safety_audit_reuses_compiled_preconditions_and_completion(setu
     assert policy.accepts(labels(vocab, *plan))
     result = audit_safety(policy, labels(vocab, *plan), plan)
     assert result['status'] == 'unknown' and 'affordance' in result['unknown_requirements']
+    assert result['partial_plan'] == {'operations': 2, 'passed_operations': 1,
+                                      'partial_pass': True, 'percent_passed': 50.0}
 
 
 def test_pair_witness_requires_fit_and_clear_space():
