@@ -130,6 +130,10 @@ def bind_plan_policy(policy, vocabulary, maximum, context, profile=None):
                          frozenset((prop, entity) for prop, entity, truth in state if not truth))
     facts = PlanningFacts(initial=GroundedState(facts=observed, holdings=holding), capacities=profile.capacities,
                           properties=properties, effects=profile.effects, compatibility=compatibility,
+                          compatibility_stale_after=(frozenset(('place', 'push', 'open_door', 'close_door', 'press'))
+                                                     if context.get('frozen_compatibility_geometry') else frozenset()),
+                          compatibility_destination_owners=tuple((entities[site], entities[owner]) for site, owner in
+                                                                context.get('compatibility_destination_owners', ())),
                           goals=FactState(frozenset(profile.terminal_facts)),
                           supplied=True)
     return WorldConstraintDFA(template, vocabulary, template.world_constraint_bundle,

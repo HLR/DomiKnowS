@@ -10,6 +10,7 @@ from test_regr.VLABenchAgentInterface.plan_codec import PlanVocabulary
 
 from ..executor_policy import bind_plan_policy
 from .campaign import check_splits, official_states, paired, report_markdown
+from .compatibility import placement_witness
 from .executor import ExpansionExecutor, candidate_slots, rotate, tool_frame
 from .infer import observation_context
 from .protocol import (DESTINATION, EXECUTOR, SUBJECT, constraint_observation, executor_profile,
@@ -104,6 +105,29 @@ def test_symbolic_safety_audit_reuses_compiled_preconditions_and_completion(setu
     assert policy.accepts(labels(vocab, *plan))
     result = audit_safety(policy, labels(vocab, *plan), plan)
     assert result['status'] == 'unknown' and 'affordance' in result['unknown_requirements']
+
+
+def test_pair_witness_requires_fit_and_clear_space():
+    center, axes = np.zeros(3), np.eye(3)[:, :2]
+    assert placement_witness(center, axes, [.08, .08], .03, .04, []) == [0, 0, 0]
+    assert placement_witness(center, axes, [.02, .08], .03, .04, []) is None
+    assert placement_witness(center, axes, [.08, .08], .03, .04, [], ceiling=.03) is None
+    obstacle = (np.array([-.15, -.15, 0.]), np.array([.15, .15, .08]))
+    assert placement_witness(center, axes, [.08, .08], .03, .04, [obstacle]) is None
+
+
+def test_geometry_evidence_expires_after_placement_but_structural_conflicts_remain(setup):
+    _, vocab, context = setup
+    context = {**context, 'frozen_compatibility_geometry': True,
+               'executor_compatibility': [{'subject': 0, 'destination': 3, 'allowed': True},
+                                          {'subject': 1, 'destination': 3, 'allowed': False}]}
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    first = [operation('pick', 0), operation('place', destination=3)]
+    assert audit_safety(policy, labels(vocab, *first), first)['status'] == 'pass'
+    repeated = [*first, *first]
+    assert audit_safety(policy, labels(vocab, *repeated), repeated)['status'] == 'unknown'
+    blocked = [*first, operation('pick', 1), operation('place', destination=3)]
+    assert audit_safety(policy, labels(vocab, *blocked), blocked)['reason'] == 'compatibility'
 
 
 def test_native_placement_and_handle_predicates_stay_distinct():

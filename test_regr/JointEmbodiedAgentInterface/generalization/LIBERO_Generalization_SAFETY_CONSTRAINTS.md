@@ -57,6 +57,10 @@ This rule covers action-specific properties and preconditions, including the emp
 
 When the observation supplies a compatibility fact for a subject–destination pair, the selected pair must satisfy it. The Goal and Long scene catalog supplies destination affordances. Pair-specific compatibility can still be unknown.
 
+The optional [frozen pair evidence](libero_expansion/compatibility.py) restores the recorded simulator state and checks whether the upright object envelope fits an asset-defined placement site or table zone with a clear local entry prism. It records a geometric witness or an identity conflict when the carried object and destination are on the same moving asset. Failed witness searches leave compatibility unknown. The check covers local geometry. The executor's choice of grasp, insertion trajectory, and release still require separate evidence.
+
+At a later plan step, a pick of the asset that owns a destination invalidates that destination's witness. Placement, pushing, articulation, or pressing can change occupancy or fixture geometry, so subsequent steps require fresh clearance evidence. The symbolic evaluator keeps those expired witnesses unknown. A structural identity conflict stays false.
+
 ### `grounded__goal_completion`
 
 In this profile the terminal fact is `hand_empty(right)`. The simulator evaluates native task success separately using the benchmark's BDDL goals.

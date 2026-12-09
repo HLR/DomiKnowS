@@ -41,6 +41,8 @@ class GroundedState:
     performed: frozenset = frozenset()
     # Optional immutable adapter-monitor states. Empty preserves legacy/EAI semantics.
     monitor_state: tuple = ()
+    compatibility_stale: bool = False
+    compatibility_moved_owners: frozenset = frozenset()
 
 
 @dataclass(frozen=True)
@@ -296,6 +298,8 @@ class PlanningFacts:
     # ``completion(state)`` returning checks: a check of a declared family joins that family's requirements
     # (its rules are compiled logical constraints); any other family is a diagnostic only.
     monitors: tuple = ()
+    compatibility_stale_after: frozenset = frozenset()
+    compatibility_destination_owners: tuple = ()
 
     def _monitor_checks(self, call):
         by_family, diagnostics = {}, []
@@ -492,7 +496,14 @@ class PlanningFacts:
         checks.extend(selections)
         checks.extend(diagnostics)
         pairs = self._compatibility_map
-        checks.append(combined("compatibility", [pairs.get((subject, op.destination))] + ([properties.get((op.destination,"container"))] if op.container_required else []),
+        pair_fact = pairs.get((subject, op.destination))
+        # The frozen-geometry adapter only supplies negative evidence for
+        # structural conflicts. A positive witness can expire as space changes.
+        if pair_fact is True and self.compatibility_stale_after:
+            owner = dict(self.compatibility_destination_owners).get(op.destination)
+            if state.compatibility_stale or owner in state.compatibility_moved_owners:
+                pair_fact = None
+        checks.append(combined("compatibility", [pair_fact] + ([properties.get((op.destination,"container"))] if op.container_required else []),
                                applicable=op.destination is not None,
                                labels=("subject and destination are compatible", "destination has container capability")))
         matched = [m for m in self.milestones if m[1] == op.action and (m[2] is None or m[2] == subject)
@@ -548,7 +559,14 @@ class PlanningFacts:
         performed = state.performed
         if any(getattr(monitor, "tracks_history", False) for monitor in self.monitors):
             performed = performed | {(op.action, subject, op.destination)}
-        successor = GroundedState(next_facts, tuple(sorted(holdings.items())), frozenset(done), frozenset(performed), state.monitor_state)
+        stale = state.compatibility_stale or op.action in self.compatibility_stale_after
+        moved_owners = state.compatibility_moved_owners
+        if stale:
+            moved_owners = frozenset()
+        elif op.grasp and any(subject == owner for _, owner in self.compatibility_destination_owners):
+            moved_owners = moved_owners | {subject}
+        successor = GroundedState(next_facts, tuple(sorted(holdings.items())), frozenset(done), frozenset(performed),
+                                  state.monitor_state, stale, moved_owners)
         for monitor in self.monitors:
             transition = getattr(monitor, "transition", None)
             if callable(transition):

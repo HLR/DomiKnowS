@@ -77,3 +77,16 @@ done
 ```
 
 Both conditions replay finished proposals through the same compiled DomiKnowS policy. The profile adds an empty-hand requirement for articulation, control activation, and pushing. It also checks pointer affordances, access to the selected placement destination, and an empty hand at termination. Verified violations take precedence over unknown facts. Missing observations for active rules and unscorable proposals remain unknown. Compatibility can remain unknown for a plan accepted by the DFA. Motion checks such as swept clearance and force require independent simulator evidence.
+
+To re-audit the saved plans with geometry-derived compatibility, measure the frozen scene pairs in the original simulator runtime:
+
+```bash
+"$SIM_PYTHON" "$(dirname "$BRIDGE")/compatibility.py" \
+  --manifest "$OUT/frozen/manifest.json" --output "$OUT/pair-evidence.json"
+
+"$PLANNER_PYTHON" -m "$MODULE.safety_report" \
+  --manifest "$OUT/frozen/manifest.json" --conditions "$OUT/safety" \
+  --pair-evidence "$OUT/pair-evidence.json" --output "$OUT/safety-reaudit.json"
+```
+
+For a matched decoding comparison, rerun only `shared-verified-executor` with `--pair-evidence "$OUT/pair-evidence.json"` and new output paths under `$OUT/safety-with-evidence/$ARM/$POLICY`. Then use the report command with `--executor-root "$OUT/safety-with-evidence"` and another output file. The reporter checks the evidence fingerprint and verifies that the rendered input hashes match the archived free-decoding inputs.

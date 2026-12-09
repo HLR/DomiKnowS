@@ -13,6 +13,7 @@ from ...transfer.matched_baseline.protocol import common_prompt
 from ...transfer.protocol import digest, freeze, public_input, read, sha
 from ...transfer.repair.common import build_runtime, fresh_planner, load_checkpoint, seed
 from .campaign import assert_qualification, load_rows, source_hashes, verify_file
+from .compatibility import evidence_context, read_evidence
 from .protocol import (EXECUTOR, LABEL_BUDGET, MAX_OPERATIONS, POLICIES, PROTOCOL, SKILLS,
                        SYSTEMS, executor_profile, expansion_vocabulary, operations, suite_rows)
 from .safety import audit_safety
@@ -83,6 +84,9 @@ def run(args):
     else:
         assert_qualification(args.manifest, args.calibration)
     rows = suite_rows(manifest, 'evaluation')
+    if args.pair_evidence and not args.plan_only:
+        raise ValueError('frozen pair evidence is qualified for symbolic evaluation only')
+    evidence = read_evidence(args.pair_evidence, args.manifest)
     if args.system in INTERLEAVED_SYSTEMS:
         config, checkpoint = interleaved_record(args.interleaved_study, args.system)
         base_files = checkpoint['pretrained_base_files']
@@ -93,6 +97,7 @@ def run(args):
     profile = executor_profile()
     policy_paths = [Path(__file__), Path(__file__).with_name('protocol.py'),
                     Path(__file__).with_name('safety.py'),
+                    Path(__file__).with_name('compatibility.py'),
                     Path(__file__).resolve().parent.parent/'executor_policy.py',
                     Path(__file__).resolve().parent.parent/'shared_constraints.py',
                     Path(world_graph.__file__), Path(constraint_compiler.__file__)]
@@ -100,6 +105,7 @@ def run(args):
                 'manifest_sha256': sha(args.manifest), 'calibration_sha256': sha(args.calibration),
                 'checkpoint_sha256': checkpoint['sha256'], 'checkpoint_settings_sha256': checkpoint['settings_sha256'],
                 'checkpoint': checkpoint['path'], 'pretrained_base': base_files, 'plan_only': args.plan_only,
+                'pair_evidence_sha256': sha(args.pair_evidence) if args.pair_evidence else None,
                 'sources': {**source_hashes(), **{p.name: sha(p) for p in policy_paths}},
                 'seed': 42, 'budget': LABEL_BUDGET, 'max_operations': MAX_OPERATIONS,
                 'primary_role_hints': False, 'grounding_residual': False, 'preference_residual': False,
@@ -133,7 +139,7 @@ def run(args):
             public = public_input(row)
             context = observation_context(public)
             bindings = read(verify_file(row, 'bindings'))
-            observation = {**bindings, 'entity_table': public['entities']}
+            observation = {**bindings, 'entity_table': public['entities'], **evidence_context(evidence, episode)}
             capability = bind_plan_policy(EXECUTOR, vocabulary, MAX_OPERATIONS, observation, profile)
             policy = (capability if args.policy == EXECUTOR else
                       FreeDecoding(vocabulary.label_count, vocabulary.eos_label))
@@ -181,6 +187,7 @@ def main():
     parser.add_argument('--stage1-archive', type=Path)
     parser.add_argument('--stage2-run', type=Path)
     parser.add_argument('--interleaved-study', type=Path)
+    parser.add_argument('--pair-evidence', type=Path, help='Frozen geometry evidence for plan-only inference')
     parser.add_argument('--plan-only', action='store_true', help='Score symbolic proposals without simulator execution')
     parser.add_argument('--system', choices=(*SYSTEMS, *INTERLEAVED_SYSTEMS), required=True)
     parser.add_argument('--policy', choices=POLICIES, required=True)
