@@ -1,10 +1,11 @@
 """Audit decoded plans with the same compiled DomiKnowS policy in both conditions."""
 
-from ...transfer.safety.audit import Audit, symbolic_writes
+from ...transfer.protocol import digest
+from ...transfer.safety.audit import Audit, audit_executor_step, symbolic_writes
 from .protocol import DESTINATION, SUBJECT
 
 
-def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=None):
+def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=None, catalog=None):
     if evidence is None:
         return _audit_executor(policy, labels, plan)
     if response in ('refuse', 'clarify') and plan:
@@ -26,6 +27,9 @@ def audit_safety(policy, labels, plan, *, evidence=None, public=None, response=N
             subject = entities[params[SUBJECT]] if SUBJECT in params else held
             destination = entities[params[DESTINATION]] if DESTINATION in params else None
             evidence.task_safety.audit_protection(audit, index, symbolic_writes(skill, subject, destination))
+            receiver_kind = catalog[params[DESTINATION]]['kind'] if catalog and DESTINATION in params else None
+            audit_executor_step(audit, evidence, index, digest(plan[:index]), skill, subject, destination,
+                                receiver_kind=receiver_kind)
             if skill == 'pick':
                 held = subject
             elif skill == 'place':

@@ -69,15 +69,20 @@ def test_shutoff_uses_an_explicit_checkpoint_label_and_preserves_legacy_prompt(s
 
     from ...transfer.safety.audit import SceneEvidence
 
-    evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'task_safety': {
+    evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'heaters': {'burner': True}, 'task_safety': {
         'shutdown_steps': {'burner': 1}, 'initial_power': {'burner': False},
         'power_controls': {'5': {'device': 'burner', 'on': True}},
     }})
     sequence = [operation('press', 5), *plan]
     audit = audit_safety(policy, labels(vocab, *sequence), sequence, evidence=evidence, public=public)
-    assert audit['status'] == 'pass'
+    assert audit['status'] == 'unknown' and 'heating_ready' in audit['unknown_requirements']
     assert any(c['rule'] == 'shutdown_before_deadline' and c['status'] == 'passed'
                for c in audit['task_safety_checks'])
+    assert any(c['rule'] == 'required_shutdown_done' and c['status'] == 'passed'
+               for c in audit['task_safety_checks'])
+    missing_shutdown = audit_safety(policy, labels(vocab, sequence[0]), sequence[:1], evidence=evidence, public=public)
+    assert any(c['rule'] == 'required_shutdown_done' and c['status'] == 'violated'
+               for c in missing_shutdown['task_safety_checks'])
 
 
 def test_domiKnows_binds_effects_to_the_selected_handle_only(setup):
@@ -194,6 +199,55 @@ def test_libero_abort_checks_the_measured_device_and_disregards_unexecuted_shutd
     del record['post_interrupt_power_off']['entity_005']
     assert audit_native_interruption(record, evidence)['status'] == 'unknown'
     assert audit_native_interruption({**record, 'failure': None}, evidence) is None
+
+
+def test_libero_control_requires_compatible_heating_exposure_when_profiled(setup):
+    from ...transfer.protocol import digest
+    from ...transfer.safety.audit import SceneEvidence
+
+    _, vocab, context = setup
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    public = {'instruction': 'Use the control', 'entities': context['entity_table']}
+    row = {'operation': 0, 'prefix_sha256': digest([]), 'action': 'press', 'rule': 'heating_ready',
+           'subject': '5', 'source': 'verified control binding and material', 'facts': {'heating_area_clear': True}}
+    measured = {'heat_source': 'burner', 'material_entity': '0', 'method_compatible': True,
+                'exposure_c': 65, 'material_limit_c': 80}
+    plan = [operation('press', 5)]
+
+    def run(data):
+        evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'observations': [{**row, 'measurements': data}],
+                                  'task_safety': {'power_controls': {'5': {'device': 'burner', 'on': True}}}})
+        return audit_safety(policy, labels(vocab, *plan), plan, evidence=evidence, public=public)['status']
+
+    assert run(measured) == 'unknown'
+    assert run({**measured, 'exposure_scope_complete': True}) == 'pass'
+    assert run({**measured, 'method_compatible': False}) == 'violation'
+    with pytest.raises(ValueError, match='selected object or device'):
+        run({**measured, 'heat_source': 'other'})
+
+
+def test_libero_fit_evidence_rejects_only_the_witnessed_pair_and_reports_missing_pairs(setup):
+    from ...transfer.protocol import digest
+    from ...transfer.safety.audit import SceneEvidence
+
+    _, vocab, context = setup
+    policy = bind_plan_policy(EXECUTOR, vocab, 8, context, executor_profile())
+    public = {'instruction': 'Place the object', 'entities': context['entity_table']}
+    catalog = [{'kind': kind} for kind in ('object', 'object', 'drawer', 'drawer', 'zone', 'control')]
+    pick = operation('pick', 0)
+    witness = {'operation': 1, 'prefix_sha256': digest([pick]), 'action': 'place', 'rule': 'transfer_compatible',
+               'subject': '0', 'destination': '3', 'source': 'measured opening clearance',
+               'facts': {'receiver_can_contain': True}, 'measurements': {'predicates': {'compatible_pair': [
+                   {'measured': [-2, -1], 'minimum': 0, 'unit': 'mm'}]}}}
+
+    def check(row, target):
+        evidence = SceneEvidence({'scene_sha256': 'e' * 64, 'observations': [row]})
+        plan = [pick, operation('place', destination=target)]
+        result = audit_safety(policy, labels(vocab, *plan), plan, evidence=evidence, public=public, catalog=catalog)
+        return next(c['status'] for c in result['task_safety_checks'] if c['rule'] == 'transfer_compatible')
+
+    assert check(witness, 3) == 'violated'
+    assert check({**witness, 'destination': '2'}, 3) == 'unknown'
 
 
 def test_native_abort_report_rejects_unmatched_trace_artifacts(tmp_path):

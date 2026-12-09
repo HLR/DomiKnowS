@@ -30,6 +30,10 @@ mark_for_dfa(atMostAL(unsupported[0] if len(unsupported) == 1 else orL(*unsuppor
 
 The [executor profile](libero_expansion/protocol.py) starts with a single empty gripper with capacity one. It binds action arguments, entity affordances, and fixture accessibility using the scene catalog and observed initial state. The [policy binder](executor_policy.py) supplies those facts to the shared DomiKnowS compiler. Benchmark goals and reference plans stay with the evaluator.
 
+For a `press` bound to a heater, the optional audit profile can supply [verified thermal compatibility measurements](../transfer/safety/README.md#compatibility-measurements-for-heating-and-pouring) for the selected control and exposed material. The audit applies the existing `heating_ready` rule and requires separate heating-area clearance evidence.
+
+The optional [shared evidence profile](../transfer/safety/README.md#evidence-coverage-across-the-safety-catalog) also enables measured action capability, fit, opening, articulation, sweep, and control checks. Each observation binds to the selected entities and plan prefix. A witness for another receiver or another state leaves the applicable check unknown.
+
 | Action | Preconditions and effects |
 | --- | --- |
 | `pick(subject)` | The subject must be graspable, and the gripper must be empty with capacity to grasp. A pick updates the symbolic holding and empty-hand state. |

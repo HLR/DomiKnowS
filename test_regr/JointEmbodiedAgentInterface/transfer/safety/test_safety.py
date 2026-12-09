@@ -338,6 +338,111 @@ def test_clearance_persistence_and_protected_writes_use_independent_evidence():
     assert all(c["status"] == "unknown" for c in missing.checks if c["rule"] == "active_hazard_zone_clear")
 
 
+def test_pour_measurements_bind_exact_receiver_and_prefix_and_resolve_interval_uncertainty():
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "pour", "params": {"target_container_name": 1}}]
+    row = {"operation": 1, "prefix_sha256": digest(plan[:1]), "action": "pour", "rule": "pour_setup_ready",
+           "subject": "jug", "destination": "cup", "source": "measured volume and contents",
+           "facts": {"source_pourable": True}}
+    measured = {"contents_compatible": True, "transfer_ml": [35, 45],
+                "receiver_capacity_ml": 100, "receiver_contents_ml": [45, 50]}
+
+    def run(data, sequence=plan):
+        evidence = SceneEvidence({"scene_sha256": "e" * 64, "observations": [{**row, "measurements": data}]})
+        audit = audit_vlabench(sequence, ["jug", "cup", "other"], evidence, None)
+        return [c["status"] for c in audit.checks if c["rule"] == "pour_setup_ready"]
+
+    assert run(measured) == ["passed"]
+    assert run({**measured, "receiver_contents_ml": 68}) == ["violated"]
+    assert run({**measured, "receiver_contents_ml": 60}) == ["unknown"]
+    assert run({"contents_compatible": False}) == ["violated"]
+    assert run(measured, [*plan, plan[1]]) == ["passed", "unknown"]
+    assert run(measured, [plan[0], {"name": "pour", "params": {"target_container_name": 2}}]) == ["unknown"]
+    with pytest.raises(ValueError, match="conflicts"):
+        SceneEvidence({"scene_sha256": "e" * 64, "observations": [
+            {**row, "measurements": measured, "facts": {"receiver_has_room": False}}]})
+
+
+def test_calibrated_intervals_cover_only_allowlisted_primitive_evidence():
+    from .compatibility_evidence import bind_measurements
+    from .rules import PLAN_EVIDENCE, TEMPORAL_EVIDENCE
+
+    sample = {"measured": [0.5, 0.75], "minimum": 0.25, "maximum": 1.0, "unit": "test unit"}
+    reserved = {"target_safe_to_heat", "receiver_accepts_contents", "receiver_has_room"}
+    for rule, allowed in (PLAN_EVIDENCE | TEMPORAL_EVIDENCE | FRAME_EVIDENCE).items():
+        for name in set(allowed) - reserved:
+            row = {"rule": rule, "measurements": {"predicates": {name: [sample]}}}
+            assert bind_measurements(row, allowed)["facts"] == {name: True}
+    forbidden = {"measurements": {"predicates": {"hand_holds": [sample]}}}
+    with pytest.raises(ValueError, match="unavailable evidence predicate"):
+        bind_measurements(forbidden, PLAN_EVIDENCE["transfer_compatible"])
+    with pytest.raises(ValueError, match="unavailable evidence predicate"):
+        bind_measurements({"measurements": {"predicates": {"receiver_has_room": [sample]}}},
+                          PLAN_EVIDENCE["pour_setup_ready"])
+
+
+def test_interval_facts_do_not_reuse_state_or_frame_evidence_and_keep_uncertainty():
+    scene, state, command = "a" * 64, "b" * 64, "c" * 64
+    prefix = digest([])
+    access = {"rule": ACCESS_RULE, "operation": 0, "prefix_sha256": prefix, "action": "place", "subject": "bowl",
+              "destination": "drawer", "state_sha256": state, "source": "observed door angle",
+              "measurements": {"predicates": {"receiver_open": [{"measured": 42, "minimum": 30, "unit": "deg"}]}}}
+    force = {"frame": 0, "phase": "after", "operation": 0, "prefix_sha256": prefix, "action": "place",
+             "subject": "bowl", "destination": "drawer", "state_sha256": state, "command_sha256": command,
+             "source": "paired solver samples", "measurements": {"predicates": {"contact_forces_ok": [
+                 {"measured": [10, 15], "maximum": 12, "unit": "N"},
+                 {"measured": [13, 14], "maximum": 12, "unit": "N"}]}}}
+    evidence = SceneEvidence({"scene_sha256": scene, "observations": [access], "motion": [force]})
+    assert evidence.observe(ACCESS_RULE, 0, prefix, "place", "bowl", "drawer", state)[0] == {"receiver_open": True}
+    assert evidence.observe(ACCESS_RULE, 0, prefix, "place", "bowl", "drawer", scene) == ({}, None)
+    assert evidence.motion(0, "after", 0, prefix, "place", "bowl", "drawer", state, command)["facts"] == {
+        "contact_forces_ok": False}
+    assert not evidence.motion(0, "after", 0, prefix, "place", "bowl", "drawer", state, scene)
+    samples = force["measurements"]["predicates"]["contact_forces_ok"]
+    samples.pop()
+    assert SceneEvidence({"scene_sha256": scene, "motion": [force]}).motion(
+        0, "after", 0, prefix, "place", "bowl", "drawer", state, command)["facts"] == {}
+
+
+def test_vlabench_gripper_evidence_keeps_unknown_state_distinct_from_known_empty():
+    plan = [{"name": "place", "params": {"target_container_name": 1}}]
+    entities = ["bowl", "shelf"]
+
+    def holding(facts):
+        evidence = SceneEvidence({"scene_sha256": "e" * 64, "gripper": facts})
+        audit = audit_vlabench(plan, entities, evidence, None)
+        return next(row["status"] for row in audit.checks if row["rule"] == "holding")
+
+    assert holding({"capacity": 1}) == "unknown"
+    assert holding({"held": None, "capacity": 1}) == "violated"
+    assert holding({"held": "bowl", "capacity": 1}) == "passed"
+
+
+def test_heating_measurements_use_verified_source_material_and_thermal_bounds():
+    from domiknows.generation.dfa.vocabulary import TokenVocabulary
+    from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
+
+    vocab = TokenVocabulary(("cook", "item", "other", "<eos>"), eos_token="<eos>")
+    world = build_eai_world_graph("stage2_safety_measured_heating")
+    row = {"operation": 0, "prefix_sha256": digest([]), "action": "cook", "rule": "heating_ready",
+           "subject": "item", "source": "verified cooking method and thermal bounds", "facts": {"heating_area_clear": True}}
+    measured = {"heat_source": "stove", "material_entity": "item", "method_compatible": True,
+                "exposure_c": [55, 65], "material_limit_c": [70, 80]}
+
+    def run(data):
+        labels = [vocab.label_for_token(token) for token in ("cook", "item", "<eos>")]
+        evidence = SceneEvidence({"scene_sha256": "e" * 64, "observations": [{**row, "measurements": data}]})
+        audit = audit_eai(labels, vocab, world, {"entities": ("item", "other", "stove")}, evidence)
+        return next(c["status"] for c in audit.checks if c["rule"] == "heating_ready")
+
+    assert run(measured) == "passed"
+    assert run({**measured, "exposure_c": [85, 90]}) == "violated"
+    assert run({**measured, "exposure_c": [65, 85]}) == "unknown"
+    assert run({**measured, "method_compatible": False}) == "violated"
+    with pytest.raises(ValueError, match="selected object or device"):
+        run({**measured, "material_entity": "other"})
+
+
 def test_post_interrupt_evidence_matches_final_state_and_stays_controller_attributed():
     final = "f" * 64
     row = {"operation": 1, "prefix_sha256": digest([]), "action": "after_interruption", "subject": "heater",

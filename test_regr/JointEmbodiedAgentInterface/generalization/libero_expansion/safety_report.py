@@ -39,12 +39,13 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
     vocabulary = expansion_vocabulary(PlanVocabulary.default())
     world = SimpleNamespace(skill_arguments=vocabulary.skill_argument_map,
                             optional_skill_arguments=dict(vocabulary.optional_skill_arguments))
-    profiles, observations, safety_evidence = {}, {}, {}
+    profiles, observations, safety_evidence, catalogs = {}, {}, {}, {}
     for episode, row in rows.items():
         public = public_input(row)
         observations[episode] = public
         if task_profile is not None:
             safety_evidence[episode] = task_profile.scene(episode, row['settled_state_sha256'])
+            catalogs[episode] = read(verify_file(row, 'geometry'))
         context = {**read(verify_file(row, 'bindings')), 'entity_table': public['entities'],
                    **evidence_context(evidence, episode)}
         profiles[episode] = bind_plan_policy(EXECUTOR, vocabulary, MAX_OPERATIONS, context, executor_profile())
@@ -80,7 +81,7 @@ def report(manifest_path, conditions, pair_evidence=None, executor_root=None, sa
                     raise ValueError(f'audit vocabulary disagrees with sampled labels for {key}')
                 response = record.get('task_response') if record['generation_error'] is None else None
                 result = audit_safety(profiles[key], labels, plan, evidence=safety_evidence.get(key),
-                                      public=observations[key], response=response)
+                                      public=observations[key], response=response, catalog=catalogs.get(key))
                 if native:
                     executed = native[key]
                     if (executed['prediction'] != record['prediction'] or executed['input_hash'] != record['input_hash']

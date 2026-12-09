@@ -95,7 +95,8 @@ class TaskSafety:
                       origin="controller", source="post-interruption device state", enforce=False)
 
     def audit_controls(self, audit, presses, *, command_power=None, required_now=False, evidence=None, trace=()):
-        monitored = set(self.shutdown_steps) | set(self.clearance_devices)
+        terminal_devices = {device for device, required in evidence.heaters.items() if required} if evidence else set()
+        monitored = set(self.shutdown_steps) | set(self.clearance_devices) | terminal_devices
         if not monitored:
             return
         power = {device: self.initial_power.get(device) for device in monitored}
@@ -116,5 +117,17 @@ class TaskSafety:
                     power[device] = on
             timeline.append(power.copy())
         self.audit_deadlines(audit, timeline, activations, required_now=required_now)
+        if timeline:
+            for device in sorted(terminal_devices):
+                starts = [(before, after) for _, selected, before, after in activations if selected == device]
+                if not starts:
+                    continue
+                started = True if (False, True) in starts else None if any(
+                    before is not True and after is not False for before, after in starts) else False
+                state = power[device]
+                audit.add("required_shutdown_done", len(timeline), {"heater_started_by_plan": started,
+                          "shutdown_required": True, "heater_off_at_end": None if state is None else not state},
+                          grounding={"device": device}, source="symbolic per-device power trace",
+                          required_now=required_now)
         if self.clearance_devices:
             self.audit_clearance(audit, timeline, trace, evidence=evidence, required_now=required_now)
