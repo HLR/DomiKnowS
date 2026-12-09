@@ -230,6 +230,8 @@ python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.report \
 
 ## LIBERO proposal verification
 
+The [LIBERO plan safety constraints](LIBERO_SAFETY_CONSTRAINTS.md) give the English meaning, DomiKnowS declaration, and LIBERO bindings for each audited rule.
+
 Generate the original greedy proposals with No DFA for both matched checkpoints on the same frozen LIBERO Spatial and Object episodes. Audit them separately with the same manifest.
 
 ```bash
