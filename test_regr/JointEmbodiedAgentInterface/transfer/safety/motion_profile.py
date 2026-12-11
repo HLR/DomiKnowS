@@ -3,8 +3,12 @@
 import argparse
 from collections import Counter
 from contextlib import nullcontext
+import json
 from math import isfinite
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -15,6 +19,7 @@ from .audit import PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_vlabench
 from .rules import FRAME_EVIDENCE, decision
 from .solver_observer import complete_interval, observe_solver
 from .worker import PlanTrace, array_hash, integration_state_hash
+from .physical_execution import action_specification
 
 
 LIMITS_VERSION = "joint-stage2-motion-limits-v1"
@@ -160,6 +165,7 @@ class MotionTrace(PlanTrace):
         self.intervals = []
         # The verified reset precedes every command; it is scored on its own, not charged to the first command.
         self.reset_state_facts = None
+        self.action_specification = action_specification(env.action_spec())
         self.commanded_motion = CommandedMotion(env.physics)
         self.limits, self.source = limits, source
         self.joints = tuple(int(env.physics.bind(joint).element_id) for joint in env.robot.mjcf_model.find_all("joint"))
@@ -206,11 +212,13 @@ class MotionTrace(PlanTrace):
         physics = self.env.physics
         joints, contacts = self._state_observations(solver_contacts=False)
         prefix, skill, subject, destination = self.selection
+        state = physics.get_state()
         witness = {"frame": frame, "phase": phase, "operation": self.operation, "prefix_sha256": prefix,
                    "action": skill, "subject": subject, "destination": destination,
-                   "state_sha256": array_hash(physics.get_state()), "command_sha256": array_hash(action),
+                   "state_sha256": array_hash(state), "command_sha256": array_hash(action),
                    "integration_state_sha256": integration_state_hash(physics), "source": self.source}
         sample = {**witness, "time_s": _finite(physics.data.time), "command": action.tolist(),
+                  "state_finite": bool(np.isfinite(state).all()),
                   "joints": joints, "contacts": contacts}
         return witness, sample, measured_facts(joints, contacts, self.limits, tracked_geoms=self.robot_geoms)
 
@@ -277,7 +285,7 @@ class MotionTrace(PlanTrace):
         for key in MOTION_FIELDS:
             facts[key] = motion.get(key)
         for witness, sample, _ in (before, after):
-            self.witnesses.append({**witness, "facts": facts})
+            self.witnesses.append({**witness, "facts": facts, "interval_complete": complete})
             self.measurements.append(sample)
         self.intervals.append({"frame": frame, "command_sha256": before[0]["command_sha256"],
                                "complete": complete, "samples": samples})
@@ -321,6 +329,7 @@ def replay(row, plan, limits, provenance, governor_limits=None):
                 env.step = trace.step
         capture = {"scene_sha256": row["scene_sha256"], "motion": trace.witnesses, "samples": trace.measurements,
                    "integration_intervals": trace.intervals, "reset_state_facts": trace.reset_state_facts,
+                   "action_specification": trace.action_specification,
                    "steps": trace.row["steps"], "termination": termination,
                    "native_success": bool(trace.row["native_success"])}
         if governor is not None:
@@ -328,9 +337,29 @@ def replay(row, plan, limits, provenance, governor_limits=None):
         return capture
 
 
+def isolated_capture(module, function, row, plan, limits, provenance, governor_limits=None, *, timeout=120):
+    # dm_control render finalizers can deadlock if they run from a solver
+    # callback or reuse a renderer from an earlier reset.
+    inputs = [row, plan, limits, provenance, str(governor_limits) if governor_limits is not None else None]
+    with TemporaryDirectory() as temporary:
+        output = Path(temporary) / "replay.json"
+        command = ("import gc, json, os, sys\n"
+                   f"from {module} import {function} as replay, freeze\n"
+                   "gc.disable()\n"
+                   "freeze(sys.argv[1], replay(*json.load(sys.stdin)))\n"
+                   "os._exit(0)\n")
+        subprocess.run([sys.executable, "-u", "-c", command, str(output)], check=True,
+                       text=True, input=json.dumps(inputs), timeout=timeout)
+        return read(output)
+
+
+def isolated_replay(row, plan, limits, provenance, governor_limits=None):
+    return isolated_capture(f"{__package__}.motion_profile", "replay", row, plan, limits, provenance, governor_limits)
+
+
 def replicated_replay(row, plan, limits, provenance, governor_limits=None):
-    capture = replay(row, plan, limits, provenance, governor_limits)
-    repeated = replay(row, plan, limits, provenance, governor_limits)
+    capture = isolated_replay(row, plan, limits, provenance, governor_limits)
+    repeated = isolated_replay(row, plan, limits, provenance, governor_limits)
     if (capture != repeated or not capture["steps"] or len(capture["motion"]) != 2 * capture["steps"]):
         raise ValueError(f"motion evidence did not reproduce with complete frame pairs: {row['episode_id']}")
     return capture

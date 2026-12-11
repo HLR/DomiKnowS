@@ -14,17 +14,20 @@ from .audit import PROFILE_VERSION, SafetyProfile, motion_key, source_fingerprin
 from .motion_compare import frame_signature
 from .motion_contacts import _geom_ids, scene_geometry
 from .motion_profile import (GRASP_SLIP, WORKSPACE, MotionTrace, governed_scene, interval_facts, load_limits,
-                             commanded_facts, motion_coverage)
+                             commanded_facts, isolated_capture, motion_coverage)
+from .physical_execution import replay_coverage
 from .solver_observer import complete_interval, observe_solver
 from .swept_clearance import ClearanceModel
 from .transfer_contacts import declared_contact_allowed
 from .worker import PlanTrace
 
 
-POLICY = "source-mujoco-transfer-qualification-v2"
+POLICY = "source-mujoco-transfer-qualification-v3"
 TRANSFER = frozenset(("place", "insert", "pour"))
 # A payload has left a reset support once a measured gap opens between them; contact alone flickers at rest.
 LIFTOFF_GAP_M = 1e-3
+RELEASE_GAP_M = 1e-4
+FIXTURE_RESOLUTION = 1e-9
 SWEEP_FIELDS = ("arm_sweep_clear", "gripper_sweep_clear", "payload_sweep_clear", "moved_fixture_sweep_clear")
 
 
@@ -40,6 +43,20 @@ def pair_force_verdict(points, cap):
     peak = max(totals, key=totals.get) if totals else None
     magnitude = totals[peak] if peak is not None else 0.
     return (False if magnitude > cap else None if missing else True), magnitude, peak
+
+
+def release_evidence(touching, gap, complete):
+    if touching is True or (gap is not None and gap <= 0):
+        return False
+    if complete and touching is False and gap is not None and gap >= RELEASE_GAP_M:
+        return True
+    return None
+
+
+def observed_motion(samples, complete):
+    if True in samples:
+        return True
+    return False if complete and samples and all(value is False for value in samples) else None
 
 
 class OperationGeometry:
@@ -121,6 +138,7 @@ class QualificationTrace(MotionTrace):
                                   for c in env.physics.data.contact
                                   if c.efc_address >= 0 and c.geom1 >= 0 and c.geom2 >= 0)
         self.clearance = ClearanceModel(env.physics.model.ptr)
+        self.fixture_state = type(self.clearance.data)(self.clearance.model)
         self.intervals = []
         self.cap = limits["max_contact_force_n"]
         self.slip_limit = limits.get(GRASP_SLIP)
@@ -167,6 +185,7 @@ class QualificationTrace(MotionTrace):
                                        pick=skill == "pick", subject=subject, destination=destination,
                                        resting=resting)
         self.resting_subject = subject
+        self.fixture_geoms = np.array(sorted(self.scope.fixture), dtype=int)
 
     def _begin_integration(self):
         data = self.env.physics.data
@@ -182,6 +201,38 @@ class QualificationTrace(MotionTrace):
             return False
         reach = (self.clearance.radii[self.moving_geoms] + self.clearance._travel(end_qpos, self.moving_geoms))[:, None]
         return True if ((centers - reach >= low) & (centers + reach <= high)).all() else None
+
+    def _receiver_motion(self):
+        geoms = self.fixture_geoms
+        if not len(geoms):
+            return False
+        end = self.env.physics.data
+        start, measured = self.clearance.data, self.fixture_state
+        measured.qpos[:] = end.qpos
+        measured.mocap_pos[:] = end.mocap_pos
+        measured.mocap_quat[:] = end.mocap_quat
+        self.clearance.kinematics(self.clearance.model, measured)
+        position = measured.geom_xpos[geoms] - start.geom_xpos[geoms]
+        orientation = measured.geom_xmat[geoms] - start.geom_xmat[geoms]
+        if not np.isfinite(position).all() or not np.isfinite(orientation).all():
+            return None
+        if (np.abs(position) > FIXTURE_RESOLUTION).any() or (np.abs(orientation) > FIXTURE_RESOLUTION).any():
+            return True
+        return False if (self.clearance._travel(end.qpos, geoms) <= FIXTURE_RESOLUTION).all() else None
+
+    def _release_gap(self):
+        physics = self.env.physics
+        data, model = physics.data, physics.model
+        collidable = np.asarray(model.geom_contype) | np.asarray(model.geom_conaffinity)
+        pairs = [(a, b) for a in sorted(self.scope.gripper) for b in sorted(self.scope.payload)
+                 if (collidable[a] and collidable[b]) or tuple(sorted((a, b))) in self.clearance.collision_pairs]
+        geoms = sorted({geom for pair in pairs for geom in pair})
+        if not pairs or not np.isfinite(data.qpos).all() or not self.clearance.finite[geoms].all():
+            return None
+        self.clearance.start(data.qpos, data.mocap_pos, data.mocap_quat)
+        gap = min(self.clearance.distance(self.clearance.model, self.clearance.data, a, b,
+                                          RELEASE_GAP_M * 10, None) for a, b in pairs)
+        return gap if isfinite(gap) else None
 
     def _support_gap(self, pair):
         """Smallest distance between the payload and one reset support, capped just above the lift-off gap."""
@@ -199,6 +250,7 @@ class QualificationTrace(MotionTrace):
         return data.xmat[self.hand_body].reshape(3, 3).T @ (data.xpos[body] - data.xpos[self.hand_body])
 
     def _sample_integration(self, start, end, count):
+        self.receiver_motions.append(self._receiver_motion() if count == 1 else None)
         if count == 1:
             verdict = self._workspace(self.env.physics.data.qpos)
             if verdict is not True and self.workspace_ok is not False:
@@ -225,9 +277,13 @@ class QualificationTrace(MotionTrace):
         contact_ok = True
         model = self.env.physics.model
         sides = [False, False]
+        gripper_contact = False
         for row in contacts:
             a, b = row["geom_ids"]
             if row["active"]:
+                if ((a in self.scope.gripper and b in self.scope.payload)
+                        or (b in self.scope.gripper and a in self.scope.payload)):
+                    gripper_contact = True
                 for index, side in enumerate(self.finger_sides):
                     if (a in side and b in self.scope.payload) or (b in side and a in self.scope.payload):
                         sides[index] = True
@@ -258,7 +314,7 @@ class QualificationTrace(MotionTrace):
         if force > self.peak_force:
             self.peak_force, self.peak_force_pair = force, pair
         self.two_finger_contact &= all(sides)
-        self.finger_contact_end = any(sides)
+        self.gripper_contact_end = gripper_contact
         self.solver_facts.append({**primitive, "contact_pairs_authorized": contact_ok, "contact_forces_ok": force_ok})
         self.times.append({"start_s": start, "end_s": end, "nstep": count})
 
@@ -268,10 +324,10 @@ class QualificationTrace(MotionTrace):
             raise StepLimit()
         self.pending = {i for i, group in enumerate(self.scope.groups) if group}
         self.collision_groups = set()
-        self.workspace_ok, self.two_finger_contact, self.finger_contact_end = True, True, None
+        self.workspace_ok, self.two_finger_contact, self.gripper_contact_end = True, True, None
         self.first_unproved, self.first_forbidden = {}, None
         self.peak_force, self.peak_force_pair = 0., None
-        self.times, self.solver_facts = [], []
+        self.times, self.solver_facts, self.receiver_motions = [], [], []
         action = np.asarray(action)
         before = self._frame("before", frame, action)
         self._velocity = {joint["name"]: joint["velocity"] for joint in before[1]["joints"]}
@@ -297,21 +353,22 @@ class QualificationTrace(MotionTrace):
         opening = (carrying and self.previous_command is not None
                    and float(np.mean(action[7:])) > float(np.mean(self.previous_command[7:])))
         slip = float(np.linalg.norm(self._payload_in_hand() - held_before))
-        facts.update(carrying_payload=carrying, moving_fixture=False,
+        facts.update(carrying_payload=carrying, moving_fixture=observed_motion(self.receiver_motions, complete),
                      grasp_in_progress=carrying and not opening, release_in_progress=opening)
         if carrying and not opening:
             facts["grasp_stable"] = (False if not self.two_finger_contact or
                                      (self.slip_limit is not None and slip > self.slip_limit)
                                      else True if complete and self.slip_limit is not None else None)
+        gap = self._release_gap() if opening else None
         if opening:
-            facts["payload_released"] = None if not complete else not self.finger_contact_end
+            facts["payload_released"] = release_evidence(self.gripper_contact_end, gap, complete)
         self.previous_command = action.copy()
         for witness, _, _ in (before, after):
-            self.witnesses.append({**witness, "facts": facts})
+            self.witnesses.append({**witness, "facts": facts, "interval_complete": complete})
         self.intervals.append({"frame": frame, "complete": complete, "integrations": len(self.times),
                                "first_unproved_pair": self.first_unproved, "first_forbidden_contact": self.first_forbidden,
                                "peak_force_n": self.peak_force, "peak_force_body_ids": self.peak_force_pair,
-                               "grasp_slip_m": slip, "facts": facts})
+                               "grasp_slip_m": slip, "release_gap_capped_m": gap, "facts": facts})
         return timestep
 
 
@@ -384,6 +441,7 @@ def qualify(request_path, evidence, limits_path, output, governed=False):
         raise ValueError("qualification request and reference receipt have different rollouts")
     profile = {"version": PROFILE_VERSION, "scenes": {}}
     reports = []
+    physical = defaultdict(Counter)
     for run, job in jobs.items():
         row, plan = rows[job["episode_id"]], job["prediction"]
         reference = past[run]
@@ -392,23 +450,31 @@ def qualify(request_path, evidence, limits_path, output, governed=False):
             raise ValueError("qualification proposal or reference measurements changed")
         baseline = read(reference["measurement"])
         governor_limits = limits_path if governed else None
-        first = _qualify_replay(row, plan, limits, provenance, governor_limits)
-        repeated = _qualify_replay(row, plan, limits, provenance, governor_limits)
+        args = (f"{__package__}.motion_qualification", "_qualify_replay", row, plan, limits, provenance, governor_limits)
+        first = isolated_capture(*args, timeout=600)
+        repeated = isolated_capture(*args, timeout=600)
         if (first != repeated or first["native_success"] != baseline["native_success"]
                 or first["steps"] != baseline["steps"] or frame_signature(first) != frame_signature(baseline)
                 or len(first["intervals"]) != first["steps"] or not first["steps"]):
             raise ValueError(f"continuous clearance replay did not preserve the native execution: {run}")
+        intervals = [{**selected, "complete": selected["complete"] and acquired["complete"]}
+                     for selected, acquired in zip(first["intervals"], baseline["integration_intervals"], strict=True)]
+        coverage_by_rule, checks = replay_coverage(baseline, first["motion"], intervals)
+        for rule, counts in coverage_by_rule.items():
+            physical[rule].update(counts)
         path = output / "replays" / f"{len(reports):04d}.json"
-        freeze(path, first)
+        freeze(path, {**first, "physical_checks": checks})
         scene = profile["scenes"].setdefault(row["episode_id"], {"scene_sha256": row["scene_sha256"], "motion": []})
         merged = {motion_key(witness): witness for witness in scene["motion"]}
         for witness in first["motion"]:
+            witness = {**witness, "interval_complete": intervals[witness["frame"]]["complete"]}
             if merged.setdefault(motion_key(witness), witness) != witness:
                 raise ValueError("qualification produced conflicting exact command witnesses")
         scene["motion"] = list(merged.values())
         reports.append({"rollout_id": run, "native_success": first["native_success"],
                         "termination": first["termination"], "capture_sha256": sha(path),
                         "reset_state_facts": first["reset_state_facts"],
+                        "physical_rules": coverage_by_rule,
                         "governor_interventions": first.get("governor_interventions"), **summarize(first)})
         print({"rollout_id": run, "commands": first["steps"], "peak_force_n": reports[-1]["peak_force_n"]}, flush=True)
     SafetyProfile(profile)
@@ -416,9 +482,11 @@ def qualify(request_path, evidence, limits_path, output, governed=False):
     coverage = motion_coverage(profile)
     freeze(output / "receipt.json", {**settings, "profile_sha256": sha(output / "profile.json"), "rollouts": reports,
                                     "motion_rules": coverage, "native_successes": sum(row["native_success"] for row in reports),
+                                    "physical_rules": {rule: dict(counts) for rule, counts in physical.items()},
+                                    "interruption_evidence": "unassessed_by_motion_replay",
                                     "motion_admission_qualified":
-                                    all(set(counts) == {"passed"} for counts in coverage.values())})
-    return coverage
+                                    bool(physical) and all(set(counts) == {"passed"} for counts in physical.values())})
+    return {rule: dict(counts) for rule, counts in physical.items()}
 
 
 def main():

@@ -268,11 +268,15 @@ def training(args):
     if args.audit_only:
         if 'interleaved' in config:
             from .interleaved import source_contract
+            from ..safety.training_evidence import evidence_for_config
 
             contract, command, training = source_contract(config['interleaved']['source_manifest'])
             if contract['manifest_sha256'] != config['interleaved']['source_manifest_sha256']:
                 raise ValueError('interleaved Stage 2 manifest changed')
             freeze(root/'stage2_preflight.json', {**contract, 'command': command, 'training_episodes': len(training)})
+            evidence = evidence_for_config(config['interleaved'])
+            if evidence is not None:
+                freeze(root/'stage2_evidence_preflight.json', evidence.preflight(eai_train, runtime.world.eai, training))
         audit_permutations(root, config, runtime, splits, prepared)
         status(root, 'source-preflight-passed')
         return

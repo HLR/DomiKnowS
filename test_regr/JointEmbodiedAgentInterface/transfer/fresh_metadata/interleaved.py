@@ -12,6 +12,7 @@ from ...utils.policy_reference import FrozenPolicyReference, deterministic_polic
 from ..protocol import freeze, public_input, read, sha
 from ..repair.objective import eai_loss
 from ..safety.audit import Audit, SceneEvidence, audit_eai, audit_vlabench, summarize
+from ..safety.training_evidence import evidence_for_config
 from ..source_stage2 import RECIPE, SOURCE_PROFILE, anchor_vla, capture_policy, eai_rollouts, training_schedule
 from ..source_stage2_pilot import matched_schedule
 from ..source_stage2_reward import VLA_PROGRESS_REWARD, verified_lift_reward
@@ -63,6 +64,9 @@ class AlternatingReinforce:
         if not all(sum(len(batch) for batch, _, _ in group) == len(training) for group in self.schedule):
             raise ValueError("each Stage 2 epoch must visit every frozen simulator training episode")
         self.entities = {row["episode_id"]: public_input(row)["entities"] for row in training}
+        self.evidence_audit = evidence_for_config(options)
+        if self.evidence_audit is not None:
+            self.safety_observations = {row["episode_id"]: public_input(row) for row in training}
         freeze(root / "stage2_schedule.json", [
             [{"source_sim": [row["episode_id"] for row in batch],
               "supervised_vla": [row["episode_id"] for row in anchors],
@@ -75,6 +79,8 @@ class AlternatingReinforce:
                          "executor": "qualified source simulator", "controller_training": False,
                          "safety": {"mode": "post-plan symbolic scoring", "guard": False,
                                     "eai": sorted(EAI_RULES), "vlabench": sorted(VLA_RULES)}}
+        if self.evidence_audit is not None:
+            self.settings["safety_evidence_audit"] = self.evidence_audit.settings
 
     def run_epoch(self, index, planner, runtime, optimizer, manager, lora, status, *, first_batch_only=False):
         planner.train()
@@ -106,6 +112,13 @@ class AlternatingReinforce:
             freeze(step / "eai_rollouts.json", eai)
             freeze(step / "vlabench_safety.json", [{key: row[key] for key in
                    ("rollout_id", "success", VLA_PROGRESS_REWARD, "safety")} for row in vla])
+            if self.evidence_audit is not None:
+                evidence = self.evidence_audit
+                sources = {row["episode_id"]: row for row in batch}
+                evidence.save_batch(step / "safety_evidence_audit.json",
+                    [evidence.record(row, evidence.eai(row, context, runtime)) for row, context, _ in eai_traces],
+                    [evidence.record(row, evidence.vlabench(row, sources[row["episode_id"]],
+                     self.safety_observations[row["episode_id"]])) for row in vla])
             with deterministic_policy(planner, training=True), manager.step_context():
                 with runtime.domain_scope("eai", parameter_policy="freeze_inactive"):
                     eai_update = capture_policy(manager, planner, runtime, reference, "eai", eai_traces, eai,

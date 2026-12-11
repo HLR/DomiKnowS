@@ -20,7 +20,8 @@ MODULE = 'test_regr.JointEmbodiedAgentInterface.transfer.fresh_metadata.train'
 DEFAULT_INPUTS = Path('/home/auszok/experiments/joint_decoder_repair_20261118_attempt9/config.json')
 
 
-def prepare(root, inputs, repository, *, stage2_source=None, safety_weight=0.0, resume=False):
+def prepare(root, inputs, repository, *, stage2_source=None, safety_weight=0.0, resume=False,
+            stage2_evidence_audit=False, evidence_profile=None):
     if root.exists():
         raise ValueError('choose a fresh experiment directory')
     root.mkdir(parents=True)
@@ -55,6 +56,15 @@ def prepare(root, inputs, repository, *, stage2_source=None, safety_weight=0.0, 
     if stage2_source is not None:
         config['interleaved'] = {'source_manifest': str(stage2_source), 'source_manifest_sha256': sha(stage2_source),
                                  'safety_weight': safety_weight}
+        if stage2_evidence_audit or evidence_profile is not None:
+            config['interleaved']['stage2_evidence_audit'] = True
+        if evidence_profile is not None:
+            from ..safety.audit import SafetyProfile
+
+            archived = root/'stage2_safety_profile.json'
+            shutil.copyfile(evidence_profile, archived)
+            _, fingerprint = SafetyProfile.load(archived)
+            config['interleaved'].update(evidence_profile=str(archived), evidence_profile_sha256=fingerprint)
     freeze(root/'config.json', config)
 
 
@@ -98,6 +108,10 @@ def main():
                         help='Run one source REINFORCE epoch after each Fresh Joint Stage 1 epoch')
     parser.add_argument('--stage2-safety-weight', type=float, choices=(0.0, 1.0), default=0.0,
                         help='Weight for the Stage 2 symbolic plan-violation loss')
+    parser.add_argument('--stage2-evidence-audit', action='store_true',
+                        help='Report full-catalog coverage for sampled Stage 2 plans without adding audit costs')
+    parser.add_argument('--stage2-evidence-profile', type=Path,
+                        help='Use a frozen v2 scene evidence profile in the audit and archive a copy')
     parser.add_argument('--resume-after-stage1', type=Path, help='Reuse the prior Stage 1 checkpoint and its archived recipe')
     parser.add_argument('--first-stage2-batch-only', action='store_true', help='Run a single Stage 2 batch after resume')
     parser.add_argument('--supervise', action='store_true', help=argparse.SUPPRESS)
@@ -110,6 +124,8 @@ def main():
         parser.error('the historical VLABench split requires --allow-internal-evaluation-training')
     if args.stage2_safety_weight and args.interleave_stage2_source is None:
         parser.error('--stage2-safety-weight requires --interleave-stage2-source')
+    if (args.stage2_evidence_audit or args.stage2_evidence_profile) and args.interleave_stage2_source is None:
+        parser.error('Stage 2 evidence audit options require --interleave-stage2-source')
     if args.first_stage2_batch_only and not args.resume_after_stage1:
         parser.error('--first-stage2-batch-only requires --resume-after-stage1')
     resume = args.resume_after_stage1.resolve() if args.resume_after_stage1 else None
@@ -118,7 +134,8 @@ def main():
     repository = Path(__file__).resolve().parents[4]
     prepare(root, resume.parent/'config.json' if resume else args.input_config.resolve(), repository,
             stage2_source=args.interleave_stage2_source.resolve() if args.interleave_stage2_source else None,
-            safety_weight=args.stage2_safety_weight, resume=bool(resume))
+            safety_weight=args.stage2_safety_weight, resume=bool(resume),
+            stage2_evidence_audit=args.stage2_evidence_audit, evidence_profile=args.stage2_evidence_profile)
     if resume:
         freeze(root/'resume_request.json', {'checkpoint': str(resume), 'first_stage2_batch_only': args.first_stage2_batch_only})
     script = root/'source'/Path(__file__).resolve().relative_to(repository)

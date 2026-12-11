@@ -30,6 +30,10 @@ def test_interleaved_update_reuses_optimizer_and_passes_only_stage2_safety_weigh
                               world=SimpleNamespace(eai=None))
     stage = interleaved.AlternatingReinforce.__new__(interleaved.AlternatingReinforce)
     stage.root, stage.weight, stage.contract, stage.command = tmp_path, weight, {}, []
+    from ..safety.training_evidence import TrainingEvidenceAudit
+
+    stage.evidence_audit = TrainingEvidenceAudit()
+    stage.safety_observations = {"sim": {}}
     batch = ([{"episode_id": "sim"}], [{"episode_id": "anchor"}], [("eai", {"target_action_labels": []})])
     stage.schedule = [[batch, batch]]
     stage.entities = {"sim": []}
@@ -58,3 +62,6 @@ def test_interleaved_update_reuses_optimizer_and_passes_only_stage2_safety_weigh
     assert not torch.equal(before, planner.weight.detach())
     assert result["batches"] == expected_batches
     assert read(tmp_path / "stage2_epoch_001/batch_001/update.json")["safety"]["vlabench"]["unknown"] == 1
+    evidence = read(tmp_path / "stage2_epoch_001/batch_001/safety_evidence_audit.json")
+    assert evidence["settings"]["updates_loss"] is False
+    assert evidence["vlabench"]["summary"]["rollout_rule_coverage"]["capacity"] == {"unscorable": 1}

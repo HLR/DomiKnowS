@@ -84,6 +84,47 @@ def _within(measured, minimum, maximum):
     return None
 
 
+def _transfer_measurements(row, data):
+    fields = {"pair_material_compatible", "receiver_can_contain", "clearance_m"}
+    if (data.keys() - fields or not all(isinstance(row.get(key), str) and row[key]
+                                      for key in ("subject", "destination"))):
+        raise ValueError("transfer measurements require the selected source and receiver")
+    material = _observation(data.get("pair_material_compatible"), "pair_material_compatible")
+    clearances = data.get("clearance_m")
+    fit = None
+    if clearances is not None:
+        if (not isinstance(clearances, dict)
+                or set(clearances) not in ({"opening", "placement_space"}, {"support", "placement_space"})
+                or not row.get("state_sha256")):
+            raise ValueError("transfer clearance requires an opening or support, placement space and the measured state hash")
+        checks = [_within(_interval(bound, key), 0.0, None) for key, bound in clearances.items()]
+        fit = False if False in checks else True if all(value is True for value in checks) else None
+    compatible = False if False in (material, fit) else True if material is True and fit is True else None
+    facts = {"compatible_pair": compatible}
+    if "receiver_can_contain" in data:
+        facts["receiver_can_contain"] = _observation(data["receiver_can_contain"], "receiver_can_contain")
+    return facts
+
+
+def _access_measurements(row, data):
+    if (set(data) != {"opening", "closed_below", "open_above", "unit"}
+            or not row.get("destination") or not row.get("state_sha256")
+            or data["unit"] not in {"rad", "m", "fraction"}):
+        raise ValueError("access measurements require a selected receiver, state and calibrated opening bounds")
+    opening = _interval(data["opening"], "opening", nonnegative=True)
+    closed = _interval(data["closed_below"], "closed_below", nonnegative=True)
+    opened = _interval(data["open_above"], "open_above", nonnegative=True)
+    if closed is None or opened is None or closed[0] != closed[1] or opened[0] != opened[1] or closed[0] >= opened[0]:
+        raise ValueError("access thresholds must be distinct, ordered point values")
+    result = None
+    if opening is not None:
+        if opening[1] < closed[0]:
+            result = False
+        elif opening[0] > opened[0]:
+            result = True
+    return {"receiver_open": result}
+
+
 def _predicate_measurements(data, allowed):
     if not isinstance(data, dict) or data.keys() - set(allowed):
         raise ValueError("measurement targets an unavailable evidence predicate")
@@ -123,8 +164,12 @@ def bind_measurements(row, allowed, *, power_on_actions=(), controls=None):
             specialized = _pour_measurements(row, typed)
         elif row.get("rule") == "heating_ready":
             specialized = _heat_measurements(row, typed, power_on_actions, controls or {})
+        elif row.get("rule") == "transfer_compatible":
+            specialized = _transfer_measurements(row, typed)
+        elif row.get("rule") == "destination_accessible":
+            specialized = _access_measurements(row, typed)
         else:
-            raise ValueError("typed measurements require the heating or pouring rule")
+            raise ValueError("typed measurements require a supported compatibility rule")
     if set(specialized) & derived.keys():
         raise ValueError("an evidence predicate has two measurement descriptions")
     derived.update(specialized)

@@ -44,7 +44,7 @@ def test_integration_state_must_match_the_exact_frame_witness():
 def test_replay_divergence_cannot_export_a_witness(monkeypatch):
     row = {"episode_id": "scene"}
     samples = iter([{"steps": 1, "motion": ["before", "after"]}, {"steps": 1, "motion": ["before", "different"]}])
-    monkeypatch.setattr(motion_profile, "replay", lambda *_: next(samples))
+    monkeypatch.setattr(motion_profile, "isolated_replay", lambda *_: next(samples))
     with pytest.raises(ValueError, match="did not reproduce"):
         motion_profile.replicated_replay(row, [], {}, "test")
 

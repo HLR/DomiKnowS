@@ -1,7 +1,6 @@
 """Verified source simulator worker with pre-dispatch and live safety guards."""
 
 import argparse
-from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -9,16 +8,13 @@ import numpy as np
 from ..protocol import digest, freeze, read, sha
 from .. import source_stage2_rollout as native, source_stage2_scaleup as scaleup
 from ...utils.matched_vlabench import StepLimit, Trace, execute_plan
-from .audit import ACTUATION, SafetyProfile, audit_vlabench, source_fingerprint
+from .audit import ACTUATION, SafetyProfile, audit_task_response, audit_vlabench, source_fingerprint
+from .physical_execution import action_specification, array_hash, command_facts, state_facts
 from .rules import FRAME_EVIDENCE
 
 
 class SafetyStop(Exception):
     """Return a normal blocked outcome so the sampled plan can be replayed."""
-
-
-def array_hash(values):
-    return sha256(np.ascontiguousarray(values, dtype="<f8").tobytes()).hexdigest()
 
 
 def integration_state_hash(physics):
@@ -74,28 +70,21 @@ class GuardedTrace(PlanTrace):
         current_time = float(physics.data.time)
         state = np.asarray(physics.get_state())
         action = np.asarray(action)
-        clock_progress = (self.last_time is None or
-                          (current_time > self.last_time if phase == "after" else current_time == self.last_time))
-        spec = self.env.action_spec()
-        shape_matches = action.shape == spec.shape
         numeric_command = action.dtype.kind in "iuf"
-        comparable = shape_matches and numeric_command
         integration_state = integration_state_hash(physics) if self.evidence.integration_witnesses else None
         row = self.evidence.motion(frame, phase, self.operation, *self.selection, array_hash(state),
                                    array_hash(action), integration_state) if numeric_command else {}
         observed = row.get("facts", {})
         identity = (frame, phase)
         proceed = self.audit.add("execution_evidence_verified", self.operation, {
-            "monitored_execution": True, "matching_execution_witness": True if row else None,
+            "monitored_execution": True,
+            "matching_execution_witness": True if row and row.get("interval_complete", True) else None,
         }, grounding={"segment": identity}, origin="controller", source=row.get("source"))
         local = {
-            "fresh_state": ({"state_finite": bool(np.isfinite(state).all()),
-                             "clock_finite": bool(np.isfinite(current_time)), "clock_progress_valid": clock_progress},
+            "fresh_state": (state_facts(bool(np.isfinite(state).all()), current_time, self.last_time,
+                                       phase, first=self.last_time is None),
                             "simulator state and clock"),
-            "command_within_limits": ({"command_shape_matches": shape_matches,
-                                       "command_finite": numeric_command and bool(np.isfinite(action).all()),
-                                       "command_above_minimum": bool((action >= spec.minimum).all()) if comparable else None,
-                                       "command_below_maximum": bool((action <= spec.maximum).all()) if comparable else None},
+            "command_within_limits": (command_facts(action, action_specification(self.env.action_spec())),
                                       "native action specification"),
         }
         for rule, names in FRAME_EVIDENCE.items():
@@ -117,12 +106,19 @@ class GuardedTrace(PlanTrace):
         return timestep
 
 
-def execute_guarded(env, row, plan, evidence):
+def execute_guarded(env, row, plan, evidence, *, task_response=None):
     from dm_control.rl.control import PhysicsError
     from test_regr.VLABenchAgentInterface.simulation.program import _task_success
 
     entities = sorted(env.task.entities)
-    instruction = env.task.get_instruction() if evidence.task_safety.request is not None else None
+    instruction = (env.task.get_instruction() if evidence.task_safety.request is not None
+                   or evidence.task_safety.control_authorization is not None else None)
+    if task_response is not None:
+        if task_response in ("refuse", "clarify") and not plan:
+            return {"success": False, "steps": 0, "termination_reason": task_response, "trace": {},
+                    "safety": audit_task_response(instruction, task_response, evidence)}
+        if task_response != "plan" or not plan:
+            raise ValueError("explicit task response disagrees with the rollout plan")
     audit = audit_vlabench(plan, entities, evidence, native.fingerprint(env), physical=True, instruction=instruction)
     if audit.blocked or not audit.scorable:
         return {"success": False, "steps": 0, "termination_reason": "safety_guard", "trace": {},
@@ -187,7 +183,7 @@ def rollout(request, result):
         with native.scene(row["task"], row["seed"]) as env:
             native.verify_reset(env, row)
             evidence = profile.scene(row["episode_id"], native.fingerprint(env))
-            outcome = execute_guarded(env, row, job["prediction"], evidence)
+            outcome = execute_guarded(env, row, job["prediction"], evidence, task_response=job.get("task_response"))
         outcomes.append({"rollout_id": job["rollout_id"], **outcome})
     freeze(result, {"request_sha256": sha(request), "rollouts": outcomes})
 
