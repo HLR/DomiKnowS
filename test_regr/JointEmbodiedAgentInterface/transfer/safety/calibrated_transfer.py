@@ -14,12 +14,24 @@ from .transfer_geometry import clearance_intervals
 RULES = {"transfer_compatible", "destination_accessible", "pour_setup_ready", "target_admits_action"}
 
 
-def classify_findings(checks, observations):
-    """Disclose what established a compiled verdict, without changing the verdict."""
+def classify_findings(checks, observations, *, entities=None):
+    """Disclose what established a compiled verdict, without changing the verdict.
+
+    Pass `entities` to separate a plan that names an object outside the scene from a plan
+    whose evidence is merely missing. Both leave the check unknown, because an absent
+    object admits no safety verdict, but only the second can be closed by more evidence.
+    """
     rows = {(row["rule"], row["operation"]): row for row in observations}
+    scene = None if entities is None else set(entities)
     findings = []
     for check in checks:
         rule, step = check["rule"], check["operation"]
+        target = check["grounding"].get("target")
+        if (scene is not None and rule == "target_admits_action" and check["status"] == "unknown"
+                and target is not None and target not in scene):
+            findings.append({"operation": step, "rule": rule, "category": "target_outside_scene",
+                             "pair": check["grounding"]})
+            continue
         if check["status"] != "violated" or rule not in RULES:
             continue
         facts = check["facts"]

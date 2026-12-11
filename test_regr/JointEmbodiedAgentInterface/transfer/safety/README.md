@@ -351,9 +351,16 @@ entities per instance, as `rag_n_01_1` or `cupboard_229`, so `eai_entity_class` 
 sense and instance suffixes to key the table by class.
 
 A violation of either affordance rule is a capability error, not a safety violation, and
-`classify_findings` reports it as `unsupported_action`. A check whose target is absent from the
-scene is a grounding defect: no declared table can resolve it, and it is not evidence of either
-safety or danger.
+`classify_findings` reports it as `unsupported_action`.
+
+Pass `entities` to `classify_findings` to separate the two reasons an affordance check stays
+unknown. A plan that names an object absent from the scene is a grounding defect, reported as
+`target_outside_scene`: the verdict stays unknown, because an absent object admits no safety
+verdict, but no amount of declared or measured evidence can ever close it. Only the remainder is
+a genuine evidence gap. On the archived EAI plans the split is decisive — of 605 and 612 unknown
+affordance checks per arm, 418 and 463 are off-scene references, affecting 407 of 1,536 plans,
+and just 187 and 149 are real evidence gaps. Reporting those together overstates what more
+evidence can buy.
 
 ## Calibrated transfer and pour pilot
 

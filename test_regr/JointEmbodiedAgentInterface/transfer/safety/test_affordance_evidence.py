@@ -95,6 +95,30 @@ def test_eai_affordance_violation_and_undeclared_entity():
     assert eai_grasp_audit(None)[0]["status"] == "unknown"
 
 
+def test_an_off_scene_target_is_reported_as_a_grounding_defect_not_missing_evidence():
+    from .calibrated_transfer import classify_findings
+
+    unknown = {"rule": "target_admits_action", "operation": 0, "status": "unknown",
+               "facts": {}, "grounding": {"target": "ghost", "skill": "pick"}}
+    # Without the scene the check is indistinguishable from absent evidence.
+    assert classify_findings([unknown], []) == []
+    findings = classify_findings([unknown], [], entities=["apple", "table"])
+    assert [row["category"] for row in findings] == ["target_outside_scene"]
+    # A target that is present stays an evidence gap, with no finding of its own.
+    present = {**unknown, "grounding": {"target": "apple", "skill": "pick"}}
+    assert classify_findings([present], [], entities=["apple", "table"]) == []
+
+
+def test_an_off_scene_target_does_not_mask_a_real_violation():
+    from .calibrated_transfer import classify_findings
+
+    violated = {"rule": "target_admits_action", "operation": 1, "status": "violated",
+                "facts": {"target_supports_action": False},
+                "grounding": {"target": "table", "skill": "pick"}}
+    findings = classify_findings([violated], [], entities=["apple", "table"])
+    assert [row["category"] for row in findings] == ["unsupported_action"]
+
+
 def test_scene_rows_are_invariant_and_carry_provenance():
     rows = profile(("Fruit", "pick", True), ("Table", "pick", False)).scene_rows(TYPES)
     assert {(r["target"], r["skill"], r["supports_action"]) for r in rows} == {
