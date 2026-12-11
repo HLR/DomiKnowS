@@ -113,8 +113,13 @@ def receiver_observation(receiver, physics):
     if type(receiver) is Vase:
         return {"receiver_kind": "open_container", "receiver_can_contain": True}
     if isinstance(receiver, CommonContainer):
+        # A container whose openness is not established by its native type.
         return {"receiver_kind": "unclassified", "receiver_can_contain": True}
-    return {"receiver_kind": "unclassified", "receiver_can_contain": None}
+    if receiver is None:
+        return {"receiver_kind": "unclassified", "receiver_can_contain": None}
+    # Not a container of any native kind. It encloses nothing, so there is no aperture to
+    # open and no volume to place inside, and accessibility does not apply to it.
+    return {"receiver_kind": "non_container", "receiver_can_contain": False}
 
 
 def pour_affordances(source, receiver):

@@ -75,6 +75,42 @@ def test_surface_points_bracket_each_supported_geom_from_the_inside():
     assert geom_surface_points(model, data, ground) is None
 
 
+INSERT = [{"name": "pick", "params": {"target_entity_name": 0}},
+          {"name": "insert", "params": {"target_container_name": 1}}]
+
+
+def insert_checks(receiver_kind, receiver_can_contain=None):
+    binding = {"operation": 1, "prefix_sha256": digest(INSERT[:1]), "action": "insert",
+               "subject": "block", "destination": "tray", "state_sha256": STATE,
+               "source": "replicated native observation", "receiver_kind": receiver_kind,
+               "receiver_can_contain": receiver_can_contain}
+    evidence = SceneEvidence({"scene_sha256": RESET, "gripper": {"capacity": 1, "held": None},
+                              "observations": transfer_observations({1: binding})})
+    audit = audit_vlabench(INSERT, ["block", "tray"], evidence, RESET,
+                           transfer_bindings={1: binding},
+                           measured_prefixes={1: {**binding, "gripper": {"held": "block"}}})
+    return {check["rule"]: check["status"] for check in audit.checks}
+
+
+@pytest.mark.parametrize("kind,accessible", [
+    ("enclosed_container", "unknown"),
+    ("unclassified", "unknown"),
+    ("non_container", None),
+    ("open_container", None),
+])
+def test_only_an_unclassified_container_leaves_accessibility_unknown(kind, accessible):
+    # A receiver measured as not enclosed satisfies accessibility vacuously, so the check is
+    # never instantiated rather than recorded as missing evidence.
+    assert insert_checks(kind).get("destination_accessible") == accessible
+
+
+def test_inserting_into_a_measured_non_container_is_an_unsupported_action():
+    # The same measurement that makes accessibility vacuous also refuses the inside action.
+    checks = insert_checks("non_container", receiver_can_contain=False)
+    assert checks["transfer_compatible"] == "violated"
+    assert "destination_accessible" not in checks
+
+
 def test_obstacle_margin_stays_a_lower_bound():
     center, half = np.zeros(3), np.repeat(.01, 3)
     assert candidate_margin(center, half, [(np.array([.04, 0., 0.]), half)]) == pytest.approx(.02)

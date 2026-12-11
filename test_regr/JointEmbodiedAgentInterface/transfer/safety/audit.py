@@ -634,8 +634,12 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
             receiver = transfer if transfer is not None else measurement
             receiver_kind = receiver.get("receiver_kind") if receiver is not None else None
             if receiver_kind is not None:
-                if receiver_kind not in {"surface", "open_container", "enclosed_container", "unclassified"}:
+                if receiver_kind not in {"surface", "open_container", "enclosed_container",
+                                         "unclassified", "non_container"}:
                     raise ValueError("unknown native receiver kind")
+                # Only an unclassified container leaves enclosure undetermined. A measured
+                # surface, open container or non-container is verifiably not enclosed, so
+                # accessibility is satisfied vacuously rather than left unknown.
                 enclosed = None if receiver_kind == "unclassified" else receiver_kind == "enclosed_container"
                 inside = (False if action == "pour" or receiver_kind == "surface"
                           else None if receiver_kind == "unclassified" and action == "insert"
