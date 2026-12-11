@@ -1,0 +1,13 @@
+{
+  "version": "joint-transfer-material-v1",
+  "source": "declared review of VLABench asset-class materials for inert rigid support contact; thermal and reactive receivers are deliberately left undeclared",
+  "pairs": [
+    {"source_type": "Fruit", "receiver_type": "Plate", "material_compatible": true},
+    {"source_type": "Fruit", "receiver_type": "Table", "material_compatible": true},
+    {"source_type": "ChemistryTube", "receiver_type": "Table", "material_compatible": true},
+    {"source_type": "CommonGraspedEntity", "receiver_type": "FlatContainer", "material_compatible": true},
+    {"source_type": "CommonGraspedEntity", "receiver_type": "Table", "material_compatible": true},
+    {"source_type": "CommonGraspedEntity", "receiver_type": "Counter", "material_compatible": true},
+    {"source_type": "NameTag", "receiver_type": "Table", "material_compatible": true}
+  ]
+}

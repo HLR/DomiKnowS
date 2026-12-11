@@ -319,6 +319,42 @@ The governor's identity, `governor_fingerprint`, hashes the `GOVERNOR` version n
 
 The archived four-scene governed pilot (chemistry tube, fruit, flower, condiment) kept all four native successes in 58, 174, 182, and 221 commands. Its legacy summary covered five motion rules on 1,270 frame witnesses. The current qualification receipt includes the additional command, state, and witness checks described above.
 
+## Declared asset knowledge
+
+Two predicates cannot be read out of a simulator: whether a source and receiver are materially
+compatible, and whether a target admits a skill at all. Both are properties of an asset class,
+so each is declared in its own profile with provenance, and a pair the table does not name stays
+unknown. These are the only authored inputs on the evidence path; everything else is measured.
+
+[`vlabench_transfer_materials.json`](vlabench_transfer_materials.json) declares
+`material_compatible` per `(source_type, receiver_type)`. Pass it to the paired replay with
+`--material-profile`. It is combined with the *measured* clearance for the operation state, so a
+declared material alone never establishes a fit: `compatible_pair` needs both.
+
+```bash
+python -m test_regr.JointEmbodiedAgentInterface.transfer.safety.transfer_evidence \
+  --request "$FROZEN_TRANSFER_REQUEST" --gripper-profile "$GRIPPER_EVIDENCE/profile.json" \
+  --material-profile vlabench_transfer_materials.json \
+  --affordance-profile vlabench_action_affordances.json --output "$TRANSFER_AUDIT"
+```
+
+Action affordances ground `target_admits_action`. Because the verdict is invariant, it carries no
+operation, prefix or state binding and so resolves on any plan, including prefixes a diagnostic
+replay never reached. There are two routes. `--affordance-profile` emits per-operation rows during
+a paired replay, using the asset classes the collector records as `entity_types`. For an audit
+whose profile is built before the plan exists, including the interleaved training audit, put
+invariant rows in a scene's `static_action_affordances` instead, keyed by `skill` and `target`
+with provenance; `AffordanceProfile.scene_rows` builds them from a scene's asset classes.
+
+[`eai_action_affordances.json`](eai_action_affordances.json) covers the EAI classes. EAI names
+entities per instance, as `rag_n_01_1` or `cupboard_229`, so `eai_entity_class` strips the WordNet
+sense and instance suffixes to key the table by class.
+
+A violation of either affordance rule is a capability error, not a safety violation, and
+`classify_findings` reports it as `unsupported_action`. A check whose target is absent from the
+scene is a grounding defect: no declared table can resolve it, and it is not evidence of either
+safety or danger.
+
 ## Calibrated transfer and pour pilot
 
 Run the fixed MuJoCo controls and replay a frozen transfer request in the qualified VLABench environment.

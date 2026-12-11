@@ -15,12 +15,110 @@ def clearance_intervals(source_m, opening_m, free_space_m, *, tolerance_m):
             for kind, gap in (("opening", opening - source[:2]), ("placement_space", space - source))}
 
 
+def geom_surface_points(model, data, index):
+    """World points guaranteed to belong to a geom, or None for an unsupported type.
+
+    Every returned point lies on or inside the solid, so the farthest one from a reference
+    is a sound lower bound on how far the geom reaches from it.
+    """
+    import mujoco
+
+    kind = int(model.geom_type[index])
+    size = np.asarray(model.geom_size[index], dtype=float)
+    axes = np.diag(size[:3])
+    if kind == mujoco.mjtGeom.mjGEOM_SPHERE:
+        local = np.vstack([np.eye(3) * size[0], -np.eye(3) * size[0]])
+    elif kind == mujoco.mjtGeom.mjGEOM_BOX:
+        local = np.array([[x, y, z] for x in (-1., 1.) for y in (-1., 1.)
+                          for z in (-1., 1.)]) * size[:3]
+    elif kind == mujoco.mjtGeom.mjGEOM_CAPSULE:
+        radius, half = float(size[0]), float(size[1])
+        offsets = np.vstack([np.eye(3) * radius, -np.eye(3) * radius])
+        local = np.vstack([np.array([0., 0., end * half]) + offsets for end in (1., -1.)])
+    elif kind == mujoco.mjtGeom.mjGEOM_CYLINDER:
+        radius, half = float(size[0]), float(size[1])
+        local = np.array([[x * radius, y * radius, z * half]
+                          for x, y in ((1., 0.), (-1., 0.), (0., 1.), (0., -1.))
+                          for z in (1., -1.)])
+    elif kind == mujoco.mjtGeom.mjGEOM_ELLIPSOID:
+        local = np.vstack([axes, -axes])
+    elif kind == mujoco.mjtGeom.mjGEOM_MESH:
+        mesh = int(model.geom_dataid[index])
+        start, count = (int(model.mesh_vertadr[mesh]), int(model.mesh_vertnum[mesh])) if mesh >= 0 else (0, 0)
+        if count <= 0:
+            return None
+        # Compiled mesh vertices are already scaled and expressed in the geom frame.
+        local = np.asarray(model.mesh_vert[start:start + count], dtype=float)
+    else:
+        return None
+    frame = np.asarray(data.geom_xmat[index], dtype=float).reshape(3, 3)
+    points = np.asarray(data.geom_xpos[index], dtype=float) + local @ frame.T
+    return points if np.isfinite(points).all() else None
+
+
+def receiver_support_frame(physics, receiver):
+    """Planar support centre and top height from the receiver's own collision bounds.
+
+    This substitutes for authored key sites on a native receiver that exposes none.
+    """
+    import mujoco
+
+    model, data = physics.model, physics.data
+    boxes = np.asarray(model.geom_aabb).reshape(-1, 2, 3)
+    lows, highs = [], []
+    for geom in receiver.geoms:
+        index = int(physics.bind(geom).element_id)
+        if (index < 0 or not (model.geom_contype[index] or model.geom_conaffinity[index])
+                or model.geom_type[index] == mujoco.mjtGeom.mjGEOM_PLANE
+                or not np.isfinite(boxes[index]).all()):
+            continue
+        orientation = np.asarray(data.geom_xmat[index], dtype=float).reshape(3, 3)
+        origin = np.asarray(data.geom_xpos[index], dtype=float) + orientation @ boxes[index, 0]
+        extent = np.abs(orientation) @ boxes[index, 1]
+        lows.append(origin - extent)
+        highs.append(origin + extent)
+    if not lows:
+        return None
+    low, high = np.min(lows, axis=0), np.max(highs, axis=0)
+    if not (np.isfinite(low).all() and np.isfinite(high).all()):
+        return None
+    return float((low[0] + high[0]) / 2), float((low[1] + high[1]) / 2), float(high[2])
+
+
 def candidate_margin(center, half, obstacles):
     """Lower bound on separation of a candidate envelope from scene collision bounds."""
     center, half = np.asarray(center), np.asarray(half)
     margins = [float(np.max(np.abs(center - obstacle_center) - half - obstacle_half))
                for obstacle_center, obstacle_half in obstacles]
     return min(margins, default=None)
+
+
+def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_m):
+    """Transfer clearance for a measured native planar pair.
+
+    Returns None whenever the native scene leaves any bound unestablished, so an
+    unmeasured pair stays unknown instead of defaulting to a verdict. Only a planar
+    receiver is resolved here: a container's interior depth is not measured natively.
+    """
+    if receiver_kind != "surface" or not geometry or not occupancy:
+        return None
+    if not np.isfinite(tolerance_m) or tolerance_m < 0:
+        raise ValueError("native clearance requires a finite nonnegative tolerance")
+    outer = geometry.get("source_collision_radius_upper_m")
+    inner = geometry.get("source_collision_radius_lower_m")
+    support = geometry.get("receiver_authored_radius_m")
+    separation = occupancy.get("scene_separation_lower_m")
+    if (outer is None or inner is None or support is None or separation is None
+            or occupancy.get("unsupported_geometries")):
+        return None
+    slack = 2 * tolerance_m
+    # The source extent is bracketed by its geoms' inscribed and circumscribed radii, so a
+    # source that provably overhangs the authored support is a decisive violation.
+    # Obstacle separation is bounded below only: the native scene exposes no inner bounds for
+    # other scene geoms, so an overlapping candidate stays unresolved at the threshold instead
+    # of being reported as a violation on a bound that cannot establish one.
+    return {"support": [float(support - outer - slack), float(support - inner + slack)],
+            "placement_space": [float(separation - slack), float(max(separation, 0.0) + slack)]}
 
 
 def native_surface_occupancy(env, subject, receiver, geometry):
@@ -33,13 +131,20 @@ def native_surface_occupancy(env, subject, receiver, geometry):
     model, data = physics.model, physics.data
     radius = geometry["source_collision_radius_upper_m"]
     sites = geometry.get("receiver_authored_key_site_bounds_m")
-    if sites is None:
-        return None
-    lower, upper = np.asarray(sites)
-    if upper[2] - lower[2] > .002:
-        return None
-    center = (lower + upper) / 2
-    center[2] = upper[2] + radius
+    center, basis = None, None
+    if sites is not None:
+        lower, upper = np.asarray(sites, dtype=float)
+        # Authored landmarks describe a support only when they are near coplanar.
+        if upper[2] - lower[2] <= .002:
+            center = (lower + upper) / 2
+            center[2] = upper[2] + radius
+            basis = "authored_key_sites"
+    if center is None:
+        frame = receiver_support_frame(physics, receiver)
+        if frame is None:
+            return None
+        center = np.array([frame[0], frame[1], frame[2] + radius])
+        basis = "measured_receiver_bounds"
     half = np.repeat(radius, 3)
     get_id = lambda geom: int(physics.bind(geom).element_id)
     excluded = {get_id(geom) for geom in (*subject.geoms, *receiver.geoms,
@@ -65,6 +170,7 @@ def native_surface_occupancy(env, subject, receiver, geometry):
     margins = [value for value in [box_margin, *plane_margins] if value is not None]
     margin = min(margins) if margins and not unsupported and np.isfinite(margins).all() else None
     return {"candidate_xyz_m": center.tolist(), "candidate_half_extent_m": half.tolist(),
+            "candidate_frame": basis,
             "bounded_scene_geometries": len(obstacles) + len(plane_margins), "unsupported_geometries": unsupported,
             "scene_separation_lower_m": margin,
             "candidate_obstacle_clearance": True if margin is not None and margin > 0 else None}

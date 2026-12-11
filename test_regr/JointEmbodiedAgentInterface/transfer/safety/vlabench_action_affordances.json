@@ -1,0 +1,13 @@
+{
+  "version": "joint-action-affordance-v1",
+  "source": "declared review of VLABench asset classes for grasp affordance: manipulable grasped-entity assets admit pick, fixed furniture and appliances do not; receiver classes are deliberately left undeclared",
+  "affordances": [
+    {"entity_type": "Fruit", "skill": "pick", "supports_action": true},
+    {"entity_type": "ChemistryTube", "skill": "pick", "supports_action": true},
+    {"entity_type": "NameTag", "skill": "pick", "supports_action": true},
+    {"entity_type": "CommonGraspedEntity", "skill": "pick", "supports_action": true},
+    {"entity_type": "Table", "skill": "pick", "supports_action": false},
+    {"entity_type": "Counter", "skill": "pick", "supports_action": false},
+    {"entity_type": "Stove", "skill": "pick", "supports_action": false}
+  ]
+}

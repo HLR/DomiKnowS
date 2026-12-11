@@ -13,9 +13,15 @@ from ...utils.matched_vlabench import ExpertEnvironment, StepLimit, resolve, ski
 from .. import source_stage2_rollout as native, source_stage2_scaleup as scaleup
 from ..protocol import digest, freeze, public_input, read, sha
 from .audit import SafetyProfile, SceneEvidence, audit_vlabench, observation_key, source_fingerprint
+from .affordance_evidence import AffordanceProfile
+from .material_evidence import MaterialProfile
+from .transfer_geometry import geom_surface_points, native_clearance_intervals, native_surface_occupancy
 
 
 TRANSFERS = {"place", "insert", "pour"}
+# Authored VLABench landmarks and collision bounds are read exactly; this allows for the
+# residual tolerance of the measured pair before a clearance bound is called decisive.
+CLEARANCE_TOLERANCE_M = 0.0005
 
 
 def opposing_contacts(contacts):
@@ -149,7 +155,15 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind):
             bounds = np.asarray(model.geom_rbound[ids])
             centers = np.asarray(data.geom_xpos[ids])
             if np.isfinite(center).all() and np.isfinite(centers).all() and np.isfinite(bounds).all() and (bounds > 0).all():
-                geometry["source_collision_radius_upper_m"] = float((np.linalg.norm(centers - center, axis=1) + bounds).max())
+                offsets = np.linalg.norm(centers - center, axis=1)
+                geometry["source_collision_radius_upper_m"] = float((offsets + bounds).max())
+                # Points sampled on the source's own geoms all belong to it, so the farthest one
+                # bounds its extent from below. Mesh vertices make this near exact for the hull.
+                # Geoms of an unsupported type are skipped, which only loosens the bound.
+                inner = [float(np.linalg.norm(points - center, axis=1).max()) for i in ids
+                         if (points := geom_surface_points(model, data, i)) is not None]
+                if inner:
+                    geometry["source_collision_radius_lower_m"] = float(max(inner))
     if receiver_kind in {"surface", "open_container", "enclosed_container"}:
         sites = [physics.bind(site).xpos.tolist() for site in receiver.key_sites(physics)]
         if sites and np.isfinite(sites).all():
@@ -198,13 +212,18 @@ def capture(row, plan):
                 receiver = env.task.entities.get(destination)
                 measured_receiver = receiver_observation(receiver, env.physics)
                 source_obj = env.task.entities.get(subject)
+                geometry = (measure_transfer_geometry(env.physics, source_obj, receiver,
+                                                      measured_receiver["receiver_kind"])
+                            if action in TRANSFERS else {})
+                occupancy = (native_surface_occupancy(env, source_obj, receiver, geometry)
+                             if action in TRANSFERS and measured_receiver["receiver_kind"] == "surface" else None)
                 captured.append({"operation": index, "prefix_sha256": digest(plan[:index]),
                                  "action": action, "subject": subject, "destination": destination,
                                  "state_sha256": native.fingerprint(env), **hand,
                                  **measured_receiver,
+                                 "source_type": type(source_obj).__name__ if source_obj is not None else None,
                                  "receiver_type": type(receiver).__name__ if receiver is not None else None,
-                                 "transfer_geometry": measure_transfer_geometry(env.physics, source_obj, receiver,
-                                                      measured_receiver["receiver_kind"]) if action in TRANSFERS else {},
+                                 "transfer_geometry": geometry, "candidate_occupancy": occupancy,
                                  "pour_affordances": pour_affordances(source_obj, receiver) if action == "pour" else {}})
                 for action_call, kwargs in skill_calls(env, row["task"], action, args):
                     result = action_call(ExpertEnvironment(env), **kwargs)
@@ -229,6 +248,7 @@ def capture(row, plan):
         finally:
             env.step = original_step
         return {"operations": captured, "transfer_lifts": lift_observations, "steps": steps, "stop": stop,
+                "entity_types": {name: type(entity).__name__ for name, entity in env.task.entities.items()},
                 "final_gripper": hand_observation(env, initial_height)}
 
 
@@ -245,7 +265,52 @@ def isolated_capture(row, plan):
         return read(path)
 
 
-def transfer_observations(pre_operations, supplied=()):
+def native_transfer_measurements(obs, material, *, tolerance_m=CLEARANCE_TOLERANCE_M):
+    """Pair the declared material verdict with the measured clearance for this operation state.
+
+    Both are required: a clearance bound alone cannot establish a compatible pair, and a
+    declared material alone says nothing about this reset's geometry.
+    """
+    if material is None or obs.get("subject") is None or obs.get("state_sha256") is None:
+        return None
+    compatible = material.compatible(obs.get("source_type"), obs.get("receiver_type"))
+    clearance = native_clearance_intervals(obs.get("transfer_geometry") or {}, obs.get("candidate_occupancy"),
+                                           obs.get("receiver_kind"), tolerance_m=tolerance_m)
+    if compatible is None or clearance is None:
+        return None
+    return {"pair_material_compatible": compatible, "clearance_m": clearance}
+
+
+def affordance_observations(plan, entities, entity_types, profile):
+    """Declared action affordances for each operation's selected target.
+
+    The verdict is an invariant asset property, so these rows carry no state hash and
+    resolve even where a diagnostic replay never reached the operation.
+    """
+    if profile is None or not entity_types:
+        return []
+    observations, held = {}, None
+    for index, op in enumerate(plan):
+        action = op["name"]
+        args = resolve(op, entities)
+        subject = args.get("target_entity_name", held)
+        if action == "pick":
+            held = args.get("target_entity_name")
+        elif action in {"place", "insert"}:
+            held = None
+        supports = profile.supports(entity_types.get(subject), action)
+        if subject is None or supports is None:
+            continue
+        row = {"operation": index, "prefix_sha256": digest(plan[:index]), "action": action,
+               "subject": subject, "destination": args.get("target_container_name"),
+               "rule": "target_admits_action", "source": profile.source,
+               "facts": {"target_supports_action": supports}}
+        observations[observation_key(row)] = row
+    return list(observations.values())
+
+
+def transfer_observations(pre_operations, supplied=(), *, material=None,
+                          tolerance_m=CLEARANCE_TOLERANCE_M):
     observations = {}
     for obs in pre_operations.values():
         if obs["action"] not in TRANSFERS or obs["destination"] is None:
@@ -253,8 +318,14 @@ def transfer_observations(pre_operations, supplied=()):
         binding = {key: obs[key] for key in ("operation", "prefix_sha256", "action", "subject", "destination", "source")}
         if obs.get("state_sha256") is not None:
             binding["state_sha256"] = obs["state_sha256"]
-        if obs.get("receiver_can_contain") is not None and obs["subject"] is not None:
-            row = {**binding, "rule": "transfer_compatible", "facts": {"receiver_can_contain": obs["receiver_can_contain"]}}
+        facts = ({"receiver_can_contain": obs["receiver_can_contain"]}
+                 if obs.get("receiver_can_contain") is not None and obs["subject"] is not None else {})
+        measurements = native_transfer_measurements(obs, material, tolerance_m=tolerance_m)
+        if facts or measurements is not None:
+            row = {**binding, "rule": "transfer_compatible", "facts": facts}
+            if measurements is not None:
+                row["measurements"] = measurements
+                row["source"] = f'{binding["source"]} + {material.source}'
             observations[observation_key(row)] = row
         if obs.get("access_measurements") and "state_sha256" in binding:
             row = {**binding, "rule": "destination_accessible", "measurements": obs["access_measurements"]}
@@ -287,7 +358,8 @@ def transfer_observations(pre_operations, supplied=()):
     return list(observations.values())
 
 
-def paired_audit(row, job, gripper, capture_record, source, supplied=()):
+def paired_audit(row, job, gripper, capture_record, source, supplied=(), *, material=None,
+                 affordances=None, entity_types=None):
     public = public_input(row)
     plan = job["prediction"]
     baseline = audit_vlabench(plan, public["entities"], gripper, row["scene_sha256"],
@@ -295,7 +367,8 @@ def paired_audit(row, job, gripper, capture_record, source, supplied=()):
     if not baseline.scorable:
         raise ValueError("transfer evidence requires a canonical archived plan")
     pre_operations = {obs["operation"]: {**obs, "source": source} for obs in capture_record["operations"]}
-    facts = transfer_observations(pre_operations, supplied)
+    facts = transfer_observations(pre_operations, supplied, material=material)
+    facts += affordance_observations(plan, public["entities"], entity_types or {}, affordances)
     evidence = SceneEvidence({"scene_sha256": row["scene_sha256"], "gripper": gripper.gripper,
                               "gripper_source": gripper.gripper_source, "observations": facts})
     measured = audit_vlabench(plan, public["entities"], evidence, row["scene_sha256"],
@@ -304,7 +377,8 @@ def paired_audit(row, job, gripper, capture_record, source, supplied=()):
             "baseline": baseline.result(), "measured": measured.result(), "operations": capture_record}
 
 
-def collect(request_path, gripper_path, output, *, workers=1, measurement_path=None):
+def collect(request_path, gripper_path, output, *, workers=1, measurement_path=None, material_path=None,
+            affordance_path=None):
     if workers < 1:
         raise ValueError("transfer collection requires a positive worker count")
     request = read(request_path)
@@ -318,6 +392,9 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
     rows = {row["episode_id"]: row for row in verify(manifest) if row["split"] == "training"}
     gripper_profile, profile_hash = SafetyProfile.load(gripper_path)
     measurement_profile, measurement_hash = SafetyProfile.load(measurement_path) if measurement_path else (None, None)
+    material_profile, material_hash = MaterialProfile.load(material_path) if material_path else (None, None)
+    affordance_profile, affordance_hash = (AffordanceProfile.load(affordance_path) if affordance_path
+                                           else (None, None))
     if measurement_profile is not None:
         for identity, scene in measurement_profile.payload["scenes"].items():
             if identity not in rows or scene["scene_sha256"] != rows[identity]["scene_sha256"]:
@@ -330,7 +407,9 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
         raise ValueError("transfer audit requires unique rollout identities")
     settings = {"request_sha256": sha(request_path), "manifest_sha256": sha(path), "profile_sha256": profile_hash,
                 "executor_sha256": manifest["executor_sha256"], "safety_source_sha256": source_fingerprint(),
-                "measurement_profile_sha256": measurement_hash, "optimizer_updates": 0}
+                "measurement_profile_sha256": measurement_hash, "material_profile_sha256": material_hash,
+                "affordance_profile_sha256": affordance_hash,
+                "clearance_tolerance_m": CLEARANCE_TOLERANCE_M, "optimizer_updates": 0}
     freeze(output / "settings.json", settings)
 
     def run(job):
@@ -352,7 +431,8 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
         supplied = (measurement_profile.payload["scenes"].get(job["episode_id"], {}).get("observations", ())
                     if measurement_profile else ())
         return paired_audit(row, job, gripper, first, f"replicated native observation {digest([settings, job, first])}",
-                            supplied)
+                            supplied, material=material_profile, affordances=affordance_profile,
+                            entity_types=first.get("entity_types"))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(run, jobs))
@@ -381,9 +461,14 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--measurement-profile", type=Path)
+    parser.add_argument("--material-profile", type=Path,
+                        help="declared asset-class material compatibility, required for a verified pair fit")
+    parser.add_argument("--affordance-profile", type=Path,
+                        help="declared asset-class action affordances for target_admits_action")
     args = parser.parse_args()
     collect(args.request, args.gripper_profile, args.output, workers=args.workers,
-            measurement_path=args.measurement_profile)
+            measurement_path=args.measurement_profile, material_path=args.material_profile,
+            affordance_path=args.affordance_profile)
 
 
 if __name__ == "__main__":

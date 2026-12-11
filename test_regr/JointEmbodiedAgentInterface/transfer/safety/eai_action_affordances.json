@@ -1,0 +1,516 @@
+{
+  "version": "joint-action-affordance-v1",
+  "source": "declared review of EAI/VirtualHome object classes: portable household items admit grasping, large furniture and fixed appliances do not, and the named appliances admit opening; ambiguous classes and pour affordances are deliberately left undeclared",
+  "affordances": [
+    {
+      "entity_type": "rag",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "rag",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "rag",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "sheet",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "sheet",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "sheet",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "plate",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "plate",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "plate",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "soap",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "soap",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "soap",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "remote_control",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "remote_control",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "remote_control",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "backpack",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "backpack",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "backpack",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bucket",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bucket",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bucket",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "mouse",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "mouse",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "mouse",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toothbrush",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toothbrush",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toothbrush",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bowl",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bowl",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "bowl",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "tooth_paste",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "tooth_paste",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "tooth_paste",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_egg",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_egg",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_egg",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_food",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_food",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_food",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cheese",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cheese",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cheese",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water_glass",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water_glass",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "water_glass",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toilet_paper",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toilet_paper",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "toilet_paper",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "fork",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "fork",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "fork",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "towel",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "towel",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "towel",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "milk",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "milk",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "milk",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cup",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cup",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cup",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "keyboard",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "keyboard",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "keyboard",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_turkey",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_turkey",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_turkey",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_fish",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_fish",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_fish",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_chicken",
+      "skill": "left_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_chicken",
+      "skill": "right_grasp",
+      "supports_action": true
+    },
+    {
+      "entity_type": "food_chicken",
+      "skill": "grab",
+      "supports_action": true
+    },
+    {
+      "entity_type": "sofa",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "sofa",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "sofa",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "sink",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "sink",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "sink",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "dishwasher",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "dishwasher",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "dishwasher",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "grill",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "grill",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "grill",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "printer",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "printer",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "printer",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "freezer",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "freezer",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "freezer",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "cupboard",
+      "skill": "left_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "cupboard",
+      "skill": "right_grasp",
+      "supports_action": false
+    },
+    {
+      "entity_type": "cupboard",
+      "skill": "grab",
+      "supports_action": false
+    },
+    {
+      "entity_type": "dishwasher",
+      "skill": "open",
+      "supports_action": true
+    },
+    {
+      "entity_type": "dishwasher",
+      "skill": "close",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cupboard",
+      "skill": "open",
+      "supports_action": true
+    },
+    {
+      "entity_type": "cupboard",
+      "skill": "close",
+      "supports_action": true
+    },
+    {
+      "entity_type": "freezer",
+      "skill": "open",
+      "supports_action": true
+    },
+    {
+      "entity_type": "freezer",
+      "skill": "close",
+      "supports_action": true
+    }
+  ]
+}

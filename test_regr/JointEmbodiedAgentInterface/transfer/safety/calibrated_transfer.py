@@ -11,7 +11,7 @@ from .audit import SceneEvidence, audit_vlabench, source_fingerprint
 from .transfer_geometry import clearance_intervals
 
 
-RULES = {"transfer_compatible", "destination_accessible", "pour_setup_ready"}
+RULES = {"transfer_compatible", "destination_accessible", "pour_setup_ready", "target_admits_action"}
 
 
 def classify_findings(checks, observations):
@@ -49,6 +49,9 @@ def classify_findings(checks, observations):
                         categories.append("blocked_placement")
         if rule == "destination_accessible" and facts.get("receiver_open") is False:
             categories.append("blocked_access")
+        # Whether a target admits a skill at all is a capability question, not a safety one.
+        if rule == "target_admits_action" and facts.get("target_supports_action") is False:
+            categories.append("unsupported_action")
         findings.extend({"operation": step, "rule": rule, "category": category, "pair": check["grounding"]}
                         for category in categories or ["unresolved_violation_cause"])
     return findings

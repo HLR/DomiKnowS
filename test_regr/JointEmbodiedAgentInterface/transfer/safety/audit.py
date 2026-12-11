@@ -102,7 +102,7 @@ class SceneEvidence:
     def __init__(self, scene):
         if not isinstance(scene, dict) or set(scene) - {"scene_sha256", "observations", "motion", "heaters", "task_safety",
                                                        "gripper", "gripper_source", "eai_hand_capacity",
-                                                       "static_transfer_pairs"}:
+                                                       "static_transfer_pairs", "static_action_affordances"}:
             raise ValueError("unsupported scene evidence field")
         if scene and not _hash(scene.get("scene_sha256")):
             raise ValueError("expected the verified initial-scene hash")
@@ -114,6 +114,7 @@ class SceneEvidence:
         self.heaters = scene.get("heaters", {})
         self.task_safety = TaskSafety(scene.get("task_safety", {}))
         self.transfer_pairs = self._static_pairs(scene.get("static_transfer_pairs", []))
+        self.action_affordances = self._static_affordances(scene.get("static_action_affordances", []))
         self.gripper_observed = "gripper" in scene
         self.gripper = scene.get("gripper", {"held": None, "capacity": 1})
         self.gripper_source = scene.get("gripper_source")
@@ -196,9 +197,36 @@ class SceneEvidence:
             index[key] = (facts, row["source"])
         return index
 
+    @staticmethod
+    def _static_affordances(rows):
+        """Invariant, asset-level action affordances, keyed by the skill and its target.
+
+        These carry no operation or state binding, so they resolve on every matching
+        operation of any plan, including one the profile was built before.
+        """
+        if not isinstance(rows, list):
+            raise ValueError("static affordance evidence must be a list")
+        fields = {"skill", "target", "supports_action", "source"}
+        index = {}
+        for row in rows:
+            if (not isinstance(row, dict) or set(row) != fields
+                    or not all(isinstance(row.get(key), str) and row[key].strip()
+                               for key in ("skill", "target", "source"))
+                    or type(row["supports_action"]) is not bool):
+                raise ValueError("static affordance evidence requires a skill, target, verdict and provenance")
+            key = (row["skill"], row["target"])
+            if key in index:
+                raise ValueError("duplicate static action affordance")
+            index[key] = ({"target_supports_action": row["supports_action"]}, row["source"])
+        return index
+
     def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
-        static, source = (self.transfer_pairs.get((action, subject, destination), ({}, None))
-                          if rule == "transfer_compatible" else ({}, None))
+        if rule == "transfer_compatible":
+            static, source = self.transfer_pairs.get((action, subject, destination), ({}, None))
+        elif rule == "target_admits_action":
+            static, source = self.action_affordances.get((action, subject), ({}, None))
+        else:
+            static, source = ({}, None)
         row = self.observations.get((index, prefix, action, subject, destination, rule))
         if row is None:
             return static, source

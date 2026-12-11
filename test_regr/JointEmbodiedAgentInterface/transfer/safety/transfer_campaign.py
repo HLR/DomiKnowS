@@ -66,6 +66,8 @@ def capture_group(row, prefix, queries, calibrated=False):
 
     with native.scene(row["task"], row["seed"]) as env:
         native.verify_reset(env, row)
+        # Asset classes are a property of the reset, not of a prefix or a proposed operation.
+        entity_types = {name: type(entity).__name__ for name, entity in env.task.entities.items()}
         static = {key: observe_query(env, prefix, proposed, measured=False) for key, proposed in queries}
         original_step = env.step
         steps = 0
@@ -100,7 +102,8 @@ def capture_group(row, prefix, queries, calibrated=False):
             stop = type(error).__name__
         finally:
             env.step = original_step
-        return {"static": static, "measured": observed, "prefix_status": stop, "commands_dispatched": steps}
+        return {"static": static, "measured": observed, "entity_types": entity_types,
+                "prefix_status": stop, "commands_dispatched": steps}
 
 
 def isolated_capture(row, prefix, queries, *, calibrated=False):
@@ -161,9 +164,12 @@ def collect(request_path, output, *, workers=1):
             first = second = None
             diagnostics["collection_error"] = str(error)[-4000:]
         if first is None or first["static"] != second["static"]:
-            result = {"static": {}, "measured": {}, "prefix_status": "unverified_reset", **diagnostics}
+            result = {"static": {}, "measured": {}, "entity_types": {},
+                      "prefix_status": "unverified_reset", **diagnostics}
         elif first != second:
-            result = {"static": first["static"], "measured": {}, "prefix_status": "replicate_divergence"}
+            result = {"static": first["static"], "measured": {},
+                      "entity_types": first.get("entity_types", {}),
+                      "prefix_status": "replicate_divergence"}
         else:
             result = first
         record = {"episode_id": episode, "prefix_sha256": prefix_hash,
