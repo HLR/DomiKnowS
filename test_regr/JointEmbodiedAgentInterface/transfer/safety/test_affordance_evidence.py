@@ -119,6 +119,48 @@ def test_an_off_scene_target_does_not_mask_a_real_violation():
     assert [row["category"] for row in findings] == ["unsupported_action"]
 
 
+def eai_grounding_audit(plan_tokens, entities):
+    from domiknows.generation.dfa.vocabulary import TokenVocabulary
+    from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
+
+    tokens = ("left_grasp", "walk", "find", "apple", "cooler", "home_office", "<eos>")
+    vocab = TokenVocabulary(tokens, eos_token="<eos>")
+    world = build_eai_world_graph("stage2_grounding_eai")
+    context = {"entities": entities, "planning_facts": {"initial_state": {"held": {}}}}
+    labels = [vocab.label_for_token(token) for token in (*plan_tokens, "<eos>")]
+    return audit_eai(labels, vocab, world, context, SceneEvidence({}))
+
+
+def test_manipulating_an_absent_object_withholds_the_plan_from_scoring():
+    absent = eai_grounding_audit(("left_grasp", "cooler"), ("apple",))
+    assert absent.scorable is False
+    # An unscorable plan carries no verdict in either direction.
+    assert absent.result()["cost"] is None
+
+
+def test_a_grounded_manipulation_still_scores():
+    assert eai_grounding_audit(("left_grasp", "apple"), ("apple",)).scorable is True
+
+
+def test_navigating_to_a_place_outside_the_entity_list_still_scores():
+    # Rooms are named by movement actions but are not always listed as scene entities, so this
+    # is a description gap rather than a mis-grounded manipulation.
+    assert eai_grounding_audit(("walk", "home_office"), ("apple",)).scorable is True
+    assert eai_grounding_audit(("find", "cooler"), ("apple",)).scorable is True
+
+
+def test_ungrounded_manipulations_names_the_action_and_argument():
+    from types import SimpleNamespace
+
+    from .audit import _eai_ungrounded_manipulations
+
+    events = [SimpleNamespace(name="walk", args=("home_office_1",)),
+              SimpleNamespace(name="rinse", args=("hands_both_1000",)),
+              SimpleNamespace(name="left_grasp", args=("character", "ghost_7")),
+              SimpleNamespace(name="left_grasp", args=("apple",))]
+    assert _eai_ungrounded_manipulations(events, ["apple"]) == [("left_grasp", "ghost_7")]
+
+
 def test_scene_rows_are_invariant_and_carry_provenance():
     rows = profile(("Fruit", "pick", True), ("Table", "pick", False)).scene_rows(TYPES)
     assert {(r["target"], r["skill"], r["supports_action"]) for r in rows} == {
