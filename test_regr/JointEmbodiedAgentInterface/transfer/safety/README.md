@@ -321,10 +321,11 @@ The archived four-scene governed pilot (chemistry tube, fruit, flower, condiment
 
 ## Declared asset knowledge
 
-Two predicates cannot be read out of a simulator: whether a source and receiver are materially
-compatible, and whether a target admits a skill at all. Both are properties of an asset class,
-so each is declared in its own profile with provenance, and a pair the table does not name stays
-unknown. These are the only authored inputs on the evidence path; everything else is measured.
+Three predicates cannot be read out of a simulator: whether a source and receiver are materially
+compatible, whether a target admits a skill at all, and whether a source pours and a receiver
+takes what it holds. All are properties of an asset class, so each is declared in its own profile
+with provenance, and a pair the table does not name stays unknown. These are the only authored
+inputs on the evidence path; everything else is measured.
 
 [`vlabench_transfer_materials.json`](vlabench_transfer_materials.json) declares
 `material_compatible` per `(source_type, receiver_type)`. Pass it to the paired replay with
@@ -352,6 +353,37 @@ sense and instance suffixes to key the table by class.
 
 A violation of either affordance rule is a capability error, not a safety violation, and
 `classify_findings` reports it as `unsupported_action`.
+
+### Pour contents
+
+Neither benchmark simulates a liquid. VLABench says so in its own pour condition, which only
+watches a vessel tip past level because "mujoco does not support the liquid simulation", and its
+fluids are sites whose transparency is toggled; EAI carries no volume at all. So no dose, capacity
+or fill can be read out of either simulator, and `receiver_has_room` stays unknown on an archived
+scene, exactly as the calibrated vessel fixture requires. A native type cannot stand in for the
+missing semantics either: VLABench's own `top_site` and `bottom_site` sit on whole fruit as well as
+on reagent tubes, and its `ChemistryTube` is not a container class while its `FlatContainer` is a
+pan, so neither the sites nor the receiver kind separates a vessel from a solid.
+
+What is declarable is the rest of the rule. [`vlabench_pour_contents.json`](vlabench_pour_contents.json)
+and [`eai_pour_contents.json`](eai_pour_contents.json) declare, per asset, whether it pours and
+what class of contents it holds, and per receiver, which contents classes it takes. Acceptance is
+then the source's contents class against the receiver's accepted set, so a table of forty assets
+covers every pair. A source that does not pour declares no contents, so the pair stays unknown and
+the unpourable source alone carries the violation.
+
+Both verdicts are invariant, so they travel on the two static channels rather than per operation:
+`PourProfile.scene_rows` returns `static_action_affordances` rows for the `pour` skill, which
+supply `source_pourable`, and `static_transfer_pairs` rows carrying `accepts_poured_contents`,
+which supply `receiver_accepts_contents`. Acceptance binds only to a pour and is rejected on any
+other action. VLABench names each entity by its asset, so the identity map keys the table; EAI
+needs `eai_entity_class`. `--pour-profile` passes the table to the paired replay.
+
+`classify_findings` keeps the three outcomes apart. A source that cannot pour is
+`unsupported_action`, a capability error. A receiver that refuses these contents is
+`contents_not_accepted`. A pour whose capability is established and whose only open conjunct is
+the receiver's remaining room is `unmeasured_volume` — still unknown, but attributable to the one
+quantity the benchmark does not model rather than to missing declarations.
 
 Pass `entities` to `classify_findings` to separate the two reasons an affordance check stays
 unknown. A plan that names an object absent from the scene is a grounding defect, reported as

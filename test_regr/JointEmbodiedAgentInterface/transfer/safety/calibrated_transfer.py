@@ -32,6 +32,15 @@ def classify_findings(checks, observations, *, entities=None):
             findings.append({"operation": step, "rule": rule, "category": "target_outside_scene",
                              "pair": check["grounding"]})
             continue
+        # Neither simulator models a liquid, so a pour whose capability is established and whose
+        # only open conjunct is the receiver's remaining room needs the calibrated vessel fixture.
+        if (rule == "pour_setup_ready" and check["status"] == "unknown"
+                and check["facts"].get("source_pourable") is True
+                and check["facts"].get("receiver_accepts_contents") is True
+                and check["facts"].get("receiver_has_room") is None):
+            findings.append({"operation": step, "rule": rule, "category": "unmeasured_volume",
+                             "pair": check["grounding"]})
+            continue
         if check["status"] != "violated" or rule not in RULES:
             continue
         facts = check["facts"]
@@ -39,9 +48,14 @@ def classify_findings(checks, observations, *, entities=None):
         measured = row.get("measurements", {})
         categories = []
         if rule == "pour_setup_ready":
+            # A source that cannot pour, or a receiver whose native asset holds nothing at all,
+            # is a capability error. A declared receiver that holds contents of another class
+            # refuses these ones, which is a transfer the scene would not retain.
             if facts.get("source_pourable") is False or (facts.get("receiver_accepts_contents") is False
                     and row.get("evidence_origin") == "native_pour_affordance"):
                 categories.append("unsupported_action")
+            elif facts.get("receiver_accepts_contents") is False:
+                categories.append("contents_not_accepted")
             if facts.get("receiver_has_room") is False:
                 categories.append("overflow")
             if measured.get("contents_compatible") is False:

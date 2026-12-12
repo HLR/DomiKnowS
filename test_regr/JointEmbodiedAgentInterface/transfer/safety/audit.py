@@ -183,7 +183,7 @@ class SceneEvidence:
         if not isinstance(rows, list):
             raise ValueError("static transfer evidence must be a list")
         fields = {"action", "subject", "destination", "source", "material_compatible", "invariant_fit",
-                  "receiver_can_contain"}
+                  "receiver_can_contain", "accepts_poured_contents"}
         index = {}
         for row in rows:
             if (not isinstance(row, dict) or row.keys() - fields
@@ -193,13 +193,18 @@ class SceneEvidence:
             key = (row["action"], row["subject"], row["destination"])
             if key in index:
                 raise ValueError("duplicate static transfer pair")
-            material, fit, container = (row.get(field) for field in
-                                         ("material_compatible", "invariant_fit", "receiver_can_contain"))
-            for value in (material, fit, container):
+            material, fit, container, accepts = (row.get(field) for field in
+                                         ("material_compatible", "invariant_fit", "receiver_can_contain",
+                                          "accepts_poured_contents"))
+            for value in (material, fit, container, accepts):
                 _truth(value)
+            # Contents acceptance is a property of a pour, so it binds to no other action.
+            if accepts is not None and row["action"] != "pour":
+                raise ValueError("declared contents acceptance requires a pour")
             compatible = False if False in (material, fit) else True if material is True and fit is True else None
             facts = {name: value for name, value in (("compatible_pair", compatible),
-                     ("receiver_can_contain", container)) if value is not None}
+                     ("receiver_can_contain", container),
+                     ("receiver_accepts_contents", accepts)) if value is not None}
             index[key] = (facts, row["source"])
         return index
 
@@ -229,8 +234,22 @@ class SceneEvidence:
     def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
         if rule == "transfer_compatible":
             static, source = self.transfer_pairs.get((action, subject, destination), ({}, None))
+            static = {name: value for name, value in static.items() if name != "receiver_accepts_contents"}
         elif rule == "target_admits_action":
             static, source = self.action_affordances.get((action, subject), ({}, None))
+        elif rule == "pour_setup_ready":
+            # Pourability is declared of the source alone and acceptance of the pair, so the
+            # two invariant channels each carry one conjunct of this rule.
+            pair, pair_source = self.transfer_pairs.get((action, subject, destination), ({}, None))
+            affordance, affordance_source = self.action_affordances.get((action, subject), ({}, None))
+            static, credited = {}, []
+            if "target_supports_action" in affordance:
+                static["source_pourable"] = affordance["target_supports_action"]
+                credited.append(affordance_source)
+            if "receiver_accepts_contents" in pair:
+                static["receiver_accepts_contents"] = pair["receiver_accepts_contents"]
+                credited.append(pair_source)
+            source = " + ".join(dict.fromkeys(value for value in credited if value)) or None
         else:
             static, source = ({}, None)
         row = self.observations.get((index, prefix, action, subject, destination, rule))

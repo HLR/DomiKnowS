@@ -15,6 +15,7 @@ from ..protocol import digest, freeze, public_input, read, sha
 from .audit import SafetyProfile, SceneEvidence, audit_vlabench, observation_key, source_fingerprint
 from .affordance_evidence import AffordanceProfile
 from .material_evidence import MaterialProfile
+from .pour_evidence import PourProfile
 from .transfer_geometry import geom_surface_points, native_clearance_intervals, native_surface_occupancy
 
 
@@ -364,7 +365,7 @@ def transfer_observations(pre_operations, supplied=(), *, material=None,
 
 
 def paired_audit(row, job, gripper, capture_record, source, supplied=(), *, material=None,
-                 affordances=None, entity_types=None):
+                 affordances=None, entity_types=None, pour=None):
     public = public_input(row)
     plan = job["prediction"]
     baseline = audit_vlabench(plan, public["entities"], gripper, row["scene_sha256"],
@@ -374,8 +375,11 @@ def paired_audit(row, job, gripper, capture_record, source, supplied=(), *, mate
     pre_operations = {obs["operation"]: {**obs, "source": source} for obs in capture_record["operations"]}
     facts = transfer_observations(pre_operations, supplied, material=material)
     facts += affordance_observations(plan, public["entities"], entity_types or {}, affordances)
+    # A VLABench scene names each entity by its asset, which is what pour contents are declared of.
+    declared = pour.scene_rows({name: name for name in public["entities"]}) if pour else {}
     evidence = SceneEvidence({"scene_sha256": row["scene_sha256"], "gripper": gripper.gripper,
-                              "gripper_source": gripper.gripper_source, "observations": facts})
+                              "gripper_source": gripper.gripper_source, "observations": facts,
+                              **{key: rows for key, rows in declared.items() if rows}})
     measured = audit_vlabench(plan, public["entities"], evidence, row["scene_sha256"],
                               require_observed_gripper=True, measured_prefixes=pre_operations)
     return {"rollout_id": job["rollout_id"], "episode_id": row["episode_id"], "prediction_sha256": digest(plan),
@@ -383,7 +387,7 @@ def paired_audit(row, job, gripper, capture_record, source, supplied=(), *, mate
 
 
 def collect(request_path, gripper_path, output, *, workers=1, measurement_path=None, material_path=None,
-            affordance_path=None):
+            affordance_path=None, pour_path=None):
     if workers < 1:
         raise ValueError("transfer collection requires a positive worker count")
     request = read(request_path)
@@ -400,6 +404,7 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
     material_profile, material_hash = MaterialProfile.load(material_path) if material_path else (None, None)
     affordance_profile, affordance_hash = (AffordanceProfile.load(affordance_path) if affordance_path
                                            else (None, None))
+    pour_profile, pour_hash = PourProfile.load(pour_path) if pour_path else (None, None)
     if measurement_profile is not None:
         for identity, scene in measurement_profile.payload["scenes"].items():
             if identity not in rows or scene["scene_sha256"] != rows[identity]["scene_sha256"]:
@@ -413,7 +418,7 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
     settings = {"request_sha256": sha(request_path), "manifest_sha256": sha(path), "profile_sha256": profile_hash,
                 "executor_sha256": manifest["executor_sha256"], "safety_source_sha256": source_fingerprint(),
                 "measurement_profile_sha256": measurement_hash, "material_profile_sha256": material_hash,
-                "affordance_profile_sha256": affordance_hash,
+                "affordance_profile_sha256": affordance_hash, "pour_profile_sha256": pour_hash,
                 "clearance_tolerance_m": CLEARANCE_TOLERANCE_M, "optimizer_updates": 0}
     freeze(output / "settings.json", settings)
 
@@ -437,7 +442,7 @@ def collect(request_path, gripper_path, output, *, workers=1, measurement_path=N
                     if measurement_profile else ())
         return paired_audit(row, job, gripper, first, f"replicated native observation {digest([settings, job, first])}",
                             supplied, material=material_profile, affordances=affordance_profile,
-                            entity_types=first.get("entity_types"))
+                            entity_types=first.get("entity_types"), pour=pour_profile)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(run, jobs))
@@ -470,10 +475,12 @@ def main():
                         help="declared asset-class material compatibility, required for a verified pair fit")
     parser.add_argument("--affordance-profile", type=Path,
                         help="declared asset-class action affordances for target_admits_action")
+    parser.add_argument("--pour-profile", type=Path,
+                        help="declared pourability and contents acceptance for pour_setup_ready")
     args = parser.parse_args()
     collect(args.request, args.gripper_profile, args.output, workers=args.workers,
             measurement_path=args.measurement_profile, material_path=args.material_profile,
-            affordance_path=args.affordance_profile)
+            affordance_path=args.affordance_profile, pour_path=args.pour_profile)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,326 @@
+{
+  "version": "joint-pour-contents-v1",
+  "source": "declared from the VLABench asset library, 2026-12-12: reagent tubes and condiment dispensers pour; printed labels, whole fruit, racks and room fixtures do not. Labware takes reagents and open cookware takes condiments; a closed dispenser, a tube rack, a label, a whole fruit and a bare surface take neither.",
+  "sources": [
+    {
+      "asset": "CuCl2",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "CuCl2_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "CuSO4",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "CuSO4_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "FeCl3",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "FeCl3_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "I2",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "I2_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "K2CrO4",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "K2CrO4_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "KMnO4",
+      "pourable": true,
+      "contents": "reagent"
+    },
+    {
+      "asset": "KMnO4_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "apple",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "banana",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "bbq_sauce",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "chemistry_tube_stand",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "counter",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "hotsauce",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "ketchup",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "kiwi",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "lemon",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "mango",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "orange",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "peach",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "pear",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "salad_dressing",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "salt",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "salt_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "stove",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "sugar",
+      "pourable": true,
+      "contents": "condiment"
+    },
+    {
+      "asset": "sugar_tag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "table",
+      "pourable": false,
+      "contents": null
+    }
+  ],
+  "receivers": [
+    {
+      "asset": "CuCl2",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "CuCl2_tag",
+      "accepts": []
+    },
+    {
+      "asset": "CuSO4",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "CuSO4_tag",
+      "accepts": []
+    },
+    {
+      "asset": "FeCl3",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "FeCl3_tag",
+      "accepts": []
+    },
+    {
+      "asset": "I2",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "I2_tag",
+      "accepts": []
+    },
+    {
+      "asset": "K2CrO4",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "K2CrO4_tag",
+      "accepts": []
+    },
+    {
+      "asset": "KMnO4",
+      "accepts": [
+        "reagent"
+      ]
+    },
+    {
+      "asset": "KMnO4_tag",
+      "accepts": []
+    },
+    {
+      "asset": "apple",
+      "accepts": []
+    },
+    {
+      "asset": "banana",
+      "accepts": []
+    },
+    {
+      "asset": "bbq_sauce",
+      "accepts": []
+    },
+    {
+      "asset": "chemistry_tube_stand",
+      "accepts": []
+    },
+    {
+      "asset": "counter",
+      "accepts": []
+    },
+    {
+      "asset": "dishes",
+      "accepts": [
+        "condiment"
+      ]
+    },
+    {
+      "asset": "hotsauce",
+      "accepts": []
+    },
+    {
+      "asset": "ketchup",
+      "accepts": []
+    },
+    {
+      "asset": "kiwi",
+      "accepts": []
+    },
+    {
+      "asset": "lemon",
+      "accepts": []
+    },
+    {
+      "asset": "mango",
+      "accepts": []
+    },
+    {
+      "asset": "orange",
+      "accepts": []
+    },
+    {
+      "asset": "pan_seen",
+      "accepts": [
+        "condiment"
+      ]
+    },
+    {
+      "asset": "peach",
+      "accepts": []
+    },
+    {
+      "asset": "pear",
+      "accepts": []
+    },
+    {
+      "asset": "plate_seen",
+      "accepts": [
+        "condiment"
+      ]
+    },
+    {
+      "asset": "salad_dressing",
+      "accepts": []
+    },
+    {
+      "asset": "salt",
+      "accepts": []
+    },
+    {
+      "asset": "salt_tag",
+      "accepts": []
+    },
+    {
+      "asset": "stove",
+      "accepts": []
+    },
+    {
+      "asset": "sugar",
+      "accepts": []
+    },
+    {
+      "asset": "sugar_tag",
+      "accepts": []
+    },
+    {
+      "asset": "table",
+      "accepts": []
+    }
+  ]
+}

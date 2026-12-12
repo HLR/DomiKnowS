@@ -1,0 +1,257 @@
+{
+  "version": "joint-pour-contents-v1",
+  "source": "declared from the EAI object classes, 2026-12-12: open drinking vessels, a bucket, a bowl, bottled milk, water, liquid soap and toothpaste pour; furniture, appliances, linen, cutlery, food and a flat plate do not. Open vessels, a sink and washed hands take a liquid and a toothbrush takes a paste; upholstery and powered devices take neither. A class this table does not name stays unknown.",
+  "sources": [
+    {
+      "asset": "backpack",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "bowl",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "bucket",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "cheese",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "cup",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "cupboard",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "dishwasher",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "drinking_glass",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "food_chicken",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "food_egg",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "food_fish",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "food_food",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "food_turkey",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "fork",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "freezer",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "grill",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "keyboard",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "milk",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "mouse",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "plate",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "printer",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "rag",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "remote_control",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "sheet",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "sink",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "soap",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "sofa",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "toilet_paper",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "tooth_paste",
+      "pourable": true,
+      "contents": "paste"
+    },
+    {
+      "asset": "toothbrush",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "towel",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "water",
+      "pourable": true,
+      "contents": "liquid"
+    },
+    {
+      "asset": "water_glass",
+      "pourable": true,
+      "contents": "liquid"
+    }
+  ],
+  "receivers": [
+    {
+      "asset": "backpack",
+      "accepts": []
+    },
+    {
+      "asset": "bowl",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "bucket",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "cup",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "drinking_glass",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "hands_both",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "hands_left",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "hands_right",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "keyboard",
+      "accepts": []
+    },
+    {
+      "asset": "mouse",
+      "accepts": []
+    },
+    {
+      "asset": "printer",
+      "accepts": []
+    },
+    {
+      "asset": "remote_control",
+      "accepts": []
+    },
+    {
+      "asset": "sink",
+      "accepts": [
+        "liquid"
+      ]
+    },
+    {
+      "asset": "sofa",
+      "accepts": []
+    },
+    {
+      "asset": "toothbrush",
+      "accepts": [
+        "paste"
+      ]
+    },
+    {
+      "asset": "water_glass",
+      "accepts": [
+        "liquid"
+      ]
+    }
+  ]
+}
