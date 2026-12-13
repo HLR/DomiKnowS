@@ -9,7 +9,8 @@ from pathlib import Path
 from ..protocol import digest, sha
 from .compatibility_evidence import bind_measurements
 from .partial import partial_plan, summarize_partial
-from .rules import ACCESS_RULE, FRAME_EVIDENCE, PLAN_EVIDENCE, TEMPORAL_EVIDENCE, decision
+from .guard_bindings import decide
+from .rules import ACCESS_RULE, FRAME_EVIDENCE, PLAN_EVIDENCE, TEMPORAL_EVIDENCE
 from .task_safety import TaskSafety
 
 
@@ -295,7 +296,9 @@ class Audit:
         self.checks = []
 
     def add(self, rule, index, facts, *, grounding, required_now=False, origin="plan", source=None, enforce=True):
-        permitted, status = decision(rule, {"step": index, **grounding}, facts, required_now=required_now)
+        # Decided by the guard: each predicate is owed by one kind of component, so an
+        # undetermined rule names what did not answer rather than reporting a bare unknown.
+        permitted, status = decide(rule, {"step": index, **grounding}, facts, required_now=required_now)
         self.blocked |= enforce and not permitted
         self.checks.append({"rule": rule, "status": status, "operation": index, "origin": origin,
                             "source": source, "admitted": permitted, "grounding": grounding, "facts": facts})

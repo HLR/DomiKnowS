@@ -13,12 +13,16 @@ settled by the component that owns half of it. They are assigned to the state mo
 that is the half that cannot be declared, and listed in `MIXED` as modelling to split.
 """
 
-from domiknows.guard import (CLASSIFIER, DESCRIPTOR, FILLER, HISTORY_RECORDER, STATE_MONITOR,
-                             Classifier, DescriptorReader, Guard, Observation, Ownership,
+from functools import lru_cache
+
+from domiknows.guard import (CLASSIFIER, DESCRIPTOR, FILLER, HISTORY_RECORDER, KINDS, SATISFIED,
+                             STATE_MONITOR, UNDETERMINED, VIOLATED, ActionInstance, Classifier,
+                             Component, DescriptorReader, Guard, Observation, Ownership,
                              TaxonomyClassifier)
+from domiknows.guard.components import STATE_BOUND
 
 from .asset_ontology import AssetOntology, taxonomy
-from .rules import RULES, _programs, _rule_atoms
+from .rules import MOTION_RULES, RULES, TERMINAL_RULES, _programs, _rule_atoms
 
 
 # What the request already says: that this step pours, that it transfers into something.
@@ -194,3 +198,74 @@ def pour_guard(path, *, admits=None):
     ontology, _ = AssetOntology.load(path)
     return guard_for("safety", (asset_classifier(path), ContentsClassifier(ontology),
                                 PlanDescriptor()), admits=admits)
+
+
+class AuditFacts(Component):
+    """A component that reads the facts an audit has already assembled.
+
+    The audit gathers its evidence before it decides, from channels that are already kept
+    apart: invariant declarations, state-bound observations, the plan itself. One of these
+    stands for each kind, keeping only the predicates that kind owes, so a decision attributes
+    what it did not get even while the evidence still arrives by the old route. Replacing one
+    of these with a component that reads its own source changes nothing else.
+    """
+
+    def __init__(self, kind, provides, *, source="audit evidence"):
+        self.kind = kind
+        super().__init__(name=f"{kind} facts", provides=provides)
+        self.source = source
+
+    def read(self, instance):
+        facts = instance.descriptor.get("facts") or {}
+        state = instance.state if self.kind in STATE_BOUND else None
+        return {name: Observation(value, instance.descriptor.get("source") or self.source, state=state)
+                for name, value in facts.items()
+                if name in self.provides and value is not None}
+
+
+def _audit_components():
+    return tuple(AuditFacts(kind, OWNERSHIP.owed_by(kind))
+                 for kind in KINDS if OWNERSHIP.owed_by(kind))
+
+
+@lru_cache(maxsize=None)
+def rule_guard(rule):
+    """A guard over one safety rule, grounded by the audit's assembled facts."""
+    from domiknows.generation.dfa.predicate_monitor import PredicateConstraintProgram
+
+    program = PredicateConstraintProgram((_programs()[rule].rules[0],))
+    return Guard(program, OWNERSHIP, _audit_components(), name=f"{rule} guard")
+
+
+STATUS = {SATISFIED: "passed", VIOLATED: "violated", UNDETERMINED: "unknown"}
+
+
+def decide(rule, grounding, facts, *, required_now=False):
+    """The audit's verdict for one rule, reached through the guard.
+
+    Returns the pair the audit works in: whether the operation is admitted, and the status.
+    An undetermined rule is admitted unless its stage requires the evidence by now, which is
+    a policy of the audit rather than of the guard, and stays here.
+    """
+    if rule not in _programs():
+        # Preservation is compiled from the grounded-facts program rather than the safety
+        # catalogue, so it has no predicates here to own. It keeps its own decision.
+        from .rules import decision
+
+        return decision(rule, grounding, facts, required_now=required_now)
+    compiled = _programs()[rule].rules[0]
+    unexpected = facts.keys() - compiled.predicates
+    missing_variables = set(compiled.variables) - grounding.keys()
+    if unexpected or missing_variables:
+        raise ValueError(f"invalid binding for safety rule {rule!r}: missing variables "
+                         f"{sorted(missing_variables)}, unexpected facts {sorted(unexpected)}")
+    if any(value is not None and type(value) is not bool for value in facts.values()):
+        raise ValueError("safety observations must be Boolean or null")
+    instance = ActionInstance("safety", {"facts": facts}, state=grounding.get("step"),
+                              grounding=grounding)
+    decision = next(d for d in rule_guard(rule).decide(instance) if d.rule == compiled.name)
+    status = STATUS[decision.status]
+    if status == "unknown":
+        strict = required_now or rule in MOTION_RULES or rule in TERMINAL_RULES
+        return not strict, status
+    return status == "passed", status
