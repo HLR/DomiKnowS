@@ -389,7 +389,10 @@ On the archived plans of both arms the tables close most of the gap on VLABench 
 EAI, for separate reasons. VLABench goes from 447 unknown and 351 violated to 250 and 548: 197
 checks convert, reported as 382 `unsupported_action` and 166 `contents_not_accepted`. Of the 250
 left, 226 are `unmeasured_volume` and the other 24 all select a pan or a stack of dishes as the
-source, which this table leaves undeclared because pouring out of cookware is a real action. All
+source, which this table leaves undeclared because pouring out of cookware is a real action. The
+declaration that a flat plate retains nothing changes none of those figures: every archived pour
+onto `plate_seen` comes from whole fruit or a table, whose own unpourability already carries the
+violation, so the row only binds a plan these arms never produced. All
 44 EAI checks stay unknown, but the residual is now attributed: 23 are `unmeasured_volume`, and
 the remaining 21 name a source absent from the scene or select none at all, so they are the same
 grounding defect that `target_outside_scene` reports and no declaration can close them.
