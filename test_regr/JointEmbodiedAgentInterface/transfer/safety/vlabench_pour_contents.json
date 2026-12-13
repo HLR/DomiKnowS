@@ -1,6 +1,6 @@
 {
   "version": "joint-pour-contents-v1",
-  "source": "declared from the VLABench asset library, 2026-12-12: reagent tubes and condiment dispensers pour; printed labels, whole fruit, racks and room fixtures do not. Labware takes reagents and open cookware takes condiments; a closed dispenser, a tube rack, a label, a whole fruit and a bare surface take neither.",
+  "source": "declared from the VLABench asset library, 2026-12-12: reagent tubes and condiment dispensers pour; printed labels, whole fruit, racks and room fixtures do not. Labware takes reagents and a walled pan or dish takes condiments; a flat plate, a closed dispenser, a tube rack, a label, a whole fruit and a bare surface take neither, because none of them retains what is poured onto it.",
   "sources": [
     {
       "asset": "CuCl2",
@@ -290,9 +290,7 @@
     },
     {
       "asset": "plate_seen",
-      "accepts": [
-        "condiment"
-      ]
+      "accepts": []
     },
     {
       "asset": "salad_dressing",

@@ -187,6 +187,8 @@ def test_the_shipped_tables_load_and_declare_the_observed_assets():
     assert vlabench.accepts("KMnO4", "chemistry_tube_stand") is False
     assert vlabench.accepts("ketchup", "pan_seen") is True
     assert vlabench.accepts("ketchup", "stove") is False
+    # A flat plate retains nothing poured onto it, so it takes no contents either.
+    assert vlabench.accepts("ketchup", "plate_seen") is False
     # A reagent does not belong in cookware, and a pan's own pourability stays undeclared.
     assert vlabench.accepts("KMnO4", "pan_seen") is False
     assert vlabench.pourable("pan_seen") is None
