@@ -29,15 +29,29 @@ VIOLATED = "violated"
 UNDETERMINED = "undetermined"
 
 
+def atoms(expression):
+    """Every predicate occurrence in a compiled expression, as (name,) or (name, variables)."""
+    operator, *children = expression
+    if operator == "predicate":
+        yield tuple(children)
+    else:
+        for child in children:
+            yield from atoms(child)
+
+
 @dataclass(frozen=True)
 class ActionInstance:
-    """What the application asks about: an action, its arguments, and when it happens."""
+    """What the application asks about: an action, its arguments, and when it happens.
+
+    `grounding` binds the rules' variables to the entities this instance selects. A rule
+    whose variables it does not bind is not about this instance and is not decided.
+    """
 
     domain: str
     descriptor: Mapping = field(default_factory=dict)
     state: Hashable | None = None
     phase: str = "immediate"
-    variable_domains: Mapping | None = None
+    grounding: Mapping = field(default_factory=dict)
 
     def __post_init__(self):
         if not isinstance(self.domain, str) or not self.domain.strip():
@@ -124,23 +138,36 @@ class Guard:
                 sources.setdefault(key, []).append(observation.source)
         return values, {key: tuple(dict.fromkeys(value)) for key, value in sources.items()}
 
-    def _settled(self, rule, values, instance, missing):
-        """The rule's verdict if every completion of the unanswered predicates agrees.
+    def _keys(self, rule, instance, values):
+        """The grounded keys this rule reads, split into what was answered and what was not."""
+        grounding = instance.grounding or {}
+        if set(rule.variables) - grounding.keys():
+            return None, None, None
+        domains = {name: (grounding[name],) for name in rule.variables}
+        observed, missing = {}, []
+        for atom in dict.fromkeys(atoms(rule.expression)):
+            name = atom[0]
+            key = name if len(atom) == 1 else (name, *(grounding[variable] for variable in atom[1]))
+            if name in values:
+                observed[key] = values[name]
+            elif (key, name) not in missing:
+                missing.append((key, name))
+        return observed, tuple(missing), domains
 
-        A conjunct that is already false decides a rule whatever the rest turn out to be, so
-        an unanswered predicate is not by itself an unknown verdict. Completions are searched
-        over the unanswered names, which is exact while an event grounds its predicates by
-        name; where an event carries variable domains a name may stand for many groundings,
-        and the guard reports undetermined rather than guess which.
+    def _settled(self, rule, observed, missing, domains, instance):
+        """The verdict if every completion of the unanswered keys agrees.
+
+        A conjunct that is already false decides a rule whatever the rest turn out to be, so an
+        unanswered predicate is not by itself an unknown verdict.
         """
-        names = [name for name, _ in missing]
-        if len(names) > self.completion_limit or (names and instance.variable_domains is not None):
+        if len(missing) > self.completion_limit:
             return None
         single = PredicateConstraintProgram((rule,), (), self.program.max_groundings)
         verdicts = set()
-        for bits in product((False, True), repeat=len(names)):
-            event = PredicateEvent(instance.domain, {**values, **dict(zip(names, bits))},
-                                   instance.phase, instance.variable_domains)
+        for bits in product((False, True), repeat=len(missing)):
+            values = {**observed, **{key: bit for (key, _), bit in zip(missing, bits)}}
+            event = PredicateEvent(instance.domain, values, instance.phase,
+                                   variable_domains=domains or None)
             try:
                 verdicts.add(single.check(event))
             except MissingSemanticBinding:
@@ -150,7 +177,7 @@ class Guard:
         return verdicts.pop() if verdicts else None
 
     def decide(self, instance):
-        """Decide every rule of the instance's domain and phase.
+        """Decide every rule of this domain and phase whose variables the instance binds.
 
         `missing` records what no component answered, whether or not the answers that did
         arrive already settle the rule.
@@ -162,18 +189,17 @@ class Guard:
             if reason:
                 raise RequestRejected(reason)
         values, sources = self.ground(instance)
-        answered = {key[0] if isinstance(key, tuple) else key for key in values}
         decisions = []
         for rule in self.program.rules:
             if rule.domain != instance.domain or rule.phase != instance.phase:
                 continue
-            missing = tuple((name, self.ownership.owner(name))
-                            for name in sorted(rule.predicates - answered))
+            observed, missing, domains = self._keys(rule, instance, values)
+            if observed is None:
+                continue
+            unanswered = tuple((name, self.ownership.owner(name)) for _, name in missing)
             used = tuple(dict.fromkeys(source for key, names in sources.items() for source in names
                                        if (key[0] if isinstance(key, tuple) else key) in rule.predicates))
-            held = self._settled(rule, values, instance, missing)
-            if held is None:
-                decisions.append(Decision(rule.name, UNDETERMINED, missing, used))
-            else:
-                decisions.append(Decision(rule.name, SATISFIED if held else VIOLATED, missing, used))
+            held = self._settled(rule, observed, missing, domains, instance)
+            status = UNDETERMINED if held is None else (SATISFIED if held else VIOLATED)
+            decisions.append(Decision(rule.name, status, unanswered, used))
         return tuple(decisions)

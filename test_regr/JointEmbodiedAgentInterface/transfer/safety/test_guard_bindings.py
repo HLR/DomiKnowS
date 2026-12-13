@@ -70,7 +70,7 @@ def test_each_benchmark_supplies_the_same_classifier_over_the_same_taxonomy(tabl
 def test_the_classifier_answers_a_pour_from_the_kinds_of_the_two_entities():
     classifier = asset_classifier(HERE / "vlabench_asset_kinds.json")
     read = classifier.observe(ActionInstance(
-        "vlabench", {"action": "pour", "source": "ketchup", "destination": "stove"}))
+        "safety", {"action": "pour", "source": "ketchup", "destination": "stove"}))
     assert read["source_pourable"].value is True
     assert read["receiver_can_contain"].value is False
     assert all(observation.state is None for observation in read.values())
@@ -79,7 +79,7 @@ def test_the_classifier_answers_a_pour_from_the_kinds_of_the_two_entities():
 def test_an_eai_instance_is_classified_through_its_object_class():
     classifier = asset_classifier(HERE / "eai_asset_kinds.json")
     read = classifier.observe(ActionInstance(
-        "eai", {"action": "pour", "source": "water_1001", "destination": "sofa_n_01_1"}))
+        "safety", {"action": "pour", "source": "water_1001", "destination": "sofa_n_01_1"}))
     assert read["source_pourable"].value is True
     assert read["receiver_can_contain"].value is False
 
@@ -97,3 +97,52 @@ def test_a_classifier_and_a_monitor_together_decide_what_neither_can_alone():
     # The descriptor and the remaining state predicates are still outstanding, so the rule is
     # not yet decidable, but neither classifier nor monitor is the one holding it up.
     assert CLASSIFIER not in pour["missing_kinds"] and STATE_MONITOR not in pour["missing_kinds"]
+
+
+POUR_PAIRS = [("ketchup", "pan_seen"), ("ketchup", "stove"), ("ketchup", "hotsauce"),
+              ("ketchup", "plate_seen"), ("KMnO4", "I2"), ("KMnO4", "chemistry_tube_stand"),
+              ("KMnO4", "pan_seen"), ("pear", "plate_seen"), ("table", "dishes"),
+              ("pan_seen", "dishes"), ("ketchup", "vase_seen"), ("sugar", "counter")]
+
+
+def _audit_status(source, destination):
+    from ..protocol import digest
+    from .asset_ontology import AssetOntology
+    from .audit import SceneEvidence, audit_vlabench
+
+    entities = [source, destination]
+    ontology, _ = AssetOntology.load(HERE / "vlabench_asset_kinds.json")
+    rows = ontology.scene_rows({name: None for name in entities})
+    reset = digest("guard equivalence")
+    scene = {"scene_sha256": reset, "gripper": {"capacity": 1, "held": None},
+             **{key: value for key, value in rows.items() if value}}
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "pour", "params": {"target_container_name": 1}}]
+    audit = audit_vlabench(plan, entities, SceneEvidence(scene), reset)
+    return next(c["status"] for c in audit.checks if c["rule"] == "pour_setup_ready")
+
+
+@pytest.mark.parametrize("source,destination", POUR_PAIRS)
+def test_the_guard_reaches_the_audit_s_verdict_on_the_same_declared_evidence(source, destination):
+    from .guard_bindings import pour_guard
+
+    guard = pour_guard(HERE / "vlabench_asset_kinds.json")
+    decision = next(d for d in guard.decide(ActionInstance(
+        "safety", {"action": "pour", "source": source, "destination": destination},
+        grounding={"step": 0, "source": source, "destination": destination}))
+        if d.rule == "safety__pour_setup_ready")
+    expected = {"violated": "violated", "passed": "satisfied", "unknown": "undetermined"}
+    assert decision.status == expected[_audit_status(source, destination)]
+
+
+def test_an_undetermined_pour_names_the_component_that_owes_the_answer():
+    from .guard_bindings import pour_guard
+
+    guard = pour_guard(HERE / "vlabench_asset_kinds.json")
+    decision = next(d for d in guard.decide(ActionInstance(
+        "safety", {"action": "pour", "source": "ketchup", "destination": "pan_seen"},
+        grounding={"step": 0, "source": "ketchup", "destination": "pan_seen"}))
+        if d.rule == "safety__pour_setup_ready")
+    assert decision.status == "undetermined"
+    # Exactly the quantity neither benchmark models, owed by the component that would read it.
+    assert decision.missing == (("receiver_has_room", STATE_MONITOR),)

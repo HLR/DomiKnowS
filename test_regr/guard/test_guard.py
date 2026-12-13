@@ -54,7 +54,7 @@ def guard(*components, admits=None):
 
 
 def instance(**descriptor):
-    return ActionInstance("probe", descriptor, state="s0")
+    return ActionInstance("probe", descriptor, state="s0", grounding={"s": "step"})
 
 
 def test_every_conjunct_answered_decides_the_rule():

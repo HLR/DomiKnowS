@@ -14,7 +14,8 @@ that is the half that cannot be declared, and listed in `MIXED` as modelling to 
 """
 
 from domiknows.guard import (CLASSIFIER, DESCRIPTOR, FILLER, HISTORY_RECORDER, STATE_MONITOR,
-                             Guard, Ownership, TaxonomyClassifier)
+                             Classifier, DescriptorReader, Guard, Observation, Ownership,
+                             TaxonomyClassifier)
 
 from .asset_ontology import AssetOntology, taxonomy
 from .rules import RULES, _programs, _rule_atoms
@@ -131,3 +132,65 @@ def guard_for(domain, components=(), *, admits=None):
 def coverage(domain, components=()):
     """Which safety rules this configuration can decide, without running any of them."""
     return guard_for(domain, components).coverage()
+
+
+class PlanDescriptor(DescriptorReader):
+    """What the proposed operation itself asserts, read off the action instance.
+
+    This answers nothing about the world. It says which rules the operation triggers, which
+    is why a rule needing only a descriptor is decided without any evidence at all.
+    """
+
+    provides = frozenset(_DESCRIPTOR)
+    name = "plan descriptor"
+
+    #: The predicate each action asserts, and the role whose presence it needs.
+    TRIGGERS = {
+        "pour": ("pours", "destination"), "place": ("transfers", "destination"),
+        "insert": ("transfers", "destination"), "pick": ("acts_on", "source"),
+        "press": ("presses", "source"), "slice": ("cuts", "source"),
+    }
+
+    def read(self, instance):
+        action = instance.descriptor.get("action")
+        trigger = self.TRIGGERS.get(action)
+        answers = {}
+        if trigger is not None and instance.descriptor.get(trigger[1]) is not None:
+            answers[trigger[0]] = Observation(True, "proposed operation")
+        for name, value in instance.descriptor.get("asserts", {}).items():
+            if name in self.provides:
+                answers[name] = Observation(bool(value), "proposed operation")
+        return answers
+
+
+class ContentsClassifier(Classifier):
+    """A second classifier, for the one declared predicate that reads two kinds at once.
+
+    Whether a receiver takes what a source holds is a relation between two kinds, not an
+    axiom of either, so it is answered here rather than by reading one kind's axioms. The
+    guard sees two classifiers, which is what the plural in the architecture is for.
+    """
+
+    provides = frozenset({"receiver_accepts_contents"})
+
+    def __init__(self, ontology, name=None):
+        super().__init__(name=name or f"{ontology.domain} contents")
+        self.ontology = ontology
+
+    def read(self, instance):
+        source, destination = (instance.descriptor.get(role) for role in ("source", "destination"))
+        if source is None or destination is None:
+            return {}
+        verdict = self.ontology.accepts(
+            self.ontology.identifiers(source, instance.descriptor.get("source_class")),
+            self.ontology.identifiers(destination, instance.descriptor.get("destination_class")))
+        if verdict is None:
+            return {}
+        return {"receiver_accepts_contents": Observation(verdict, self.ontology.source)}
+
+
+def pour_guard(path, *, admits=None):
+    """A guard that decides what a pour's declared half allows, for one benchmark."""
+    ontology, _ = AssetOntology.load(path)
+    return guard_for("safety", (asset_classifier(path), ContentsClassifier(ontology),
+                                PlanDescriptor()), admits=admits)
