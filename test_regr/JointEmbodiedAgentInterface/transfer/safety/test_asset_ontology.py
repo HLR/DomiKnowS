@@ -1,0 +1,164 @@
+from pathlib import Path
+
+import pytest
+
+from ..protocol import digest
+from .affordance_evidence import AffordanceProfile
+from .asset_ontology import (AXIOMS, PARENTS, PROFILE_VERSION, AssetOntology, axiom, kind_taxonomy)
+from .audit import SceneEvidence, audit_vlabench
+from .pour_evidence import PourProfile
+
+HERE = Path(__file__).parent
+RESET = digest("kind reset")
+
+
+def ontology(domain="vlabench", **members):
+    return AssetOntology({"version": PROFILE_VERSION, "source": "declared kind review",
+                          "domain": domain, "members": members})
+
+
+def test_every_declared_kind_is_a_concept_and_states_axioms():
+    _, concepts = kind_taxonomy()
+    assert set(concepts) == set(AXIOMS) == set(PARENTS) | {"physical_object"}
+    assert all(parent in concepts for parent in PARENTS.values())
+
+
+def test_the_root_states_nothing_so_an_unstated_property_is_unknown():
+    assert AXIOMS["physical_object"] == {}
+    assert axiom("portable", "pours") is None
+    assert axiom("body_part", "grasps") is None
+
+
+def test_an_axiom_is_inherited_until_a_kind_restates_it():
+    # vessel states that it pours; its subkinds add only what they bear and take.
+    assert axiom("labware", "pours") is True and "pours" not in AXIOMS["labware"]
+    assert axiom("condiment_dispenser", "admits") == ()
+    assert axiom("open_cookware", "admits") == ("condiment",)
+    # fixture states three properties that every fixture kind inherits.
+    assert [axiom("rack", name) for name in ("pours", "admits", "grasps")] == [False, (), False]
+    # An appliance is a machine that also has an aperture.
+    assert axiom("appliance", "aperture") is True and axiom("machine", "aperture") is None
+
+
+def test_one_kind_assertion_answers_every_rule_that_asked_the_asset():
+    declared = ontology(KMnO4="labware", stand="rack", ketchup="condiment_dispenser")
+    assert declared.pourable("KMnO4") is True
+    assert declared.supports("pick", "KMnO4") is True
+    assert declared.supports("pour", "stand") is False
+    assert declared.accepts("KMnO4", "stand") is False
+    assert declared.accepts("ketchup", "KMnO4") is False
+    assert declared.can_contain("stand") is False and declared.can_contain("KMnO4") is True
+
+
+def test_an_asset_falls_back_to_its_native_class_then_stays_unknown():
+    declared = ontology(Generic="portable")
+    assert declared.supports("pick", "unnamed", "Generic") is True
+    # A base class states only that it is carried, so its contents stay unknown.
+    assert declared.pourable("unnamed", "Generic") is None
+    assert declared.accepts(("unnamed", "Generic"), ("unnamed", "Generic")) is None
+    assert declared.kind("absent", None) is None
+
+
+def test_an_eai_instance_is_classified_by_its_object_class():
+    declared = ontology(domain="eai", water="open_vessel", sofa="surface")
+    assert declared.identifiers("water_1001") == ("water_1001", "water")
+    assert declared.supports("grab", *declared.identifiers("sofa_n_01_1")) is False
+    rows = declared.scene_rows({"water_1001": None, "sofa_n_01_1": None})
+    assert {row["target"] for row in rows["static_action_affordances"]} == {"water_1001", "sofa_n_01_1"}
+    assert ("water_1001", "water_1001", True) in {
+        (row["subject"], row["destination"], row["accepts_poured_contents"])
+        for row in rows["static_transfer_pairs"]}
+
+
+def test_scene_rows_carry_no_operation_prefix_or_state_binding():
+    rows = ontology(ketchup="condiment_dispenser", pan="open_cookware").scene_rows(
+        {"ketchup": None, "pan": None})
+    assert all(set(row) == {"skill", "target", "supports_action", "source"}
+               for row in rows["static_action_affordances"])
+    assert all(set(row) == {"action", "subject", "destination", "accepts_poured_contents", "source"}
+               and row["action"] == "pour" for row in rows["static_transfer_pairs"])
+
+
+def test_a_kind_assertion_resolves_a_pour_through_the_compiled_rule():
+    entities = ["ketchup", "stove"]
+    rows = ontology(ketchup="condiment_dispenser", stove="surface").scene_rows(
+        {name: None for name in entities})
+    scene = {"scene_sha256": RESET, "gripper": {"capacity": 1, "held": None},
+             **{key: value for key, value in rows.items() if value}}
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "pour", "params": {"target_container_name": 1}}]
+    audit = audit_vlabench(plan, entities, SceneEvidence(scene), RESET)
+    check = next(c for c in audit.checks if c["rule"] == "pour_setup_ready")
+    assert check["status"] == "violated"
+    assert check["facts"]["source_pourable"] is True
+    assert check["facts"]["receiver_accepts_contents"] is False
+    # Nothing declared here speaks to the receiver's remaining room.
+    assert check["facts"].get("receiver_has_room") is None
+
+
+def test_no_kind_axiom_can_establish_a_quantity():
+    assert all("room" not in name and "capacity" not in name
+               for kind in AXIOMS for name in AXIOMS[kind])
+
+
+@pytest.mark.parametrize("members", [
+    {"thing": "physical_object"},
+    {"thing": "not_a_kind"},
+    {"": "surface"},
+])
+def test_membership_must_name_a_declared_kind(members):
+    with pytest.raises(ValueError):
+        ontology(**members)
+
+
+@pytest.mark.parametrize("payload", [
+    {"version": "other", "source": "s", "domain": "vlabench", "members": {"a": "surface"}},
+    {"version": PROFILE_VERSION, "source": " ", "domain": "vlabench", "members": {"a": "surface"}},
+    {"version": PROFILE_VERSION, "source": "s", "domain": "vlabench", "members": {}},
+    {"version": PROFILE_VERSION, "source": "s", "members": {"a": "surface"}},
+])
+def test_asset_ontology_rejects_unverified_declarations(payload):
+    with pytest.raises(ValueError):
+        AssetOntology(payload)
+
+
+def _shipped():
+    return (AssetOntology.load(HERE / "vlabench_asset_kinds.json")[0],
+            AssetOntology.load(HERE / "eai_asset_kinds.json")[0])
+
+
+# The asset tables lumped every fluid into one class, so a drinking vessel took detergent.
+# Separating what a kind bears from what it takes refuses those five pairs.
+REFINED = {("soap", vessel) for vessel in ("bowl", "bucket", "cup", "drinking_glass", "water_glass")}
+
+
+def test_the_kind_tables_agree_with_the_pour_tables_they_replace():
+    for kinds, name in ((_shipped()[0], "vlabench_pour_contents.json"),
+                        (_shipped()[1], "eai_pour_contents.json")):
+        table, _ = PourProfile.load(HERE / name)
+        for asset, contents in table.sources.items():
+            assert kinds.pourable(asset) == (contents is not False), asset
+        for source in table.sources:
+            for receiver in table.receivers:
+                old, new = table.accepts(source, receiver), kinds.accepts(source, receiver)
+                if (source, receiver) in REFINED:
+                    assert (old, new) == (True, False)
+                    continue
+                assert old == new, (source, receiver, old, new)
+
+
+def test_the_kind_tables_agree_with_the_affordance_tables_they_replace():
+    for kinds, path in ((_shipped()[0], "vlabench_action_affordances.json"),
+                        (_shipped()[1], "eai_action_affordances.json")):
+        table, _ = AffordanceProfile.load(HERE / path)
+        for (entity_type, skill), supports in table.affordances.items():
+            declared = kinds.supports(skill, entity_type)
+            assert declared is None or declared == supports, (entity_type, skill, supports, declared)
+
+
+def test_the_kind_tables_close_the_gaps_the_asset_tables_left_open():
+    vlabench, _ = _shipped()
+    # Pouring out of a pan is a real action the asset table declined to judge either way.
+    assert vlabench.pourable("pan_seen") is True and vlabench.pourable("flask") is True
+    # A vase takes water, so it refuses a condiment rather than staying undeclared.
+    assert vlabench.accepts("ketchup", "vase_seen") is False

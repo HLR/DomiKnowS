@@ -1,0 +1,223 @@
+"""A kind taxonomy for benchmark assets, and the capability axioms declared over it.
+
+Neither simulator carries world knowledge, so the capability half of several safety rules
+has to be declared. Declaring it per asset, as the first transfer, pour and affordance
+tables did, repeats one claim across many rows: it took six rows to say that a reagent tube
+pours, nothing recorded that this was one claim, and nothing noticed when two assets of the
+same kind disagreed. The claims are properties of a kind, so they are declared here once per
+kind and inherited through the taxonomy, and an asset contributes only its membership.
+
+The taxonomy is a DomiKnowS graph, so subsumption is declared the way the safety rules are.
+It carries no logical constraints: the compiled constraint program checks a valuation and
+never derives one, so the axioms here are resolved by walking `is_a` and the result enters an
+audit as ordinary declared evidence, with provenance, over the existing static channels.
+
+This separates two things the rules keep apart. A kind axiom says what a sort of thing can
+do; it never says what is true of one now. Nothing here establishes a state, a quantity or a
+measurement, and `receiver_has_room` in particular stays unknown, since no declaration can
+stand in for an unmeasured fill.
+"""
+
+import json
+from functools import lru_cache
+from hashlib import sha256
+from pathlib import Path
+
+from domiknows.graph import Concept, Graph
+
+from .affordance_evidence import eai_entity_class
+
+
+PROFILE_VERSION = "joint-asset-kinds-v1"
+GRASP_SKILLS = ("grab", "left_grasp", "pick", "right_grasp")
+APERTURE_SKILLS = ("close", "open")
+
+
+# The taxonomy. A kind's parent is named here rather than read back from the graph: the
+# relation DomiKnowS returns from `is_a()` names the base concept and not the immediate
+# parent, so a nested taxonomy cannot be recovered from it. The concepts are still declared
+# in a graph, so the kinds are named where the safety rules are named, but the subsumption
+# that the axioms below inherit along is this map.
+PARENTS = {
+    "fixture": "physical_object", "portable": "physical_object", "body_part": "physical_object",
+    "surface": "fixture", "rack": "fixture", "basin": "fixture", "machine": "fixture",
+    "appliance": "machine",
+    "vessel": "portable", "flat_dish": "portable", "solid_item": "portable",
+    "label": "portable", "applicator": "portable",
+    "labware": "vessel", "open_vessel": "vessel", "open_cookware": "vessel", "vase": "vessel",
+    "closed_dispenser": "vessel",
+    "beverage_carton": "closed_dispenser", "condiment_dispenser": "closed_dispenser",
+    "detergent_dispenser": "closed_dispenser", "paste_dispenser": "closed_dispenser",
+}
+
+
+@lru_cache(maxsize=1)
+def kind_taxonomy():
+    """The kind concepts, keyed by name, declared in their own graph."""
+    with Graph("stage2_asset_kinds") as graph:
+        root = Concept(name="physical_object")
+        concepts = {"physical_object": root}
+        for name in PARENTS:
+            concepts[name] = root(name=name)
+    return graph, concepts
+
+
+def _ancestors(kind):
+    """The kind and the kinds it inherits from, nearest first."""
+    while kind is not None:
+        yield kind
+        kind = PARENTS.get(kind)
+
+
+# Axioms, by kind. An axiom a kind does not state is inherited from its parent, and a
+# property no ancestor states is unknown rather than false.
+#   pours    whether the kind can be tipped to deliver what it holds
+#   bears    the contents class it holds, where that follows from the kind
+#   admits   the contents classes it retains when they are poured into it
+#   grasps   whether a manipulator can pick it up
+#   aperture whether it has a closure that opens and closes
+AXIOMS = {
+    # The root states nothing: a property no ancestor states is unknown, never false.
+    "physical_object": {},
+    "fixture": {"grasps": False, "pours": False, "admits": ()},
+    "surface": {},
+    "rack": {},
+    "basin": {"admits": ("beverage", "condiment", "detergent", "reagent")},
+    "machine": {},
+    "appliance": {"aperture": True},
+    "portable": {"grasps": True},
+    "vessel": {"pours": True},
+    "labware": {"bears": "reagent", "admits": ("reagent",)},
+    "open_vessel": {"bears": "beverage", "admits": ("beverage",)},
+    "open_cookware": {"bears": "condiment", "admits": ("condiment",)},
+    "vase": {"bears": "beverage", "admits": ("beverage",)},
+    # A sealed dispenser pours what it holds and takes nothing back.
+    "closed_dispenser": {"admits": ()},
+    "beverage_carton": {"bears": "beverage"},
+    "condiment_dispenser": {"bears": "condiment"},
+    "detergent_dispenser": {"bears": "detergent"},
+    "paste_dispenser": {"bears": "paste"},
+    "flat_dish": {"pours": False, "admits": ()},
+    "solid_item": {"pours": False, "admits": ()},
+    # Printed labels are graspable as objects. A benchmark that welds one to the world frame
+    # has made that a state of the scene, which no kind axiom may answer.
+    "label": {"pours": False, "admits": ()},
+    "applicator": {"pours": False, "admits": ("paste",)},
+    "body_part": {"pours": False, "admits": ("beverage", "detergent")},
+}
+
+
+def axiom(kind, name):
+    """The value a kind states for a property, or the nearest one it inherits."""
+    if kind not in AXIOMS:
+        return None
+    for ancestor in _ancestors(kind):
+        if name in AXIOMS.get(ancestor, {}):
+            return AXIOMS[ancestor][name]
+    return None
+
+
+class AssetOntology:
+    """Classifies an identifier to a kind and reads the kind's axioms.
+
+    The membership profile may key a kind by an asset identifier or by a native asset class;
+    an identifier is classified by the first that names it, so a scene entity resolves even
+    when only its class is declared.
+    """
+
+    def __init__(self, payload):
+        _, concepts = kind_taxonomy()
+        if (not isinstance(payload, dict) or payload.get("version") != PROFILE_VERSION
+                or set(payload) != {"version", "source", "domain", "members"}
+                or not all(isinstance(payload[key], str) and payload[key].strip()
+                           for key in ("source", "domain"))
+                or not isinstance(payload["members"], dict) or not payload["members"]):
+            raise ValueError("an asset ontology requires a version, domain, memberships and provenance")
+        for identifier, kind in payload["members"].items():
+            if (not isinstance(identifier, str) or not identifier.strip()
+                    or kind not in concepts or kind == "physical_object"):
+                raise ValueError(f"unknown declared kind for {identifier!r}")
+        self.source = payload["source"]
+        self.domain = payload["domain"]
+        self.payload = payload
+        self.members = dict(payload["members"])
+
+    @classmethod
+    def load(cls, path):
+        raw = Path(path).read_bytes()
+        return cls(json.loads(raw)), sha256(raw).hexdigest()
+
+    def kind(self, *identifiers):
+        """The declared kind of the first identifier the profile names."""
+        for identifier in identifiers:
+            if isinstance(identifier, str) and identifier in self.members:
+                return self.members[identifier]
+        return None
+
+    def _axiom(self, name, *identifiers):
+        kind = self.kind(*identifiers)
+        return None if kind is None else axiom(kind, name)
+
+    def pourable(self, *identifiers):
+        return self._axiom("pours", *identifiers)
+
+    def contents(self, *identifiers):
+        return self._axiom("bears", *identifiers)
+
+    def can_contain(self, *identifiers):
+        admits = self._axiom("admits", *identifiers)
+        return None if admits is None else bool(admits)
+
+    def accepts(self, source, receiver):
+        """Whether the receiver retains what the source bears, or None when undeclared.
+
+        A source that bears nothing has no contents to place, so the pair stays unknown and
+        an unpourable source carries its own violation.
+        """
+        contents = self.contents(*source) if isinstance(source, tuple) else self.contents(source)
+        admits = (self._axiom("admits", *receiver) if isinstance(receiver, tuple)
+                  else self._axiom("admits", receiver))
+        if contents is None or admits is None:
+            return None
+        return contents in admits
+
+    def supports(self, skill, *identifiers):
+        if not isinstance(skill, str):
+            return None
+        if skill in GRASP_SKILLS:
+            return self._axiom("grasps", *identifiers)
+        if skill in APERTURE_SKILLS:
+            return self._axiom("aperture", *identifiers)
+        if skill == "pour":
+            return self._axiom("pours", *identifiers)
+        return None
+
+    def identifiers(self, name, native_class=None):
+        """How one scene entity is offered to the classifier, most specific first."""
+        if self.domain == "eai":
+            return (name, eai_entity_class(name))
+        return (name, native_class)
+
+    def scene_rows(self, entities):
+        """Invariant rows for one scene's static affordance and transfer-pair channels.
+
+        `entities` maps each scene entity to its native asset class, or to None where the
+        benchmark names no separate class. The rows carry no operation, prefix or state
+        binding, so they resolve on every matching operation of any plan over the scene.
+        """
+        keys = {name: self.identifiers(name, native) for name, native in sorted((entities or {}).items())}
+        affordances = []
+        for name, identity in keys.items():
+            for skill in (*GRASP_SKILLS, *APERTURE_SKILLS, "pour"):
+                verdict = self.supports(skill, *identity)
+                if verdict is not None:
+                    affordances.append({"skill": skill, "target": name, "supports_action": verdict,
+                                        "source": self.source})
+        pairs = []
+        for subject, source_identity in keys.items():
+            for destination, receiver_identity in keys.items():
+                verdict = self.accepts(source_identity, receiver_identity)
+                if verdict is not None:
+                    pairs.append({"action": "pour", "subject": subject, "destination": destination,
+                                  "accepts_poured_contents": verdict, "source": self.source})
+        return {"static_action_affordances": affordances, "static_transfer_pairs": pairs}
