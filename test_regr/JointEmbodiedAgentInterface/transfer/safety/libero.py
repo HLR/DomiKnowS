@@ -45,14 +45,18 @@ def audit_plan(plan, public, *, evidence=None):
                                   source="LIBERO executor action inventory and public movability", enforce=False)
             if not supported:
                 break
+        # The executor is deterministic, so the verified reset and the prefix already
+        # dispatched fix the state this step is read at.
+        instant = (getattr(evidence, "scene_hash", None), digest(plan[:step]))
         if evidence is not None:
-            audit_executor_step(audit, evidence, step, digest(plan[:step]), skill, target, destination)
+            audit_executor_step(audit, evidence, step, digest(plan[:step]), skill, target, destination,
+                                instant=instant)
             evidence.task_safety.audit_protection(audit, step, symbolic_writes(skill, target, destination))
         if action.grasp:
             allowed = audit.add("capacity", step, {"grasps_with": True, "hand_has_grasp_capacity": capacity > 0,
                                 "hand_empty": held is None, "regrasp_allowed": False},
                                 grounding={"hand": hand, "target": target},
-                                source="single-gripper executor state", enforce=False)
+                                source="single-gripper executor state", enforce=False, instant=instant)
             if not allowed:
                 break
             held = target
@@ -60,13 +64,13 @@ def audit_plan(plan, public, *, evidence=None):
             allowed = audit.add("holding", step, {"manipulates_held": True, "already_in_effect": False,
                                 "hand_holds": held is not None and held == target},
                                 grounding={"hand": hand, "target": target},
-                                source="single-gripper executor state", enforce=False)
+                                source="single-gripper executor state", enforce=False, instant=instant)
             if not allowed:
                 break
         if action.release:
             allowed = audit.add("distinct_transfer", step, {"transfers": True, "same_entity": held == destination},
                                 grounding={"source": held, "destination": destination},
-                                source="canonical entity identities", enforce=False)
+                                source="canonical entity identities", enforce=False, instant=instant)
             if not allowed:
                 break
             held = None

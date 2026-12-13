@@ -254,12 +254,12 @@ def _attributed(facts, declared, read):
 
     A fact the audit worked out itself carries none, and takes the name of the kind that owes
     it. A fact an invariant declaration or a state reading supplied carries that channel's
-    source, so a decision can say not only which component answered but on whose word.
+    source, so a decision can say not only which component answered but on whose word. A task's
+    own declarations already reach `add` with their provenance, so the filler needs no channel
+    of its own: `TaskSafety` reads its sources itself and pushes rather than being asked.
     """
-    declared_facts, declared_source = declared or ({}, None)
-    read_facts, read_source = read or ({}, None)
     attributed = {name: (value, None) for name, value in facts.items()}
-    for channel, source in ((declared_facts, declared_source), (read_facts, read_source)):
+    for channel, source in (declared or ({}, None), read or ({}, None)):
         for name, value in channel.items():
             if value is not None:
                 attributed[name] = (value, source)
@@ -291,7 +291,7 @@ def decide(rule, grounding, facts, *, required_now=False, declared=None, read=No
     if any(value is not None and type(value) is not bool for value in facts.values()):
         raise ValueError("safety observations must be Boolean or null")
     instance = ActionInstance("safety", {"attributed": _attributed(facts, declared, read)},
-                              state=state if state is not None else grounding.get("step"),
+                              state=state,
                               grounding=grounding)
     decision = next(d for d in rule_guard(rule).decide(instance) if d.rule == compiled.name)
     status = STATUS[decision.status]

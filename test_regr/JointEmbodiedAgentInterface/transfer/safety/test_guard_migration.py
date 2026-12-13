@@ -33,10 +33,12 @@ def test_the_guard_and_the_audit_agree_on_every_evidence_combination(rule, predi
                                                                      required_now):
     grounding = {name: f"entity_{name}" for name in variables}
     grounding["step"] = 0
+    instant = ("scene", "prefix")
     for facts in assignments(predicates):
         supplied = {name: value for name, value in facts.items() if value is not None}
         expected = decision(rule, grounding, supplied, required_now=required_now)
-        assert decide(rule, grounding, supplied, required_now=required_now) == expected, (rule, supplied)
+        assert decide(rule, grounding, supplied, required_now=required_now,
+                      state=instant) == expected, (rule, supplied)
 
 
 @pytest.mark.parametrize("facts,message", [
@@ -46,9 +48,16 @@ def test_the_guard_and_the_audit_agree_on_every_evidence_combination(rule, predi
 def test_the_guard_refuses_the_bindings_the_audit_refused(facts, message):
     grounding = {"step": 0, "source": "a", "destination": "b"}
     with pytest.raises(ValueError, match=message):
-        decide("pour_setup_ready", grounding, facts)
+        decide("pour_setup_ready", grounding, facts, state=("scene", "prefix"))
 
 
 def test_a_missing_variable_is_refused_rather_than_guessed():
     with pytest.raises(ValueError, match="missing variables"):
-        decide("pour_setup_ready", {"step": 0}, {"pours": True})
+        decide("pour_setup_ready", {"step": 0}, {"pours": True}, state=("scene", "prefix"))
+
+
+def test_a_reading_without_an_instant_is_refused_rather_than_bound_to_the_step():
+    """A state monitor exists to say when it looked; nothing else may stand in for that."""
+    grounding = {"step": 0, "destination": "cup"}
+    with pytest.raises(ValueError, match="bind 'receiver_open' to the state"):
+        decide("destination_accessible", grounding, {"transfers_into": True, "receiver_open": True})

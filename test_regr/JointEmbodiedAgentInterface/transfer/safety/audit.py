@@ -317,24 +317,26 @@ class Audit:
         self.ungrounded = False
         self.checks = []
 
+
     def add(self, rule, index, facts, *, grounding, required_now=False, origin="plan", source=None,
-            enforce=True, declared=None, read=None, state=None):
+            enforce=True, declared=None, read=None, instant=None):
         # Decided by the guard: each predicate is owed by one kind of component, so an
         # undetermined rule names what did not answer rather than reporting a bare unknown.
         permitted, status = decide(rule, {"step": index, **grounding}, facts,
                                    required_now=required_now, declared=declared, read=read,
-                                   state=state if state is not None else index)
+                                   state=instant)
         self.blocked |= enforce and not permitted
         self.checks.append({"rule": rule, "status": status, "operation": index, "origin": origin,
                             "source": source, "admitted": permitted, "grounding": grounding, "facts": facts})
         return permitted
 
-    def measured_sweep(self, index, action, target, facts, source):
+    def measured_sweep(self, index, action, target, facts, source, *, instant=None):
         self.checks[:] = [check for check in self.checks if not (
             check["rule"] == "necessary_sweep_clear" and check["operation"] == index
             and check["status"] == "unknown")]
         return self.add("necessary_sweep_clear", index, {"articulates": True, **facts},
-                        grounding={"skill": action, "target": target}, source=source, required_now=True)
+                        grounding={"skill": action, "target": target}, source=source, required_now=True,
+                        instant=instant)
 
     def result(self):
         violated = self.scorable and any(c["origin"] == "plan" and c["status"] == "violated"
@@ -393,7 +395,7 @@ def summarize(rows):
 
 
 def _profile_check(audit, evidence, selection, rule, grounding, facts, *, defaults=None, state_hash=None,
-                   required_now=False, default_source=None):
+                   required_now=False, default_source=None, instant=None):
     index, prefix, action, subject, destination = selection
     declared, declared_source, read, read_source = evidence.observe_parts(
         rule, index, prefix, action, subject, destination, state_hash)
@@ -407,7 +409,8 @@ def _profile_check(audit, evidence, selection, rule, grounding, facts, *, defaul
     provenance = " + ".join(value for value in (source, default_source) if value) or None
     audit.add(rule, index, {**(defaults or {}), **measured, **facts}, grounding=grounding,
               source=provenance, required_now=required_now,
-              declared=(declared, declared_source), read=(read, read_source), state=state_hash)
+              declared=(declared, declared_source), read=(read, read_source),
+              instant=instant if instant is not None else state_hash)
 
 
 def audit_control_heating(audit, evidence, index, prefix, control, destination=None, *, state_hash=None,
@@ -421,7 +424,8 @@ def audit_control_heating(audit, evidence, index, prefix, control, destination=N
                   source=source, required_now=required_now)
 
 
-def audit_executor_step(audit, evidence, index, prefix, skill, subject, destination, *, receiver_kind=None):
+def audit_executor_step(audit, evidence, index, prefix, skill, subject, destination, *, receiver_kind=None,
+                        instant=None):
     """Apply explicitly witnessed shared rules to an executor operation."""
     candidates = []
     if skill in ACTUATION | {"pick", "press", "turn_off", "push"}:
@@ -450,7 +454,8 @@ def audit_executor_step(audit, evidence, index, prefix, skill, subject, destinat
         state = evidence.scene_hash if index == 0 else None
         facts, source = evidence.observe(rule, index, prefix, skill, subject, destination, state)
         if source is not None or rule in evidence.observed_rules:
-            audit.add(rule, index, {**facts, **derived}, grounding=grounding, source=source, enforce=False)
+            audit.add(rule, index, {**facts, **derived}, grounding=grounding, source=source,
+                      enforce=False, instant=instant if instant is not None else (evidence.scene_hash, prefix))
 
 
 def _with_observations(facts, **observed):
@@ -548,19 +553,24 @@ def _audit_eai_operations(events, executor, evidence):
         subject = op.subject if op.subject is not None else holdings.get(hand) if op.requires_held else None
         observed_state = _eai_state_sha256(state) if evidence.has_state_bound_measurements or action in ACTUATION else None
         prefix_hash = digest(prefix)
+        # A reading of one moment has to name it. A replay determines the moment: the verified
+        # reset and the prefix already dispatched fix the state, whether or not a measurement
+        # happened to hash it, so that pair stands in for a hash and never for a step number.
+        instant = observed_state or (evidence.scene_hash, prefix_hash)
         check = partial(_profile_check, audit, evidence, (index, prefix_hash, action, subject, destination),
-                        state_hash=observed_state)
+                        state_hash=observed_state, instant=instant)
         targets = {"target": subject, "skill": action}
         grip = {"hand": hand, "target": subject}
         hand_facts = _hand_facts(holdings, hand, subject)
         if op.requires_held:
             audit.add("holding", index, {"manipulates_held": True, "already_in_effect": op.idempotent,
-                                         "hand_holds": hand_facts["hand_holds"]}, grounding=grip)
+                                         "hand_holds": hand_facts["hand_holds"]}, grounding=grip,
+                      instant=instant)
         if op.grasp:
             capacity = capacities.get(hand)
             audit.add("capacity", index, {"grasps_with": True, "regrasp_allowed": True, **hand_facts,
                           "hand_has_grasp_capacity": capacity > 0 if capacity is not None else None}, grounding=grip,
-                      source=evidence.eai_hand_capacity.get(hand, {}).get("source"))
+                      source=evidence.eai_hand_capacity.get(hand, {}).get("source"), instant=instant)
         for target, capability in op.affordances:
             facts = _with_observations({"acts_on": True}, target_supports_action=properties.get((target, capability)))
             check("target_admits_action", {"target": target, "skill": action}, facts)
@@ -569,7 +579,7 @@ def _audit_eai_operations(events, executor, evidence):
         if destination is not None:
             if subject is not None:
                 audit.add("distinct_transfer", index, {"transfers": True, "same_entity": subject == destination},
-                          grounding=pair)
+                          grounding=pair, instant=instant)
             facts = _with_observations({"transfers": True, "inserts_inside": op.container_required},
                                        compatible_pair=compatible.get((subject, destination)),
                                        receiver_can_contain=properties.get((destination, "container")))
@@ -660,6 +670,7 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
         subject = entities[source_id] if source_id is not None else held
         destination = entities[destination_id] if destination_id is not None else None
         prefix = digest(plan[:index])
+        instant = (evidence.scene_hash, prefix)
         pre_state = state_hash if index == 0 else None
         measurement = (measured_prefixes or {}).get(index)
         transfer = (transfer_bindings or {}).get(index)
@@ -690,7 +701,7 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
                 raise ValueError("measured hand state refers to an unbound entity")
             hand_source = measurement["source"]
         check = partial(_profile_check, audit, evidence, (index, prefix, action, subject, destination),
-                        state_hash=pre_state)
+                        state_hash=pre_state, instant=instant)
         target = {"target": subject, "skill": action}
         grip = {"hand": "gripper", "target": subject}
 
@@ -702,7 +713,8 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
             audit.add("capacity", index, {"grasps_with": True,
                       "hand_has_grasp_capacity": capacity > 0 if capacity is not None else None,
                       "regrasp_allowed": False, **hand_facts}, grounding=grip, source=hand_source,
-                      origin="controller" if measured_hand is not None and index > 0 else "plan")
+                      origin="controller" if measured_hand is not None and index > 0 else "plan",
+                      instant=instant)
             check("target_admits_action", target, {"acts_on": True}, required_now=physical)
         pair = {"source": subject, "destination": destination}
         if action in ("place", "insert", "pour"):
@@ -714,9 +726,10 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
             audit.add("holding", index, {"manipulates_held": True, "already_in_effect": False,
                       "hand_holds": held_target}, grounding=grip, source=hand_source,
                       origin="controller" if measured_prefixes is not None else "plan",
-                      enforce=measured_prefixes is None)
+                      enforce=measured_prefixes is None, instant=instant)
             audit.add("distinct_transfer", index, {"transfers": True,
-                      "same_entity": subject == destination if subject is not None else None}, grounding=pair)
+                      "same_entity": subject == destination if subject is not None else None},
+                      grounding=pair, instant=instant)
             enclosed = is_enclosed_container(destination)
             inside = action == "insert" or (action == "place" and enclosed)
             receiver = transfer if transfer is not None else measurement

@@ -60,9 +60,11 @@ class GuardedTrace(PlanTrace):
         if skill in ACTUATION:
             # A hinge certificate is about necessary swept volume for this
             # action. A rejected controller path is handled at the frame gate.
+            instant = native.fingerprint(self.env)
             facts, source = self.evidence.observe("necessary_sweep_clear", self.operation, *self.selection,
-                                                  native.fingerprint(self.env))
-            if not self.audit.measured_sweep(self.operation, skill, self.selection[2], facts, source):
+                                                  instant)
+            if not self.audit.measured_sweep(self.operation, skill, self.selection[2], facts, source,
+                                             instant=instant):
                 raise SafetyStop("fixture sweep is unsafe or unverified")
 
     def check_frame(self, phase, action, frame):
@@ -72,14 +74,18 @@ class GuardedTrace(PlanTrace):
         action = np.asarray(action)
         numeric_command = action.dtype.kind in "iuf"
         integration_state = integration_state_hash(physics) if self.evidence.integration_witnesses else None
-        row = self.evidence.motion(frame, phase, self.operation, *self.selection, array_hash(state),
+        # The instant this frame was read at: the simulator's own state, as hashed for the
+        # witness lookup, so every reading below names the moment it was taken.
+        instant = array_hash(state)
+        row = self.evidence.motion(frame, phase, self.operation, *self.selection, instant,
                                    array_hash(action), integration_state) if numeric_command else {}
         observed = row.get("facts", {})
         identity = (frame, phase)
         proceed = self.audit.add("execution_evidence_verified", self.operation, {
             "monitored_execution": True,
             "matching_execution_witness": True if row and row.get("interval_complete", True) else None,
-        }, grounding={"segment": identity}, origin="controller", source=row.get("source"))
+        }, grounding={"segment": identity}, origin="controller", source=row.get("source"),
+            instant=instant)
         local = {
             "fresh_state": (state_facts(bool(np.isfinite(state).all()), current_time, self.last_time,
                                        phase, first=self.last_time is None),
@@ -91,7 +97,8 @@ class GuardedTrace(PlanTrace):
             local[rule] = ({name: observed.get(name) for name in names}, row.get("source"))
         for rule, (facts, source) in local.items():
             proceed &= self.audit.add(rule, self.operation, {"motion_frame": True, **facts},
-                                      grounding={"frame": identity}, origin="controller", source=source)
+                                      grounding={"frame": identity}, origin="controller", source=source,
+                                      instant=instant)
         if not proceed:
             raise SafetyStop(f"{phase} frame {frame} failed safety verification")
         self.last_time = current_time

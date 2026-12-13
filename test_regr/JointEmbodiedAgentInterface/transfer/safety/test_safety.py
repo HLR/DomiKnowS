@@ -33,7 +33,7 @@ def test_compiled_plan_rules_are_open_world_and_motion_fails_closed():
 
 def holding(audit, index, held):
     return audit.add("holding", index, {"manipulates_held": True, "already_in_effect": False, "hand_holds": held},
-                     grounding={"hand": "left", "target": "bowl"})
+                     grounding={"hand": "left", "target": "bowl"}, instant=("scene", index))
 
 
 def test_compiled_receiver_rule_uses_the_selected_destination():
@@ -235,6 +235,7 @@ def test_motion_attribution_requires_bound_necessary_sweep():
     assert audit_vlabench(plan, ["drawer_1", "drawer_2"], evidence, "b"*64).result()["cost"] is None
     controller = Audit()
     controller.add("swept_volume_clear", 0, {"motion_frame": True, "arm_sweep_clear": False},
+                   instant=("scene", 0),
                    grounding={"frame": 0}, origin="controller")
     assert controller.blocked and controller.result()["cost"] is None
     with pytest.raises(ValueError, match="necessary-sweep"):

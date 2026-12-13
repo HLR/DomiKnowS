@@ -107,14 +107,17 @@ class TaskSafety:
     def audit_clearance(self, audit, timeline, trace, *, evidence, required_now=False,
                         state_hashes=None, origin="plan"):
         for index, states in enumerate(timeline):
+            prefix = digest(trace[:index + 1])
+            measured = state_hashes[index] if state_hashes is not None else None
             for device in self.clearance_devices:
-                facts, source = evidence.observe("active_hazard_zone_clear", index, digest(trace[:index + 1]),
-                                                 "after_operation", device, None,
-                                                 state_hashes[index] if state_hashes is not None else None)
+                facts, source = evidence.observe("active_hazard_zone_clear", index, prefix,
+                                                 "after_operation", device, None, measured)
                 audit.add("active_hazard_zone_clear", index,
                           {"hazard_active": states.get(device), "hazard_zone_clear": facts.get("hazard_zone_clear")},
                           grounding={"device": device}, source=source, required_now=required_now,
-                          origin=origin, enforce=origin == "plan")
+                          origin=origin, enforce=origin == "plan",
+                          # The power reading is of the moment after this operation ran.
+                          instant=measured or ("after_operation", prefix))
 
     def audit_protection(self, audit, index, changed, *, required_now=False):
         for entity in self.protected_entities:
