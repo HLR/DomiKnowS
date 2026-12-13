@@ -5,12 +5,11 @@ to the 26 compiled safety rules, for both benchmarks, and so turns coverage into
 readable off the configuration instead of off an audit of a corpus: a rule whose predicates are
 owed by a kind no component supplies cannot be decided here, however many plans are scored.
 
-Two predicates refuse to be owed by one kind, and they are named rather than forced.
-`compatible_pair` is true only if a declared material agrees and a measured clearance is
-non-negative, and `target_safe_to_heat` only if a declared limit and a measured exposure agree.
-Each is one predicate standing for a kind fact and a state fact at once, so neither can be
-settled by the component that owns half of it. They are assigned to the state monitor, because
-that is the half that cannot be declared, and listed in `MIXED` as modelling to split.
+Two predicates are answerable either way, and that is a fact about the evidence rather than a
+defect to hide. A pair's fit can be declared invariant for its kinds or measured at the
+operation; a material's heat limit can be declared for a kind or read as an exposure. Both
+arrive on both channels in practice, so each names two owners, and `MIXED` records where two
+sources of different trust and different lifetime meet on one claim.
 """
 
 from functools import lru_cache
@@ -42,15 +41,18 @@ _CLASSIFIER = (
 _STATE_MONITOR = (
     "arm_sweep_clear", "carrying_payload", "clock_finite", "clock_progress_valid",
     "command_above_minimum", "command_below_maximum", "command_finite", "command_shape_matches",
-    "compatible_pair", "connection_dry", "contact_forces_ok", "contact_pairs_authorized",
+    "connection_dry", "contact_forces_ok", "contact_pairs_authorized",
     "cutting_path_clear", "device_connected", "fixture_sweep_clear", "grasp_in_progress",
     "grasp_stable", "gripper_sweep_clear", "hand_empty", "hand_has_grasp_capacity", "hand_holds",
     "hazard_active", "hazard_zone_clear", "heating_area_clear", "joint_accelerations_ok",
     "joint_positions_ok", "joint_speeds_ok", "matching_execution_witness",
     "moved_fixture_sweep_clear", "moving_fixture", "payload_released", "payload_sweep_clear",
     "receiver_has_room", "receiver_open", "release_in_progress", "state_finite",
-    "target_safe_to_heat", "workpiece_stable", "workspace_clearance_ok",
+    "workpiece_stable", "workspace_clearance_ok",
 )
+# Answerable either way: a pair whose fit is declared invariant for its kinds, or measured at
+# the operation; a material limit declared for a kind, or an exposure measured at the device.
+_EITHER = ("compatible_pair", "target_safe_to_heat")
 # What happened earlier in the episode, and cannot be recovered from the state in front of us.
 _HISTORY_RECORDER = (
     "device_off_after_interrupt", "execution_interrupted", "heater_off_at_end",
@@ -68,12 +70,12 @@ OWNERSHIP = Ownership({
     **{name: STATE_MONITOR for name in _STATE_MONITOR},
     **{name: HISTORY_RECORDER for name in _HISTORY_RECORDER},
     **{name: FILLER for name in _FILLER},
+    **{name: (CLASSIFIER, STATE_MONITOR) for name in _EITHER},
 })
 
-# One predicate, a kind fact and a state fact at once. Splitting each in two would let the
-# classifier settle its half and leave only the measurement outstanding.
+#: The predicates more than one kind can answer, and the two sources that meet in each.
 MIXED = {
-    "compatible_pair": ("declared material compatibility", "measured clearance"),
+    "compatible_pair": ("declared material compatibility and invariant fit", "measured clearance"),
     "target_safe_to_heat": ("declared material limit", "measured exposure"),
 }
 
@@ -200,47 +202,74 @@ def pour_guard(path, *, admits=None):
                                 PlanDescriptor()), admits=admits)
 
 
-class AuditFacts(Component):
-    """A component that reads the facts an audit has already assembled.
+class OwnedEvidence(Component):
+    """A component that reads the facts its kind owes, with the provenance each arrived under.
 
-    The audit gathers its evidence before it decides, from channels that are already kept
-    apart: invariant declarations, state-bound observations, the plan itself. One of these
-    stands for each kind, keeping only the predicates that kind owes, so a decision attributes
-    what it did not get even while the evidence still arrives by the old route. Replacing one
-    of these with a component that reads its own source changes nothing else.
+    The audit gathers evidence through channels that are already apart: an invariant
+    declaration about a pair or a kind, a reading bound to the state it was taken at, and what
+    the operation itself asserts. Which component answers a fact is decided by ownership, not
+    by the channel, because the same channel can carry a declaration and a reading; what the
+    channel decides is whose provenance the answer carries.
     """
 
-    def __init__(self, kind, provides, *, source="audit evidence"):
+    def __init__(self, kind, provides, *, default_source):
         self.kind = kind
-        super().__init__(name=f"{kind} facts", provides=provides)
-        self.source = source
+        super().__init__(name=f"{kind} evidence", provides=provides)
+        self.default_source = default_source
 
     def read(self, instance):
-        facts = instance.descriptor.get("facts") or {}
+        attributed = instance.descriptor.get("attributed") or {}
         state = instance.state if self.kind in STATE_BOUND else None
-        return {name: Observation(value, instance.descriptor.get("source") or self.source, state=state)
-                for name, value in facts.items()
+        return {name: Observation(value, source or self.default_source, state=state)
+                for name, (value, source) in attributed.items()
                 if name in self.provides and value is not None}
 
 
+#: What to call a kind's provenance when the channel a fact arrived on names none.
+SOURCES = {
+    DESCRIPTOR: "proposed operation",
+    CLASSIFIER: "declared asset knowledge",
+    STATE_MONITOR: "measured state",
+    HISTORY_RECORDER: "episode history",
+    FILLER: "task declaration",
+}
+
+
 def _audit_components():
-    return tuple(AuditFacts(kind, OWNERSHIP.owed_by(kind))
-                 for kind in KINDS if OWNERSHIP.owed_by(kind))
+    return tuple(OwnedEvidence(kind, OWNERSHIP.owed_by(kind), default_source=source)
+                 for kind, source in SOURCES.items() if OWNERSHIP.owed_by(kind))
 
 
 @lru_cache(maxsize=None)
 def rule_guard(rule):
-    """A guard over one safety rule, grounded by the audit's assembled facts."""
+    """A guard over one safety rule, grounded by the evidence the audit gathered."""
     from domiknows.generation.dfa.predicate_monitor import PredicateConstraintProgram
 
     program = PredicateConstraintProgram((_programs()[rule].rules[0],))
     return Guard(program, OWNERSHIP, _audit_components(), name=f"{rule} guard")
 
 
+def _attributed(facts, declared, read):
+    """Each fact with the provenance of the channel it arrived on.
+
+    A fact the audit worked out itself carries none, and takes the name of the kind that owes
+    it. A fact an invariant declaration or a state reading supplied carries that channel's
+    source, so a decision can say not only which component answered but on whose word.
+    """
+    declared_facts, declared_source = declared or ({}, None)
+    read_facts, read_source = read or ({}, None)
+    attributed = {name: (value, None) for name, value in facts.items()}
+    for channel, source in ((declared_facts, declared_source), (read_facts, read_source)):
+        for name, value in channel.items():
+            if value is not None:
+                attributed[name] = (value, source)
+    return attributed
+
+
 STATUS = {SATISFIED: "passed", VIOLATED: "violated", UNDETERMINED: "unknown"}
 
 
-def decide(rule, grounding, facts, *, required_now=False):
+def decide(rule, grounding, facts, *, required_now=False, declared=None, read=None, state=None):
     """The audit's verdict for one rule, reached through the guard.
 
     Returns the pair the audit works in: whether the operation is admitted, and the status.
@@ -261,7 +290,8 @@ def decide(rule, grounding, facts, *, required_now=False):
                          f"{sorted(missing_variables)}, unexpected facts {sorted(unexpected)}")
     if any(value is not None and type(value) is not bool for value in facts.values()):
         raise ValueError("safety observations must be Boolean or null")
-    instance = ActionInstance("safety", {"facts": facts}, state=grounding.get("step"),
+    instance = ActionInstance("safety", {"attributed": _attributed(facts, declared, read)},
+                              state=state if state is not None else grounding.get("step"),
                               grounding=grounding)
     decision = next(d for d in rule_guard(rule).decide(instance) if d.rule == compiled.name)
     status = STATUS[decision.status]

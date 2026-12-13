@@ -69,7 +69,7 @@ class Decision:
 
     @property
     def owed_by(self):
-        return tuple(sorted({kind for _, kind in self.missing if kind is not None}))
+        return tuple(sorted({kind for _, kinds in self.missing for kind in kinds}))
 
 
 class RequestRejected(ValueError):
@@ -93,7 +93,7 @@ class Guard:
             if not isinstance(component, Component):
                 raise ValueError("a guard is given components")
             foreign = {name for name in component.provides
-                       if ownership.owner(name) not in (None, component.kind)}
+                       if ownership.owner(name) and component.kind not in ownership.owner(name)}
             if foreign:
                 raise ValueError(f"{component.name} answers {sorted(foreign)}, owed by another kind")
         self.attached = frozenset(component.kind for component in self.components)
@@ -115,14 +115,16 @@ class Guard:
         provided = frozenset(name for component in self.components for name in component.provides)
         rows = []
         for rule in self.program.rules:
-            needs = {self.ownership.owner(name) for name in rule.predicates}
+            needs = {kind for name in rule.predicates for kind in self.ownership.owner(name)}
             unowned = tuple(sorted(self.ownership.unowned(rule.predicates)))
             unanswerable = tuple(sorted(name for name in rule.predicates
                                         if name not in provided and name not in unowned))
             rows.append({"rule": rule.name, "domain": rule.domain, "phase": rule.phase,
-                         "needs": tuple(sorted(kind for kind in needs if kind is not None)),
-                         "missing_kinds": tuple(sorted(kind for kind in needs
-                                                       if kind is not None and kind not in self.attached)),
+                         "needs": tuple(sorted(needs)),
+                         # A predicate several kinds can answer is missing only when none is here.
+                         "missing_kinds": tuple(sorted(
+                             kind for name in rule.predicates for kind in self.ownership.owner(name)
+                             if not set(self.ownership.owner(name)) & self.attached)),
                          "unowned": unowned, "unprovided": unanswerable,
                          "decidable": not unowned and not unanswerable})
         return tuple(rows)

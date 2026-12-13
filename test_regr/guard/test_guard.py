@@ -66,7 +66,7 @@ def test_every_conjunct_answered_decides_the_rule():
 def test_an_undetermined_rule_names_the_component_that_owes_it():
     decision = guard(Kinds(True)).decide(instance())[0]
     assert decision.status == "undetermined"
-    assert decision.missing == (("target_reachable", STATE_MONITOR),)
+    assert decision.missing == (("target_reachable", (STATE_MONITOR,)),)
     assert decision.owed_by == (STATE_MONITOR,)
     # The classifier's answers are still credited, so provenance survives the gap.
     assert decision.sources == ("declared kinds",)
@@ -155,4 +155,31 @@ def test_a_taxonomy_classifier_answers_from_the_kind_of_a_thing():
     # An identifier the membership does not name leaves the predicate for the guard to attribute.
     undetermined = decided.decide(instance(target="driftwood"))[0]
     assert undetermined.status == "undetermined"
-    assert undetermined.missing == (("target_admits", CLASSIFIER),)
+    assert undetermined.missing == (("target_admits", (CLASSIFIER,)),)
+
+
+def test_a_predicate_two_kinds_can_answer_is_satisfied_by_either():
+    shared = Ownership({"acts": CLASSIFIER, "target_admits": (CLASSIFIER, STATE_MONITOR),
+                        "target_reachable": STATE_MONITOR})
+
+    class Measured(StateMonitor):
+        provides = frozenset({"target_admits", "target_reachable"})
+
+        def read(self, request):
+            return {name: Observation(True, "measured", state=request.state)
+                    for name in self.provides}
+
+    class Declared(Classifier):
+        provides = frozenset({"acts"})
+
+        def read(self, request):
+            return {"acts": Observation(True, "declared")}
+
+    # The state monitor answers a predicate a classifier could also have answered.
+    decided = Guard(program(), shared, (Declared(), Measured()))
+    assert decided.decide(instance())[0].status == "satisfied"
+    assert decided.coverage()[0]["decidable"] is True
+    # With neither attached the predicate is reported as owed by both.
+    thin = Guard(program(), shared, (Declared(),))
+    assert ("target_admits", (CLASSIFIER, STATE_MONITOR)) in thin.decide(instance())[0].missing
+    assert shared.shared() == {"target_admits": (CLASSIFIER, STATE_MONITOR)}

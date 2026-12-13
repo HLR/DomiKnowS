@@ -15,9 +15,11 @@ Keeping them apart is what lets a guard say which source owes an answer it did n
 * a **filler** answers from outside: a repository that holds what no local component does. It
   carries the weakest provenance of the four, so it must always name its source.
 
-Each predicate is owed by exactly one kind of component. That is a declaration, not a
-convention, and it is what makes coverage a property of a configuration rather than something
-discovered by running the rules over a corpus.
+A predicate names the kinds that can answer it. Usually that is one kind, and the declaration
+is what makes coverage a property of a configuration rather than something discovered by
+running the rules over a corpus. Some predicates name more than one, and those are worth
+reading twice: a claim that a declaration and a measurement can both settle is a claim whose
+two sources differ in trust and in lifetime, and the guard will accept whichever arrives.
 """
 
 from __future__ import annotations
@@ -52,24 +54,32 @@ class Observation:
 
 
 class Ownership:
-    """Which kind of component owes each predicate."""
+    """Which kinds of component can answer each predicate."""
 
-    def __init__(self, owners: Mapping[str, str]):
+    def __init__(self, owners: Mapping[str, object]):
         if not isinstance(owners, Mapping) or not owners:
             raise ValueError("ownership must name an owner for each predicate")
-        for predicate, kind in owners.items():
-            if not isinstance(predicate, str) or not predicate.strip() or kind not in KINDS:
+        self.owners = {}
+        for predicate, kinds in owners.items():
+            kinds = (kinds,) if isinstance(kinds, str) else tuple(kinds)
+            if (not isinstance(predicate, str) or not predicate.strip() or not kinds
+                    or any(kind not in KINDS for kind in kinds)):
                 raise ValueError(f"unknown owner for predicate {predicate!r}")
-        self.owners = dict(owners)
+            self.owners[predicate] = kinds
 
     def __contains__(self, predicate):
         return predicate in self.owners
 
     def owner(self, predicate):
-        return self.owners.get(predicate)
+        """Every kind that may answer the predicate, or () when nothing owes it."""
+        return self.owners.get(predicate, ())
+
+    def shared(self):
+        """Predicates more than one kind can answer, where two sources of trust meet."""
+        return {name: kinds for name, kinds in self.owners.items() if len(kinds) > 1}
 
     def owed_by(self, kind):
-        return frozenset(name for name, owner in self.owners.items() if owner == kind)
+        return frozenset(name for name, kinds in self.owners.items() if kind in kinds)
 
     def unowned(self, predicates):
         """Predicates a program needs that nothing has been made responsible for."""

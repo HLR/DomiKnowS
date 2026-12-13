@@ -36,16 +36,16 @@ def test_a_rule_that_asks_only_the_request_needs_no_evidence_at_all():
 def test_most_rules_are_beyond_any_classifier():
     by_rule = needs()
     without = [rule for rule, kinds in by_rule.items() if CLASSIFIER not in kinds]
-    # Eighteen of the twenty-six ask nothing a kind can answer; a classifier contributes to
-    # eight and can settle only the two that ask nothing else.
-    assert len(without) == 18
+    # Seventeen of the twenty-six ask nothing a kind can answer; a classifier contributes to
+    # nine and can settle only the two that ask nothing else.
+    assert len(without) == 17
     assert {"trajectory_within_limits", "swept_volume_clear", "holding", "capacity"} <= set(without)
 
 
 def test_the_predicates_that_mix_a_kind_and_a_state_are_named_not_hidden():
-    assert set(MIXED) == {"compatible_pair", "target_safe_to_heat"}
-    # Each is assigned to the half that cannot be declared away.
-    assert all(OWNERSHIP.owner(name) == STATE_MONITOR for name in MIXED)
+    assert set(MIXED) == {"compatible_pair", "target_safe_to_heat"} == set(OWNERSHIP.shared())
+    # Either kind may answer, because in practice both channels carry them.
+    assert all(set(OWNERSHIP.owner(name)) == {CLASSIFIER, STATE_MONITOR} for name in MIXED)
 
 
 def test_coverage_names_the_missing_kind_before_any_plan_is_scored():
@@ -145,4 +145,4 @@ def test_an_undetermined_pour_names_the_component_that_owes_the_answer():
         if d.rule == "safety__pour_setup_ready")
     assert decision.status == "undetermined"
     # Exactly the quantity neither benchmark models, owed by the component that would read it.
-    assert decision.missing == (("receiver_has_room", STATE_MONITOR),)
+    assert decision.missing == (("receiver_has_room", (STATE_MONITOR,)),)

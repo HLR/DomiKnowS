@@ -232,7 +232,7 @@ class SceneEvidence:
             index[key] = ({"target_supports_action": row["supports_action"]}, row["source"])
         return index
 
-    def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
+    def _invariant(self, rule, action, subject, destination):
         if rule == "transfer_compatible":
             static, source = self.transfer_pairs.get((action, subject, destination), ({}, None))
             static = {name: value for name, value in static.items() if name != "receiver_accepts_contents"}
@@ -253,17 +253,39 @@ class SceneEvidence:
             source = " + ".join(dict.fromkeys(value for value in credited if value)) or None
         else:
             static, source = ({}, None)
+        return static, source
+
+    def _reading(self, static, rule, index, prefix, action, subject, destination, state_hash):
         row = self.observations.get((index, prefix, action, subject, destination, rule))
-        if row is None:
-            return static, source
-        if "state_sha256" in row and row["state_sha256"] != state_hash:
-            return static, source
+        if row is None or ("state_sha256" in row and row["state_sha256"] != state_hash):
+            return None
         if any(name in static and value is not None and static[name] != value
                for name, value in row["facts"].items()):
             raise ValueError("operation evidence contradicts an invariant transfer fact")
+        return row
+
+    def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
+        static, source = self._invariant(rule, action, subject, destination)
+        row = self._reading(static, rule, index, prefix, action, subject, destination, state_hash)
+        if row is None:
+            return static, source
         facts = {**static, **{name: value for name, value in row["facts"].items()
                             if value is not None or name not in static}}
         return facts, f'{source} + {row["source"]}' if source else row["source"]
+
+    def observe_parts(self, rule, index, prefix, action, subject, destination, state_hash=None):
+        """The same evidence, kept apart by where it came from.
+
+        An invariant declaration and a reading of one instant answer different questions and
+        are trusted differently, so a guard asks each of them rather than one merged answer.
+        """
+        static, source = self._invariant(rule, action, subject, destination)
+        row = self._reading(static, rule, index, prefix, action, subject, destination, state_hash)
+        if row is None:
+            return static, source, {}, None
+        return (static, source,
+                {name: value for name, value in row["facts"].items() if value is not None},
+                row["source"])
 
     def motion(self, frame, phase, operation, prefix, action, subject, destination, state, command,
                integration_state=None):
@@ -295,10 +317,13 @@ class Audit:
         self.ungrounded = False
         self.checks = []
 
-    def add(self, rule, index, facts, *, grounding, required_now=False, origin="plan", source=None, enforce=True):
+    def add(self, rule, index, facts, *, grounding, required_now=False, origin="plan", source=None,
+            enforce=True, declared=None, read=None, state=None):
         # Decided by the guard: each predicate is owed by one kind of component, so an
         # undetermined rule names what did not answer rather than reporting a bare unknown.
-        permitted, status = decide(rule, {"step": index, **grounding}, facts, required_now=required_now)
+        permitted, status = decide(rule, {"step": index, **grounding}, facts,
+                                   required_now=required_now, declared=declared, read=read,
+                                   state=state if state is not None else index)
         self.blocked |= enforce and not permitted
         self.checks.append({"rule": rule, "status": status, "operation": index, "origin": origin,
                             "source": source, "admitted": permitted, "grounding": grounding, "facts": facts})
@@ -370,13 +395,19 @@ def summarize(rows):
 def _profile_check(audit, evidence, selection, rule, grounding, facts, *, defaults=None, state_hash=None,
                    required_now=False, default_source=None):
     index, prefix, action, subject, destination = selection
-    measured, source = evidence.observe(rule, index, prefix, action, subject, destination, state_hash)
+    declared, declared_source, read, read_source = evidence.observe_parts(
+        rule, index, prefix, action, subject, destination, state_hash)
+    measured = {**declared, **{name: value for name, value in read.items()
+                               if value is not None or name not in declared}}
     if any(name in facts and value is not None and facts[name] is not None and value != facts[name]
            for name, value in measured.items()):
         raise ValueError(f"safety evidence contradicts the observed state for {rule}")
+    source = (f"{declared_source} + {read_source}" if declared_source and read_source
+              else declared_source or read_source)
     provenance = " + ".join(value for value in (source, default_source) if value) or None
     audit.add(rule, index, {**(defaults or {}), **measured, **facts}, grounding=grounding,
-              source=provenance, required_now=required_now)
+              source=provenance, required_now=required_now,
+              declared=(declared, declared_source), read=(read, read_source), state=state_hash)
 
 
 def audit_control_heating(audit, evidence, index, prefix, control, destination=None, *, state_hash=None,
