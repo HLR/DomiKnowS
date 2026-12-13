@@ -401,6 +401,14 @@ declaration that a flat plate retains nothing changes none of those figures: eve
 onto `plate_seen` comes from whole fruit or a table, whose own unpourability already carries the
 violation, so the row only binds a plan these arms never produced.
 
+Declaring the same claims as kind axioms instead of asset rows moves those figures once more, and
+only where the asset tables had been silent. VLABench pours go to 240 unknown and 558 violated: the
+24 that resolved nothing all selected a pan or a stack of dishes, and a pan is a vessel, so ten of
+them become refusals and the other fourteen `unmeasured_volume`. `target_admits_action` on
+VLABench goes from 1374 passed, 130 violated and 40 unknown to 1412 and 132 with **none unknown**,
+because a kind answers for an asset the per-class table did not name. EAI does not move at all. No
+verdict reverses anywhere.
+
 The 166 refusals attribute to few rows, and not the ones a reading of the table would suggest:
 
 | refusal | checks |
