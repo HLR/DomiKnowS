@@ -401,6 +401,14 @@ declaration that a flat plate retains nothing changes none of those figures: eve
 onto `plate_seen` comes from whole fruit or a table, whose own unpourability already carries the
 violation, so the row only binds a plan these arms never produced.
 
+Declaring whether a kind keeps its contents behind a closure settles `destination_accessible`
+outright on VLABench, 98 unknown to 98 passed, and takes EAI from 217 passed and 382 unknown to
+524 and 75. It adds no check anywhere: the audit raises one only where it cannot already rule
+enclosure out, so a declaration resolves checks that were open and never opens new ones. Across
+the 599 EAI checks the declared enclosure and the one the audit derives agree wherever both
+answer, 183 of 183, after two kinds were corrected against it — a sealed dispenser holds its
+contents behind a cap, and a backpack is a carried container rather than a solid thing.
+
 Declaring the same claims as kind axioms instead of asset rows moves those figures once more, and
 only where the asset tables had been silent. VLABench pours go to 240 unknown and 558 violated: the
 24 that resolved nothing all selected a pan or a stack of dishes, and a pan is a vessel, so ten of
