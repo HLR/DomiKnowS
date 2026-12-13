@@ -6,6 +6,13 @@ action, and the KAoS Guard's decomposition turns out to name the parts this audi
 accident. Writing them down makes coverage a property of the design rather than something
 discovered by auditing 1,536 plans.
 
+The general form of this lives in [`domiknows.guard`](../../../../../domiknows/guard): component
+kinds, one owner per predicate, a decision that searches the completions of what went unanswered,
+and a coverage report read off a configuration. [`guard_bindings`](guard_bindings.py) binds the
+safety catalogue to it, and every check the audit makes is now decided there. The migration
+changed no verdict: exhaustively equal to the previous decision on every rule and every
+combination of its predicates, and equal at archive scale on both benchmarks.
+
 ## The parts, and what fills them here
 
 | Guard component | Here | State |
@@ -14,9 +21,9 @@ discovered by auditing 1,536 plans.
 | Policy Checking Interface | `audit_vlabench`, `audit_eai` | present |
 | Pre-computed Policies Database | the LC graph compiled by `compile_predicate_constraints` | present |
 | Policy Snapshot / Load | `SafetyProfile` and the declared profiles, frozen and hashed | present |
-| Policy Reasoner | `Audit` with `PredicateConstraintProgram` | present |
-| Classifier(s) | `AssetOntology`: kind taxonomy and the axioms over it | present |
-| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, unnamed |
+| Policy Reasoner | `domiknows.guard.Guard` over the compiled program | present |
+| Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifier for contents | present |
+| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, named, still read through the audit's channels |
 | History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
 | Filler(s) | the profile loaders, reading declared tables from outside the simulator | weak |
 | Instantiator(s) | — | missing |
