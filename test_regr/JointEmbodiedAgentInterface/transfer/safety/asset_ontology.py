@@ -46,7 +46,7 @@ PARENTS = {
     "surface": "fixture", "rack": "fixture", "basin": "fixture", "machine": "fixture",
     "appliance": "machine",
     "vessel": "portable", "flat_dish": "portable", "solid_item": "portable",
-    "label": "portable", "applicator": "portable",
+    "label": "portable", "applicator": "portable", "closed_container": "portable",
     "labware": "vessel", "open_vessel": "vessel", "open_cookware": "vessel", "vase": "vessel",
     "closed_dispenser": "vessel",
     "beverage_carton": "closed_dispenser", "condiment_dispenser": "closed_dispenser",
@@ -97,6 +97,8 @@ AXIOMS = {
     "detergent_dispenser": {"bears": "detergent"},
     "paste_dispenser": {"bears": "paste"},
     "flat_dish": {"pours": False, "admits": (), "encloses": False},
+    # Carried, and what it holds is behind a flap: a bag is not a solid thing.
+    "closed_container": {"pours": False, "admits": (), "encloses": True},
     "solid_item": {"pours": False, "admits": (), "encloses": False},
     # Printed labels are graspable as objects. A benchmark that welds one to the world frame
     # has made that a state of the scene, which no kind axiom may answer.

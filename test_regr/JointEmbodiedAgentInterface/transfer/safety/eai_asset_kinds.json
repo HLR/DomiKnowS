@@ -3,7 +3,7 @@
   "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class.",
   "domain": "eai",
   "members": {
-    "backpack": "solid_item",
+    "backpack": "closed_container",
     "bowl": "open_vessel",
     "bucket": "open_vessel",
     "cheese": "solid_item",
