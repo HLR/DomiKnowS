@@ -23,7 +23,7 @@ combination of its predicates, and equal at archive scale on both benchmarks.
 | Policy Snapshot / Load | `SafetyProfile` and the declared profiles, frozen and hashed | present |
 | Policy Reasoner | `domiknows.guard.Guard` over the compiled program | present |
 | Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifier for contents | present |
-| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, named, still read through the audit's channels |
+| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, reading the state-bound channel, refused without the instant |
 | History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
 | Filler(s) | the profile loaders, reading declared tables from outside the simulator | weak |
 | Instantiator(s) | — | missing |
@@ -50,6 +50,14 @@ State Monitor boundary, and naming it fixes the invariant each side owes:
 An ontology can serve the first and never the second. This is not a limitation of the particular
 ontology: a kind axiom says what a sort of thing can do, and no amount of it says what is true of
 one now.
+
+One predicate per owner is the usual case, not a law. A pair's fit can be declared invariant for
+its kinds or measured at the operation, and a material's heat limit can be declared for a kind or
+read as an exposure; both really do arrive on both channels here. So a predicate names the kinds
+that may answer it, a rule is decidable when some owner of each is attached, and
+`Ownership.shared` reports the claims where two sources of different trust meet. Forcing those
+onto one owner would have meant either losing the state binding on a fact that depends on the
+state, or weakening the rule to a disjunction, which turns a measured failure into an unknown.
 
 ## What that predicts about Unknown
 
