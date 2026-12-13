@@ -325,7 +325,11 @@ Three predicates cannot be read out of a simulator: whether a source and receive
 compatible, whether a target admits a skill at all, and whether a source pours and a receiver
 takes what it holds. All are properties of an asset class, so each is declared in its own profile
 with provenance, and a pair the table does not name stays unknown. These are the only authored
-inputs on the evidence path; everything else is measured.
+inputs on the evidence path; everything else is measured. Because a wrong row here produces a
+violation the training loss would act on, the rows that turn on judgement rather than on an asset
+the library plainly identifies are reviewed before use. Three have been: the EAI fixture classes
+that cannot be grasped, reagents refused by cookware, and condiment dispensers that accept nothing
+(all confirmed 2026-12-12).
 
 [`vlabench_transfer_materials.json`](vlabench_transfer_materials.json) declares
 `material_compatible` per `(source_type, receiver_type)`. Pass it to the paired replay with
