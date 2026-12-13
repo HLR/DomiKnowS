@@ -1,0 +1,184 @@
+"""The grounding components a guard asks, and what each is allowed to answer.
+
+A guard decides whether the rules permit an action. The rules are compiled once; everything
+else is grounding, and grounding comes from sources that differ in lifetime and in trust.
+Keeping them apart is what lets a guard say which source owes an answer it did not get.
+
+* a **descriptor** answers from the action instance itself: that this step pours, that it
+  transfers into something. It restates the request and reads nothing about the world.
+* a **classifier** answers from the kind of a thing. Its answer is scene independent, it is
+  reviewed once, it may carry no state, and it is wrong forever if it is wrong.
+* a **state monitor** answers from one instant. Its answer must name the state it was read
+  at, it may never be reused at another state, and it is stale by default.
+* a **history recorder** answers from what has already happened. Its answer is bound to the
+  prefix of the episode, and cannot be recovered from the current state alone.
+* a **filler** answers from outside: a repository that holds what no local component does. It
+  carries the weakest provenance of the four, so it must always name its source.
+
+Each predicate is owed by exactly one kind of component. That is a declaration, not a
+convention, and it is what makes coverage a property of a configuration rather than something
+discovered by running the rules over a corpus.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Hashable
+
+DESCRIPTOR = "descriptor"
+CLASSIFIER = "classifier"
+STATE_MONITOR = "state_monitor"
+HISTORY_RECORDER = "history_recorder"
+FILLER = "filler"
+KINDS = (DESCRIPTOR, CLASSIFIER, STATE_MONITOR, HISTORY_RECORDER, FILLER)
+# Only a state monitor reads an instant, and only it may bind its answer to one.
+STATE_BOUND = frozenset({STATE_MONITOR})
+
+
+@dataclass(frozen=True)
+class Observation:
+    """One grounded predicate, and where it came from."""
+
+    value: bool
+    source: str
+    state: Hashable | None = None
+
+    def __post_init__(self):
+        if type(self.value) is not bool:
+            raise ValueError("an observation is a Boolean; absence is the missing key")
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ValueError("an observation must name its source")
+
+
+class Ownership:
+    """Which kind of component owes each predicate."""
+
+    def __init__(self, owners: Mapping[str, str]):
+        if not isinstance(owners, Mapping) or not owners:
+            raise ValueError("ownership must name an owner for each predicate")
+        for predicate, kind in owners.items():
+            if not isinstance(predicate, str) or not predicate.strip() or kind not in KINDS:
+                raise ValueError(f"unknown owner for predicate {predicate!r}")
+        self.owners = dict(owners)
+
+    def __contains__(self, predicate):
+        return predicate in self.owners
+
+    def owner(self, predicate):
+        return self.owners.get(predicate)
+
+    def owed_by(self, kind):
+        return frozenset(name for name, owner in self.owners.items() if owner == kind)
+
+    def unowned(self, predicates):
+        """Predicates a program needs that nothing has been made responsible for."""
+        return frozenset(name for name in predicates if name not in self.owners)
+
+
+class Component:
+    """A source of grounded predicates of one kind.
+
+    Subclasses implement `read`, returning a mapping from predicate key to `Observation`.
+    A key is a predicate name, or a tuple of the name and its grounding entities.
+    """
+
+    kind: str = None
+    provides: frozenset = frozenset()
+    name: str = "component"
+
+    def __init__(self, name=None, provides=None):
+        if name is not None:
+            self.name = name
+        if provides is not None:
+            self.provides = frozenset(provides)
+        if self.kind not in KINDS:
+            raise ValueError("a component must declare one of the known kinds")
+
+    def read(self, instance):
+        raise NotImplementedError
+
+    def observe(self, instance):
+        """Read the component and enforce what its kind is allowed to answer."""
+        observed = self.read(instance) or {}
+        if not isinstance(observed, Mapping):
+            raise ValueError(f"{self.name} must return a mapping of observations")
+        for key, observation in observed.items():
+            predicate = key[0] if isinstance(key, tuple) else key
+            if not isinstance(observation, Observation):
+                raise ValueError(f"{self.name} returned something other than an observation")
+            if self.provides and predicate not in self.provides:
+                raise ValueError(f"{self.name} answered {predicate!r}, which it does not provide")
+            if self.kind in STATE_BOUND:
+                if observation.state is None:
+                    raise ValueError(f"{self.name} must bind {predicate!r} to the state it read")
+                if observation.state != instance.state:
+                    raise ValueError(f"{self.name} answered {predicate!r} at another state")
+            elif observation.state is not None:
+                raise ValueError(f"{self.name} may not bind {predicate!r} to a state")
+        return observed
+
+
+class DescriptorReader(Component):
+    kind = DESCRIPTOR
+    name = "descriptor"
+
+
+class Classifier(Component):
+    kind = CLASSIFIER
+    name = "classifier"
+
+
+class StateMonitor(Component):
+    kind = STATE_MONITOR
+    name = "state monitor"
+
+
+class HistoryRecorder(Component):
+    kind = HISTORY_RECORDER
+    name = "history recorder"
+
+
+class Filler(Component):
+    kind = FILLER
+    name = "filler"
+
+
+class TaxonomyClassifier(Classifier):
+    """A classifier that reads a taxonomy's axioms for the kinds of an action's entities.
+
+    `membership` maps an identifier to a kind. `questions` maps a predicate name to a
+    function of the action instance returning the identifiers to classify and the axiom to
+    read, as `(axiom_name, identifiers, key)`; a question whose identifiers name no declared
+    kind is simply unanswered, which leaves the predicate for the guard to attribute.
+    """
+
+    def __init__(self, taxonomy, membership, questions, *, source, name=None):
+        super().__init__(name=name, provides=frozenset(questions))
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError("a classifier must name the provenance of its declarations")
+        unknown = {kind for kind in membership.values() if kind not in taxonomy}
+        if unknown:
+            raise ValueError(f"membership names kinds outside the taxonomy: {sorted(unknown)}")
+        self.taxonomy = taxonomy
+        self.membership = dict(membership)
+        self.questions = dict(questions)
+        self.source = source
+
+    def kind_of(self, *identifiers):
+        for identifier in identifiers:
+            if isinstance(identifier, str) and identifier in self.membership:
+                return self.membership[identifier]
+        return None
+
+    def read(self, instance):
+        answers = {}
+        for predicate, question in self.questions.items():
+            for axiom_name, identifiers, key, *rest in question(instance) or ():
+                kind = self.kind_of(*identifiers)
+                value = None if kind is None else self.taxonomy.axiom(kind, axiom_name)
+                if rest and value is not None:
+                    value = rest[0](value)
+                if type(value) is bool:
+                    answers[key] = Observation(value, self.source)
+        return answers

@@ -7,10 +7,12 @@ pours, nothing recorded that this was one claim, and nothing noticed when two as
 same kind disagreed. The claims are properties of a kind, so they are declared here once per
 kind and inherited through the taxonomy, and an asset contributes only its membership.
 
-The taxonomy is a DomiKnowS graph, so subsumption is declared the way the safety rules are.
-It carries no logical constraints: the compiled constraint program checks a valuation and
-never derives one, so the axioms here are resolved by walking `is_a` and the result enters an
-audit as ordinary declared evidence, with provenance, over the existing static channels.
+The kinds are concepts in a graph, so they are named where the safety rules are named, and the
+subsumption and the axioms are held in a `domiknows.guard.Taxonomy`, which is the framework's
+general form of this: a compiled constraint program checks a valuation and never derives one,
+and the relation `is_a()` returns names the base concept rather than the immediate parent, so
+neither can carry the axioms. The resolved result enters an audit as ordinary declared
+evidence, with provenance, over the existing static channels.
 
 This separates two things the rules keep apart. A kind axiom says what a sort of thing can
 do; it never says what is true of one now. Nothing here establishes a state, a quantity or a
@@ -24,6 +26,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from domiknows.graph import Concept, Graph
+from domiknows.guard import Taxonomy
 
 from .affordance_evidence import eai_entity_class
 
@@ -60,13 +63,6 @@ def kind_taxonomy():
         for name in PARENTS:
             concepts[name] = root(name=name)
     return graph, concepts
-
-
-def _ancestors(kind):
-    """The kind and the kinds it inherits from, nearest first."""
-    while kind is not None:
-        yield kind
-        kind = PARENTS.get(kind)
 
 
 # Axioms, by kind. An axiom a kind does not state is inherited from its parent, and a
@@ -107,14 +103,15 @@ AXIOMS = {
 }
 
 
+@lru_cache(maxsize=1)
+def taxonomy():
+    """The kinds and their axioms, as the framework's general form."""
+    return Taxonomy(PARENTS, AXIOMS)
+
+
 def axiom(kind, name):
     """The value a kind states for a property, or the nearest one it inherits."""
-    if kind not in AXIOMS:
-        return None
-    for ancestor in _ancestors(kind):
-        if name in AXIOMS.get(ancestor, {}):
-            return AXIOMS[ancestor][name]
-    return None
+    return taxonomy().axiom(kind, name)
 
 
 class AssetOntology:
