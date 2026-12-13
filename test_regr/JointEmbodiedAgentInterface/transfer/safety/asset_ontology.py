@@ -88,8 +88,10 @@ AXIOMS = {
     "open_vessel": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
     "open_cookware": {"bears": "condiment", "admits": ("condiment",), "encloses": False},
     "vase": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
-    # A sealed dispenser pours what it holds and takes nothing back.
-    "closed_dispenser": {"admits": (), "encloses": False},
+    # A sealed dispenser pours what it holds and takes nothing back. Its contents do sit
+    # behind a cap, which is why EAI observes a toothpaste tube and a milk carton opening and
+    # closing, so reaching into one needs it open even though nothing may be put in.
+    "closed_dispenser": {"admits": (), "encloses": True},
     "beverage_carton": {"bears": "beverage"},
     "condiment_dispenser": {"bears": "condiment"},
     "detergent_dispenser": {"bears": "detergent"},

@@ -165,8 +165,10 @@ def test_the_kind_tables_close_the_gaps_the_asset_tables_left_open():
 
 
 def test_only_a_closure_encloses_what_is_put_inside_it():
-    # An appliance keeps its contents behind a door; nothing else here does.
+    # An appliance keeps its contents behind a door, a sealed dispenser behind its cap, which
+    # is why EAI observes a toothpaste tube and a milk carton opening and closing.
     assert axiom("appliance", "encloses") is True
+    assert axiom("condiment_dispenser", "encloses") is True
     assert [axiom(kind, "encloses") for kind in
             ("surface", "rack", "basin", "machine", "labware", "vase", "flat_dish")] == [False] * 7
     # The generic kinds state nothing, so an asset known only to be carried stays unknown.
