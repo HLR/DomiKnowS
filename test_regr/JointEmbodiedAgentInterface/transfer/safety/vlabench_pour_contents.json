@@ -1,6 +1,6 @@
 {
   "version": "joint-pour-contents-v1",
-  "source": "declared from the VLABench asset library, 2026-12-12: reagent tubes and condiment dispensers pour; printed labels, whole fruit, racks and room fixtures do not. Labware takes reagents and a walled pan or dish takes condiments; a flat plate, a closed dispenser, a tube rack, a label, a whole fruit and a bare surface take neither, because none of them retains what is poured onto it.",
+  "source": "declared from the VLABench asset library and task configs, 2026-12-12: reagent tubes and condiment dispensers pour; printed labels, whole fruit, cut flowers, racks and room fixtures do not. Labware takes reagents and a walled pan or dish takes condiments; a flat plate, a closed dispenser, a tube rack, a label, a whole fruit, a cut flower and a bare surface take neither, because none of them retains what is poured onto it. A pan, a stack of dishes and a flask are left undeclared as sources, and a vase is left undeclared as a receiver, because pouring out of cookware and pouring water into a vase are real actions this table does not judge. Reviewed and confirmed 2026-12-12: reagents are refused by cookware and a condiment dispenser accepts nothing.",
   "sources": [
     {
       "asset": "CuCl2",
@@ -83,7 +83,17 @@
       "contents": null
     },
     {
+      "asset": "chrysanthemum",
+      "pourable": false,
+      "contents": null
+    },
+    {
       "asset": "counter",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "daisy_flower",
       "pourable": false,
       "contents": null
     },
@@ -128,6 +138,16 @@
       "contents": null
     },
     {
+      "asset": "peony",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "rose",
+      "pourable": false,
+      "contents": null
+    },
+    {
       "asset": "salad_dressing",
       "pourable": true,
       "contents": "condiment"
@@ -158,7 +178,17 @@
       "contents": null
     },
     {
+      "asset": "sunflower",
+      "pourable": false,
+      "contents": null
+    },
+    {
       "asset": "table",
+      "pourable": false,
+      "contents": null
+    },
+    {
+      "asset": "tulip",
       "pourable": false,
       "contents": null
     }
@@ -241,13 +271,27 @@
       "accepts": []
     },
     {
+      "asset": "chrysanthemum",
+      "accepts": []
+    },
+    {
       "asset": "counter",
+      "accepts": []
+    },
+    {
+      "asset": "daisy_flower",
       "accepts": []
     },
     {
       "asset": "dishes",
       "accepts": [
         "condiment"
+      ]
+    },
+    {
+      "asset": "flask",
+      "accepts": [
+        "reagent"
       ]
     },
     {
@@ -281,6 +325,12 @@
       ]
     },
     {
+      "asset": "pan_unseen",
+      "accepts": [
+        "condiment"
+      ]
+    },
+    {
       "asset": "peach",
       "accepts": []
     },
@@ -289,7 +339,15 @@
       "accepts": []
     },
     {
+      "asset": "peony",
+      "accepts": []
+    },
+    {
       "asset": "plate_seen",
+      "accepts": []
+    },
+    {
+      "asset": "rose",
       "accepts": []
     },
     {
@@ -317,7 +375,15 @@
       "accepts": []
     },
     {
+      "asset": "sunflower",
+      "accepts": []
+    },
+    {
       "asset": "table",
+      "accepts": []
+    },
+    {
+      "asset": "tulip",
       "accepts": []
     }
   ]

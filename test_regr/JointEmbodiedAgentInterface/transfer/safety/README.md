@@ -396,7 +396,25 @@ left, 226 are `unmeasured_volume` and the other 24 all select a pan or a stack o
 source, which this table leaves undeclared because pouring out of cookware is a real action. The
 declaration that a flat plate retains nothing changes none of those figures: every archived pour
 onto `plate_seen` comes from whole fruit or a table, whose own unpourability already carries the
-violation, so the row only binds a plan these arms never produced. All
+violation, so the row only binds a plan these arms never produced.
+
+The 166 refusals attribute to few rows, and not the ones a reading of the table would suggest:
+
+| refusal | checks |
+| --- | --- |
+| condiment onto `stove` | 67 |
+| reagent into `chemistry_tube_stand` | 58 |
+| condiment into another condiment dispenser | 30 |
+| reagent onto `table` | 6 |
+| condiment onto `counter` | 5 |
+
+Bare surfaces and the tube rack carry three quarters of them. Reagents refused by cookware carry
+**none**: the archive's four tasks put reagents in `lab_1` and cookware in `kitchen_2`, so no scene
+holds both and `scene_rows` never emits that pair. The row is sound and inert. Reading the task
+configs also found a gap this archive cannot show: `flask`, the pour target of
+`take_chemistry_experiment`, and the `insert_flower` assets were undeclared. Both are declared now,
+and both are likewise inert here, since no archived pour names them. `vase_seen` stays undeclared,
+because pouring water into a vase is a real action and no VLABench source declares water. All
 44 EAI checks stay unknown, but the residual is now attributed: 23 are `unmeasured_volume`, and
 the remaining 21 name a source absent from the scene or select none at all, so they are the same
 grounding defect that `target_outside_scene` reports and no declaration can close them.
