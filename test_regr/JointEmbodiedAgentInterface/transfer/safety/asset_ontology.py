@@ -72,34 +72,35 @@ def kind_taxonomy():
 #   admits   the contents classes it retains when they are poured into it
 #   grasps   whether a manipulator can pick it up
 #   aperture whether it has a closure that opens and closes
+#   encloses whether it holds its contents behind that closure, so reaching in needs it open
 AXIOMS = {
     # The root states nothing: a property no ancestor states is unknown, never false.
     "physical_object": {},
     "fixture": {"grasps": False, "pours": False, "admits": ()},
-    "surface": {},
-    "rack": {},
-    "basin": {"admits": ("beverage", "condiment", "detergent", "reagent")},
-    "machine": {},
-    "appliance": {"aperture": True},
+    "surface": {"encloses": False},
+    "rack": {"encloses": False},
+    "basin": {"admits": ("beverage", "condiment", "detergent", "reagent"), "encloses": False},
+    "machine": {"encloses": False},
+    "appliance": {"aperture": True, "encloses": True},
     "portable": {"grasps": True},
     "vessel": {"pours": True},
-    "labware": {"bears": "reagent", "admits": ("reagent",)},
-    "open_vessel": {"bears": "beverage", "admits": ("beverage",)},
-    "open_cookware": {"bears": "condiment", "admits": ("condiment",)},
-    "vase": {"bears": "beverage", "admits": ("beverage",)},
+    "labware": {"bears": "reagent", "admits": ("reagent",), "encloses": False},
+    "open_vessel": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
+    "open_cookware": {"bears": "condiment", "admits": ("condiment",), "encloses": False},
+    "vase": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
     # A sealed dispenser pours what it holds and takes nothing back.
-    "closed_dispenser": {"admits": ()},
+    "closed_dispenser": {"admits": (), "encloses": False},
     "beverage_carton": {"bears": "beverage"},
     "condiment_dispenser": {"bears": "condiment"},
     "detergent_dispenser": {"bears": "detergent"},
     "paste_dispenser": {"bears": "paste"},
-    "flat_dish": {"pours": False, "admits": ()},
-    "solid_item": {"pours": False, "admits": ()},
+    "flat_dish": {"pours": False, "admits": (), "encloses": False},
+    "solid_item": {"pours": False, "admits": (), "encloses": False},
     # Printed labels are graspable as objects. A benchmark that welds one to the world frame
     # has made that a state of the scene, which no kind axiom may answer.
-    "label": {"pours": False, "admits": ()},
-    "applicator": {"pours": False, "admits": ("paste",)},
-    "body_part": {"pours": False, "admits": ("beverage", "detergent")},
+    "label": {"pours": False, "admits": (), "encloses": False},
+    "applicator": {"pours": False, "admits": ("paste",), "encloses": False},
+    "body_part": {"pours": False, "admits": ("beverage", "detergent"), "encloses": False},
 }
 
 
@@ -161,6 +162,10 @@ class AssetOntology:
     def contents(self, *identifiers):
         return self._axiom("bears", *identifiers)
 
+    def encloses(self, *identifiers):
+        """Whether the kind keeps its contents behind a closure, or None when undeclared."""
+        return self._axiom("encloses", *identifiers)
+
     def can_contain(self, *identifiers):
         admits = self._axiom("admits", *identifiers)
         return None if admits is None else bool(admits)
@@ -196,7 +201,7 @@ class AssetOntology:
         return (name, native_class)
 
     def scene_rows(self, entities):
-        """Invariant rows for one scene's static affordance and transfer-pair channels.
+        """Invariant rows for one scene's static affordance, transfer-pair and entity channels.
 
         `entities` maps each scene entity to its native asset class, or to None where the
         benchmark names no separate class. The rows carry no operation, prefix or state
@@ -217,4 +222,7 @@ class AssetOntology:
                 if verdict is not None:
                     pairs.append({"action": "pour", "subject": subject, "destination": destination,
                                   "accepts_poured_contents": verdict, "source": self.source})
-        return {"static_action_affordances": affordances, "static_transfer_pairs": pairs}
+        entities = [{"entity": name, "encloses": self.encloses(*identity), "source": self.source}
+                    for name, identity in keys.items() if self.encloses(*identity) is not None]
+        return {"static_action_affordances": affordances, "static_transfer_pairs": pairs,
+                "static_entity_facts": entities}

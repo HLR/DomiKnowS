@@ -80,12 +80,11 @@ MIXED = {
 }
 
 # How a kind axiom answers each predicate a classifier owes, by the role whose entity it reads.
-# `enclosed_receiver` is a kind fact this taxonomy does not yet state, so no question asks it
-# and `coverage` reports it unprovided rather than anyone guessing.
 CLASSIFIER_QUESTIONS = {
     "source_pourable": ("pours", "source", None),
     "target_supports_action": ("skill", "target", None),
     "receiver_can_contain": ("admits", "destination", lambda admits: bool(admits)),
+    "enclosed_receiver": ("encloses", "destination", None),
 }
 
 

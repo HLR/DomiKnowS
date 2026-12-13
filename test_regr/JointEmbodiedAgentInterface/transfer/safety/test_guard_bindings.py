@@ -62,7 +62,7 @@ def test_each_benchmark_supplies_the_same_classifier_over_the_same_taxonomy(tabl
     classifier = asset_classifier(HERE / table)
     assert classifier.kind == CLASSIFIER
     assert classifier.provides == frozenset(
-        {"source_pourable", "target_supports_action", "receiver_can_contain"})
+        {"source_pourable", "target_supports_action", "receiver_can_contain", "enclosed_receiver"})
     # A guard accepts it, so nothing it answers is owed by another kind.
     guard_for(domain, (classifier,))
 

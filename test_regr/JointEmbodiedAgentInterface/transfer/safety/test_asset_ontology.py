@@ -162,3 +162,52 @@ def test_the_kind_tables_close_the_gaps_the_asset_tables_left_open():
     assert vlabench.pourable("pan_seen") is True and vlabench.pourable("flask") is True
     # A vase takes water, so it refuses a condiment rather than staying undeclared.
     assert vlabench.accepts("ketchup", "vase_seen") is False
+
+
+def test_only_a_closure_encloses_what_is_put_inside_it():
+    # An appliance keeps its contents behind a door; nothing else here does.
+    assert axiom("appliance", "encloses") is True
+    assert [axiom(kind, "encloses") for kind in
+            ("surface", "rack", "basin", "machine", "labware", "vase", "flat_dish")] == [False] * 7
+    # The generic kinds state nothing, so an asset known only to be carried stays unknown.
+    assert axiom("portable", "encloses") is None and axiom("vessel", "encloses") is None
+
+
+def test_an_entity_fact_binds_to_the_entity_and_nothing_else():
+    declared = ontology(domain="eai", cupboard="appliance", sink="basin")
+    rows = declared.scene_rows({"cupboard_229": None, "sink_12": None})["static_entity_facts"]
+    assert {row["entity"]: row["encloses"] for row in rows} == {"cupboard_229": True, "sink_12": False}
+    assert all(set(row) == {"entity", "encloses", "source"} for row in rows)
+
+
+def _insert_audit(kind, receiver_kind):
+    from .audit import SceneEvidence, audit_vlabench
+
+    entities = ["block", "jar"]
+    rows = ontology(block="solid_item", jar=kind).scene_rows({name: None for name in entities})
+    scene = {"scene_sha256": RESET, "gripper": {"capacity": 1, "held": None},
+             **{key: value for key, value in rows.items() if value}}
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "insert", "params": {"target_container_name": 1}}]
+    bindings = {1: {"operation": 1, "prefix_sha256": digest(plan[:1]), "action": "insert",
+                    "subject": "block", "destination": "jar", "receiver_kind": receiver_kind,
+                    "receiver_can_contain": True}}
+    return audit_vlabench(plan, entities, SceneEvidence(scene), RESET, transfer_bindings=bindings)
+
+
+def test_a_declared_closure_resolves_an_access_check_the_native_kind_left_open():
+    # A native container of no particular kind leaves enclosure undetermined, so the check is
+    # raised and waits on an openness reading that never comes.
+    audit = _insert_audit("portable", "unclassified")
+    check = next(c for c in audit.checks if c["rule"] == "destination_accessible")
+    assert check["facts"]["enclosed_receiver"] is None and check["status"] == "unknown"
+    # Its kind keeps nothing behind a closure, so the same check is satisfied vacuously.
+    audit = _insert_audit("open_vessel", "unclassified")
+    check = next(c for c in audit.checks if c["rule"] == "destination_accessible")
+    assert check["facts"]["enclosed_receiver"] is False and check["status"] == "passed"
+
+
+def test_a_declared_closure_that_contradicts_the_measured_receiver_is_refused():
+    # The taxonomy says a surface encloses nothing; the measurement says a door. Neither wins.
+    with pytest.raises(ValueError, match="contradicts the observed state"):
+        _insert_audit("surface", "enclosed_container")

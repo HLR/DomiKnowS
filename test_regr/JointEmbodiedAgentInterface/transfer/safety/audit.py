@@ -109,7 +109,8 @@ class SceneEvidence:
     def __init__(self, scene):
         if not isinstance(scene, dict) or set(scene) - {"scene_sha256", "observations", "motion", "heaters", "task_safety",
                                                        "gripper", "gripper_source", "eai_hand_capacity",
-                                                       "static_transfer_pairs", "static_action_affordances"}:
+                                                       "static_transfer_pairs", "static_action_affordances",
+                                                       "static_entity_facts"}:
             raise ValueError("unsupported scene evidence field")
         if scene and not _hash(scene.get("scene_sha256")):
             raise ValueError("expected the verified initial-scene hash")
@@ -122,6 +123,7 @@ class SceneEvidence:
         self.task_safety = TaskSafety(scene.get("task_safety", {}))
         self.transfer_pairs = self._static_pairs(scene.get("static_transfer_pairs", []))
         self.action_affordances = self._static_affordances(scene.get("static_action_affordances", []))
+        self.entity_facts = self._static_entity_facts(scene.get("static_entity_facts", []))
         self.gripper_observed = "gripper" in scene
         self.gripper = scene.get("gripper", {"held": None, "capacity": 1})
         self.gripper_source = scene.get("gripper_source")
@@ -232,6 +234,27 @@ class SceneEvidence:
             index[key] = ({"target_supports_action": row["supports_action"]}, row["source"])
         return index
 
+    @staticmethod
+    def _static_entity_facts(rows):
+        """Invariant facts about one entity, keyed by the entity alone.
+
+        Whether a receiver keeps its contents behind a closure follows from the kind of thing
+        it is, not from the operation or the state, so it binds to neither.
+        """
+        if not isinstance(rows, list):
+            raise ValueError("static entity evidence must be a list")
+        index = {}
+        for row in rows:
+            if (not isinstance(row, dict) or set(row) != {"entity", "encloses", "source"}
+                    or not all(isinstance(row.get(key), str) and row[key].strip()
+                               for key in ("entity", "source"))
+                    or type(row["encloses"]) is not bool):
+                raise ValueError("static entity evidence requires an entity, verdict and provenance")
+            if row["entity"] in index:
+                raise ValueError("duplicate static entity fact")
+            index[row["entity"]] = ({"enclosed_receiver": row["encloses"]}, row["source"])
+        return index
+
     def _invariant(self, rule, action, subject, destination):
         if rule == "transfer_compatible":
             static, source = self.transfer_pairs.get((action, subject, destination), ({}, None))
@@ -251,6 +274,8 @@ class SceneEvidence:
                 static["receiver_accepts_contents"] = pair["receiver_accepts_contents"]
                 credited.append(pair_source)
             source = " + ".join(dict.fromkeys(value for value in credited if value)) or None
+        elif rule == ACCESS_RULE:
+            static, source = self.entity_facts.get(destination, ({}, None))
         else:
             static, source = ({}, None)
         return static, source
@@ -407,7 +432,12 @@ def _profile_check(audit, evidence, selection, rule, grounding, facts, *, defaul
     source = (f"{declared_source} + {read_source}" if declared_source and read_source
               else declared_source or read_source)
     provenance = " + ".join(value for value in (source, default_source) if value) or None
-    audit.add(rule, index, {**(defaults or {}), **measured, **facts}, grounding=grounding,
+    # A fact the audit could not work out is no claim, so it never displaces evidence that
+    # answered the same predicate. Without this an explicit None would silently outrank a
+    # declaration, which is how the enclosure a kind states went missing.
+    settled = {name: value for name, value in facts.items()
+               if value is not None or name not in measured}
+    audit.add(rule, index, {**(defaults or {}), **measured, **settled}, grounding=grounding,
               source=provenance, required_now=required_now,
               declared=(declared, declared_source), read=(read, read_source),
               instant=instant if instant is not None else state_hash)
