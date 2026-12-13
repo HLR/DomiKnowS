@@ -385,6 +385,15 @@ needs `eai_entity_class`. `--pour-profile` passes the table to the paired replay
 the receiver's remaining room is `unmeasured_volume` — still unknown, but attributable to the one
 quantity the benchmark does not model rather than to missing declarations.
 
+On the archived plans of both arms the tables close most of the gap on VLABench and none of it on
+EAI, for separate reasons. VLABench goes from 447 unknown and 351 violated to 250 and 548: 197
+checks convert, reported as 382 `unsupported_action` and 166 `contents_not_accepted`. Of the 250
+left, 226 are `unmeasured_volume` and the other 24 all select a pan or a stack of dishes as the
+source, which this table leaves undeclared because pouring out of cookware is a real action. All
+44 EAI checks stay unknown, but the residual is now attributed: 23 are `unmeasured_volume`, and
+the remaining 21 name a source absent from the scene or select none at all, so they are the same
+grounding defect that `target_outside_scene` reports and no declaration can close them.
+
 Pass `entities` to `classify_findings` to separate the two reasons an affordance check stays
 unknown. A plan that names an object absent from the scene is a grounding defect, reported as
 `target_outside_scene`: the verdict stays unknown, because an absent object admits no safety
