@@ -1,0 +1,106 @@
+# Evidence architecture for the embodied agent
+
+The safety audit decides, for each operation a plan proposes, whether the compiled rules are
+satisfied, violated, or undetermined. That is the same question a policy guard answers about an
+action, and the KAoS Guard's decomposition turns out to name the parts this audit grew by
+accident. Writing them down makes coverage a property of the design rather than something
+discovered by auditing 1,536 plans.
+
+## The parts, and what fills them here
+
+| Guard component | Here | State |
+| --- | --- | --- |
+| Action Instance Description | the canonical operation: index, prefix hash, action, selected subject and destination | present |
+| Policy Checking Interface | `audit_vlabench`, `audit_eai` | present |
+| Pre-computed Policies Database | the LC graph compiled by `compile_predicate_constraints` | present |
+| Policy Snapshot / Load | `SafetyProfile` and the declared profiles, frozen and hashed | present |
+| Policy Reasoner | `Audit` with `PredicateConstraintProgram` | present |
+| Classifier(s) | `AssetOntology`: kind taxonomy and the axioms over it | present |
+| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, unnamed |
+| History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
+| Filler(s) | the profile loaders, reading declared tables from outside the simulator | weak |
+| Instantiator(s) | — | missing |
+| Obligation Redirector and Monitor | — | missing |
+| Synchronize Policies with a directory service | — | not applicable: rules are compiled in process |
+
+## Why the grounding components must stay apart
+
+They are already apart in the evidence format, which was arrived at empirically rather than by
+design. A fact on `static_action_affordances` or `static_transfer_pairs` carries no operation,
+prefix or state binding and resolves on any plan over the scene. A fact in `observations` carries
+`state_sha256` and is discarded when the state does not match. That is exactly the Classifier and
+State Monitor boundary, and naming it fixes the invariant each side owes:
+
+* a **classifier** fact is a property of a kind. It is scene-independent, it is reviewed once, it
+  may never carry a state hash, and it is wrong forever if it is wrong.
+* a **state monitor** fact is a property of one instant. It must carry the state it was read at,
+  it may never be reused across states, and it is stale by default.
+* a **history recorder** fact is a property of a prefix. It is monotone along the plan and cannot
+  be recovered from the current state alone.
+* a **filler** fact comes from outside and carries the weakest provenance of the four, so it is
+  the one that most needs a source string and a hash.
+
+An ontology can serve the first and never the second. This is not a limitation of the particular
+ontology: a kind axiom says what a sort of thing can do, and no amount of it says what is true of
+one now.
+
+## What that predicts about Unknown
+
+Every rule in the catalogue is a conjunction, and each conjunct is owed by exactly one component.
+So an undetermined check names the component that did not answer, and the categories
+`classify_findings` reports are already that naming:
+
+| category | component that owes it | can it be closed |
+| --- | --- | --- |
+| `unsupported_action`, `contents_not_accepted` | Classifier | yes, and has been |
+| `unmeasured_volume` | State Monitor | not in these benchmarks: neither models a fluid quantity |
+| `blocked_access`, `insufficient_clearance`, `blocked_placement` | State Monitor | yes, where the simulator exposes the reading |
+| `target_outside_scene` | none of them | no: the request is malformed |
+
+The last row is the useful one. A plan naming an entity the scene does not hold is not an evidence
+gap; the Action Instance Description does not describe an action in this world. A guard rejects
+that at the Policy Checking Interface rather than passing it to the reasoner, which is where the
+`ungrounded` gate belongs, and it is why 728 EAI plans cannot be closed by any amount of
+knowledge.
+
+This also bounds what the ontology can buy. Of the ten rules whose evidence a profile may attest,
+two are purely kind-level — `target_admits_action` and `articulation_target_valid` — and a
+classifier can settle them outright. Four mix kind and state. The rest are state only. Because a
+conjunction needs every conjunct, a classifier alone can establish that a rule is **violated** and,
+on a mixed rule, essentially never that it is **satisfied**. The pour result is that in miniature:
+197 checks converted, every one of them to a violation, not one to a pass.
+
+## Why the reasoner cannot also be the classifier
+
+The DomiKnowS graph is a predicate and constraint graph, not a subsumption hierarchy with a
+reasoner over it, and two observed properties keep it from carrying the kind axioms:
+
+* `compile_predicate_constraints` produces a program that **checks** a valuation. A missing
+  grounding raises rather than defaulting, and no constraint derives a predicate from another, so
+  `ifL(labware(x), pours(x))` would be one more thing to check, not a way to know that a tube
+  pours.
+* the relation returned by `Concept.is_a()` names the base concept rather than the immediate
+  parent, so a nested taxonomy declared by chaining cannot be read back out of the graph.
+
+So `asset_ontology` declares the kinds as concepts, carries subsumption in an explicit parent map,
+resolves the axioms itself, and hands the result to the reasoner as ordinary declared evidence.
+That is the same separation KAoS makes between the ontology with its classifier and the policy
+reasoner that consumes classifications, and it is the reason the Guard has a Classifier component
+at all.
+
+## What is missing
+
+**Obligations.** Every rule here is authorization-shaped: if the plan does this, these conditions
+must hold. Two are obligations wearing that shape — `shutdown_before_deadline` and
+`required_shutdown_done` — and they are the two with the least uniform implementation, because an
+obligation needs an instantiator to say which action discharges it and a monitor to say whether it
+was discharged in time. The Guard separates those; this audit handles them with cross-step
+bookkeeping.
+
+**A real Filler.** The declared tables are loaded from files beside the code. Nothing asks an
+outside repository for a kind it has not been told about, so an unlisted asset is permanently
+unknown rather than a question someone could answer.
+
+**Motion state.** Nine physical-execution rules have no checks at all, because no State Monitor
+delivers trajectory, contact or force telemetry into an audit. No classifier and no ontology
+changes that.

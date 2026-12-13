@@ -323,8 +323,11 @@ The archived four-scene governed pilot (chemistry tube, fruit, flower, condiment
 
 Three predicates cannot be read out of a simulator: whether a source and receiver are materially
 compatible, whether a target admits a skill at all, and whether a source pours and a receiver
-takes what it holds. All are properties of an asset class, so each is declared in its own profile
-with provenance, and a pair the table does not name stays unknown. These are the only authored
+takes what it holds. All are properties of a kind of thing, so they are declared in
+[`asset_ontology.py`](asset_ontology.py) as axioms over a kind taxonomy, with each benchmark's
+assets contributing only their membership, and a kind the taxonomy does not name stays unknown.
+[The evidence architecture](EVIDENCE_ARCHITECTURE.md) says why these declarations are a component
+of their own and what they can and cannot settle. These are the only authored
 inputs on the evidence path; everything else is measured. Because a wrong row here produces a
 violation the training loss would act on, the rows that turn on judgement rather than on an asset
 the library plainly identifies are reviewed before use. Three have been: the EAI fixture classes
