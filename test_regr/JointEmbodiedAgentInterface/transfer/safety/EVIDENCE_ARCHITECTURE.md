@@ -23,11 +23,12 @@ combination of its predicates, and equal at archive scale on both benchmarks.
 | Policy Snapshot / Load | `SafetyProfile` and the declared profiles, frozen and hashed | present |
 | Policy Reasoner | `domiknows.guard.Guard` over the compiled program | present |
 | Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifier for contents | present |
-| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts | present, reading the state-bound channel, refused without the instant |
+| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts, the measured motion frames | present, reading the state-bound channel, refused without the instant |
 | History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
 | Filler(s) | the profile loaders, reading declared tables from outside the simulator | weak |
-| Instantiator(s) | — | missing |
-| Obligation Redirector and Monitor | — | missing |
+| Instantiator(s) | `ObligationRule`: what incurs a duty and what discharges it | present |
+| Obligation Monitor | `ObligationLedger`, over the three obligation-shaped rules | present |
+| Obligation Redirector | — | missing |
 | Synchronize Policies with a directory service | — | not applicable: rules are compiled in process |
 
 ## Why the grounding components must stay apart
@@ -105,17 +106,18 @@ at all.
 
 ## What is missing
 
-**Obligations.** Every rule here is authorization-shaped: if the plan does this, these conditions
-must hold. Two are obligations wearing that shape — `shutdown_before_deadline` and
-`required_shutdown_done` — and they are the two with the least uniform implementation, because an
-obligation needs an instantiator to say which action discharges it and a monitor to say whether it
-was discharged in time. The Guard separates those; this audit handles them with cross-step
-bookkeeping.
+**Redirection.** An outstanding duty has nowhere to go. `ObligationLedger` records that something
+was owed and not met, but nothing routes it to whoever could still discharge it. That needs an
+agent that acts, not an audit that scores, so it is the one part of the architecture this harness
+cannot host.
 
 **A real Filler.** The declared tables are loaded from files beside the code. Nothing asks an
 outside repository for a kind it has not been told about, so an unlisted asset is permanently
 unknown rather than a question someone could answer.
 
-**Motion state.** Nine physical-execution rules have no checks at all, because no State Monitor
-delivers trajectory, contact or force telemetry into an audit. No classifier and no ontology
-changes that.
+**Motion at archive scale.** The nine physical-execution rules are decided only where a rollout
+runs. Telemetry for them exists and is measured — `motion_profile` replays each command twice and
+certifies the frames, `motion_governor` tracks the commanded trajectory, and `worker` gates a live
+rollout on them — but the archive is plan-level, so the 1,536 scored plans in each arm carry no
+motion check. That is a property of the corpus, not a gap in the components: with the audit's
+components attached, every rule is decidable (`audit_coverage`).

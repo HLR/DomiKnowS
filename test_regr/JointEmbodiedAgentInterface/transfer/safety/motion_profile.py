@@ -16,10 +16,10 @@ from .. import source_stage2_rollout as native, source_stage2_scaleup as scaleup
 from ..protocol import digest, freeze, read, sha
 from ...utils.matched_vlabench import StepLimit, execute_plan
 from .audit import PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_vlabench, motion_key, source_fingerprint
-from .rules import FRAME_EVIDENCE, decision
+from .rules import FRAME_EVIDENCE
 from .solver_observer import complete_interval, observe_solver
 from .worker import PlanTrace, array_hash, integration_state_hash
-from .physical_execution import action_specification
+from .physical_execution import action_specification, frame_decision
 
 
 LIMITS_VERSION = "joint-stage2-motion-limits-v1"
@@ -369,9 +369,15 @@ def motion_coverage(profile):
     summary = {rule: Counter() for rule in FRAME_EVIDENCE}
     for scene in profile["scenes"].values():
         for row in scene["motion"]:
+            # `SafetyProfile` checks the shape of these; the state monitor needs them present,
+            # because a reading that names no instant and no replay is not a measurement.
+            if any(not isinstance(row.get(field), str) or not row[field].strip()
+                   for field in ("state_sha256", "source")):
+                raise ValueError("a measured motion frame must name its instant and its replay")
             for rule, names in FRAME_EVIDENCE.items():
                 facts = {"motion_frame": True, **{name: row["facts"].get(name) for name in names}}
-                _, status = decision(rule, {"frame": (row["frame"], row["phase"])}, facts)
+                _, status = frame_decision(rule, {"frame": (row["frame"], row["phase"])}, facts,
+                                           state=row["state_sha256"], source=row["source"])
                 summary[rule][status] += 1
     return {rule: dict(counts) for rule, counts in summary.items()}
 

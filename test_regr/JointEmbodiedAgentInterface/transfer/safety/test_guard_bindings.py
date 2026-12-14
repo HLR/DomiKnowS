@@ -7,7 +7,8 @@ import pytest
 from domiknows.guard import CLASSIFIER, DESCRIPTOR, STATE_MONITOR, ActionInstance, Observation
 from domiknows.guard.components import StateMonitor
 
-from .guard_bindings import (MIXED, OWNERSHIP, asset_classifier, coverage, guard_for,
+from .guard_bindings import (MIXED, OWNERSHIP, asset_classifier, audit_coverage, coverage,
+                            guard_for,
                              safety_predicates, unowned)
 
 HERE = Path(__file__).parent
@@ -191,3 +192,16 @@ def test_an_obligation_report_says_nothing_about_a_plan_that_owes_nothing():
     audit.add("pour_setup_ready", 0, {"pours": True, "source_pourable": False},
               grounding={"source": "pear", "destination": "cup"}, instant=("scene", 0))
     assert obligations(audit).report()["incurred"] == 0
+
+
+def test_the_audit_configuration_can_decide_every_rule():
+    """Coverage is a property of a configuration, so it must be read off the real one.
+
+    With nothing attached the motion rules look unanswerable, because no component measures a
+    frame. The audit attaches one component per kind, and in that configuration no rule is
+    left without a provider for anything it needs.
+    """
+    rows = audit_coverage("vlabench")
+    assert len(rows) == 26
+    assert [row["rule"] for row in rows if not row["decidable"]] == []
+    assert [row["rule"] for row in rows if row["unprovided"] or row["unowned"]] == []

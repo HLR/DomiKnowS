@@ -6,7 +6,8 @@ from itertools import product
 import pytest
 
 from .guard_bindings import decide
-from .rules import RULES, _programs, decision
+from .physical_execution import frame_decision
+from .rules import MOTION_RULES, RULES, _programs, decision
 
 
 def rules_with_predicates():
@@ -61,3 +62,36 @@ def test_a_reading_without_an_instant_is_refused_rather_than_bound_to_the_step()
     grounding = {"step": 0, "destination": "cup"}
     with pytest.raises(ValueError, match="bind 'receiver_open' to the state"):
         decide("destination_accessible", grounding, {"transfers_into": True, "receiver_open": True})
+
+
+def motion_rules_with_predicates():
+    programs = _programs()
+    for rule in MOTION_RULES:
+        compiled = programs[rule].rules[0]
+        yield rule, tuple(sorted(compiled.predicates)), tuple(compiled.variables)
+
+
+@pytest.mark.parametrize("rule,predicates,variables", list(motion_rules_with_predicates()),
+                         ids=[rule for rule, _, _ in motion_rules_with_predicates()])
+def test_a_replayed_frame_reaches_the_same_verdict_as_the_replay_reached_alone(rule, predicates,
+                                                                               variables):
+    """The replay harness decided these rules itself; through the guard it must not differ.
+
+    Every combination, not a sample: a motion rule has few enough predicates to settle the
+    question by exhaustion rather than by trusting a seed.
+    """
+    grounding = {name: f"entity_{name}" for name in variables}
+    grounding["step"] = 0
+    for values in product((True, False, None), repeat=len(predicates)):
+        facts = dict(zip(predicates, values))
+        assert frame_decision(rule, grounding, facts, state="state", source="measured") == \
+            decision(rule, grounding, facts), (rule, facts)
+
+
+def test_a_replayed_reading_must_name_the_state_it_was_read_at():
+    """A replay used to decide motion without naming an instant, so staleness went unchecked."""
+    grounding = {"step": 0, "frame": (0, "before")}
+    with pytest.raises(ValueError, match="bind 'contact_forces_ok' to the state"):
+        frame_decision("force_within_limits", grounding,
+                       {"motion_frame": True, "contact_forces_ok": True},
+                       state=None, source="measured")

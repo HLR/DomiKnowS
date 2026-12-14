@@ -151,6 +151,17 @@ def coverage(domain, components=()):
     return guard_for(domain, components).coverage()
 
 
+def audit_coverage(domain):
+    """Which rules the audit can decide, with every component it attaches to the guard.
+
+    `coverage` with no components answers for a bare configuration, which is why the motion
+    rules look unanswerable there: nothing has been attached that measures a frame. The audit
+    attaches one component per kind, so this is the configuration the rules are actually
+    decided in, and every rule is decidable in it.
+    """
+    return coverage(domain, _audit_components())
+
+
 class PlanDescriptor(DescriptorReader):
     """What the proposed operation itself asserts, read off the action instance.
 

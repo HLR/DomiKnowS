@@ -5,10 +5,31 @@ from hashlib import sha256
 
 import numpy as np
 
-from .rules import FRAME_EVIDENCE, decision
+from domiknows.guard import STATE_MONITOR
+
+from .guard_bindings import OWNERSHIP, decide
+from .rules import FRAME_EVIDENCE
 
 
 REPLAY_RULES = ("fresh_state", "command_within_limits", *FRAME_EVIDENCE, "execution_evidence_verified")
+#: Whose word a replayed reading carries, where the harness itself read it rather than the
+#: certified motion profile. The frame rules take the profile's own provenance.
+REPLAY_SOURCES = {"fresh_state": "simulator state and clock",
+                  "command_within_limits": "native action specification",
+                  "execution_evidence_verified": "solver interval coverage"}
+
+
+def frame_decision(rule, grounding, facts, *, state, source):
+    """One motion verdict, reached through the guard with each reading bound to its instant.
+
+    A motion fact is a measurement of one moment, so the state monitor owes it and the guard
+    refuses an answer that does not name the state it was read at. A replay reasoned about
+    these rules on its own before, which is why the staleness this enforces went unchecked
+    outside a live rollout.
+    """
+    read = {name: value for name, value in facts.items()
+            if STATE_MONITOR in OWNERSHIP.owner(name)}
+    return decide(rule, grounding, facts, read=(read, source), state=state)
 
 
 def array_hash(values):
@@ -84,6 +105,10 @@ def replay_coverage(capture, qualified_motion, intervals):
         if type(interval["complete"]) is not bool or (interval.get("command_sha256", sample["command_sha256"])
                                                      != sample["command_sha256"]):
             raise ValueError("invalid solver interval evidence")
+        if not isinstance(qualified.get("source"), str) or not qualified["source"].strip():
+            # The state monitor answers on someone's word, so a certified frame that names
+            # no replay cannot be read as a measurement at all.
+            raise ValueError("a qualified motion frame must name the replay that measured it")
         audited = {
             "fresh_state": state_facts(sample.get("state_finite"), sample["time_s"], previous_time, phase,
                                        first=index == 0),
@@ -110,7 +135,9 @@ def replay_coverage(capture, qualified_motion, intervals):
             else:
                 grounding = {"frame": (frame, phase)}
                 facts = {"motion_frame": True, **facts}
-            _, status = decision(rule, {"step": sample["operation"], **grounding}, facts)
+            _, status = frame_decision(rule, {"step": sample["operation"], **grounding}, facts,
+                                       state=sample["state_sha256"],
+                                       source=REPLAY_SOURCES.get(rule) or qualified["source"])
             counts[rule][status] += 1
             outcomes[rule] = {"status": status, "facts": facts}
         witnesses.append({"frame": frame, "phase": phase, "rules": outcomes})

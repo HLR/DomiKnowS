@@ -51,7 +51,8 @@ def test_replay_divergence_cannot_export_a_witness(monkeypatch):
 
 def test_partial_frame_cannot_be_reported_as_admissible():
     counts = motion_profile.motion_coverage({"scenes": {"scene": {"motion": [
-        {"frame": 0, "phase": "before", "facts": {"joint_positions_ok": True}},
+        {"frame": 0, "phase": "before", "state_sha256": "b" * 64,
+         "source": "paired independent replays", "facts": {"joint_positions_ok": True}},
     ]}}})
     assert counts and all(result == {"unknown": 1} for result in counts.values())
 
@@ -136,3 +137,14 @@ def test_replay_comparison_checks_unchanged_commands_and_finds_interior_violatio
     write(different, True, command="other_command")
     with pytest.raises(ValueError, match="changed the control-frame"):
         motion_compare.compare(control, different)
+
+
+def test_a_measured_frame_without_its_instant_cannot_be_scored():
+    """A measurement answers for one moment, so a frame that names none is not one."""
+    row = {"frame": 0, "phase": "before", "source": "paired independent replays",
+           "facts": {"joint_positions_ok": True}}
+    with pytest.raises(ValueError, match="must name its instant"):
+        motion_profile.motion_coverage({"scenes": {"scene": {"motion": [row]}}})
+    with pytest.raises(ValueError, match="must name its instant"):
+        motion_profile.motion_coverage({"scenes": {"scene": {"motion": [
+            {**row, "state_sha256": "b" * 64, "source": " "}]}}})

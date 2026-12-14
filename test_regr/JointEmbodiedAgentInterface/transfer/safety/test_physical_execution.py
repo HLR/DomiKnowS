@@ -19,7 +19,7 @@ def capture():
         witness = {"frame": 0, "phase": phase, "operation": 0, "prefix_sha256": digest([]),
                    "action": "pick", "subject": "object", "destination": None,
                    "state_sha256": digest([phase, "state"]), "integration_state_sha256": digest([phase, "integration"]),
-                   "command_sha256": array_hash(action)}
+                   "command_sha256": array_hash(action), "source": "paired independent replays"}
         witness["facts"] = {"workspace_clearance_ok": True, "joint_positions_ok": True,
                             "joint_speeds_ok": True, "joint_accelerations_ok": True,
                             "arm_sweep_clear": True, "gripper_sweep_clear": True, "carrying_payload": False,
