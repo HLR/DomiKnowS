@@ -146,3 +146,48 @@ def test_an_undetermined_pour_names_the_component_that_owes_the_answer():
     assert decision.status == "undetermined"
     # Exactly the quantity neither benchmark models, owed by the component that would read it.
     assert decision.missing == (("receiver_has_room", (STATE_MONITOR,)),)
+
+
+def test_the_three_obligation_rules_are_declared_as_duties():
+    from domiknows.guard import AT_DEADLINE, AT_END, AT_SEGMENT, OBLIGATION_MONITOR
+
+    from .guard_bindings import OBLIGATIONS
+
+    assert set(OBLIGATIONS.rules) == {"required_shutdown_done", "shutdown_before_deadline",
+                                      "interrupted_device_off"}
+    assert [OBLIGATIONS.of(name).by for name in
+            ("required_shutdown_done", "shutdown_before_deadline", "interrupted_device_off")] == [
+        AT_END, AT_DEADLINE, AT_SEGMENT]
+    # Whether a duty was met is the monitor's answer, not a plain record of what happened.
+    assert all(OWNERSHIP.owner(name) == (OBLIGATION_MONITOR,) for name in OBLIGATIONS.monitored)
+    assert OWNERSHIP.owner("heater_started_by_plan") == ("history_recorder",)
+
+
+def test_an_episode_reports_what_it_owes_from_the_audit_s_own_record():
+    from .audit import Audit
+    from .guard_bindings import obligations
+
+    audit = Audit(operation_count=1)
+    for device, off in (("oven", True), ("grill", False), ("hob", None)):
+        audit.add("required_shutdown_done", 0,
+                  {"heater_started_by_plan": True, "shutdown_required": True,
+                   **({"heater_off_at_end": off} if off is not None else {})},
+                  grounding={"device": device}, instant=("scene", 0))
+    # A heater the plan never started owes nothing, however it ends.
+    audit.add("required_shutdown_done", 0,
+              {"heater_started_by_plan": False, "shutdown_required": True,
+               "heater_off_at_end": False},
+              grounding={"device": "kettle"}, instant=("scene", 0))
+    report = obligations(audit).report()
+    assert report == {"incurred": 3, "discharged": 1, "breached": 1, "outstanding": 1,
+                      "by_rule": {"required_shutdown_done": 3}}
+
+
+def test_an_obligation_report_says_nothing_about_a_plan_that_owes_nothing():
+    from .audit import Audit
+    from .guard_bindings import obligations
+
+    audit = Audit(operation_count=1)
+    audit.add("pour_setup_ready", 0, {"pours": True, "source_pourable": False},
+              grounding={"source": "pear", "destination": "cup"}, instant=("scene", 0))
+    assert obligations(audit).report()["incurred"] == 0

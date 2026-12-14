@@ -13,7 +13,11 @@ Keeping them apart is what lets a guard say which source owes an answer it did n
 * a **history recorder** answers from what has already happened. Its answer is bound to the
   prefix of the episode, and cannot be recovered from the current state alone.
 * a **filler** answers from outside: a repository that holds what no local component does. It
-  carries the weakest provenance of the four, so it must always name its source.
+  carries the weakest provenance of these, so it must always name its source.
+* an **instantiator** answers nothing. It reads what others answered and says a duty has been
+  incurred, naming what would discharge it.
+* an **obligation monitor** answers whether a duty was discharged. That is not a plain record
+  of history: history says what happened, a monitor says whether what was owed happened.
 
 A predicate names the kinds that can answer it. Usually that is one kind, and the declaration
 is what makes coverage a property of a configuration rather than something discovered by
@@ -33,7 +37,10 @@ CLASSIFIER = "classifier"
 STATE_MONITOR = "state_monitor"
 HISTORY_RECORDER = "history_recorder"
 FILLER = "filler"
-KINDS = (DESCRIPTOR, CLASSIFIER, STATE_MONITOR, HISTORY_RECORDER, FILLER)
+INSTANTIATOR = "instantiator"
+OBLIGATION_MONITOR = "obligation_monitor"
+KINDS = (DESCRIPTOR, CLASSIFIER, STATE_MONITOR, HISTORY_RECORDER, FILLER, INSTANTIATOR,
+         OBLIGATION_MONITOR)
 # Only a state monitor reads an instant, and only it may bind its answer to one.
 STATE_BOUND = frozenset({STATE_MONITOR})
 
@@ -152,6 +159,11 @@ class HistoryRecorder(Component):
 class Filler(Component):
     kind = FILLER
     name = "filler"
+
+
+class ObligationMonitor(Component):
+    kind = OBLIGATION_MONITOR
+    name = "obligation monitor"
 
 
 class TaxonomyClassifier(Classifier):

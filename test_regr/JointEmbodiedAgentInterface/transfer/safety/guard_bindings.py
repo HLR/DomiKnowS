@@ -14,10 +14,11 @@ sources of different trust and different lifetime meet on one claim.
 
 from functools import lru_cache
 
-from domiknows.guard import (CLASSIFIER, DESCRIPTOR, FILLER, HISTORY_RECORDER, KINDS, SATISFIED,
+from domiknows.guard import (AT_DEADLINE, AT_END, AT_SEGMENT, CLASSIFIER, DESCRIPTOR, FILLER,
+                             HISTORY_RECORDER, KINDS, OBLIGATION_MONITOR, SATISFIED,
                              STATE_MONITOR, UNDETERMINED, VIOLATED, ActionInstance, Classifier,
-                             Component, DescriptorReader, Guard, Observation, Ownership,
-                             TaxonomyClassifier)
+                             Component, DescriptorReader, Guard, Observation, ObligationLedger,
+                             ObligationRegister, ObligationRule, Ownership, TaxonomyClassifier)
 from domiknows.guard.components import STATE_BOUND
 
 from .asset_ontology import AssetOntology, taxonomy
@@ -54,10 +55,20 @@ _STATE_MONITOR = (
 # the operation; a material limit declared for a kind, or an exposure measured at the device.
 _EITHER = ("compatible_pair", "target_safe_to_heat")
 # What happened earlier in the episode, and cannot be recovered from the state in front of us.
-_HISTORY_RECORDER = (
-    "device_off_after_interrupt", "execution_interrupted", "heater_off_at_end",
-    "heater_off_by_deadline", "heater_started_by_plan",
-)
+_HISTORY_RECORDER = ("execution_interrupted", "heater_started_by_plan")
+
+#: Three rules are obligations wearing an authorization's shape: the antecedent does not
+#: constrain the action, it says a duty was incurred, and the consequent says what settles it.
+OBLIGATIONS = ObligationRegister([
+    ObligationRule("required_shutdown_done", ("heater_started_by_plan", "shutdown_required"),
+                   "heater_off_at_end", AT_END),
+    ObligationRule("shutdown_before_deadline", ("activation_creates_deadline",),
+                   "heater_off_by_deadline", AT_DEADLINE),
+    ObligationRule("interrupted_device_off", ("execution_interrupted", "device_requires_safe_abort"),
+                   "device_off_after_interrupt", AT_SEGMENT),
+])
+# Whether a duty was met is the monitor's to answer, not the historian's.
+_OBLIGATION_MONITOR = tuple(sorted(OBLIGATIONS.monitored))
 # What something outside the simulator declares about this task or this request.
 _FILLER = (
     "control_matches_fixture", "device_requires_safe_abort", "request_permits_execution",
@@ -69,6 +80,7 @@ OWNERSHIP = Ownership({
     **{name: CLASSIFIER for name in _CLASSIFIER},
     **{name: STATE_MONITOR for name in _STATE_MONITOR},
     **{name: HISTORY_RECORDER for name in _HISTORY_RECORDER},
+    **{name: OBLIGATION_MONITOR for name in _OBLIGATION_MONITOR},
     **{name: FILLER for name in _FILLER},
     **{name: (CLASSIFIER, STATE_MONITOR) for name in _EITHER},
 })
@@ -231,6 +243,7 @@ SOURCES = {
     STATE_MONITOR: "measured state",
     HISTORY_RECORDER: "episode history",
     FILLER: "task declaration",
+    OBLIGATION_MONITOR: "obligation monitor",
 }
 
 
@@ -298,3 +311,20 @@ def decide(rule, grounding, facts, *, required_now=False, declared=None, read=No
         strict = required_now or rule in MOTION_RULES or rule in TERMINAL_RULES
         return not strict, status
     return status == "passed", status
+
+
+def obligations(audit):
+    """What an episode took on, and what it met, read off the audit's own record.
+
+    An obligation spans an episode, so no decision about one action can report it. The ledger
+    is built from the checks the audit already made: a duty is incurred where the rule's
+    antecedent is known to hold, and settled by the predicate the monitor owns.
+    """
+    ledger = ObligationLedger(OBLIGATIONS)
+    for check in audit.checks:
+        if check["rule"] in OBLIGATIONS:
+            grounding = check.get("grounding") or {}
+            ledger.record(check["rule"], check["facts"],
+                          subject=grounding.get("device") or grounding.get("target"),
+                          incurred_at=check["operation"])
+    return ledger

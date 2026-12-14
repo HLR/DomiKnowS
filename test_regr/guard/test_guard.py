@@ -183,3 +183,47 @@ def test_a_predicate_two_kinds_can_answer_is_satisfied_by_either():
     thin = Guard(program(), shared, (Declared(),))
     assert ("target_admits", (CLASSIFIER, STATE_MONITOR)) in thin.decide(instance())[0].missing
     assert shared.shared() == {"target_admits": (CLASSIFIER, STATE_MONITOR)}
+
+
+def test_an_obligation_is_incurred_only_when_its_antecedent_is_known_to_hold():
+    from domiknows.guard import (AT_END, BREACHED, MET, OUTSTANDING, ObligationLedger,
+                                 ObligationRegister, ObligationRule)
+
+    register = ObligationRegister([
+        ObligationRule("shutdown", ("started", "required"), "off_at_end", AT_END)])
+    ledger = ObligationLedger(register)
+    assert ledger.record("shutdown", {"started": True, "required": True,
+                                      "off_at_end": True}).state == MET
+    assert ledger.record("shutdown", {"started": True, "required": True,
+                                      "off_at_end": False}).state == BREACHED
+    # Known to be owed, not yet known to be met: the duty stands.
+    assert ledger.record("shutdown", {"started": True, "required": True}).state == OUTSTANDING
+    # Not known to be owed at all, which is a different thing from owed and unverified.
+    assert ledger.record("shutdown", {"started": None, "required": True, "off_at_end": False}) is None
+    assert ledger.record("elsewhere", {"started": True}) is None
+    assert ledger.report() == {"incurred": 3, "discharged": 1, "breached": 1, "outstanding": 1,
+                               "by_rule": {"shutdown": 3}}
+
+
+def test_a_register_separates_who_incurs_a_duty_from_who_settles_it():
+    from domiknows.guard import AT_END, ObligationRegister, ObligationRule
+
+    register = ObligationRegister([
+        ObligationRule("shutdown", ("started", "required"), "off_at_end", AT_END)])
+    assert register.monitored == frozenset({"off_at_end"})
+    assert register.incurring == frozenset({"started", "required"})
+    assert "shutdown" in register and register.of("absent") is None
+
+
+@pytest.mark.parametrize("rule", [
+    ("", ("a",), "b", "end"),
+    ("r", (), "b", "end"),
+    ("r", ("a",), "", "end"),
+    ("r", ("a",), "b", "whenever"),
+    ("r", ("a",), "a", "end"),
+])
+def test_an_obligation_rule_refuses_an_incoherent_declaration(rule):
+    from domiknows.guard import ObligationRule
+
+    with pytest.raises(ValueError):
+        ObligationRule(*rule)
