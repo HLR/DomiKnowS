@@ -4,14 +4,31 @@ from pathlib import Path
 
 import pytest
 
-from domiknows.guard import CLASSIFIER, DESCRIPTOR, STATE_MONITOR, ActionInstance, Observation
+from domiknows.guard import (CLASSIFIER, DESCRIPTOR, FILLER, STATE_MONITOR, ActionInstance,
+                             Observation, Repository)
 from domiknows.guard.components import StateMonitor
 
-from .guard_bindings import (MIXED, OWNERSHIP, asset_classifier, audit_coverage, coverage,
-                            guard_for,
+from .guard_bindings import (CLASSIFIER_QUESTIONS, MIXED, OWNERSHIP, asset_classifier,
+                             asset_filler, audit_coverage, coverage, guard_for,
                              safety_predicates, unowned)
 
 HERE = Path(__file__).parent
+
+
+class _Registry(Repository):
+    """A stand-in registry, so the filler can be tested without the simulator installed."""
+
+    name = "test registry"
+
+    def __init__(self, kinds):
+        self.kinds = dict(kinds)
+
+    @property
+    def source(self):
+        return "test registry"
+
+    def lookup(self, *identifiers):
+        return next((self.kinds[name] for name in identifiers if name in self.kinds), None)
 
 
 def needs(domain="vlabench"):
@@ -27,7 +44,10 @@ def test_every_safety_predicate_is_owed_by_exactly_one_component():
 def test_the_rules_a_classifier_can_settle_on_its_own_are_the_kind_level_ones():
     by_rule = needs()
     classifier_only = {rule for rule, kinds in by_rule.items() if kinds == {CLASSIFIER, DESCRIPTOR}}
-    assert classifier_only == {"target_admits_action", "articulation_target_valid"}
+    # `target_admits_action` asks only what a kind answers, but since a registry can place an
+    # asset the table does not name, a filler can answer it too, and so it is named here.
+    assert classifier_only == {"articulation_target_valid"}
+    assert by_rule["target_admits_action"] == {CLASSIFIER, DESCRIPTOR, FILLER}
 
 
 def test_a_rule_that_asks_only_the_request_needs_no_evidence_at_all():
@@ -44,16 +64,22 @@ def test_most_rules_are_beyond_any_classifier():
 
 
 def test_the_predicates_that_mix_a_kind_and_a_state_are_named_not_hidden():
-    assert set(MIXED) == {"compatible_pair", "target_safe_to_heat"} == set(OWNERSHIP.shared())
-    # Either kind may answer, because in practice both channels carry them.
-    assert all(set(OWNERSHIP.owner(name)) == {CLASSIFIER, STATE_MONITOR} for name in MIXED)
+    assert set(MIXED) == set(OWNERSHIP.shared())
+    measured = {"compatible_pair", "target_safe_to_heat"}
+    # A pair's fit and a heat limit are declared for a kind or read at the operation.
+    assert all(set(OWNERSHIP.owner(name)) == {CLASSIFIER, STATE_MONITOR} for name in measured)
+    # The kind questions themselves are answered from the declared table or, for an asset it
+    # does not name, by a registry a filler asks. Both place the asset; the axiom then decides.
+    asked = set(MIXED) - measured
+    assert asked == set(CLASSIFIER_QUESTIONS)
+    assert all(set(OWNERSHIP.owner(name)) == {CLASSIFIER, FILLER} for name in asked)
 
 
 def test_coverage_names_the_missing_kind_before_any_plan_is_scored():
     rows = {row["rule"]: row for row in coverage("vlabench")}
     pour = rows["safety__pour_setup_ready"]
     assert pour["decidable"] is False
-    assert set(pour["missing_kinds"]) == {CLASSIFIER, DESCRIPTOR, STATE_MONITOR}
+    assert set(pour["missing_kinds"]) == {CLASSIFIER, DESCRIPTOR, FILLER, STATE_MONITOR}
     assert "receiver_has_room" in pour["unprovided"]
 
 
@@ -205,3 +231,39 @@ def test_the_audit_configuration_can_decide_every_rule():
     assert len(rows) == 26
     assert [row["rule"] for row in rows if not row["decidable"]] == []
     assert [row["rule"] for row in rows if row["unprovided"] or row["unowned"]] == []
+
+
+def test_a_classifier_alone_still_answers_the_kind_questions():
+    """A second owner is another way to answer, never a second thing that must be there.
+
+    The filler exists for the asset the table does not name. Where the table does name it, the
+    classifier settles the question by itself, so attaching no filler holds up nothing.
+    """
+    classifier = asset_classifier(HERE / "vlabench_asset_kinds.json")
+    rows = {row["rule"]: row for row in guard_for("vlabench", (classifier,)).coverage()}
+    admits = rows["safety__target_admits_action"]
+    assert FILLER not in admits["missing_kinds"]
+    assert "target_supports_action" not in admits["unprovided"]
+
+
+def test_the_filler_answers_only_what_the_table_does_not_name():
+    """The declaration wins: a registry is never consulted about a reviewed asset."""
+    filler = asset_filler(HERE / "vlabench_asset_kinds.json",
+                          repository=_Registry({"Anything": "portable"}))
+    assert filler.kind == FILLER
+    assert filler.provides == frozenset(CLASSIFIER_QUESTIONS)
+    # `plate` is declared, so nothing is asked about it at all.
+    assert filler.kind_of("plate", "Plate") is None
+    assert filler.asked == {}
+    assert filler.kind_of("whatsit_1", "Anything") == "portable"
+    assert filler.unanswered() == ()
+    assert filler.kind_of("other_1", "Unregistered") is None
+    assert filler.unanswered() == (("other_1", "Unregistered"),)
+
+
+def test_a_repository_may_not_widen_the_ontology():
+    """An outside answer is accepted as a placement, never as a new kind."""
+    filler = asset_filler(HERE / "vlabench_asset_kinds.json",
+                          repository=_Registry({"Anything": "invented_kind"}))
+    with pytest.raises(ValueError, match="not a declared kind"):
+        filler.kind_of("whatsit_1", "Anything")

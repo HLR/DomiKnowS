@@ -18,10 +18,12 @@ from domiknows.guard import (AT_DEADLINE, AT_END, AT_SEGMENT, CLASSIFIER, DESCRI
                              HISTORY_RECORDER, KINDS, OBLIGATION_MONITOR, SATISFIED,
                              STATE_MONITOR, UNDETERMINED, VIOLATED, ActionInstance, Classifier,
                              Component, DescriptorReader, Guard, Observation, ObligationLedger,
-                             ObligationRegister, ObligationRule, Ownership, TaxonomyClassifier)
+                             ObligationRegister, ObligationRule, Ownership, TaxonomyClassifier,
+                             TaxonomyFiller)
 from domiknows.guard.components import STATE_BOUND
 
 from .asset_ontology import AssetOntology, taxonomy
+from .kind_repository import RegisteredEntityKinds
 from .rules import MOTION_RULES, RULES, TERMINAL_RULES, _programs, _rule_atoms
 
 
@@ -38,6 +40,12 @@ _CLASSIFIER = (
     "power_supply_compatible", "receiver_accepts_contents", "receiver_can_contain",
     "source_pourable", "supports_articulation", "target_supports_action",
 )
+# The kind questions a filler can also answer, by asking a registry about an asset the declared
+# table does not name. The kind still decides the axiom; only who placed the asset differs.
+# These are exactly the questions a taxonomy reader asks, checked against `CLASSIFIER_QUESTIONS`
+# below, since a predicate no filler can reach must not claim one as an owner.
+_ASKED_KINDS = ("enclosed_receiver", "receiver_can_contain", "source_pourable",
+                "target_supports_action")
 # What is true of one instant, and must name the state it was read at.
 _STATE_MONITOR = (
     "arm_sweep_clear", "carrying_payload", "clock_finite", "clock_progress_valid",
@@ -83,12 +91,16 @@ OWNERSHIP = Ownership({
     **{name: OBLIGATION_MONITOR for name in _OBLIGATION_MONITOR},
     **{name: FILLER for name in _FILLER},
     **{name: (CLASSIFIER, STATE_MONITOR) for name in _EITHER},
+    # Declared here, or placed by a registry this work has not reviewed asset by asset.
+    **{name: (CLASSIFIER, FILLER) for name in _ASKED_KINDS},
 })
 
 #: The predicates more than one kind can answer, and the two sources that meet in each.
 MIXED = {
     "compatible_pair": ("declared material compatibility and invariant fit", "measured clearance"),
     "target_safe_to_heat": ("declared material limit", "measured exposure"),
+    **{name: ("a kind declared for this asset", "a kind an outside registry placed it under")
+       for name in _ASKED_KINDS},
 }
 
 # How a kind axiom answers each predicate a classifier owes, by the role whose entity it reads.
@@ -98,6 +110,10 @@ CLASSIFIER_QUESTIONS = {
     "receiver_can_contain": ("admits", "destination", lambda admits: bool(admits)),
     "enclosed_receiver": ("encloses", "destination", None),
 }
+
+
+if set(_ASKED_KINDS) != set(CLASSIFIER_QUESTIONS):
+    raise ValueError("a filler is named as an owner of a kind question no taxonomy reader asks")
 
 
 def safety_predicates():
@@ -110,9 +126,12 @@ def unowned():
     return OWNERSHIP.unowned(safety_predicates())
 
 
-def asset_classifier(path, *, name=None):
-    """A classifier for one benchmark, reading the kind axioms for the selected entities."""
-    ontology, _ = AssetOntology.load(path)
+def kind_questions(ontology):
+    """The kind questions an action instance raises, as a taxonomy reader asks them.
+
+    A classifier and a filler ask exactly the same questions; they differ only in where the
+    answer comes from, so the questions are built once and given to both.
+    """
 
     def question(predicate, axiom_name, role, derive):
         def ask(instance):
@@ -130,10 +149,31 @@ def asset_classifier(path, *, name=None):
                     else (axiom_name, identity, predicate, derive),)
         return ask
 
-    questions = {predicate: question(predicate, axiom_name, role, derive)
-                 for predicate, (axiom_name, role, derive) in CLASSIFIER_QUESTIONS.items()}
-    return TaxonomyClassifier(taxonomy(), ontology.members, questions,
+    return {predicate: question(predicate, axiom_name, role, derive)
+            for predicate, (axiom_name, role, derive) in CLASSIFIER_QUESTIONS.items()}
+
+
+def asset_classifier(path, *, name=None):
+    """A classifier for one benchmark, reading the kind axioms for the selected entities."""
+    ontology, _ = AssetOntology.load(path)
+    return TaxonomyClassifier(taxonomy(), ontology.members, kind_questions(ontology),
                               source=ontology.source, name=name or f"{ontology.domain} kinds")
+
+
+def asset_filler(path, repository=None, *, name=None):
+    """A filler that asks a repository about the assets the declared table does not name.
+
+    The classifier and this filler answer the same four predicates, which is why those name two
+    owners: a kind this work reviewed, or a kind an outside registry placed. The filler never
+    speaks about an asset the table already names, so the declaration always wins and the
+    repository is asked only what is actually missing.
+    """
+    ontology, _ = AssetOntology.load(path)
+    if repository is None:
+        repository = RegisteredEntityKinds(ontology.members)
+    return TaxonomyFiller(taxonomy(), repository, kind_questions(ontology),
+                          declared=ontology.members,
+                          name=name or f"{ontology.domain} unlisted assets")
 
 
 def guard_for(domain, components=(), *, admits=None):

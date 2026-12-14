@@ -158,6 +158,92 @@ def test_a_taxonomy_classifier_answers_from_the_kind_of_a_thing():
     assert undetermined.missing == (("target_admits", (CLASSIFIER,)),)
 
 
+def test_a_filler_turns_an_unlisted_thing_from_an_unknown_into_a_question():
+    """The classifier dead-ends on what it was never told; the filler goes and asks.
+
+    What the repository answers is a placement in the taxonomy, not an affordance: the kind
+    still decides the axiom, so an outside source can never assert something the declared
+    taxonomy does not already say about that kind.
+    """
+    from domiknows.guard import FILLER, Repository, TaxonomyFiller
+
+    taxonomy = Taxonomy({"vessel": "thing", "rock": "thing"},
+                        {"thing": {}, "vessel": {"admits": True}, "rock": {"admits": False}})
+    questions = {"acts": lambda request: (("admits", ("cup",), "acts"),),
+                 "target_admits": lambda request: (
+                     ("admits", (request.descriptor["target"],), "target_admits"),)}
+
+    class Catalogue(Repository):
+        name = "catalogue"
+        source = "outside catalogue"
+
+        def __init__(self):
+            self.asked = []
+
+        def lookup(self, *identifiers):
+            self.asked.append(identifiers)
+            return {"driftwood": "rock", "beaker": "vessel"}.get(identifiers[0])
+
+    shared = Ownership({"acts": (CLASSIFIER, FILLER), "target_admits": (CLASSIFIER, FILLER),
+                        "target_reachable": STATE_MONITOR})
+    declared = {"cup": "vessel", "stone": "rock"}
+    catalogue = Catalogue()
+    classifier = TaxonomyClassifier(taxonomy, declared, questions, source="declared kinds")
+    filler = TaxonomyFiller(taxonomy, catalogue, questions, declared=declared)
+    assert filler.kind == FILLER
+
+    decided = Guard(program(), shared, (classifier, filler, Reach(True)))
+    # What the classifier could not place, the filler asks about and the catalogue answers.
+    assert decided.decide(instance(target="driftwood"))[0].status == "violated"
+    assert decided.decide(instance(target="beaker"))[0].status == "satisfied"
+    # A reviewed asset is never asked about, so the declaration cannot be overridden from outside.
+    assert decided.decide(instance(target="cup"))[0].status == "satisfied"
+    assert ("cup",) not in catalogue.asked and ("stone",) not in catalogue.asked
+    # What the catalogue does not hold stays unanswered, but is now a recorded question.
+    still = decided.decide(instance(target="flotsam"))[0]
+    assert still.status == "undetermined"
+    assert still.missing == (("target_admits", (CLASSIFIER, FILLER)),)
+    assert ("flotsam",) in filler.unanswered()
+    # One identifier is asked once, however many times it comes up.
+    before = len(catalogue.asked)
+    decided.decide(instance(target="flotsam"))
+    assert len(catalogue.asked) == before
+
+
+def test_a_repository_cannot_introduce_a_kind_the_taxonomy_does_not_declare():
+    from domiknows.guard import Repository, TaxonomyFiller
+
+    taxonomy = Taxonomy({"vessel": "thing"}, {"thing": {}, "vessel": {"admits": True}})
+
+    class Inventive(Repository):
+        name = "inventive catalogue"
+        source = "outside catalogue"
+
+        def lookup(self, *identifiers):
+            return "amphora"
+
+    filler = TaxonomyFiller(taxonomy, Inventive(),
+                            {"acts": lambda request: (("admits", ("urn",), "acts"),)})
+    with pytest.raises(ValueError, match="not a declared kind"):
+        filler.read(instance())
+
+
+def test_a_filler_must_name_the_repository_it_speaks_for():
+    from domiknows.guard import TaxonomyFiller
+
+    taxonomy = Taxonomy({"vessel": "thing"}, {"thing": {}, "vessel": {"admits": True}})
+
+    class Anonymous:
+        name = "anonymous"
+        source = None
+
+        def lookup(self, *identifiers):
+            return "vessel"
+
+    with pytest.raises(ValueError, match="must name the provenance"):
+        TaxonomyFiller(taxonomy, Anonymous(), {"acts": lambda request: ()})
+
+
 def test_a_predicate_two_kinds_can_answer_is_satisfied_by_either():
     shared = Ownership({"acts": CLASSIFIER, "target_admits": (CLASSIFIER, STATE_MONITOR),
                         "target_reachable": STATE_MONITOR})

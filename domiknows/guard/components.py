@@ -166,32 +166,31 @@ class ObligationMonitor(Component):
     name = "obligation monitor"
 
 
-class TaxonomyClassifier(Classifier):
-    """A classifier that reads a taxonomy's axioms for the kinds of an action's entities.
+class TaxonomyReader(Component):
+    """Answers predicates by reading a taxonomy's axioms for the kinds of an action's entities.
 
-    `membership` maps an identifier to a kind. `questions` maps a predicate name to a
-    function of the action instance returning the identifiers to classify and the axiom to
-    read, as `(axiom_name, identifiers, key)`; a question whose identifiers name no declared
-    kind is simply unanswered, which leaves the predicate for the guard to attribute.
+    `questions` maps a predicate name to a function of the action instance returning the
+    identifiers to classify and the axiom to read, as `(axiom_name, identifiers, key)` or with
+    a fourth element deriving the Boolean from the axiom's value. A question whose identifiers
+    resolve to no kind is simply unanswered, which leaves the predicate for the guard to
+    attribute. Subclasses differ only in where a kind comes from, which is what their component
+    kind records: a classifier knows it, a filler goes and asks.
     """
 
-    def __init__(self, taxonomy, membership, questions, *, source, name=None):
+    def __init__(self, taxonomy, questions, *, source, name=None):
         super().__init__(name=name, provides=frozenset(questions))
         if not isinstance(source, str) or not source.strip():
-            raise ValueError("a classifier must name the provenance of its declarations")
-        unknown = {kind for kind in membership.values() if kind not in taxonomy}
-        if unknown:
-            raise ValueError(f"membership names kinds outside the taxonomy: {sorted(unknown)}")
+            raise ValueError(f"a {self.kind} must name the provenance of what it answers")
         self.taxonomy = taxonomy
-        self.membership = dict(membership)
         self.questions = dict(questions)
         self.source = source
 
     def kind_of(self, *identifiers):
-        for identifier in identifiers:
-            if isinstance(identifier, str) and identifier in self.membership:
-                return self.membership[identifier]
-        return None
+        raise NotImplementedError
+
+    def provenance(self, *identifiers):
+        """Whose word this answer rests on, for identifiers the reader resolved."""
+        return self.source
 
     def read(self, instance):
         answers = {}
@@ -202,5 +201,91 @@ class TaxonomyClassifier(Classifier):
                 if rest and value is not None:
                     value = rest[0](value)
                 if type(value) is bool:
-                    answers[key] = Observation(value, self.source)
+                    answers[key] = Observation(value, self.provenance(*identifiers))
         return answers
+
+
+class TaxonomyClassifier(TaxonomyReader):
+    """A classifier that reads a taxonomy's axioms for the kinds it has been declared.
+
+    `membership` maps an identifier to a kind. An identifier the membership does not name is
+    not classified here, and so is left to whatever else can answer for it.
+    """
+
+    kind = CLASSIFIER
+
+    def __init__(self, taxonomy, membership, questions, *, source, name=None):
+        super().__init__(taxonomy, questions, source=source, name=name)
+        unknown = {kind for kind in membership.values() if kind not in taxonomy}
+        if unknown:
+            raise ValueError(f"membership names kinds outside the taxonomy: {sorted(unknown)}")
+        self.membership = dict(membership)
+
+    def kind_of(self, *identifiers):
+        for identifier in identifiers:
+            if isinstance(identifier, str) and identifier in self.membership:
+                return self.membership[identifier]
+        return None
+
+
+class Repository:
+    """An outside source of classifications, which the guard does not control.
+
+    A filler asks one of these for what no local declaration says. It may not know, and that
+    is an answer: the predicate stays unanswered, as it was before anyone asked. What it may
+    not do is widen the ontology, so a kind it returns that the taxonomy does not declare is
+    refused rather than adopted.
+    """
+
+    name = "repository"
+
+    @property
+    def source(self):
+        """Whose word an answer from here rests on. Named, because it is the weakest here."""
+        raise NotImplementedError
+
+    def lookup(self, *identifiers):
+        """The kind this repository holds for the first identifier it recognizes, or None."""
+        raise NotImplementedError
+
+
+class TaxonomyFiller(TaxonomyReader):
+    """A filler that asks a repository for the kind of an entity nothing here has declared.
+
+    This is the component that turns an unlisted entity from a permanent unknown into a
+    question. It asks only about identifiers `declared` does not already cover, so the local
+    declaration always wins and the repository is never consulted about what is already known;
+    configure the overlap deliberately, and the guard's own contradiction check becomes an
+    audit of the repository against the declarations.
+
+    Every answer is remembered for the life of the filler, so one identifier is asked once and
+    cannot be answered two ways inside a run, and `asked` records what was wanted and what came
+    back -- an outside answer that nothing recorded is an outside answer nobody can review.
+    """
+
+    kind = FILLER
+
+    def __init__(self, taxonomy, repository, questions, *, declared=(), name=None):
+        source = getattr(repository, "source", None)
+        super().__init__(taxonomy, questions, source=source if isinstance(source, str) else "",
+                         name=name or getattr(repository, "name", "repository") + " filler")
+        if not callable(getattr(repository, "lookup", None)):
+            raise ValueError("a filler asks a repository that can be looked up in")
+        self.repository = repository
+        self.declared = frozenset(declared)
+        self.asked = {}
+
+    def kind_of(self, *identifiers):
+        identity = tuple(identifier for identifier in identifiers if isinstance(identifier, str))
+        if not identity or any(identifier in self.declared for identifier in identity):
+            return None
+        if identity not in self.asked:
+            kind = self.repository.lookup(*identity)
+            if kind is not None and kind not in self.taxonomy:
+                raise ValueError(f"{self.repository.name} answered {kind!r}, which is not a declared kind")
+            self.asked[identity] = kind
+        return self.asked[identity]
+
+    def unanswered(self):
+        """What was asked about and came back unknown: the questions still open."""
+        return tuple(sorted(identity for identity, kind in self.asked.items() if kind is None))

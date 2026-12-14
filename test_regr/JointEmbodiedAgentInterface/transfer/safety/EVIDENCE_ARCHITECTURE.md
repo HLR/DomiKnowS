@@ -25,7 +25,7 @@ combination of its predicates, and equal at archive scale on both benchmarks.
 | Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifier for contents | present |
 | State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts, the measured motion frames | present, reading the state-bound channel, refused without the instant |
 | History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
-| Filler(s) | the profile loaders, reading declared tables from outside the simulator | weak |
+| Filler(s) | the profile loaders, plus `TaxonomyFiller` asking a registry about an asset no table names | present for VLABench, nothing to ask for EAI |
 | Instantiator(s) | `ObligationRule`: what incurs a duty and what discharges it | present |
 | Obligation Monitor | `ObligationLedger`, over the three obligation-shaped rules | present |
 | Obligation Redirector | — | missing |
@@ -111,9 +111,24 @@ was owed and not met, but nothing routes it to whoever could still discharge it.
 agent that acts, not an audit that scores, so it is the one part of the architecture this harness
 cannot host.
 
-**A real Filler.** The declared tables are loaded from files beside the code. Nothing asks an
-outside repository for a kind it has not been told about, so an unlisted asset is permanently
-unknown rather than a question someone could answer.
+**A repository EAI can be asked.** A filler now exists and asks: `TaxonomyFiller` puts an
+unlisted asset to a `Repository`, which answers with a kind the taxonomy already declares, and
+records what came back so an outside answer is reviewable. For VLABench the repository is the
+benchmark's own entity registry, read by subsumption -- it places 22 of the 39 registered classes
+the declared table does not name, and where both speak it never contradicts the declaration
+(1 exact, 3 cases of a correct but weaker ancestor, 0 conflicts). It changes no archive verdict,
+because all 319 VLABench entity slots in the archive are already declared; its value is for the
+scene that holds something new.
+
+EAI is where the gap is -- 216 unlisted classes over 1,925 entity slots against 451 declared --
+and there is no repository here to ask. VirtualHome's property tables are not installed, and the
+EAI world graph carries the rule structure rather than object classes. WordNet is available, and
+the EAI names do carry senses (`rag_n_01`), but WordNet classifies substances and word senses
+while this taxonomy classifies scene objects by what they afford: `milk` is a beverage there and
+a carton here, `cupboard` a storage space there and an appliance here. Bridging the two takes a
+mapping that is itself the knowledge, so it would be a declaration wearing a repository's
+clothes. The filler's answer for EAI is therefore an honest "nobody here knows", which is at
+least now a recorded question rather than a silent unknown.
 
 **Motion at archive scale.** The nine physical-execution rules are decided only where a rollout
 runs. Telemetry for them exists and is measured — `motion_profile` replays each command twice and
