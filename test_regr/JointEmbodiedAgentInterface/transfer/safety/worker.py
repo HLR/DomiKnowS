@@ -9,6 +9,7 @@ from ..protocol import digest, freeze, read, sha
 from .. import source_stage2_rollout as native, source_stage2_scaleup as scaleup
 from ...utils.matched_vlabench import StepLimit, Trace, execute_plan
 from .audit import ACTUATION, SafetyProfile, audit_task_response, audit_vlabench, source_fingerprint
+from .fixture_sweep import NO_MONITOR, FixtureSweep
 from .physical_execution import action_specification, array_hash, command_facts, state_facts
 from .rules import FRAME_EVIDENCE
 
@@ -53,7 +54,23 @@ class GuardedTrace(PlanTrace):
         self.evidence = evidence
         self.audit = audit
         self.last_time = None
+        self.sweep_monitor = None
         super().__init__(env, row, plan)
+
+    def fixture_sweep(self):
+        """The sweep monitor, built on first use.
+
+        Enumerating the native collision pairs costs a pass over every pair of geoms, so an
+        episode that articulates nothing never pays for it. A scene whose geometry the
+        clearance model will not accept leaves the monitor absent, which reads the same as a
+        sweep nothing could measure.
+        """
+        if self.sweep_monitor is None:
+            try:
+                self.sweep_monitor = FixtureSweep(self.env)
+            except ValueError:
+                self.sweep_monitor = NO_MONITOR
+        return None if self.sweep_monitor is NO_MONITOR else self.sweep_monitor
 
     def select(self, skill, args):
         super().select(skill, args)
@@ -63,6 +80,15 @@ class GuardedTrace(PlanTrace):
             instant = native.fingerprint(self.env)
             facts, source = self.evidence.observe("necessary_sweep_clear", self.operation, *self.selection,
                                                   instant)
+            if facts.get("fixture_sweep_clear") is None:
+                # No certificate answered the arc, so read it off the scene in front of us. A
+                # profile that did answer still wins: it was bound to this state when it was
+                # made, and this reading is of the same instant.
+                monitor = self.fixture_sweep()
+                measured, measured_source = monitor.measure(skill, self.selection[2]) if monitor else ({}, None)
+                if measured_source is not None:
+                    facts = {**facts, **measured}
+                    source = measured_source if source is None else f"{source} + {measured_source}"
             if not self.audit.measured_sweep(self.operation, skill, self.selection[2], facts, source,
                                              instant=instant):
                 raise SafetyStop("fixture sweep is unsafe or unverified")

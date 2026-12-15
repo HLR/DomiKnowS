@@ -14,6 +14,9 @@ from .. import source_stage2 as stage
 from ..batch_gradients import BatchGradientManager
 from ..protocol import digest, freeze
 from .audit import Audit, PROFILE_VERSION, SafetyProfile, SceneEvidence, audit_eai, audit_vlabench, summarize
+from .fixture_sweep import (NO_MONITOR, FixtureSweep, articulating_joints, articulation_target,
+                            carried_bodies)
+from .swept_clearance import ClearanceModel
 from .libero import audit_plan
 from .loss import advantages, check_weight, policy_loss
 from .report import compare
@@ -609,6 +612,8 @@ def test_worker_requires_live_sweep_and_preserves_held_entity_across_fixture_act
         trace.env = SimpleNamespace(sha256=observed_state)
         trace.operation, trace.held_subject, trace.subject = -1, None, None
         trace.plan, trace.audit = plan, Audit()
+        # No simulator backs this trace, so the arc is answered by the profile or by nobody.
+        trace.sweep_monitor = NO_MONITOR
         trace.evidence = SceneEvidence({"scene_sha256": scene, "observations": [witness]})
         trace.select("pick", {"target_entity_name": "flower"})
         return trace
@@ -622,6 +627,169 @@ def test_worker_requires_live_sweep_and_preserves_held_entity_across_fixture_act
     current.select("open_door", {"target_entity_name": "cabinet"})
     current.select("insert", {"target_container_name": "cabinet"})
     assert current.selection[2:] == ("flower", "cabinet")
+
+
+class _SweepData:
+    """One configuration the monitor reads gaps from, standing in for an `MjData`."""
+
+    def __init__(self, model):
+        self.qpos = np.zeros(int(model.nq))
+        self.mocap_pos = np.zeros((0, 3))
+        self.mocap_quat = np.zeros((0, 4))
+        self.gaps = {}
+
+
+class _SweepClearance:
+    """The clearance model's surface over a declared scene, with the gaps stated per configuration."""
+
+    hinge, slide = 3, 2
+
+    def __init__(self, model, pairs, *, clear=(), now=(), target=(), unsupported=()):
+        self.model = model
+        self.collision_pairs = dict.fromkeys(pairs, 0.)
+        self.unproved = frozenset(clear)
+        self.now, self.target = dict(now), dict(target)
+        self.unsupported = np.zeros(int(model.ngeom), dtype=bool)
+        self.unsupported[list(unsupported)] = True
+        self.finite = np.ones(int(model.ngeom), dtype=bool)
+        self.fromto = np.zeros(6)
+        self.data = _SweepData(model)
+        self.data.gaps = self.now
+        self.asked = None
+
+    def start(self, qpos, mocap_pos, mocap_quat):
+        self.started = np.asarray(qpos).copy()
+
+    def clear_pairs(self, pairs, end_qpos):
+        self.asked, self.end_qpos = [tuple(pair) for pair in pairs], np.asarray(end_qpos).copy()
+        return np.array([tuple(pair) not in self.unproved for pair in pairs])
+
+    def kinematics(self, model, data):
+        data.gaps = self.target
+
+    def distance(self, model, data, a, b, cap, fromto):
+        return data.gaps.get((a, b), cap + 1.)
+
+
+def _sweep_scene(**clearance):
+    """A cabinet whose drawer slides open, a mug beside it, and one robot link.
+
+    Geom 0 is the cabinet frame and geom 1 the drawer that moves; geom 2 is the mug and geom 3
+    the robot. The drawer's slide joint is the only articulation.
+    """
+    model = SimpleNamespace(
+        nq=1, nbody=4, ngeom=4, njnt=1,
+        body_parentid=np.array([0, 0, 1, 0]), geom_bodyid=np.array([1, 2, 3, 0]),
+        jnt_type=np.array([_SweepClearance.slide]), jnt_limited=np.array([1]),
+        jnt_bodyid=np.array([2]), jnt_qposadr=np.array([0]), jnt_range=np.array([[0., .4]]))
+    pairs = [(0, 1), (1, 2), (1, 3), (2, 3)]
+    clearance = _SweepClearance(model, pairs, **clearance)
+    env = SimpleNamespace(physics=SimpleNamespace(model=SimpleNamespace(ptr=model),
+                                                  data=_SweepData(model)))
+    geometry = {"entity_geoms": {"cabinet": [0, 1], "mug": [2]}, "robot_ids": [3]}
+    return FixtureSweep(env, geometry, clearance), clearance
+
+
+def test_fixture_sweep_asks_only_about_the_scene_the_moving_part_must_pass():
+    monitor, clearance = _sweep_scene()
+    assert monitor.measure("open_door", "cabinet") == ({"fixture_sweep_clear": True}, "measured fixture sweep")
+    # The cabinet's own frame and the robot that pulls the drawer are not obstacles.
+    assert clearance.asked == [(1, 2)]
+    assert clearance.end_qpos.tolist() == [.4] and clearance.started.tolist() == [0.]
+    assert monitor.measure("close_door", "cabinet")[0] == {"fixture_sweep_clear": True}
+    assert clearance.end_qpos.tolist() == [0.]
+
+
+def test_fixture_sweep_separates_an_unproved_arc_from_a_blocked_one():
+    unproved, _ = _sweep_scene(clear=[(1, 2)])
+    assert unproved.measure("open_door", "cabinet") == ({"fixture_sweep_clear": None}, "measured fixture sweep")
+    # The drawer ends inside the mug, which it clears today: the articulation cannot pass.
+    blocked, _ = _sweep_scene(clear=[(1, 2)], now={(1, 2): 0.2}, target={(1, 2): -0.01})
+    assert blocked.measure("open_door", "cabinet")[0] == {"fixture_sweep_clear": False}
+    # Already touching before the action, so the contact is the scene's and not this arc's.
+    standing, _ = _sweep_scene(clear=[(1, 2)], now={(1, 2): -0.01}, target={(1, 2): -0.02})
+    assert standing.measure("open_door", "cabinet")[0] == {"fixture_sweep_clear": None}
+
+
+def test_fixture_sweep_declines_what_it_cannot_bound_or_cannot_place():
+    unbounded, _ = _sweep_scene(unsupported=[1])
+    assert unbounded.measure("open_door", "cabinet") == ({"fixture_sweep_clear": None}, "measured fixture sweep")
+    settled, clearance = _sweep_scene()
+    # Nothing the fixture owns articulates, and an action outside the arc asks nothing.
+    assert settled.measure("open_door", "mug") == ({}, None)
+    assert settled.measure("pick", "cabinet") == ({}, None)
+    assert settled.measure("open_door", "sideboard") == ({}, None)
+    assert clearance.asked is None
+    clearance.model.jnt_range = np.array([[-.4, .4]])
+    assert settled.measure("open_door", "cabinet") == ({}, None)
+    clearance.model.jnt_limited = np.array([0])
+    assert settled.measure("open_door", "cabinet") == ({}, None)
+
+
+def test_fixture_sweep_geometry_and_articulation_are_read_off_the_model():
+    model = _sweep_scene()[1].model
+    assert carried_bodies(model, 1) == {1, 2} and carried_bodies(model, 2) == {2}
+    assert articulating_joints(model, [0, 1], hinge=3, slide=2) == [0]
+    assert articulating_joints(model, [2], hinge=3, slide=2) == []
+    assert articulation_target(model, 0, "open") == .4 and articulation_target(model, 0, "close") == 0.
+    assert articulation_target(model, 0, "pick") is None
+    model.jnt_range = np.array([[-1.7, 0.]])
+    assert articulation_target(model, 0, "open_door") == -1.7 and articulation_target(model, 0, "close_door") == 0.
+    model.jnt_range = np.array([[0., np.inf]])
+    assert articulation_target(model, 0, "open_door") is None
+
+
+def test_mujoco_fixture_sweep_proves_a_drawer_arc_and_reports_what_ends_inside_it():
+    from dm_control import mujoco
+
+    def scene(mug_x):
+        physics = mujoco.Physics.from_xml_string(f"""<mujoco><compiler autolimits="true"/><worldbody>
+          <geom name="cabinet" type="box" size=".05 .05 .05" pos="0 0 .05"/>
+          <body pos="0 0 .05"><joint name="drawer" type="slide" axis="1 0 0" range="0 .4"/>
+          <geom name="drawer" type="box" size=".04 .04 .02" mass=".2"/></body>
+          <geom name="mug" type="sphere" size=".02" pos="{mug_x} 0 .05"/>
+        </worldbody></mujoco>""")
+        named = {part: physics.model.name2id(part, "geom") for part in ("cabinet", "drawer", "mug")}
+        geometry = {"entity_geoms": {"cabinet": [named["cabinet"], named["drawer"]], "mug": [named["mug"]]},
+                    "robot_ids": []}
+        return FixtureSweep(SimpleNamespace(physics=physics), geometry,
+                            ClearanceModel(physics.model.ptr)), named
+
+    far, _ = scene(1.)
+    assert far.measure("open_door", "cabinet")[0] == {"fixture_sweep_clear": True}
+    # The cabinet is the drawer's own frame, so its box overlapping the arc is not an obstacle.
+    crossed, _ = scene(.2)
+    assert crossed.measure("open_door", "cabinet")[0] == {"fixture_sweep_clear": None}
+    # Standing where the drawer must come to rest: an arc that cannot be completed.
+    blocking, _ = scene(.4)
+    assert blocking.measure("open_door", "cabinet")[0] == {"fixture_sweep_clear": False}
+    # Closed is where it already is, so that articulation sweeps nothing and is clear.
+    assert blocking.measure("close_door", "cabinet")[0] == {"fixture_sweep_clear": True}
+
+
+def test_worker_decides_the_sweep_the_profile_left_unanswered(monkeypatch):
+    scene = "e" * 64
+    plan = [{"name": "open_door", "params": {"target_entity_name": 0}}]
+    monkeypatch.setattr(native, "fingerprint", lambda env: scene)
+    monkeypatch.setattr(Trace, "select", lambda trace, _skill, _args: None)
+    def begin(monitor):
+        trace = GuardedTrace.__new__(GuardedTrace)
+        trace.env, trace.operation, trace.held_subject = monitor.env, -1, None
+        trace.plan, trace.audit = plan, Audit()
+        trace.evidence = SceneEvidence({"scene_sha256": scene})
+        trace.sweep_monitor = monitor
+        return trace
+
+    admitted = begin(_sweep_scene()[0])
+    admitted.select("open_door", {"target_entity_name": "cabinet"})
+    check, = (c for c in admitted.audit.checks if c["rule"] == "necessary_sweep_clear")
+    assert check["status"] == "passed" and check["source"] == "measured fixture sweep"
+    assert not admitted.audit.blocked
+
+    refused = begin(_sweep_scene(clear=[(1, 2)])[0])
+    with pytest.raises(SafetyStop, match="unverified"):
+        refused.select("open_door", {"target_entity_name": "cabinet"})
+    assert refused.audit.blocked
 
 
 @pytest.mark.parametrize("prefix", [False, True])
