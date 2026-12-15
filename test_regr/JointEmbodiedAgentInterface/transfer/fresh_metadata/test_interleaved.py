@@ -12,8 +12,11 @@ from . import interleaved
 
 def test_scoped_safety_preserves_unknowns_and_only_counts_bound_rules():
     audit = Audit()
+    # `hand_holds` is read off one instant, so the reading names the instant it was taken at,
+    # as every audit this scoping is handed does. A fabricated audit is no exception: a
+    # reading that names no moment is refused, and would be refused here too.
     audit.add("holding", 0, {"manipulates_held": True, "already_in_effect": False, "hand_holds": False},
-              grounding={"hand": "right", "target": "bowl"})
+              grounding={"hand": "right", "target": "bowl"}, instant=("scene", 0))
     assert interleaved.scoped_cost(audit, {"holding"})["cost"] == 1
     assert interleaved.scoped_cost(audit, {"capacity"})["cost"] is None
     assert not interleaved.scoped_cost(audit, {"holding"})["guard_blocked"]
