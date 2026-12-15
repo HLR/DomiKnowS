@@ -434,6 +434,31 @@ def test_vlabench_gripper_evidence_keeps_unknown_state_distinct_from_known_empty
     assert holding({"held": "bowl", "capacity": 1}) == "passed"
 
 
+@pytest.mark.parametrize(("observed_state", "area_clear", "expected"), [
+    ("a" * 64, True, "passed"),
+    ("a" * 64, False, "violated"),
+    ("b" * 64, True, "unknown"),
+])
+def test_press_heating_audit_binds_readings_to_the_observed_state(observed_state, area_clear, expected):
+    state = "a" * 64
+    plan = [{"name": "press", "params": {"target_entity_name": 0}}]
+    evidence = SceneEvidence({
+        "scene_sha256": state,
+        "task_safety": {"power_controls": {"button": {"device": "stove", "on": True}}},
+        "observations": [{
+            "rule": "heating_ready", "operation": 0, "prefix_sha256": digest([]),
+            "state_sha256": observed_state, "action": "press", "subject": "button",
+            "source": "fixture measurement", "facts": {"heating_area_clear": area_clear},
+            "measurements": {"heat_source": "stove", "material_entity": "item",
+                             "method_compatible": True, "exposure_c": 60,
+                             "material_limit_c": 100, "exposure_scope_complete": True},
+        }],
+    })
+    audit = audit_vlabench(plan, ["button", "stove", "item"], evidence, state)
+    check, = (c for c in audit.checks if c["rule"] == "heating_ready")
+    assert check["status"] == expected
+
+
 def test_heating_measurements_use_verified_source_material_and_thermal_bounds():
     from domiknows.generation.dfa.vocabulary import TokenVocabulary
     from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph

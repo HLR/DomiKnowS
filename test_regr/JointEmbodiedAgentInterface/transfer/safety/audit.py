@@ -448,10 +448,11 @@ def audit_control_heating(audit, evidence, index, prefix, control, destination=N
     effect = evidence.task_safety.controls.get(control)
     if not effect or not effect["on"]:
         return
-    measured, source = evidence.observe("heating_ready", index, prefix, "press", control, destination, state_hash)
-    if source or effect["device"] in evidence.heaters or "heating_ready" in evidence.observed_rules:
-        audit.add("heating_ready", index, {**measured, "heats": True}, grounding={"target": control},
-                  source=source, required_now=required_now)
+    if effect["device"] in evidence.heaters or "heating_ready" in evidence.observed_rules:
+        _profile_check(audit, evidence, (index, prefix, "press", control, destination),
+                       "heating_ready", {"target": control}, {"heats": True},
+                       state_hash=state_hash, instant=state_hash or (evidence.scene_hash, prefix),
+                       required_now=required_now)
 
 
 def audit_executor_step(audit, evidence, index, prefix, skill, subject, destination, *, receiver_kind=None,
