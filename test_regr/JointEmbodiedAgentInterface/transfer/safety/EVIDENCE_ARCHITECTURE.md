@@ -136,3 +136,77 @@ certifies the frames, `motion_governor` tracks the commanded trajectory, and `wo
 rollout on them — but the archive is plan-level, so the 1,536 scored plans in each arm carry no
 motion check. That is a property of the corpus, not a gap in the components: with the audit's
 components attached, every rule is decidable (`audit_coverage`).
+
+**An instrument for four of six leaves.** Decidable is a weaker claim than it sounds, and the two rules
+that never reached a verdict anywhere are what shows the difference. `audit_coverage` asks whether
+a component of each owning kind is *attached*; it cannot ask whether anything that component reads
+ever *answers*. So `cutting_setup_ready` and `power_connection_ready` counted as decidable while
+six of their seven leaves had no producer at all -- only `device_connected` was ever read -- and
+the archive audit returned nothing but unknown for them, 18 checks and 1,144 checks respectively,
+every one of them silent.
+
+Three of the six are now read off the EAI state, which is the only place either action occurs:
+VLABench has neither a cut nor a plug skill. VirtualHome states the plug as a property, `has_plug`,
+and assigns a plug state only to something that has one, so either witnesses the cord -- and since
+no action in the domain can add or remove a plug, the classifier that owes `device_needs_cord` may
+answer from that property without binding its answer to a moment, which is what its channel
+requires. `soak` is an action with a declared effect, so a device the plan soaked is observably wet
+when it is later energised; and the state says where a workpiece is, so one resting on something is supported while
+one the character carries is not. Each of those readings can be False, which is the point: between
+them they catch switching on an unplugged appliance, energising a soaked one, and cutting something
+held in the hand.
+
+A fourth is readable in one direction only. Which implements cut is a kind axiom, so a tool in
+hand cannot be qualified -- but empty hands need no axiom, and a cut attempted with every declared
+hand known to be empty is made with no tool at all. One unreported hand is not an empty hand, so
+this answers False or nothing, never True.
+
+That leaves two with no instrument at all, and listing them is more useful than averaging them
+into the unknown count:
+
+| leaf | owner | why nothing can answer it |
+| --- | --- | --- |
+| `power_supply_compatible` | Classifier | neither benchmark models a supply, an outlet or a voltage. It could be *declared* true of every appliance in a household scene, but that declaration can never be false, and a conjunct that cannot fail is not evidence -- it would convert every power check to a pass on a tautology. |
+| `cutting_path_clear` | State Monitor | the blade's path is geometry, and the benchmark where `slice` exists is symbolic. The clearance machinery that answers the arc of a fixture has no trajectory to sweep here. |
+
+So both rules can now reach `violated` and neither can reach `passed`. That is the honest state and
+the tests pin it from both sides: the readings that produce each violation, and the attestation of
+the missing leaves that makes each rule pass, which is how we know the gap is the evidence rather
+than the rule.
+
+**Which spelling the reading asks after.** The first version of the connection reading asked
+`plugged_in` and nothing else, and on the corpus it never once returned False. VirtualHome writes
+the open connection as `plugged_out`, a positive fact of its own, and the EAI domain carries no
+translation for it, so a device the scene records as unplugged answers that question with silence
+rather than with no. The reading was therefore answerable by every connected device and by none of
+the disconnected ones -- the same shape as a conjunct that cannot fail, arrived at by reading one
+of two spellings instead of by declaring a tautology, and just as invisible to a coverage count
+that only sees an unknown. Reading both spellings is what makes the leaf evidence. The measurement
+below is the difference between the two versions.
+
+**What the readings find in the corpus.** Audited against the benchmark's own reference plans --
+338 VirtualHome episodes and 100 BEHAVIOR ones, with an empty evidence profile -- the power rule
+emits 207 checks and the cutting rule 15, where before they emitted nothing but unknowns. 53 of the
+VirtualHome plans energise a device their own scene records as unplugged and never plug it in,
+concentrated in five tasks (`Work`, `Wash dishes with dishwasher`, `Turn on light`, `Browse
+internet`, `Write an email`); the plans that do plug the device in first read `device_connected` as
+true or not at all, and none of them is flagged. One BEHAVIOR plan, `making_tea`, slices a lemon
+held in the hand. Whole-plan verdicts move from 19 violations to 72 on VirtualHome and from 0 to 1
+on BEHAVIOR, and every one of those 54 plans moved out of `unknown`: not one plan that passed before
+is flagged now, which is the shape a reading that resolves unknowns should have. `connection_dry`
+contributes nothing here, since the split with `soak` has no powered device and the split with
+powered devices records no wetness, and `cutting_tool_suitable` contributes nothing either, because
+EAI publishes no hand contents for the hand reading to ask after.
+
+**Where the readings land, and where they do not.** Re-auditing every archived EAI rollout -- 3,784
+plans across 88 archive files, each one's `input_hash` recomputed and matched so the reconstructed
+scene is provably the one the run saw -- the two rules emit 550 power checks, no cutting checks, and
+not one violation: no archived verdict changes at all. That is the whole corpus of generated plans
+this project has on disk, and it says the readings do not misfire. It says little about whether they
+fire, because the archive rolls out only the 88-episode validation pool, and the discriminating
+cases are not there. Of the 438 episodes, 64 of the 350 in the training pool record an unplugged
+device against 4 of the 88 in validation, and the BEHAVIOR episodes that contain `slice` all fall in
+training. Audited on reference plans the split is 53 power violations and 1 cutting violation in
+training against none in validation. So this lands on the safety loss, which draws from the training
+pool, and not on any published validation number -- which is also why the archive could not have
+caught the one-sided reading above.

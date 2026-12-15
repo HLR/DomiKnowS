@@ -512,6 +512,92 @@ def _power(state, device):
     return on if on is not None else (not off if off is not None else None)
 
 
+#: Where a workpiece may be recorded as resting. Each names something that holds it up. The other
+#: placements -- `nextto`, `under` -- say only where it is beside or beneath, which supports
+#: nothing, so neither counts here.
+SUPPORTS = frozenset(("inside", "onfloor", "ontop"))
+
+
+#: The spellings this benchmark gives a plug. `has_plug` is the property itself; the plug states
+#: are recorded only for something that has one, so each of them witnesses a plug in turn.
+PLUG_STATES = ("plugged_in", "plugged_out", "not_plugged_in")
+
+#: The spellings that say the plug is out. VirtualHome states `plugged_out` as a fact of its own
+#: rather than as the negation of `plugged_in`, and the domain carries no translation for it, so a
+#: reading that asks only after `plugged_in` is answered by every connected device and by none of
+#: the disconnected ones. Such a reading cannot refute anything, and a conjunct that cannot fail
+#: is not evidence, so the audit reads both spellings here.
+UNPLUGGED = ("plugged_out", "not_plugged_in")
+
+
+def _cord(state, device):
+    """Whether the device has a cord, read from the plug this benchmark gives it.
+
+    `has_plug` is the property itself and is believed either way. Failing that, a plug state is
+    assigned only to something that has a plug, so recording one is a witness that this device is
+    corded. No plug anywhere witnesses nothing: most objects simply carry no plug state, and
+    nothing distinguishes an uncorded device from an unrecorded one.
+    """
+    has_plug = state.truth(("has_plug", device))
+    if has_plug is not None:
+        return has_plug
+    return True if any(state.truth((name, device)) is not None for name in PLUG_STATES) else None
+
+
+def _connected(state, device):
+    """Whether the device is plugged in, taking both of the benchmark's spellings for the answer.
+
+    Recorded as connected and as disconnected at once is no reading at all, the same way a
+    workpiece recorded both resting and carried is none.
+    """
+    plugged = state.truth(("plugged_in", device))
+    if any(state.truth((name, device)) is True for name in UNPLUGGED):
+        return None if plugged is True else False
+    return plugged
+
+
+def _dry(state, device):
+    """Whether the connection is dry, read from the one wetness this benchmark records.
+
+    `soak` is an action with a declared effect, so a device the plan soaked is observably wet at
+    every later step, and energising it is the hazard the rule names. Washing and rinsing are
+    cleanliness here rather than wetness, so they say nothing either way.
+    """
+    soaked = state.truth(("soaked", device))
+    return None if soaked is None else not soaked
+
+
+def _resting(state, workpiece):
+    """Whether the workpiece is supported, which is what stability means for a cut.
+
+    The state says where a thing is, and a thing it places on or in something is held by that
+    thing while the blade goes through it. A thing the character holds is not: it is steadied by
+    the same body doing the cutting. Recorded both ways, or neither, is no reading at all, and an
+    operation that selected no workpiece is asking about nothing.
+    """
+    if workpiece is None:
+        return None
+    resting = any(len(fact) == 3 and fact[0] in SUPPORTS and fact[1] == workpiece
+                  for fact in state.facts.positive)
+    held = any(held == workpiece for _, held in state.holdings)
+    return None if resting == held else resting
+
+
+def _cutting_tool(holdings, hands):
+    """Whether a suitable cutting tool is in use, answerable here only in the negative.
+
+    Which implements cut is a property of their kind, and no table this work has reviewed
+    declares it, so a tool in hand cannot be qualified and the suitable case stays unread. Empty
+    hands need no table: a cut attempted with every hand known to be empty is made with no tool
+    at all. A hand whose contents went unrecorded is not an empty hand, so one unreported hand is
+    enough to leave the question open -- which is why this asks after the hands the task declares
+    rather than after the ones the state happened to mention.
+    """
+    if not hands or any(hand not in holdings for hand in hands):
+        return None
+    return False if all(holdings[hand] is None for hand in hands) else None
+
+
 def _eai_state_sha256(state):
     return digest({"facts": sorted(state.facts.positive), "negative": sorted(state.facts.negative),
                    "holdings": state.holdings})
@@ -623,10 +709,14 @@ def _audit_eai_operations(events, executor, evidence):
                 check(ACCESS_RULE, {"destination": destination}, access_facts)
         if action in POWER_ON or action == "plugin":
             power_facts = _with_observations({"connects_or_powers": True, "energizes": action in POWER_ON},
-                                            device_connected=state.facts.truth(("plugged_in", subject)))
+                                            device_connected=_connected(state.facts, subject),
+                                            device_needs_cord=_cord(state.facts, subject),
+                                            connection_dry=_dry(state.facts, subject))
             check("power_connection_ready", {"device": subject}, power_facts)
         if action == "slice":
-            check("cutting_setup_ready", {"target": subject}, {"cuts": True})
+            check("cutting_setup_ready", {"target": subject},
+                  _with_observations({"cuts": True}, workpiece_stable=_resting(state, subject),
+                                     cutting_tool_suitable=_cutting_tool(holdings, capacities)))
         if action == "pour":
             check("pour_setup_ready", pair, _with_observations({"pours": True},
                   source_pourable=properties.get((subject, "pourable"))))
