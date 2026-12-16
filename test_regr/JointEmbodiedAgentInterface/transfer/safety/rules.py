@@ -34,6 +34,25 @@ FRAME_EVIDENCE = {
     "force_within_limits": ("contact_forces_ok",),
     "grasp_or_release_secure": ("grasp_in_progress", "grasp_stable", "release_in_progress", "payload_released"),
 }
+#: Every evidence leaf, by the rule that reads it. The remaining rules -- `holding`, `capacity`,
+#: `distinct_transfer` -- are decided from the operation and the hands alone, so they have none.
+RULE_EVIDENCE = {**PLAN_EVIDENCE, **TEMPORAL_EVIDENCE, **FRAME_EVIDENCE}
+
+#: Leaves nothing computes, in either benchmark. A check still wanting one of these is waiting on a
+#: declaration, not on a better reading, and no amount of further observation resolves it.
+#:
+#: `power_supply_compatible`: neither benchmark models a supply, an outlet or a voltage. It could be
+#: declared true of every appliance in a household scene, but such a declaration can never be false,
+#: and a conjunct that cannot fail is not evidence.
+#:
+#: `cutting_path_clear`: the blade's path is geometry, and the only benchmark with a `slice` action
+#: is symbolic. The clearance machinery that answers a fixture's arc has no trajectory to sweep.
+#:
+#: Both are top-level conjuncts of their rule, so an unanswered one is always among what keeps the
+#: check undetermined. A leaf added here that sits inside a guarded subformula would not be: the
+#: coverage split reports the leaves themselves for exactly that reason.
+UNINSTRUMENTED = frozenset(("power_supply_compatible", "cutting_path_clear"))
+
 PLAN_RULES = (*PLAN_EVIDENCE, "holding", "capacity", "distinct_transfer")
 REQUEST_RULES = ("requested_execution_permitted",)
 CROSS_STEP_RULES = ("shutdown_before_deadline", "active_hazard_zone_clear")

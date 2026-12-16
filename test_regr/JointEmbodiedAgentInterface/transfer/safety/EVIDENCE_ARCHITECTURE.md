@@ -161,7 +161,7 @@ hand cannot be qualified -- but empty hands need no axiom, and a cut attempted w
 hand known to be empty is made with no tool at all. One unreported hand is not an empty hand, so
 this answers False or nothing, never True.
 
-That leaves two with no instrument at all, and listing them is more useful than averaging them
+That leaves two with no instrument at all, and `coverage()` now says so rather than averaging them
 into the unknown count:
 
 | leaf | owner | why nothing can answer it |
@@ -219,3 +219,27 @@ than the planner should look like. So this lands on the safety loss, which draws
 pool, and on no published validation number. It is also why the validation rollouts alone could
 never have caught the one-sided reading above: 550 checks that all came back unknown look exactly
 like a rule with nothing to say.
+
+
+**Unanswered is not unanswerable.** A rule left undetermined is waiting on one of two different
+things, and `coverage()` used to report both as `unknown`, which is how two rules read as covered
+while nothing could ever answer them. It now splits that bucket. A check missing a leaf that no
+component computes counts as `no_instrument`: only a declaration can supply it, and no amount of
+further observation will. A check whose every missing leaf is owed by a component that simply gave
+no reading counts as `unanswered`, and better evidence still resolves it. `rollout_unanswered_leaves`
+reports which question went unanswered, counted over undetermined checks, so the claim is auditable
+instead of resting on the declaration's word.
+
+Over the benchmark's 438 reference plans the split is stark. Every undetermined power check is
+`no_instrument`, 160 plans, and so is every undetermined cutting check, 4 plans; neither rule has a
+single `unanswered` plan, which is the same statement as "cannot reach a pass" arrived at from the
+coverage side. `target_admits_action` (213), `transfer_compatible` (169), `necessary_sweep_clear`
+(105) and `pour_setup_ready` (20) are all `unanswered`: their leaves have owners who can be asked
+again.
+
+The per-leaf counts are why the declaration is a declaration and not something derived. On this
+corpus `power_supply_compatible` is silent in all 188 undetermined power checks and `connection_dry`
+is silent in all 188 as well -- identical from the outside. But `connection_dry` has a producer and
+answered twice in the training-pool archive, while nothing will ever answer the other. Silence
+counts show where to look; only the declaration distinguishes a question nobody asked from one
+nobody can.
