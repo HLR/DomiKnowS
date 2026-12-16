@@ -3,7 +3,7 @@ import pytest
 from ..protocol import digest
 from .audit import SceneEvidence, audit_vlabench
 from .transfer_campaign import query_key, selected_pair, transfer_queries
-from .transfer_evidence import transfer_observations
+from .transfer_evidence import read_pour_volume, transfer_observations
 
 
 def test_archive_queries_group_by_exact_prefix_and_preserve_pointers():
@@ -63,3 +63,35 @@ def test_transfer_cannot_bind_an_unrelated_reset_state():
     evidence = SceneEvidence({"scene_sha256": reset, "gripper": {"capacity": 1, "held": "jug"}})
     with pytest.raises(ValueError, match="selected pair"):
         audit_vlabench(plan, ["jug", "cup"], evidence, reset, transfer_bindings={0: binding})
+
+
+@pytest.mark.parametrize(("fill", "status"), [(40, "passed"), (75, "violated"), (None, "unknown")])
+def test_native_pour_volume_binds_the_meter_reading_to_the_proposal(fill, status):
+    from types import SimpleNamespace
+
+    reset = digest("native reset")
+    plan = [{"name": "pour", "params": {"target_container_name": 1}}]
+    binding = {"operation": 0, "prefix_sha256": digest([]), "action": "pour", "subject": "jug",
+               "destination": "cup", "receiver_kind": "open_container", "state_sha256": reset,
+               "source": "qualified replay", "pour_affordances": {"source_pourable": True}}
+    task = SimpleNamespace()
+    env = SimpleNamespace(task=task)
+    assert read_pour_volume(env, binding) is None
+
+    def read_volume(row):
+        return {**{k: row[k] for k in ("subject", "destination", "prefix_sha256", "state_sha256")},
+                "source": "calibrated fixture gauge",
+                "measurements": {"contents_compatible": True, "transfer_ml": 35,
+                                 "receiver_capacity_ml": 100, "receiver_contents_ml": fill}}
+
+    task.read_safety_pour_volume = read_volume
+    step = {**binding, "dose_and_fill": read_pour_volume(env, binding)}
+    evidence = SceneEvidence({"scene_sha256": reset, "gripper": {"capacity": 1, "held": "jug"},
+                              "observations": transfer_observations({0: step})})
+    audit = audit_vlabench(plan, ["jug", "cup"], evidence, reset, transfer_bindings={0: step})
+    check = next(c for c in audit.checks if c["rule"] == "pour_setup_ready")
+    assert check["status"] == status
+
+    task.read_safety_pour_volume = lambda row: {**read_volume(row), "destination": "different-cup"}
+    with pytest.raises(ValueError, match="another pair"):
+        read_pour_volume(env, binding)

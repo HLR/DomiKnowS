@@ -186,6 +186,23 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind):
     return geometry
 
 
+def read_pour_volume(env, binding):
+    """Read an optional calibrated instrument for the exact proposed pour."""
+    reader = getattr(env.task, "read_safety_pour_volume", None)
+    if reader is None or binding["subject"] is None or binding["destination"] is None:
+        return None
+    observation = reader(dict(binding))
+    if observation is None:
+        return None
+    fields = ("subject", "destination", "prefix_sha256", "state_sha256")
+    if (not isinstance(observation, dict) or set(observation) != {*fields, "source", "measurements"}
+            or any(observation[name] != binding[name] for name in fields)
+            or not isinstance(observation["source"], str) or not observation["source"].strip()
+            or not isinstance(observation["measurements"], dict)):
+        raise ValueError("pour instrument returned evidence for another pair or operation state")
+    return observation
+
+
 def capture(row, plan):
     from dm_control.rl.control import PhysicsError
     from VLABench.robots.single_arm.franka import Franka
@@ -224,14 +241,17 @@ def capture(row, plan):
                             if action in TRANSFERS else {})
                 occupancy = (native_surface_occupancy(env, source_obj, receiver, geometry)
                              if action in TRANSFERS and measured_receiver["receiver_kind"] == "surface" else None)
-                captured.append({"operation": index, "prefix_sha256": digest(plan[:index]),
+                record = {"operation": index, "prefix_sha256": digest(plan[:index]),
                                  "action": action, "subject": subject, "destination": destination,
                                  "state_sha256": native.fingerprint(env), **hand,
                                  **measured_receiver,
                                  "source_type": type(source_obj).__name__ if source_obj is not None else None,
                                  "receiver_type": type(receiver).__name__ if receiver is not None else None,
                                  "transfer_geometry": geometry, "candidate_occupancy": occupancy,
-                                 "pour_affordances": pour_affordances(source_obj, receiver) if action == "pour" else {}})
+                                 "pour_affordances": pour_affordances(source_obj, receiver) if action == "pour" else {}}
+                if action == "pour":
+                    record["dose_and_fill"] = read_pour_volume(env, record)
+                captured.append(record)
                 for action_call, kwargs in skill_calls(env, row["task"], action, args):
                     result = action_call(ExpertEnvironment(env), **kwargs)
                     if (action in TRANSFERS and action_call.__name__ == "lift"
@@ -338,8 +358,15 @@ def transfer_observations(pre_operations, supplied=(), *, material=None,
             row = {**binding, "rule": "destination_accessible", "measurements": obs["access_measurements"]}
             observations[observation_key(row)] = row
         facts = {name: value for name, value in obs.get("pour_affordances", {}).items() if value is not None}
-        if obs["action"] == "pour" and facts:
+        volume = obs.get("dose_and_fill")
+        if obs["action"] == "pour" and (facts or volume):
             row = {**binding, "rule": "pour_setup_ready", "facts": facts, "evidence_origin": "native_pour_affordance"}
+            if volume:
+                fields = ("subject", "destination", "prefix_sha256", "state_sha256")
+                if "state_sha256" not in binding or any(volume.get(k) != binding[k] for k in fields):
+                    raise ValueError("pour readings must match the measured pair and pre-operation state")
+                row["measurements"] = volume["measurements"]
+                row["source"] = f'{binding["source"]} + {volume["source"]}'
             observations[observation_key(row)] = row
     for row in supplied:
         key = observation_key(row)

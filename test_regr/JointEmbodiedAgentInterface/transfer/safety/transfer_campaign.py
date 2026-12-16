@@ -13,7 +13,8 @@ from ...utils.matched_vlabench import ExpertEnvironment, StepLimit, resolve, ski
 from .. import source_stage2_rollout as native, source_stage2_scaleup as scaleup
 from ..protocol import digest, freeze, read, sha
 from .audit import source_fingerprint
-from .transfer_evidence import TRANSFERS, measure_transfer_geometry, pour_affordances, receiver_observation
+from .transfer_evidence import (TRANSFERS, measure_transfer_geometry, pour_affordances, read_pour_volume,
+                                receiver_observation)
 from .transfer_geometry import native_surface_occupancy
 
 
@@ -52,6 +53,8 @@ def observe_query(env, prefix, proposed, *, measured, calibrated=False):
         result["dose_and_fill"] = None
     if measured:
         result["state_sha256"] = native.fingerprint(env)
+        if proposed["name"] == "pour":
+            result["dose_and_fill"] = read_pour_volume(env, result)
         if facts.get("access_measurements") is not None:
             result["access_measurements"] = facts["access_measurements"]
         geometry = measure_transfer_geometry(env.physics, source, receiver, facts["receiver_kind"])

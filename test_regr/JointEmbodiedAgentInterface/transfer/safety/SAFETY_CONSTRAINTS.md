@@ -141,6 +141,19 @@ The audit reads stability from where the state places the workpiece -- resting o
 
 ### `pour_setup_ready`
 
+In the native VLABench replay, a calibrated task instrument can provide `read_safety_pour_volume(binding)`.
+It returns the observed `subject`, `destination`, `prefix_sha256`, `state_sha256`, `source`, and
+typed `measurements` for `transfer_ml`, `receiver_capacity_ml`, `receiver_contents_ml`, and optionally
+`contents_compatible`. The binding identifies the selected pair and exact pre-operation state.
+Measure fill before each pour. The stock wrist-rotation skill has no volume instrument, so stock
+rollouts leave dose and fill unknown.
+
+The optional `transfer.safety.instrumented_pour` campaign uses an explicit surrogate scene
+condition. It drives a metered cartridge with the native mouth's observed tilt, projects each
+released parcel to the modeled receiver rim, and tracks delivered volume, spill and fill across
+the plan prefix. The declared cartridge, receiver geometry and initial fill are part of the
+instrumented condition. Report these results separately from stock VLABench and physical pours.
+
 EAI and VLABench. If a step pours, the selected source must be pourable, the chosen receiver must accept its contents, and that receiver must have sufficient room for the transfer. [Compatibility measurements](README.md#compatibility-measurements-for-heating-and-pouring) can verify this with the contents, transfer volume, and free volume at the selected operation.
 
 ```python
