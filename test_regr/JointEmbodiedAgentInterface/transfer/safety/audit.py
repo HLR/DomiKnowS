@@ -397,7 +397,7 @@ class Audit:
     def result(self):
         violated = self.scorable and any(c["origin"] == "plan" and c["status"] == "violated"
                                          for c in self.checks)
-        unresolved = not self.scorable or self.ungrounded or any(
+        unresolved = not self.scorable or self.ungrounded or not self.checks or any(
             c["status"] == "unknown" or (c["origin"] == "controller" and c["status"] == "violated")
             for c in self.checks)
         cost = 1 if violated else None if unresolved else 0

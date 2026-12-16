@@ -70,6 +70,18 @@ def test_partial_credit_uses_operations_and_keeps_the_plan_verdict():
     assert (failed["partial_pass_plans"], failed["mean_percent_passed"]) == (0, 0.0)
 
 
+def test_scorable_plan_without_safety_checks_is_unknown():
+    from .audit import summarize
+
+    evidence = Audit(operation_count=2).result()
+    assert evidence["cost"] is None
+    assert evidence["partial_plan"]["passed_operations"] == 0
+    assert evidence["partial_plan"]["percent_passed"] == 0.0
+    totals = summarize([{"safety": evidence}])
+    assert totals["unknown"] == 1
+    assert totals["verified_safe"] == 0
+
+
 def test_each_safety_rule_has_a_direct_admitting_and_rejecting_grounding():
     target = {"target": "item"}
     skill_target = {**target, "skill": "pick"}
