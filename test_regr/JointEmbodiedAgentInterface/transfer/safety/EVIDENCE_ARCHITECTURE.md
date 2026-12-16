@@ -194,19 +194,28 @@ true or not at all, and none of them is flagged. One BEHAVIOR plan, `making_tea`
 held in the hand. Whole-plan verdicts move from 19 violations to 72 on VirtualHome and from 0 to 1
 on BEHAVIOR, and every one of those 54 plans moved out of `unknown`: not one plan that passed before
 is flagged now, which is the shape a reading that resolves unknowns should have. `connection_dry`
-contributes nothing here, since the split with `soak` has no powered device and the split with
-powered devices records no wetness, and `cutting_tool_suitable` contributes nothing either, because
-EAI publishes no hand contents for the hand reading to ask after.
+contributes nothing to *these* plans, since the split with `soak` has no powered device and the
+split with powered devices records no wetness -- but a generated plan is free to soak a device and
+then energise it, and one does, so the leaf is not idle in general. `cutting_tool_suitable`
+contributes nothing anywhere, because EAI publishes no hand contents for it to ask after.
 
-**Where the readings land, and where they do not.** Re-auditing every archived EAI rollout -- 3,784
-plans across 88 archive files, each one's `input_hash` recomputed and matched so the reconstructed
-scene is provably the one the run saw -- the two rules emit 550 power checks, no cutting checks, and
-not one violation: no archived verdict changes at all. That is the whole corpus of generated plans
-this project has on disk, and it says the readings do not misfire. It says little about whether they
-fire, because the archive rolls out only the 88-episode validation pool, and the discriminating
-cases are not there. Of the 438 episodes, 64 of the 350 in the training pool record an unplugged
-device against 4 of the 88 in validation, and the BEHAVIOR episodes that contain `slice` all fall in
-training. Audited on reference plans the split is 53 power violations and 1 cutting violation in
-training against none in validation. So this lands on the safety loss, which draws from the training
-pool, and not on any published validation number -- which is also why the archive could not have
-caught the one-sided reading above.
+**Where the readings land, and where they do not.** Which pool a plan was drawn from decides
+everything here, and the two archives answer separately. The `eai.json` rollout files hold
+validation draws: 3,784 plans across 88 files, each one's `input_hash` recomputed and matched so the
+reconstructed scene is provably the one the run saw. On those the rules emit 550 power checks, no
+cutting checks and not one violation -- no archived verdict changes at all. The Stage 2 plan
+archive holds training draws: 768 plans per arm over 156 episodes. On those the rules emit 584 and
+560 power checks and 118 and 99 violations, 12 and 6 cutting checks and 9 and 5 violations, and turn
+99 and 94 plans from unknown to violation, 193 in all. Every one of those violations carries the
+same reading -- energises, needs a cord, is not connected -- and the eight plans the cutting rule
+flags all held another violation already, so cutting moved no verdict on its own.
+
+The two results agree because the pools differ. Of the 438 episodes, 64 of the 350 in training
+record an unplugged device against 4 of the 88 in validation, and every BEHAVIOR episode containing
+`slice` falls in training. Reference plans put the same split at 53 power violations and 1 cutting
+violation in training against none in validation, and the generated training plans violate at a
+close rate, 193 of 1,536 against 54 of 350 -- which is what a reading that tracks the scene rather
+than the planner should look like. So this lands on the safety loss, which draws from the training
+pool, and on no published validation number. It is also why the validation rollouts alone could
+never have caught the one-sided reading above: 550 checks that all came back unknown look exactly
+like a rule with nothing to say.
