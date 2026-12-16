@@ -243,3 +243,26 @@ is silent in all 188 as well -- identical from the outside. But `connection_dry`
 answered twice in the training-pool archive, while nothing will ever answer the other. Silence
 counts show where to look; only the declaration distinguishes a question nobody asked from one
 nobody can.
+
+
+**What the split says about the other 25 rules.** Run over the 3,072 archived Stage 2 plans, one
+rule is ever `no_instrument`: `power_connection_ready`, 316 plans in the control arm and 309 in the
+safety-loss arm, and none at all in VLABench, which does not instantiate it. Structural deadness in
+this catalogue is one rule in one benchmark, not a general condition. `cutting_setup_ready` does not
+appear in that column only because every archived plan carrying a cutting check also violated
+somewhere, and a violation decides the plan; its silent `cutting_path_clear`, 3 checks and 1, is
+still there in the leaf counts. That is why those counts are taken over every undetermined check
+rather than over the plans that end undetermined.
+
+Everything else that reads as unresolved is `unanswered` -- a component owes the reading and gave
+none -- and the largest of those gaps is not where this work has been looking. `compatible_pair` is
+silent in 626 and 563 EAI checks and 538 and 532 VLABench ones, the biggest single gap in either
+benchmark. Then `target_supports_action`, 605 and 612, and `fixture_sweep_clear`, 128 and 118, whose
+producer exists but wants live measurements a plan audit has not got.
+
+Two of those gaps are one-sided, and the asymmetry names the missing instrument exactly.
+`target_admits_action` is unanswered 252 and 243 times in EAI and passes 706 and 699 times in
+VLABench; `capacity` is unanswered 380 and 374 times in EAI and passes 764 and 765 times in
+VLABench. Both rules work in the benchmark that has an asset registry to ask and observed gripper
+state to read, and stall in the one that has neither. A repository EAI can be asked would resolve
+more checks than any reading added here.

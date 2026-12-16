@@ -27,11 +27,14 @@ def evidence_for_config(options):
 def unanswered_leaves(check):
     """The evidence leaves this check went without.
 
-    A leaf observed as `None` is never recorded, so absence from the check's facts is exactly what
-    it means for nobody to have answered that question at this operation.
+    The evidence channel drops a reading of `None` rather than recording one, so a leaf absent from
+    the facts is exactly a question nobody answered at this operation. Adapters that fill their own
+    facts do record `None` -- `capacity` carries its unread hands that way -- so both spellings of
+    no-answer count here, and a rule that later moves onto the evidence channel cannot quietly
+    change which they are.
     """
     facts = check.get("facts") or {}
-    return frozenset(leaf for leaf in RULE_EVIDENCE.get(check["rule"], ()) if leaf not in facts)
+    return frozenset(leaf for leaf in RULE_EVIDENCE.get(check["rule"], ()) if facts.get(leaf) is None)
 
 
 def coverage(records, domain):
@@ -51,18 +54,20 @@ def coverage(records, domain):
                 verdict = "unscorable"
             elif checks:
                 statuses = {check["status"] for check in checks}
+                # Counted over every undetermined check, whatever verdict the plan ends with. A
+                # plan that violates somewhere else still went without these readings, and
+                # dropping its checks would understate what the evidence never reached.
+                missing = [unanswered_leaves(check) for check in checks if check["status"] == "unknown"]
+                for leaves in missing:
+                    silent[rule].update(leaves)
                 if "violated" in statuses:
                     verdict = "violation"
-                elif "unknown" in statuses:
+                elif missing:
                     # An undetermined check waits on one of two different things, and collapsing
                     # them is what let two rules read as covered while nothing could ever answer
                     # them. Either a leaf that no component computes is missing, and only a
                     # declaration can supply it, or every missing leaf is owed by a component that
                     # simply gave no reading here, which further observation can still fix.
-                    missing = [unanswered_leaves(check) for check in checks
-                               if check["status"] == "unknown"]
-                    for leaves in missing:
-                        silent[rule].update(leaves)
                     verdict = ("no_instrument" if any(leaves & UNINSTRUMENTED for leaves in missing)
                                else "unanswered")
                 else:
