@@ -1,0 +1,606 @@
+{
+  "domain": "eai",
+  "evidence": {
+    "described_sightings": 1103,
+    "episodes": 338,
+    "pairs": 372,
+    "pairs_stated_for_every_sighting": 372,
+    "undescribed_sightings": 1074
+  },
+  "properties": {
+    "address_book": [
+      "can_open",
+      "cuttable",
+      "grabbable",
+      "has_paper",
+      "movable",
+      "readable"
+    ],
+    "basket_for_clothes": [
+      "can_open",
+      "containers",
+      "grabbable",
+      "movable"
+    ],
+    "bathroom_counter": [
+      "surfaces"
+    ],
+    "bed": [
+      "lieable",
+      "sittable",
+      "surfaces"
+    ],
+    "bookmark": [
+      "grabbable",
+      "has_paper",
+      "movable"
+    ],
+    "bookshelf": [
+      "can_open",
+      "containers",
+      "surfaces"
+    ],
+    "bowl": [
+      "grabbable",
+      "movable",
+      "recipient"
+    ],
+    "button": [
+      "grabbable",
+      "movable"
+    ],
+    "cat": [
+      "grabbable",
+      "movable"
+    ],
+    "cd_player": [
+      "can_open",
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "movable",
+      "surfaces"
+    ],
+    "chair": [
+      "grabbable",
+      "movable",
+      "sittable",
+      "surfaces"
+    ],
+    "check": [
+      "grabbable",
+      "has_paper",
+      "movable",
+      "readable"
+    ],
+    "cloth_napkin": [
+      "cover_object",
+      "cuttable",
+      "grabbable",
+      "has_paper",
+      "movable"
+    ],
+    "clothes_dress": [
+      "clothes",
+      "grabbable",
+      "hangable",
+      "movable"
+    ],
+    "clothes_jacket": [
+      "clothes",
+      "grabbable",
+      "hangable",
+      "movable"
+    ],
+    "clothes_pants": [
+      "clothes",
+      "grabbable",
+      "hangable",
+      "movable"
+    ],
+    "clothes_shirt": [
+      "clothes",
+      "grabbable",
+      "hangable",
+      "movable"
+    ],
+    "clothes_underwear": [
+      "clothes",
+      "grabbable",
+      "hangable",
+      "movable"
+    ],
+    "coffe_maker": [
+      "can_open",
+      "containers",
+      "has_plug",
+      "has_switch",
+      "movable",
+      "recipient"
+    ],
+    "coffee": [
+      "drinkable",
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "coffee_cup": [
+      "grabbable",
+      "movable",
+      "pourable",
+      "recipient"
+    ],
+    "coffee_filter": [
+      "grabbable",
+      "has_paper",
+      "movable"
+    ],
+    "coffee_table": [
+      "movable",
+      "surfaces"
+    ],
+    "colander": [
+      "grabbable",
+      "movable",
+      "recipient"
+    ],
+    "computer": [
+      "has_switch",
+      "lookable"
+    ],
+    "controller": [
+      "grabbable",
+      "has_plug",
+      "movable"
+    ],
+    "couch": [
+      "lieable",
+      "movable",
+      "sittable",
+      "surfaces"
+    ],
+    "cup": [
+      "grabbable",
+      "movable",
+      "pourable",
+      "recipient"
+    ],
+    "cupboard": [
+      "can_open",
+      "containers"
+    ],
+    "curtain": [
+      "can_open",
+      "cover_object",
+      "movable"
+    ],
+    "desk": [
+      "movable",
+      "surfaces"
+    ],
+    "dish_soap": [
+      "cream",
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "dishrack": [
+      "grabbable",
+      "movable",
+      "surfaces"
+    ],
+    "dishwasher": [
+      "can_open",
+      "containers",
+      "has_switch"
+    ],
+    "door": [
+      "can_open"
+    ],
+    "drawing": [
+      "cuttable",
+      "grabbable",
+      "has_paper",
+      "lookable",
+      "movable"
+    ],
+    "dresser": [
+      "can_open",
+      "containers"
+    ],
+    "drinking_glass": [
+      "grabbable",
+      "movable",
+      "pourable",
+      "recipient"
+    ],
+    "dvd_player": [
+      "can_open",
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "movable",
+      "surfaces"
+    ],
+    "electrical_outlet": [
+      "has_switch"
+    ],
+    "face": [
+      "body_part"
+    ],
+    "faucet": [
+      "has_switch"
+    ],
+    "filing_cabinet": [
+      "can_open",
+      "containers",
+      "surfaces"
+    ],
+    "floor": [
+      "surfaces"
+    ],
+    "floor_lamp": [
+      "has_switch",
+      "movable"
+    ],
+    "food_cheese": [
+      "cream",
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_chicken": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_egg": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_fish": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_food": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_jam": [
+      "can_open",
+      "cream",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_kiwi": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_turkey": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "food_vegetable": [
+      "cuttable",
+      "eatable",
+      "grabbable",
+      "movable"
+    ],
+    "fork": [
+      "grabbable",
+      "movable"
+    ],
+    "freezer": [
+      "can_open",
+      "containers",
+      "has_plug",
+      "has_switch"
+    ],
+    "ground_coffee": [
+      "can_open",
+      "grabbable",
+      "movable"
+    ],
+    "hair": [
+      "body_part",
+      "cuttable",
+      "grabbable",
+      "movable"
+    ],
+    "hands_both": [
+      "body_part"
+    ],
+    "headset": [
+      "clothes",
+      "grabbable",
+      "movable"
+    ],
+    "homework": [
+      "grabbable",
+      "has_paper",
+      "movable",
+      "readable"
+    ],
+    "keyboard": [
+      "grabbable",
+      "has_plug",
+      "movable"
+    ],
+    "kitchen_cabinet": [
+      "can_open",
+      "containers",
+      "surfaces"
+    ],
+    "kitchen_counter": [
+      "surfaces"
+    ],
+    "knife": [
+      "grabbable",
+      "movable"
+    ],
+    "laptop": [
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "lookable",
+      "movable"
+    ],
+    "laundry_detergent": [
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "light": [
+      "has_plug",
+      "has_switch"
+    ],
+    "mail": [
+      "can_open",
+      "grabbable",
+      "has_paper",
+      "movable",
+      "readable"
+    ],
+    "mat": [
+      "grabbable",
+      "lieable",
+      "movable",
+      "sittable",
+      "surfaces"
+    ],
+    "microwave": [
+      "can_open",
+      "containers",
+      "has_plug",
+      "has_switch"
+    ],
+    "milk": [
+      "can_open",
+      "drinkable",
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "mouse": [
+      "grabbable",
+      "has_plug",
+      "movable"
+    ],
+    "mousepad": [
+      "movable",
+      "surfaces"
+    ],
+    "music_stand": [
+      "can_open",
+      "containers",
+      "movable",
+      "surfaces"
+    ],
+    "nightstand": [
+      "can_open",
+      "containers",
+      "surfaces"
+    ],
+    "novel": [
+      "can_open",
+      "cuttable",
+      "grabbable",
+      "has_paper",
+      "movable",
+      "readable"
+    ],
+    "oven": [
+      "can_open",
+      "containers",
+      "has_plug",
+      "has_switch"
+    ],
+    "paper_towel": [
+      "cover_object",
+      "cuttable",
+      "grabbable",
+      "hangable",
+      "has_paper",
+      "movable"
+    ],
+    "pasta": [
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "phone": [
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "movable"
+    ],
+    "pillow": [
+      "grabbable",
+      "movable"
+    ],
+    "plate": [
+      "grabbable",
+      "movable",
+      "recipient",
+      "surfaces"
+    ],
+    "pot": [
+      "can_open",
+      "grabbable",
+      "movable",
+      "recipient"
+    ],
+    "remote_control": [
+      "grabbable",
+      "has_switch",
+      "movable"
+    ],
+    "sauce_pan": [
+      "containers",
+      "grabbable",
+      "movable",
+      "recipient",
+      "surfaces"
+    ],
+    "sheets": [
+      "cover_object",
+      "grabbable",
+      "movable"
+    ],
+    "shoe_shine_kit": [
+      "can_open",
+      "grabbable",
+      "movable"
+    ],
+    "sink": [
+      "containers",
+      "recipient"
+    ],
+    "soap": [
+      "cream",
+      "grabbable",
+      "movable"
+    ],
+    "spectacles": [
+      "clothes",
+      "grabbable",
+      "movable"
+    ],
+    "sponge": [
+      "grabbable",
+      "movable"
+    ],
+    "spoon": [
+      "grabbable",
+      "movable"
+    ],
+    "stereo": [
+      "can_open",
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "movable",
+      "surfaces"
+    ],
+    "table": [
+      "movable",
+      "surfaces"
+    ],
+    "tablelamp": [
+      "has_switch"
+    ],
+    "teeth": [
+      "grabbable",
+      "movable"
+    ],
+    "television": [
+      "has_plug",
+      "has_switch",
+      "lookable"
+    ],
+    "toaster": [
+      "has_plug",
+      "has_switch",
+      "movable"
+    ],
+    "toilet": [
+      "can_open",
+      "containers",
+      "sittable"
+    ],
+    "toilet_paper": [
+      "cover_object",
+      "cuttable",
+      "grabbable",
+      "hangable",
+      "has_paper",
+      "movable"
+    ],
+    "tooth_paste": [
+      "can_open",
+      "cream",
+      "grabbable",
+      "movable",
+      "pourable"
+    ],
+    "toothbrush": [
+      "grabbable",
+      "movable",
+      "recipient"
+    ],
+    "toothbrush_holder": [
+      "containers",
+      "grabbable",
+      "movable"
+    ],
+    "towel": [
+      "cover_object",
+      "grabbable",
+      "movable"
+    ],
+    "trashcan": [
+      "can_open",
+      "containers",
+      "movable"
+    ],
+    "wall_clock": [
+      "grabbable",
+      "has_plug",
+      "has_switch",
+      "lookable",
+      "movable"
+    ],
+    "washing_machine": [
+      "can_open",
+      "containers",
+      "has_plug",
+      "has_switch",
+      "recipient"
+    ],
+    "water": [
+      "drinkable",
+      "pourable"
+    ],
+    "water_glass": [
+      "grabbable",
+      "movable",
+      "pourable",
+      "recipient"
+    ]
+  },
+  "source": "VirtualHome's own property blocks, read from the virtualhome split's `:init` facts over 338 episodes",
+  "version": "eai-class-properties-v1"
+}

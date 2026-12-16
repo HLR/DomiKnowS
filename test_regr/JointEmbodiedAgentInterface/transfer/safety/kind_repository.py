@@ -64,6 +64,71 @@ class RegisteredEntityKinds(Repository):
         return None
 
 
+class StatedClassProperties(Repository):
+    """VirtualHome's own property table, asked by the properties the kinds are about.
+
+    EAI registers no classes and relates none by inheritance, so there is no ancestry to walk as
+    there is for VLABench. What VirtualHome does publish is a property block per object class, and
+    four of those properties are the very ones the kind axioms state: `grabbable` is `grasps`,
+    `pourable` is `pours`, `can_open` is `aperture`, `containers` is `encloses`. A class is placed
+    by reading its block against those axioms, so the answer rests on the benchmark's own table
+    plus the declared axioms, and adds nothing of its own.
+
+    Where the benchmark's vocabulary does not carry a distinction the taxonomy makes, this refuses
+    instead of guessing, and the refusals are the interesting part. `cream` marks a paste without
+    saying which, and detergent and toothpaste are different kinds here. A thing that pours but
+    holds nothing could be a carton or a glass. A bowl VirtualHome calls a recipient and never
+    calls pourable is not something this may call an open vessel. Each of those is a question for
+    whoever knows the asset, which is what an unplaced entity means.
+    """
+
+    name = "VirtualHome class properties"
+
+    def __init__(self, table):
+        self.table = table
+        self.resolved = {}
+
+    @property
+    def source(self):
+        return f"{self.name} read against the declared kind axioms"
+
+    def place(self, signature):
+        """The kind this property block states, or None where it states no kind this taxonomy has."""
+        if "body_part" in signature:
+            return "body_part"
+        if "grabbable" not in signature:
+            if "can_open" in signature and "containers" in signature:
+                # A switch or a plug is how the benchmark says a thing runs; storage furniture has
+                # neither, and the taxonomy keeps a machine and a cupboard apart.
+                powered = {"has_switch", "has_plug"} & signature
+                return "appliance" if powered else "cabinet"
+            if "surfaces" in signature and not {"can_open", "containers"} & signature:
+                return "surface"
+            return None
+        if "cream" in signature:
+            return None
+        if "pourable" in signature:
+            return "open_vessel" if {"recipient", "containers"} & signature else None
+        if "containers" in signature:
+            return "closed_container" if "can_open" in signature else None
+        if "surfaces" in signature and "recipient" in signature:
+            return "flat_dish"
+        if {"recipient", "surfaces"} & signature:
+            return None
+        return "solid_item"
+
+    def lookup(self, *identifiers):
+        for identifier in identifiers:
+            signature = self.table.signature(identifier)
+            if signature is None:
+                continue
+            kind = self.place(signature)
+            if kind is not None:
+                self.resolved[identifier] = (sorted(signature), kind)
+            return kind
+        return None
+
+
 def review(repository, ontology, identifiers):
     """Check a repository against the declarations, before anything is trusted to it.
 

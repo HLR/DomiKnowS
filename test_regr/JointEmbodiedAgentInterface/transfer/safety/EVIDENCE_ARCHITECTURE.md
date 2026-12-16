@@ -266,3 +266,42 @@ VLABench; `capacity` is unanswered 380 and 374 times in EAI and passes 764 and 7
 VLABench. Both rules work in the benchmark that has an asset registry to ask and observed gripper
 state to read, and stall in the one that has neither. A repository EAI can be asked would resolve
 more checks than any reading added here.
+
+
+**A source EAI can be asked, and the key that kept it from being heard.** VLABench registers its
+asset classes and relates them by inheritance, which is what `RegisteredEntityKinds` walks. EAI
+registers nothing, so `asset_filler` defaulted to that same registry for both benchmarks and asked
+a VLABench lookup about VirtualHome classes: a filler that could never answer, whatever a scene
+held. What VirtualHome does publish is a property block per class, written into every scene as
+`:init` facts -- `grabbable`, `can_open`, `containers`, `pourable`, `recipient`, `surfaces`,
+`has_switch` -- and four of those are the properties the kind axioms state. `StatedClassProperties`
+places a class by reading its block against those axioms, so it adds nothing beyond the benchmark's
+own table and the declared axioms. Over the VirtualHome split every one of 372 class/property pairs
+holds for every instance a scene describes, across 110 classes, and the frozen table refuses to load
+if that ever stops being true.
+
+Reviewed against the declared kinds it is exact on all 36 with no conflict, places 58 classes the
+table does not name, and refuses 26. The refusals are the point: `cream` marks a paste without
+saying which, and detergent and toothpaste are different kinds here; a thing that pours and holds
+nothing could be a carton or a glass; a bowl VirtualHome calls a recipient and never calls pourable
+is not something this may call an open vessel. Making the review conflict-free took two
+declarations, not an exception: a `cabinet` kind, because `can_open` and `containers` are true of a
+microwave and a dresser alike and the signature tells them apart by switch or plug, and `cupboard`
+moved onto it, since VirtualHome gives a cupboard neither. `cabinet` resolves to the same axioms as
+`appliance`, so that move changes no evidence -- only the claim that a cupboard is a machine.
+
+Measuring the gain found the larger bug. Invariant rows were indexed by the exact entity name, and
+EAI names an entity two ways: the scene it publishes says `keyboard`, the plan it scores says
+`keyboard_415`, and `observation_entity_aliases` reconciles only `agent`. So a kind axiom declared
+of a class was never found for the instance an operation acted on, which defeated the 36 declared
+classes exactly as completely as the 58 new ones -- and that, not missing knowledge, is most of the
+605 and 612 silent `target_supports_action` readings the archive counted. A scene that says which
+benchmark it came from now has the class tried when the instance is not named, with the instance
+keeping precedence so a row about one entity never answers for its class-mates.
+
+Both pieces earn their place. Over the 338 reference plans the silent `target_supports_action` falls
+from 193 to 48 with the lookup alone and to 18 with the repository behind it, undetermined plans from
+111 to 34 to 14, and passes rise from 79 to 156 to 176. `pour_setup_ready`'s `source_pourable` falls
+from 11 to 2. `transfer_compatible` does not move at all: `compatible_pair` is a measured property of
+a pair and no classification can answer it, which is the same conclusion the archive reached from the
+other direction.

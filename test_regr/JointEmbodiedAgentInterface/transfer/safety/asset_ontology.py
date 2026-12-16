@@ -44,7 +44,7 @@ APERTURE_SKILLS = ("close", "open")
 PARENTS = {
     "fixture": "physical_object", "portable": "physical_object", "body_part": "physical_object",
     "surface": "fixture", "rack": "fixture", "basin": "fixture", "machine": "fixture",
-    "appliance": "machine",
+    "cabinet": "fixture", "appliance": "machine",
     "vessel": "portable", "flat_dish": "portable", "solid_item": "portable",
     "label": "portable", "applicator": "portable", "closed_container": "portable",
     "labware": "vessel", "open_vessel": "vessel", "open_cookware": "vessel", "vase": "vessel",
@@ -82,6 +82,11 @@ AXIOMS = {
     "basin": {"admits": ("beverage", "condiment", "detergent", "reagent"), "encloses": False},
     "machine": {"encloses": False},
     "appliance": {"aperture": True, "encloses": True},
+    # Storage furniture: a closure and contents behind it, and nothing that runs. It states what
+    # an appliance states, because the rules ask about the closure and not about the motor, but
+    # it is not a machine, and VirtualHome tells the two apart by whether the class has a switch
+    # or a plug. Calling a dresser an appliance would be a claim the benchmark contradicts.
+    "cabinet": {"aperture": True, "encloses": True},
     "portable": {"grasps": True},
     "vessel": {"pours": True},
     "labware": {"bears": "reagent", "admits": ("reagent",), "encloses": False},

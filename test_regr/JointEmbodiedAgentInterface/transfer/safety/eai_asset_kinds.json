@@ -1,6 +1,4 @@
 {
-  "version": "joint-asset-kinds-v1",
-  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class.",
   "domain": "eai",
   "members": {
     "backpack": "closed_container",
@@ -8,7 +6,7 @@
     "bucket": "open_vessel",
     "cheese": "solid_item",
     "cup": "open_vessel",
-    "cupboard": "appliance",
+    "cupboard": "cabinet",
     "dishwasher": "appliance",
     "drinking_glass": "open_vessel",
     "food_chicken": "solid_item",
@@ -39,5 +37,7 @@
     "towel": "solid_item",
     "water": "open_vessel",
     "water_glass": "open_vessel"
-  }
+  },
+  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class. A cupboard was declared an appliance when that was the only kind with a closure; VirtualHome gives it neither a switch nor a plug, so it is a cabinet, which states the same axioms without calling it a machine.",
+  "version": "joint-asset-kinds-v1"
 }

@@ -7,7 +7,9 @@ import pytest
 from domiknows.guard import Repository
 
 from .asset_ontology import AssetOntology
-from .kind_repository import RegisteredEntityKinds, SupplementedKinds, review
+from .eai_class_properties import ClassProperties, CLASS_PROPERTIES
+from .kind_repository import (RegisteredEntityKinds, StatedClassProperties,
+                              SupplementedKinds, review)
 
 HERE = Path(__file__).parent
 
@@ -118,3 +120,69 @@ def test_a_scene_the_table_fully_covers_gains_nothing_and_asks_nothing():
     entities = {"plate_1": "Plate"}
     assert supplemented.scene_rows(entities) == ontology().scene_rows(entities)
     assert repository.asked == [] and supplemented.placed == {}
+
+
+def properties(**blocks):
+    """A stand-in class-property table, consistent by construction."""
+    payload = {"version": "eai-class-properties-v1", "domain": "eai",
+               "source": "stand-in survey", "properties": {k: sorted(v) for k, v in blocks.items()},
+               "evidence": {"episodes": 1, "described_sightings": len(blocks),
+                            "undescribed_sightings": 0,
+                            "pairs": sum(len(v) for v in blocks.values()),
+                            "pairs_stated_for_every_sighting": sum(len(v) for v in blocks.values())}}
+    return ClassProperties(payload)
+
+
+def test_a_class_property_table_refuses_a_property_the_benchmark_states_inconsistently():
+    table = properties(mug=["grabbable"]).payload
+    # A property stated of some instances of a class and withheld from others is not a statement
+    # about the class, and nothing in the table could say which instances to believe.
+    broken = {**table, "evidence": {**table["evidence"], "pairs_stated_for_every_sighting": 0}}
+    with pytest.raises(ValueError, match="inconsistently"):
+        ClassProperties(broken)
+    with pytest.raises(ValueError, match="stated property"):
+        ClassProperties({**table, "properties": {"mug": ["delicious"]}})
+
+
+def test_the_virtualhome_properties_place_what_they_decide_and_refuse_the_rest():
+    table = properties(
+        microwave=["can_open", "containers", "has_switch"],   # a closure and something that runs
+        dresser=["can_open", "containers"],                   # the same closure, nothing running
+        table=["surfaces"],
+        novel=["grabbable", "movable", "readable"],
+        plate=["grabbable", "movable", "recipient", "surfaces"],
+        hands_both=["body_part"],
+        water=["drinkable", "pourable"],                      # pours, and is held by nothing
+        bowl=["grabbable", "movable", "recipient"],           # a receiver the benchmark never pours
+        soap=["cream", "grabbable", "movable"],               # a paste, and it does not say which
+        sink=["containers", "recipient"],                     # contents, and no closure
+    )
+    repository = StatedClassProperties(table)
+    assert repository.lookup("microwave") == "appliance"
+    assert repository.lookup("dresser") == "cabinet"
+    assert repository.lookup("table") == "surface"
+    assert repository.lookup("novel") == "solid_item"
+    assert repository.lookup("plate") == "flat_dish"
+    assert repository.lookup("hands_both") == "body_part"
+    # Each refusal is a distinction VirtualHome's vocabulary does not carry, so it is a question
+    # for whoever knows the asset rather than a kind this may choose.
+    for unplaced in ("water", "bowl", "soap", "sink"):
+        assert repository.lookup(unplaced) is None, unplaced
+    assert repository.lookup("nothing_named_here") is None
+    assert repository.resolved["microwave"] == (["can_open", "containers", "has_switch"], "appliance")
+
+
+def test_the_stated_properties_agree_with_every_declared_eai_kind():
+    declared, _ = AssetOntology.load(HERE / "eai_asset_kinds.json")
+    table, _ = ClassProperties.load(HERE / "eai_class_properties.json")
+    assert set(table.properties) <= set(CLASS_PROPERTIES) | set(table.properties)
+    report = review(StatedClassProperties(table), declared,
+                    sorted(set(table.properties) | set(declared.members)))
+    # The gate the module docstring sets: a repository that contradicts a declaration anywhere is
+    # not usable, however much else it places.
+    assert report["conflict"] == []
+    assert len(report["exact"]) == len(declared.members)
+    # And it has to be worth asking: the declared table names 36 classes, the benchmark's own
+    # properties place more than that again.
+    assert len(report["placed"]) > len(declared.members)
+    assert report["unplaced"], "a source that places everything is not refusing anything"

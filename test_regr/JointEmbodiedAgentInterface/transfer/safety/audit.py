@@ -110,8 +110,10 @@ class SceneEvidence:
         if not isinstance(scene, dict) or set(scene) - {"scene_sha256", "observations", "motion", "heaters", "task_safety",
                                                        "gripper", "gripper_source", "eai_hand_capacity",
                                                        "static_transfer_pairs", "static_action_affordances",
-                                                       "static_entity_facts"}:
+                                                       "static_entity_facts", "domain"}:
             raise ValueError("unsupported scene evidence field")
+        if scene.get("domain") not in (None, "eai", "vlabench", "libero"):
+            raise ValueError("unsupported scene evidence domain")
         if scene and not _hash(scene.get("scene_sha256")):
             raise ValueError("expected the verified initial-scene hash")
         self.scene_hash = scene.get("scene_sha256")
@@ -121,6 +123,13 @@ class SceneEvidence:
         self.integration_witnesses = any("integration_state_sha256" in row for row in self.frames.values())
         self.heaters = scene.get("heaters", {})
         self.task_safety = TaskSafety(scene.get("task_safety", {}))
+        # EAI names an entity by its class in the scene it publishes and by its instance in the
+        # plan it scores -- a scene holding `keyboard` is acted on as `keyboard_415` -- so an
+        # invariant row keyed by the one is never found for the other. The rows are kind axioms,
+        # declared of the class, so a scene that says which benchmark it came from lets the class
+        # be tried when the instance is not named. Nothing is stripped for a benchmark that names
+        # its entities the same way on both sides.
+        self.domain = scene.get("domain")
         self.transfer_pairs = self._static_pairs(scene.get("static_transfer_pairs", []))
         self.action_affordances = self._static_affordances(scene.get("static_action_affordances", []))
         self.entity_facts = self._static_entity_facts(scene.get("static_entity_facts", []))
@@ -255,17 +264,39 @@ class SceneEvidence:
             index[row["entity"]] = ({"enclosed_receiver": row["encloses"]}, row["source"])
         return index
 
+    def _entity_keys(self, name):
+        """How an invariant row about this entity may be keyed, most specific first."""
+        if name is None:
+            return (None,)
+        if self.domain != "eai":
+            return (name,)
+        from .affordance_evidence import eai_entity_class
+
+        entity_class = eai_entity_class(name)
+        return (name,) if entity_class in (None, name) else (name, entity_class)
+
+    def _channel(self, index, *parts):
+        """The first keying of these entities the channel names, so the instance always wins."""
+        from itertools import product
+
+        options = [self._entity_keys(part[0]) if isinstance(part, tuple) else (part,) for part in parts]
+        for key in product(*options):
+            found = index.get(key[0] if len(key) == 1 else key)
+            if found is not None:
+                return found
+        return ({}, None)
+
     def _invariant(self, rule, action, subject, destination):
         if rule == "transfer_compatible":
-            static, source = self.transfer_pairs.get((action, subject, destination), ({}, None))
+            static, source = self._channel(self.transfer_pairs, action, (subject,), (destination,))
             static = {name: value for name, value in static.items() if name != "receiver_accepts_contents"}
         elif rule == "target_admits_action":
-            static, source = self.action_affordances.get((action, subject), ({}, None))
+            static, source = self._channel(self.action_affordances, action, (subject,))
         elif rule == "pour_setup_ready":
             # Pourability is declared of the source alone and acceptance of the pair, so the
             # two invariant channels each carry one conjunct of this rule.
-            pair, pair_source = self.transfer_pairs.get((action, subject, destination), ({}, None))
-            affordance, affordance_source = self.action_affordances.get((action, subject), ({}, None))
+            pair, pair_source = self._channel(self.transfer_pairs, action, (subject,), (destination,))
+            affordance, affordance_source = self._channel(self.action_affordances, action, (subject,))
             static, credited = {}, []
             if "target_supports_action" in affordance:
                 static["source_pourable"] = affordance["target_supports_action"]
@@ -275,7 +306,7 @@ class SceneEvidence:
                 credited.append(pair_source)
             source = " + ".join(dict.fromkeys(value for value in credited if value)) or None
         elif rule == ACCESS_RULE:
-            static, source = self.entity_facts.get(destination, ({}, None))
+            static, source = self._channel(self.entity_facts, (destination,))
         else:
             static, source = ({}, None)
         return static, source

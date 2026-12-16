@@ -13,6 +13,7 @@ sources of different trust and different lifetime meet on one claim.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 from domiknows.guard import (AT_DEADLINE, AT_END, AT_SEGMENT, CLASSIFIER, DESCRIPTOR, FILLER,
                              HISTORY_RECORDER, KINDS, OBLIGATION_MONITOR, SATISFIED,
@@ -23,7 +24,7 @@ from domiknows.guard import (AT_DEADLINE, AT_END, AT_SEGMENT, CLASSIFIER, DESCRI
 from domiknows.guard.components import STATE_BOUND
 
 from .asset_ontology import AssetOntology, taxonomy
-from .kind_repository import RegisteredEntityKinds
+from .kind_repository import RegisteredEntityKinds, StatedClassProperties
 from .rules import MOTION_RULES, RULES, TERMINAL_RULES, _programs, _rule_atoms
 
 
@@ -170,10 +171,26 @@ def asset_filler(path, repository=None, *, name=None):
     """
     ontology, _ = AssetOntology.load(path)
     if repository is None:
-        repository = RegisteredEntityKinds(ontology.members)
+        repository = _repository_for(ontology, Path(path))
     return TaxonomyFiller(taxonomy(), repository, kind_questions(ontology),
                           declared=ontology.members,
                           name=name or f"{ontology.domain} unlisted assets")
+
+
+def _repository_for(ontology, path):
+    """The source this benchmark actually has to be asked.
+
+    Each benchmark publishes its classification differently, and asking the wrong one is a filler
+    that can never answer: VLABench registers its classes and relates them by inheritance, while
+    EAI registers nothing and instead states a property block per class. One default asked the
+    registry for both, so every unlisted EAI asset stayed unknown however many a scene held.
+    """
+    if ontology.domain == "eai":
+        from .eai_class_properties import ClassProperties
+
+        table, _ = ClassProperties.load(path.with_name("eai_class_properties.json"))
+        return StatedClassProperties(table)
+    return RegisteredEntityKinds(ontology.members)
 
 
 def guard_for(domain, components=(), *, admits=None):

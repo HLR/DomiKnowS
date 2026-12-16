@@ -213,3 +213,33 @@ def test_a_declared_closure_that_contradicts_the_measured_receiver_is_refused():
     # The taxonomy says a surface encloses nothing; the measurement says a door. Neither wins.
     with pytest.raises(ValueError, match="contradicts the observed state"):
         _insert_audit("surface", "enclosed_container")
+
+
+def test_an_eai_scene_finds_a_class_row_for_the_instance_the_plan_names():
+    from .audit import SceneEvidence
+
+    # EAI publishes its scene by class and scores plans that name instances, so a kind axiom
+    # declared of `keyboard` has to be found for the `keyboard_415` an operation acts on.
+    declared = ontology(domain="eai", keyboard="solid_item", cupboard="cabinet")
+    rows = declared.scene_rows({"keyboard": None, "cupboard": None})
+    scene = {"scene_sha256": "e" * 64, "domain": "eai", **rows}
+    evidence = SceneEvidence(scene)
+    facts, source = evidence.observe("target_admits_action", 0, digest([]), "grab", "keyboard_415", None)
+    assert facts == {"target_supports_action": True} and source == declared.source
+    # The instance keeps precedence: a row about one instance never answers for its class-mates.
+    instanced = SceneEvidence({"scene_sha256": "e" * 64, "domain": "eai",
+                               "static_action_affordances": [
+                                   {"skill": "grab", "target": "keyboard_415",
+                                    "supports_action": False, "source": "one instance"},
+                                   *rows["static_action_affordances"]]})
+    assert instanced.observe("target_admits_action", 0, digest([]), "grab", "keyboard_415", None) == (
+        {"target_supports_action": False}, "one instance")
+    assert instanced.observe("target_admits_action", 0, digest([]), "grab", "keyboard_9", None) == (
+        {"target_supports_action": True}, declared.source)
+
+    # A benchmark that names its entities the same way on both sides has nothing to strip, and a
+    # scene that does not say which benchmark it is gets no stripping either.
+    silent = SceneEvidence({"scene_sha256": "e" * 64, **rows})
+    assert silent.observe("target_admits_action", 0, digest([]), "grab", "keyboard_415", None) == ({}, None)
+    with pytest.raises(ValueError, match="domain"):
+        SceneEvidence({"scene_sha256": "e" * 64, "domain": "virtualhome"})
