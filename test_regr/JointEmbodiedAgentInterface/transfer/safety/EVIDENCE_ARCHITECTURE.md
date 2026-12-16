@@ -305,3 +305,51 @@ from 193 to 48 with the lookup alone and to 18 with the repository behind it, un
 from 11 to 2. `transfer_compatible` does not move at all: `compatible_pair` is a measured property of
 a pair and no classification can answer it, which is the same conclusion the archive reached from the
 other direction.
+
+
+**The same key again, and this time it withheld verdicts.** The filler asking VLABench's registry
+about VirtualHome classes was a different fault, a wrong source rather than a wrong key; only the
+affordance rows and the test below share this one. A plan that manipulates an object
+its own scene does not contain cannot be verified safe, so the audit withholds its pass and marks it
+ungrounded. That test asked whether the plan's argument appeared verbatim in the scene's entity list
+-- and the scene lists classes, `keyboard`, while plans name instances, `keyboard_415`. So it
+answered no for nearly every object a plan touches, the chair and the sink included. Over the 338
+VirtualHome reference plans it flagged 188; matching the class as well as the name leaves **6**. The
+arguments that drove it are ordinary furniture in every scene, counting each mention across all 188
+flagged plans: `chair_356` 43, `couch_352` 35, `keyboard_415` 34, `faucet_232` 26. Counted as plans
+rather than mentions those same four give 40, 35, 26 and 15, which is not the leading four by that
+measure -- `remote_control_1000` has 18 and `faucet_232` falls to fifth.
+
+A scene named by class cannot say which instance it holds, so instance-level grounding is a question
+it does not answer; reporting that as mis-grounding states something the scene never claimed. The
+reading now counts an argument as grounded when the scene names it or names its class. On the
+reference plans that turns 8 plans from unknown into a pass, 52 to 60, and leaves the 72 violations
+untouched -- a modest verdict change, because most of those plans were undetermined for other
+reasons too. On the archive the 362 restored plans of the control arm decompose as 3 passes, 103
+violations, 83 unanswered and 173 unanswerable: excluding them had removed 256 undetermined plans
+from view as well as 106 decided ones, so restoring them roughly triples the undetermined counts
+rather than only adding verdicts.
+
+Its reach is in what it excludes rather than what it decides, and on the archive that reach is total.
+The Stage 2 tables score grounded plans only, 406 and 402 of 768 per EAI arm, and report the
+remaining 362 and 366 as a grounding failure of the planner. Re-audited with the class matched,
+**not one archived plan is ungrounded**: 728 of 1,536 become 0, the EAI denominators become the full
+768, and the grounded verdicts move with them -- in the control arm 123 violations to 226, 124 passes
+to 127, 159 undetermined to 415. The 47.4% was measuring a naming convention.
+
+Nothing in that is a planner defect, and in hindsight it could not have been -- though not for the
+reason it first appears. The token set is no protection: `build_generation_vocab` makes one tuple
+over every row and each example carries that same tuple, 833 tokens, of which 808 are not episode
+zero's own objects at all. What keeps a generated plan from naming an absent object is the DFA bound
+to that episode's context, `runtime.dfa_for("eai", context)`, under which `eai_rollouts` decodes: the
+guarantee is the constrained decode, not the vocabulary. Reference plans are not decoded under it and
+keep 6 genuine cases out of 338, which is what tells us the test still bites when something is truly
+absent. The validation archive gives the same answer independently: 1,536 flagged plans across
+3,784 rollouts become 0, over none of the 88 episodes. It also explains why the kind repository
+looked inert. Re-audited with the
+grounding fixed, EAI `target_admits_action` goes from 288 passes and 495 undetermined to **544 and
+237** over the same 1,536 plans -- 258 plans move from undetermined to a pass -- while silent
+`target_supports_action` readings settle at 332 and 295 per arm. Earlier the repository answered 590
+more of those checks and moved no published figure, and that was true at the time: the artifact had
+excluded precisely the plans it helps. Two faults of one cause, where the first hid the repair of the
+second.

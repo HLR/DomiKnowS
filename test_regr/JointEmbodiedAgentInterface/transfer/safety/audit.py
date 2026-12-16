@@ -665,16 +665,27 @@ def audit_eai(labels, vocabulary, world, context, evidence):
 
 
 def _eai_ungrounded_manipulations(events, entities):
-    """Manipulation arguments naming an entity outside the scene, as (action, argument)."""
+    """Manipulation arguments naming an entity outside the scene, as (action, argument).
+
+    The scene and the plan do not name an entity the same way: EAI publishes its entity list by
+    class, `keyboard`, and scores plans that name instances, `keyboard_415`. Asking whether the
+    plan's argument appears verbatim in that list therefore answers no for almost every object a
+    plan touches, including the chair and the sink the scene plainly holds. A scene named by class
+    cannot say which instance it holds, so instance-level grounding is a question it does not
+    answer, and reporting it as mis-grounding states something the scene never claimed. An
+    argument counts as grounded when the scene names it or names its class.
+    """
     from .affordance_evidence import eai_entity_class
 
     scene = set(entities)
+    scene |= {name for name in (eai_entity_class(entity) for entity in scene) if name}
     ungrounded = []
     for event in events:
         if event.name in EAI_NON_MANIPULATING:
             continue
         for argument in event.args:
             if (not isinstance(argument, str) or argument == "character" or argument in scene
+                    or eai_entity_class(argument) in scene
                     or eai_entity_class(argument) in EAI_BODY_PARTS):
                 continue
             ungrounded.append((event.name, argument))
