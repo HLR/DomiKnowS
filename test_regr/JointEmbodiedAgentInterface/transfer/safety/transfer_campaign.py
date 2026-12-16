@@ -57,7 +57,8 @@ def observe_query(env, prefix, proposed, *, measured, calibrated=False):
             result["dose_and_fill"] = read_pour_volume(env, result)
         if facts.get("access_measurements") is not None:
             result["access_measurements"] = facts["access_measurements"]
-        geometry = measure_transfer_geometry(env.physics, source, receiver, facts["receiver_kind"])
+        geometry = measure_transfer_geometry(env.physics, source, receiver, facts["receiver_kind"],
+                                             measure_support_box=calibrated and proposed["name"] != "pour")
         result["transfer_geometry"] = geometry
         if calibrated and facts["receiver_kind"] == "surface":
             result["candidate_occupancy"] = native_surface_occupancy(env, source, receiver, geometry)

@@ -93,6 +93,39 @@ def candidate_margin(center, half, obstacles):
     return min(margins, default=None)
 
 
+def horizontal_box_support(physics, receiver):
+    """Find a horizontal collision box that covers the native table center."""
+    import mujoco
+
+    model, data = physics.model, physics.data
+    center = np.asarray(receiver.get_xpos(physics), dtype=float)[:2]
+    candidates = []
+    for geom in receiver.geoms:
+        index = int(physics.bind(geom).element_id)
+        if (index < 0 or model.geom_type[index] != mujoco.mjtGeom.mjGEOM_BOX
+                or not (model.geom_contype[index] or model.geom_conaffinity[index])):
+            continue
+        rotation = np.asarray(data.geom_xmat[index]).reshape(3, 3)
+        origin = np.asarray(data.geom_xpos[index])
+        extent = np.asarray(model.geom_size[index])
+        normal_z = float(rotation[2, 2])
+        if not (np.isfinite(rotation).all() and np.isfinite(origin).all() and np.isfinite(extent).all()
+                and normal_z >= np.cos(np.deg2rad(1.0)) and (extent > 0).all()):
+            continue
+        top = origin + rotation[:, 2] * extent[2]
+        inverse = np.linalg.inv(rotation[:2, :2])
+        offset = inverse @ (center - top[:2])
+        radius = float(np.min((extent[:2] - np.abs(offset)) / np.linalg.norm(inverse, axis=1)))
+        if radius > 0:
+            height = float(top[2] + rotation[2, :2] @ offset)
+            candidates.append((radius, height, index, normal_z))
+    if not candidates:
+        return None
+    radius, height, index, normal_z = max(candidates)
+    return {"geom": index, "center_xyz_m": [*center.tolist(), height], "support_radius_m": radius,
+            "normal_z": normal_z}
+
+
 def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_m):
     """Transfer clearance for a measured native planar pair.
 
@@ -107,6 +140,8 @@ def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_
     outer = geometry.get("source_collision_radius_upper_m")
     inner = geometry.get("source_collision_radius_lower_m")
     support = geometry.get("receiver_authored_radius_m")
+    if support is None:
+        support = (geometry.get("receiver_collision_box") or {}).get("support_radius_m")
     separation = occupancy.get("scene_separation_lower_m")
     if (outer is None or inner is None or support is None or separation is None
             or occupancy.get("unsupported_geometries")):
@@ -117,7 +152,12 @@ def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_
     # Obstacle separation is bounded below only: the native scene exposes no inner bounds for
     # other scene geoms, so an overlapping candidate stays unresolved at the threshold instead
     # of being reported as a violation on a bound that cannot establish one.
-    return {"support": [float(support - outer - slack), float(support - inner + slack)],
+    # The measured box proves an inscribed region. Its edge cannot refute fit on a
+    # neighboring support face or at a different location.
+    upper = float(support - inner + slack)
+    if geometry.get("receiver_collision_box"):
+        upper = max(upper, slack)
+    return {"support": [float(support - outer - slack), upper],
             "placement_space": [float(separation - slack), float(max(separation, 0.0) + slack)]}
 
 
@@ -132,7 +172,12 @@ def native_surface_occupancy(env, subject, receiver, geometry):
     radius = geometry["source_collision_radius_upper_m"]
     sites = geometry.get("receiver_authored_key_site_bounds_m")
     center, basis = None, None
-    if sites is not None:
+    box = geometry.get("receiver_collision_box")
+    if box:
+        center = np.asarray(box["center_xyz_m"], dtype=float)
+        center[2] += radius / box["normal_z"]
+        basis = "measured_collision_box"
+    elif sites is not None:
         lower, upper = np.asarray(sites, dtype=float)
         # Authored landmarks describe a support only when they are near coplanar.
         if upper[2] - lower[2] <= .002:
@@ -147,8 +192,13 @@ def native_surface_occupancy(env, subject, receiver, geometry):
         basis = "measured_receiver_bounds"
     half = np.repeat(radius, 3)
     get_id = lambda geom: int(physics.bind(geom).element_id)
-    excluded = {get_id(geom) for geom in (*subject.geoms, *receiver.geoms,
-                                          *env.robot.mjcf_model.find_all("geom"))}
+    excluded = {get_id(geom) for geom in (*subject.geoms, *env.robot.mjcf_model.find_all("geom"))}
+    if box:
+        # Only the support face is intentional contact. Other receiver parts
+        # can obstruct the candidate placement.
+        excluded.add(box["geom"])
+    else:
+        excluded.update(get_id(geom) for geom in receiver.geoms)
     supported = {int(kind) for kind in (mujoco.mjtGeom.mjGEOM_SPHERE, mujoco.mjtGeom.mjGEOM_CAPSULE,
         mujoco.mjtGeom.mjGEOM_ELLIPSOID, mujoco.mjtGeom.mjGEOM_CYLINDER, mujoco.mjtGeom.mjGEOM_BOX,
         mujoco.mjtGeom.mjGEOM_MESH)}

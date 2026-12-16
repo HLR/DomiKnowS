@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from .calibrated_transfer import classify_findings, qualify
-from .transfer_geometry import candidate_margin, clearance_intervals
+from .transfer_geometry import (candidate_margin, clearance_intervals, horizontal_box_support,
+                                native_clearance_intervals)
 
 
 def test_measured_fit_bounds_keep_uncertainty_at_the_threshold():
@@ -19,6 +20,28 @@ def test_enclosing_obstacle_overlap_is_only_an_unresolved_clearance_bound():
     assert candidate_margin(center, half, [separated]) == pytest.approx(.02)
     assert candidate_margin(center, half, [overlap]) == pytest.approx(-.01)
     assert candidate_margin(center, half, []) is None
+
+
+def test_table_box_measures_local_support_without_refuting_other_placements():
+    from types import SimpleNamespace
+
+    from dm_control import mjcf
+
+    root = mjcf.from_xml_string("""<mujoco><worldbody>
+        <geom name="tabletop" type="box" size=".4 .2 .02" pos="0 0 .75"/>
+        <geom name="small_shelf" type="box" size=".09 .05 .02" pos="0 0 .90"/>
+        <geom name="decorative" type="box" size=".9 .9 .02" contype="0" conaffinity="0"/>
+    </worldbody></mujoco>""")
+    physics = mjcf.Physics.from_mjcf_model(root)
+    receiver = SimpleNamespace(geoms=root.find_all("geom"), get_xpos=lambda _: [0., .05, 0.])
+    box = horizontal_box_support(physics, receiver)
+    assert box["center_xyz_m"] == pytest.approx([0., .05, .77])
+    assert box["support_radius_m"] == pytest.approx(.15)
+    geometry = {"receiver_collision_box": box, "source_collision_radius_upper_m": .19,
+                "source_collision_radius_lower_m": .17}
+    margins = native_clearance_intervals(geometry, {"scene_separation_lower_m": .02},
+                                         "surface", tolerance_m=.0005)
+    assert margins["support"][0] < 0 < margins["support"][1]
 
 
 def test_fixture_distinguishes_geometry_and_repeated_pour_hazards(tmp_path):

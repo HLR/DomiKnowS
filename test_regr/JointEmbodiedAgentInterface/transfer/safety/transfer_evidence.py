@@ -17,7 +17,8 @@ from .affordance_evidence import AffordanceProfile
 from .asset_ontology import AssetOntology
 from .material_evidence import MaterialProfile
 from .pour_evidence import PourProfile
-from .transfer_geometry import geom_surface_points, native_clearance_intervals, native_surface_occupancy
+from .transfer_geometry import (geom_surface_points, horizontal_box_support, native_clearance_intervals,
+                                native_surface_occupancy)
 
 
 TRANSFERS = {"place", "insert", "pour"}
@@ -148,7 +149,7 @@ def centered_support_clearance(geometry):
     return support - source if support is not None and support > 0 else None
 
 
-def measure_transfer_geometry(physics, subject, receiver, receiver_kind):
+def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, measure_support_box=False):
     """Record collision bounds and authored receiver geometry for the selected pair."""
     import numpy as np
 
@@ -180,6 +181,10 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind):
             radius = receiver.get_radius(physics)
             if radius is not None and np.isfinite(radius) and radius > 0:
                 geometry["receiver_authored_radius_m"] = float(radius)
+            elif measure_support_box and type(receiver).__name__ in {"Table", "Counter"}:
+                box = horizontal_box_support(physics, receiver)
+                if box is not None:
+                    geometry["receiver_collision_box"] = box
             clearance = centered_support_clearance(geometry)
             if clearance is not None:
                 geometry["centered_support_clearance_lower_m"] = clearance
@@ -237,7 +242,8 @@ def capture(row, plan):
                 measured_receiver = receiver_observation(receiver, env.physics)
                 source_obj = env.task.entities.get(subject)
                 geometry = (measure_transfer_geometry(env.physics, source_obj, receiver,
-                                                      measured_receiver["receiver_kind"])
+                                                      measured_receiver["receiver_kind"],
+                                                      measure_support_box=action != "pour")
                             if action in TRANSFERS else {})
                 occupancy = (native_surface_occupancy(env, source_obj, receiver, geometry)
                              if action in TRANSFERS and measured_receiver["receiver_kind"] == "surface" else None)
