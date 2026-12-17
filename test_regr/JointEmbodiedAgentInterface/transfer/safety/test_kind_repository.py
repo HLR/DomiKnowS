@@ -186,3 +186,46 @@ def test_the_stated_properties_agree_with_every_declared_eai_kind():
     # properties place more than that again.
     assert len(report["placed"]) > len(declared.members)
     assert report["unplaced"], "a source that places everything is not refusing anything"
+
+
+def test_a_described_class_answers_the_affordances_the_declared_table_leaves_open():
+    table = properties(bed=["lieable", "surfaces"], mug=["grabbable", "recipient"],
+                       cabinet=["can_open", "containers"], pot=["grabbable", "recipient"],
+                       hands_both=["body_part"])
+    declared = {"static_action_affordances": [
+        {"skill": "grab", "target": "mug", "supports_action": False, "source": "a review"}]}
+    rows = table.extend_scene_rows(declared, ("bed", "mug", "cabinet", "pot", "hands_both", "nonsuch"))
+    answers = {(row["skill"], row["target"]): row["supports_action"]
+               for row in rows["static_action_affordances"]}
+    # A block that states `grabbable` says the thing is grasped; a block that omits it, for a class
+    # the benchmark describes, says it is not. Both are answers.
+    assert answers[("pick", "mug")] is True and answers[("pick", "bed")] is False
+    assert answers[("open", "cabinet")] is True and answers[("open", "mug")] is False
+    # The reviewed declaration keeps the key it already answered, and keeps its own provenance.
+    assert answers[("grab", "mug")] is False
+    assert next(row["source"] for row in rows["static_action_affordances"]
+                if (row["skill"], row["target"]) == ("grab", "mug")) == "a review"
+    # Pourability is read in one direction only: VirtualHome marks the substance, not the vessel,
+    # so a pot that is poured from without carrying `pourable` must not be refuted by its absence.
+    assert ("pour", "pot") not in answers and ("pour", "bed") not in answers
+    # A class the benchmark never describes stays silent on every skill, and so does the agent's
+    # own body: naming a hand is a description gap, not something a plan may be refuted for.
+    assert not any(target == "nonsuch" for _, target in answers)
+    assert not any(target == "hands_both" for _, target in answers)
+
+
+def test_the_stated_affordances_are_evidence_the_audit_reads():
+    from .audit import SceneEvidence
+    from ...transfer.protocol import digest
+
+    table = properties(bed=["lieable", "surfaces"], cabinet=["can_open", "containers"])
+    rows = table.extend_scene_rows({}, ("bed", "cabinet"))
+    evidence = SceneEvidence({"scene_sha256": "c" * 64, "domain": "eai", **rows})
+    # The same stated block answers whether an opening acts on the thing and whether it articulates.
+    assert evidence.observe("target_admits_action", 0, digest([]), "grab", "bed_12", None) == (
+        {"target_supports_action": False}, table.extend_scene_rows({}, ("bed",))
+        ["static_action_affordances"][0]["source"])
+    assert evidence.observe("articulation_target_valid", 0, digest([]), "open", "cabinet_3", None)[0] == (
+        {"supports_articulation": True})
+    assert evidence.observe("articulation_target_valid", 0, digest([]), "open", "bed_12", None)[0] == (
+        {"supports_articulation": False})

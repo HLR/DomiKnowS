@@ -353,12 +353,9 @@ second.
 
 
 **The one row a declaration could finish.** Of everything Table 16 lists as missing, most is a
-measurement this benchmark cannot take or telemetry only a rollout emits, and the readings the
-symbolic state can support were already written: `_access` reads a receiver's `open` and `closed`,
-and `supports_articulation` reads `can_open`, so what those rules still want is a fact the corpus
-never states rather than code nobody wrote. The hand readings are the same: VirtualHome's `:init`
-carries no hand-occupancy predicate at all, in either split, so an unstated reset stays unstated and
-only an attested one closes it.
+measurement this benchmark cannot take or telemetry only a rollout emits. The hand readings are of
+another kind again: VirtualHome's `:init` carries no hand-occupancy predicate at all, in either
+split, so an unstated reset stays unstated and only an attested one closes it.
 
 `required_shutdown_done` was the exception, and `eai_shutdown_devices.json` closes it. The rule wants
 `shutdown_required`, which no benchmark states: VirtualHome records that a class has a switch, never
@@ -375,6 +372,21 @@ membership in the heater set used to mean "this heats", and with explicit false 
 heating question is now gated on a positive requirement. `heating_ready` instantiates alongside it, 8
 checks, and resolves none of them -- nothing here reads a heating area or a safe exposure, which is
 the honest answer rather than an absent one.
+
+**Where that reading was wrong.** This section used to go on to say that the readings the symbolic
+state can support were already written -- `_access` reads a receiver's `open` and `closed`,
+`supports_articulation` reads `can_open` -- so the affordance rules wanted a fact the corpus never
+states rather than code nobody wrote. That is true of the state and was false of the class.
+VirtualHome states a property block per object class, the same block at every sighting, and
+`eai_class_properties.json` already held it; what was missing was reading it as evidence instead of
+only as a way to place a kind. `ClassProperties.extend_scene_rows` does that now, in both directions
+for `grabbable` and `can_open`, in one direction for `pourable`, and never for a body part, and
+`articulation_target_valid` reads the same channel as `target_admits_action`, since whether a thing
+opens and whether an opening acts on it are one question. On the reference plans that leaves
+`target_admits_action` 2 checks unknown instead of 48 and `articulation_target_valid` none instead
+of 29. On the archive it decides 20 checks nothing could decide, every one a plan trying to grasp a
+faucet, a dresser, a music stand, a light, a couch or a coffee table. What stays unanswered there is
+BEHAVIOR, whose objects are named in a vocabulary this table does not cover.
 
 **What the archive says by saying nothing.** The declaration was then attached to the archive itself:
 the 1,536 re-audited Stage 2 plans, 768 per arm, with `eai_shutdown_devices.json` loaded into every

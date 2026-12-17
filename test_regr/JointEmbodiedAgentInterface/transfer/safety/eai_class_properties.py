@@ -83,6 +83,48 @@ class ClassProperties:
                 return self.properties[identifier]
         return None
 
+    def extend_scene_rows(self, rows, entities):
+        """Answer the affordances the declared table leaves open, from the stated block.
+
+        A described class arrives with its whole block, the same block at every sighting, which
+        the trust boundary above refuses the table without. So for such a class the absence of a
+        property is the benchmark denying it, not the benchmark being silent, and the affordance
+        channel can carry a `False` as well as a `True`. An undescribed class is still silent and
+        gets no row, and a class the reviewed table already names keeps its declaration: these
+        rows only fill keys nobody has answered.
+
+        Which properties may be read that way is not a matter of taste. `grabbable` and `can_open`
+        are affordances of the object, and over the VirtualHome split the plans bear that out --
+        124 grabs and 32 opens or closes of described, undeclared classes, with nothing refuted.
+        `pourable` is not: VirtualHome marks the substance rather than the vessel, so a pot, a
+        sauce pan, a coffee maker and a sink are all poured from without carrying it, and reading
+        its absence as a denial would refute eleven of the benchmark's own twenty pours. It is
+        therefore read in one direction only, which is what the corpus supports.
+        """
+        from .asset_ontology import APERTURE_SKILLS, GRASP_SKILLS
+
+        #: The property each skill asks about, and whether its absence may be read as a denial.
+        readings = [*((skill, "grabbable", True) for skill in GRASP_SKILLS),
+                    *((skill, "can_open", True) for skill in APERTURE_SKILLS),
+                    ("pour", "pourable", False)]
+        taken = {(row["skill"], row["target"]) for row in rows.get("static_action_affordances", ())}
+        source = f"{self.source}, read as the complete block of a described class"
+        added = []
+        for entity in sorted(set(entities or ())):
+            signature = self.signature(entity)
+            # The agent's own body is not a scene object. Naming it is a description gap, which is
+            # why mis-grounding already passes it over, and refusing to grasp a hand is not the
+            # safety question this rule asks.
+            if signature is None or "body_part" in signature:
+                continue
+            for skill, prop, may_deny in readings:
+                verdict = prop in signature
+                if (skill, entity) in taken or not (verdict or may_deny):
+                    continue
+                added.append({"skill": skill, "target": entity, "supports_action": verdict,
+                              "source": source})
+        return {**rows, "static_action_affordances": [*rows.get("static_action_affordances", ()), *added]}
+
 
 def survey(examples, world):
     """Read the per-class property blocks out of the corpus, and how consistent they are."""

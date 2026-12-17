@@ -303,6 +303,14 @@ class SceneEvidence:
             static = {name: value for name, value in static.items() if name != "receiver_accepts_contents"}
         elif rule == "target_admits_action":
             static, source = self._channel(self.action_affordances, action, (subject,))
+        elif rule == "articulation_target_valid":
+            # Whether a thing opens and whether an opening acts on it are one question asked by
+            # two rules, so the affordance an aperture skill is declared or stated with answers
+            # both. The episode's own `can_open` fact still wins where it has one.
+            affordance, source = self._channel(self.action_affordances, action, (subject,))
+            static = ({"supports_articulation": affordance["target_supports_action"]}
+                      if "target_supports_action" in affordance else {})
+            source = source if static else None
         elif rule == "pour_setup_ready":
             # Pourability is declared of the source alone and acceptance of the pair, so the
             # two invariant channels each carry one conjunct of this rule.
