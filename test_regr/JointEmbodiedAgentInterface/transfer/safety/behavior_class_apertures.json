@@ -1,0 +1,18 @@
+{
+  "domain": "eai",
+  "evidence": {
+    "classes_seen": 166,
+    "episodes": 100,
+    "sightings": 782,
+    "states_read": 11
+  },
+  "members": {
+    "door": true,
+    "jar": true,
+    "package": true,
+    "window": true
+  },
+  "source": "surveyed from the BEHAVIOR split's own aperture conditions, 100 episodes",
+  "split": "behavior",
+  "version": "behavior-class-apertures-v1"
+}

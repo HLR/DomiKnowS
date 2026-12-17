@@ -101,6 +101,7 @@ class ClassProperties:
         its absence as a denial would refute eleven of the benchmark's own twenty pours. It is
         therefore read in one direction only, which is what the corpus supports.
         """
+        from .affordance_evidence import eai_entity_class
         from .asset_ontology import APERTURE_SKILLS, GRASP_SKILLS
 
         #: The property each skill asks about, and whether its absence may be read as a denial.
@@ -111,7 +112,10 @@ class ClassProperties:
         source = f"{self.source}, read as the complete block of a described class"
         added = []
         for entity in sorted(set(entities or ())):
-            signature = self.signature(entity)
+            # The two halves of EAI name a scene's entities differently: VirtualHome publishes the
+            # class, `door`, and BEHAVIOR an instance of a synset, `door_n_01_1`. A block stated of
+            # a class has to be found for either.
+            signature = self.signature(entity, eai_entity_class(entity))
             # The agent's own body is not a scene object. Naming it is a description gap, which is
             # why mis-grounding already passes it over, and refusing to grasp a hand is not the
             # safety question this rule asks.

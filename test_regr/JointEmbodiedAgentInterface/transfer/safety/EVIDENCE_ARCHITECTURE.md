@@ -388,6 +388,32 @@ of 29. On the archive it decides 20 checks nothing could decide, every one a pla
 faucet, a dresser, a music stand, a light, a couch or a coffee table. What stays unanswered there is
 BEHAVIOR, whose objects are named in a vocabulary this table does not cover.
 
+**What BEHAVIOR states, and what it does not.** The other half of EAI says far less. A problem
+file types every instance by its synset, states where things are, and states a handful of
+conditions -- `stained`, `dusty`, `open`, `frozen`, `soaked`, `cooked`. None of those is an
+affordance, and there is no ability table to install: `bddl`, `behavior`, `igibson` and
+`omnigibson` are absent and the dataset row carries none. One condition still settles a property,
+in one direction. Nothing is open unless it opens, so a class BEHAVIOR ever states `open` or
+`closed` of has an aperture; silence is not a denial, because most objects are never described
+either way. `behavior_class_apertures.json` is that reading, surveyed over the split's 100
+episodes and 11 such states: `door`, `jar`, `package`, `window`, positive members only. It is read
+the opposite way to VirtualHome's blocks and for the opposite reason -- there a described class
+arrives with its whole block, here a state is one instance at one moment.
+
+That survey also found a defect in the reading above it. The two halves name a scene's entities
+differently: VirtualHome publishes the class, `door`, and BEHAVIOR an instance of a synset,
+`door_n_01_1`. The stated blocks were looked up under the name as given, so every BEHAVIOR
+instance missed a block its class had -- the same class-against-instance split that had already
+cost the invariant channels and the grounding test, in a third place. Together the fix and the
+aperture table take `target_admits_action` from 110 unanswered plans to 100 and its violations from
+91 to 101.
+
+What is left is not VirtualHome's to answer and not BEHAVIOR's either: 349 checks over 30 classes,
+nearly all of them a grasp of something the benchmark types and never describes -- a strawberry, a
+tray, a facsimile, a shelf. Nothing in either corpus says whether those can be picked up, and a
+scene holding a strawberry `inside` a basket does not say it, since a car rests on the floor too.
+They want a reviewed declaration, which is a judgement and belongs in a file that says so.
+
 **What the archive says by saying nothing.** The declaration was then attached to the archive itself:
 the 1,536 re-audited Stage 2 plans, 768 per arm, with `eai_shutdown_devices.json` loaded into every
 EAI scene and its digest recorded beside the asset tables. They record no `required_shutdown_done`

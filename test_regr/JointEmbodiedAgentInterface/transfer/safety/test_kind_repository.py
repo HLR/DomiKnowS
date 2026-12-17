@@ -229,3 +229,41 @@ def test_the_stated_affordances_are_evidence_the_audit_reads():
         {"supports_articulation": True})
     assert evidence.observe("articulation_target_valid", 0, digest([]), "open", "bed_12", None)[0] == (
         {"supports_articulation": False})
+
+
+def apertures(*members, **evidence):
+    """A stand-in BEHAVIOR aperture table."""
+    from .behavior_class_properties import BehaviorApertures
+
+    payload = {"version": "behavior-class-apertures-v1", "domain": "eai", "split": "behavior",
+               "source": "stand-in survey", "members": {name: True for name in members},
+               "evidence": {"episodes": 1, "classes_seen": 2, "sightings": 2, "states_read": 1,
+                            **evidence}}
+    return BehaviorApertures(payload)
+
+
+def test_a_stated_closure_is_an_aperture_and_silence_is_not_a_denial():
+    from .behavior_class_properties import BehaviorApertures
+
+    table = apertures("window", "jar")
+    # Nothing is open unless it opens, so a class the benchmark states that of has an aperture.
+    rows = table.extend_scene_rows({}, ("window_n_01_1", "jar_n_01_2", "strawberry_n_01_1"))
+    answers = {(row["skill"], row["target"]): row["supports_action"]
+               for row in rows["static_action_affordances"]}
+    assert answers == {("open", "window_n_01_1"): True, ("close", "window_n_01_1"): True,
+                       ("open", "jar_n_01_2"): True, ("close", "jar_n_01_2"): True}
+    # A class it never mentions is unknown, not shut: most objects are never described either way,
+    # so there is no row to refute a plan with.
+    assert not table.opens("strawberry", "strawberry_n_01_1")
+    # A declaration already in the rows keeps the key, and its provenance.
+    declared = {"static_action_affordances": [
+        {"skill": "open", "target": "jar_n_01_2", "supports_action": False, "source": "a review"}]}
+    kept = table.extend_scene_rows(declared, ("jar_n_01_2",))
+    assert [(row["target"], row["supports_action"], row["source"])
+            for row in kept["static_action_affordances"] if row["skill"] == "open"] == [
+        ("jar_n_01_2", False, "a review")]
+    # There is no false member: a table that denied an aperture would claim what nothing stated.
+    with pytest.raises(ValueError, match="stated True"):
+        BehaviorApertures({**table.payload, "members": {"window": False}})
+    with pytest.raises(ValueError, match="corpus"):
+        BehaviorApertures({**table.payload, "evidence": {"episodes": 1}})
