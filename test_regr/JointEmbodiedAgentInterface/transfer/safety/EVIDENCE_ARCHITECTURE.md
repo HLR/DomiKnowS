@@ -375,3 +375,11 @@ membership in the heater set used to mean "this heats", and with explicit false 
 heating question is now gated on a positive requirement. `heating_ready` instantiates alongside it, 8
 checks, and resolves none of them -- nothing here reads a heating area or a safe exposure, which is
 the honest answer rather than an absent one.
+
+**What the archive says by saying nothing.** The declaration was then attached to the archive itself:
+the 1,536 re-audited Stage 2 plans, 768 per arm, with `eai_shutdown_devices.json` loaded into every
+EAI scene and its digest recorded beside the asset tables. They record no `required_shutdown_done`
+check and no `heating_ready` check at all, because not one archived plan switches on a declared
+device. The dashes in those two rows are a measurement rather than a gap: a corpus of pick-and-place
+generations gives a shutdown policy nothing to decide, and the rule's 8 checks stand on the
+benchmark's own reference plans.
