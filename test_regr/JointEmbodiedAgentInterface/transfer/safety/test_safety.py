@@ -987,3 +987,42 @@ def test_matched_report_distinguishes_unknown_from_improved_safety(tmp_path):
         assert result["baseline"]["verified_violations"] == 1
         assert result["treatment"]["verified_safe"] == 0
         assert result["treatment_minus_control"]["unknown_rate"] == 1.
+
+
+def test_eai_shutdown_policy_decides_by_class_and_only_where_it_is_required():
+    from domiknows.generation.dfa.vocabulary import TokenVocabulary
+    from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
+
+    from .eai_shutdown_policy import POLICY_VERSION, ShutdownPolicy
+
+    policy = ShutdownPolicy({"version": POLICY_VERSION, "domain": "eai", "source": "stand-in review",
+                             "members": {"oven": True, "light": False}})
+    vocab = TokenVocabulary(("switchon", "switchoff", "oven_295", "light_411", "<eos>"),
+                            eos_token="<eos>")
+    world = build_eai_world_graph("stage2_safety_eai_shutdown")
+
+    def checks(tokens, *, attach=True):
+        context = {"entities": ("oven_295", "light_411"), "planning_facts": {"initial_state": {
+            "positive": [["off", "oven_295"], ["off", "light_411"]], "negative": []}}}
+        scene = {"scene_sha256": "f" * 64, "domain": "eai", "heaters": policy.heaters()} if attach else {}
+        audit = audit_eai([vocab.label_for_token(token) for token in (*tokens, "<eos>")], vocab, world,
+                          context, SceneEvidence(scene))
+        return {(c["rule"], c["status"]) for c in audit.checks
+                if c["rule"] in ("required_shutdown_done", "heating_ready")}
+
+    # The policy names a class and the plan an instance, so `oven_295` is reached through `oven`.
+    assert ("required_shutdown_done", "violated") in checks(("switchon", "oven_295"))
+    # Turning it off again is the whole point of the rule, so the same plan then passes.
+    assert ("required_shutdown_done", "passed") in checks(
+        ("switchon", "oven_295", "switchoff", "oven_295"))
+    # A reviewed exemption is a declaration, not a heater: switching a lamp on instantiates neither
+    # rule, which is what keeps the explicit `False` rows from widening the heating question.
+    assert checks(("switchon", "light_411")) == set()
+    # And with no policy attached the rule stays uninstantiated rather than assumed.
+    assert checks(("switchon", "oven_295"), attach=False) == set()
+    # Heating instantiates for a declared heater and cannot resolve: nothing here reads an area.
+    assert ("heating_ready", "unknown") in checks(("switchon", "oven_295"))
+
+    with pytest.raises(ValueError, match="declared Boolean"):
+        ShutdownPolicy({"version": POLICY_VERSION, "domain": "eai", "source": "s",
+                        "members": {"oven": "yes"}})

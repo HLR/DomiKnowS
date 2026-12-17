@@ -1,0 +1,29 @@
+{
+  "domain": "eai",
+  "members": {
+    "cd_player": false,
+    "coffe_maker": true,
+    "computer": false,
+    "dishwasher": false,
+    "dvd_player": false,
+    "electrical_outlet": false,
+    "faucet": false,
+    "floor_lamp": false,
+    "freezer": false,
+    "laptop": false,
+    "light": false,
+    "microwave": true,
+    "oven": true,
+    "phone": false,
+    "remote_control": false,
+    "stereo": false,
+    "stove": true,
+    "tablelamp": false,
+    "television": false,
+    "toaster": true,
+    "wall_clock": false,
+    "washing_machine": false
+  },
+  "source": "declared review of the 21 VirtualHome classes the property table gives a switch, 2026-12-17. Required of the heating appliances the rule names; declared false, not omitted, for the other switched classes, so a reviewed exemption is distinguishable from an unreviewed silence. Washing devices heat water but are not heaters, and a freezer must be left running.",
+  "version": "eai-shutdown-policy-v1"
+}

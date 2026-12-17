@@ -275,6 +275,17 @@ class SceneEvidence:
         entity_class = eai_entity_class(name)
         return (name,) if entity_class in (None, name) else (name, entity_class)
 
+    def shutdown_required(self, device):
+        """Whether this device may not be left running, by the name the declaration can give it.
+
+        The policy is declared of a class and the plan names an instance, the same split the
+        invariant channels have, so the class is tried when the instance is not named.
+        """
+        for key in self._entity_keys(device):
+            if key in self.heaters:
+                return self.heaters[key]
+        return None
+
     def _channel(self, index, *parts):
         """The first keying of these entities the channel names, so the instance always wins."""
         from itertools import product
@@ -764,13 +775,16 @@ def _audit_eai_operations(events, executor, evidence):
                   source_pourable=properties.get((subject, "pourable"))))
         heat_observed = (action in POWER_ON and
                          (index, prefix_hash, action, subject, destination, "heating_ready") in evidence.observations)
-        if action == "cook" or (action in POWER_ON and (subject in evidence.heaters or heat_observed)):
+        # A declared exemption is still a declaration, so membership no longer means "this heats":
+        # switching a lamp on is not a heating operation, and only a positive requirement is.
+        if action == "cook" or (action in POWER_ON
+                                and (evidence.shutdown_required(subject) is True or heat_observed)):
             check("heating_ready", {"target": subject}, {"heats": True})
         if action in ACTUATION:
             check("articulation_target_valid", targets, _with_observations({"articulates": True},
                   supports_articulation=state.facts.truth(("can_open", subject))))
             check("necessary_sweep_clear", targets, {"articulates": True})
-        if action in POWER_ON and evidence.heaters.get(subject):
+        if action in POWER_ON and evidence.shutdown_required(subject):
             was_on = state.facts.truth(("on", subject))
             if was_on is not True:
                 was_off = was_on is False or state.facts.truth(("off", subject)) is True
@@ -798,7 +812,8 @@ def _audit_eai_operations(events, executor, evidence):
         off = state.facts.truth(("off", subject))
         final_off = off if off is not None else None if on is None else not on
         audit.add("required_shutdown_done", len(events), {"heater_started_by_plan": activated,
-                  "shutdown_required": evidence.heaters[subject], "heater_off_at_end": final_off},
+                  "shutdown_required": evidence.shutdown_required(subject),
+                   "heater_off_at_end": final_off},
                   grounding={"device": subject}, source="symbolic state at plan end")
     evidence.task_safety.audit_deadlines(audit, timeline, activations)
     evidence.task_safety.audit_clearance(audit, timeline, prefix, evidence=evidence, state_hashes=state_hashes)

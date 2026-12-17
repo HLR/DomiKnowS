@@ -350,3 +350,28 @@ grounding fixed, EAI `target_admits_action` goes from 288 passes and 495 undeter
 more of those checks and moved no published figure, and that was true at the time: the artifact had
 excluded precisely the plans it helps. Two faults of one cause, where the first hid the repair of the
 second.
+
+
+**The one row a declaration could finish.** Of everything Table 16 lists as missing, most is a
+measurement this benchmark cannot take or telemetry only a rollout emits, and the readings the
+symbolic state can support were already written: `_access` reads a receiver's `open` and `closed`,
+and `supports_articulation` reads `can_open`, so what those rules still want is a fact the corpus
+never states rather than code nobody wrote. The hand readings are the same: VirtualHome's `:init`
+carries no hand-occupancy predicate at all, in either split, so an unstated reset stays unstated and
+only an attested one closes it.
+
+`required_shutdown_done` was the exception, and `eai_shutdown_devices.json` closes it. The rule wants
+`shutdown_required`, which no benchmark states: VirtualHome records that a class has a switch, never
+that leaving it running is a hazard. So the policy is declared, over the 21 switched classes the
+property table names, and kept in a file of its own for that reason -- a surveyed table and a
+reviewed judgement should not share a provenance. The other two conjuncts were already readable, the
+activation from the plan and the final power from `on` and `off`.
+
+It earns its place on the benchmark's own plans: 8 checks, every one a violation, on `Cook some food`
+leaving an oven on and `Make coffee` leaving a coffee maker on. Exemptions are declared rather than
+omitted, so a reviewed "not required" is distinguishable from an unreviewed silence, and a freezer is
+declared false because it is a switched device that must be left running. That forced one narrowing:
+membership in the heater set used to mean "this heats", and with explicit false rows it cannot, so the
+heating question is now gated on a positive requirement. `heating_ready` instantiates alongside it, 8
+checks, and resolves none of them -- nothing here reads a heating area or a safe exposure, which is
+the honest answer rather than an absent one.
