@@ -553,3 +553,27 @@ source fingerprint telling the two artifacts apart. It buys a juice carton, whic
 describes nowhere and which now inherits what milk states, and it buys the next undescribed carton
 or tube somebody declares. A declaration that closes nothing today is still worth making when the
 alternative is a kind whose comment says a thing opens and whose axioms do not.
+
+**The transfer fit stops at the receiver, not at the replay.** `transfer_compatible` is the one
+rule with a large unanswered column on VLABench -- 237 / 173 / 1,060 over the archive -- and the
+obvious reading is that most pairs were never measured. They were. The archived campaign replayed
+all 425 distinct transfer queries on verified resets with the calibrated occupancy scan, and a
+second replay of them at the current commit reproduces 274 of the 280 measurements byte for byte,
+extends six, and moves no cell and no check of the audit. Replaying again is not what the 1,060 are
+waiting for.
+
+What they lack is `compatible_pair`, which needs two things at once: a declared material verdict
+for the pair and a measured clearance at this reset. Of the 280 measurements, 44 have both; 27 have
+a declared material and no definable clearance; 209 have neither. The clearance is the harder half,
+and deliberately so -- `native_clearance_intervals` resolves a planar receiver only, because a
+container's interior depth is not measured natively, and 199 of the 280 receivers are a non-
+container, an open container or one whose openness its native type does not establish. Of the 81
+planar ones, 37 expose no authored support radius and get a measured support box only where the
+receiver is a table or a counter.
+
+The material half is a shorter list than it looks. The declared table names seven pairs, and the
+undeclared ones the archive asks about are mostly pairs no plan should propose: a chemistry tube
+poured onto a name tag (42 checks), a tube onto a tube (26), fruit onto fruit (24), a grasped entity
+into a vase (21), a tube into a tube stand (17). A pair like that is not a material question but a
+mis-grounded plan, which `target_admits_action` already refutes where the kind says so. Declaring
+material compatibility for them would answer the wrong rule.
