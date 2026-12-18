@@ -596,8 +596,23 @@ planar receiver only. This is not a claim about every VLABench container: the be
 door and drawer containers, and for those the aperture is a joint, which `receiver_observation`
 already reads against the authored closed and open thresholds -- that is how a fridge's
 accessibility is answered. The four tasks in this archive simply never use one. Whether any asset
-in the wider library authors a placement site inside a cavity is a survey of the asset library, not
-something these scenes can settle.
+in the wider library annotates a cavity is a question for the library, and the answer is yes. The
+checkout is upstream `OpenMOSS/VLABench` at `cf588fe` with one local patch, to the `Mirrors` entity
+of the reflection task, which touches no container semantics. Across its 1,019 shipped MJCFs, 23
+assets author an explicit interior frame -- `int_p0`, `int_px`, `int_py`, `int_pz`, the origin and
+three axis points of the cavity, alongside the same four `ext_*` points for the shell -- and they
+are the appliance-shaped ones: all five microwaves, three coffee machines, eleven stoves and
+stovetops, an outlet, a hammer head. Three cabinets say it differently, naming `top_region`,
+`middle_region` and `bottom_region` for their shelves. The vase family authors `top_site` and
+`bottom_site` and nothing else, and so do the baskets, gift boxes and trays; the tube stand authors
+two unnamed corners.
+
+So a receiver-interior channel is buildable, and for a microwave or a cabinet it would even give
+`native_surface_occupancy` what it needs: a candidate point provably inside the cavity, with the
+receiver's own walls as obstacles rather than as intentional contact. It would also change nothing
+here, because no such receiver appears in these four tasks. That is the honest shape of the gap --
+not that the benchmark cannot express an interior, but that the containers this archive pours into
+and inserts into are the ones that do not state theirs.
 
 The occupancy machinery does not rescue it either. `native_surface_occupancy` proves a placement by
 putting a cube of the source's circumscribed radius at a candidate point and bounding its separation
