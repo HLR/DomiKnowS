@@ -532,6 +532,17 @@ speaks for it either way: its members are all VLABench's, and VLABench names eac
 the thing opened -- `open_laptop`, `close_door` -- none of which is the bare `open` or `close` an
 aperture answers, so the claim would reach no check in that half of the archive.
 
+That last point is measured, and it is doubly true. VLABench declares `open_laptop` and `close_door`
+as skills and never uses them: across the 4,500 planning episodes the operation sequences name eight
+skills -- 4,735 picks, 2,135 places, 900 pulls, 800 lifts, 700 pours, 600 presses, 500 pushes, 400
+inserts -- and not one actuation step, which is why `articulation_target_valid` and
+`necessary_sweep_clear` stand at nought passed, nought refuted and nought unknown over both arms,
+untested rather than unanswered. Nor is there anything to declare an aperture of: the 54 registry
+members fall into ten kinds, none with an aperture anywhere in its ancestry, because the library has
+no cupboard, no door and no laptop in it. So the skill-name mismatch cannot be reached from either
+end today. Should VLABench's data ever actuate something, the fix is to say which of its skills ask
+about a closure, in the one place `supports` reads the aperture, and not to spread the axiom about.
+
 The invariant behind this is now asserted rather than remembered: no declared kind may answer an
 affordance `True` for a class whose own block omits it. Today that holds of every kind and every
 one of the 110 described classes, and it is what makes the ordering safe to rely on.
