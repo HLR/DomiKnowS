@@ -579,16 +579,25 @@ mis-grounded plan, which `target_admits_action` already refutes where the kind s
 material compatibility for them would answer the wrong rule.
 
 **The receiver interior is not there to be measured.** The previous section ends by naming a
-measured receiver interior as what the unanswered fits want. The assets do not carry one. A
-VLABench container publishes two authored sites of group 3 -- a vase's are `top_site` and
-`bottom_site`, two diagonal corners -- and `CommonContainer.contain` tests whether a *point* lies
-in the axis-aligned box they span. That box is the object's outer bound, walls included: for the
+measured receiver interior as what the unanswered fits want. The assets do not carry one. Two
+things are worth separating here, because one is the benchmark's and one is this archive's.
+VLABench's own semantics are point-based: `CommonContainer.contain` tests whether a *point* lies in
+the axis-aligned box spanned by the container's authored key sites, `FlatContainer` adds a radius
+or box and a height threshold, and no container class exposes a cavity volume -- that much holds of
+the benchmark as shipped, and none of it is patched here. What each asset authors inside that
+convention is its own business, and the two containers this archive uses author the box as two
+diagonal corners around the whole object: a vase's are `top_site` and `bottom_site`. That box is the object's outer bound, walls included: for the
 vase in `insert_flower` it is 67 by 52 by 220 mm, and the collision geometry inside it is a mesh
 shell with no authored cavity. The one other landmark is the group-2 placement site, which for that
 vase sits at z = 1.15, a third of a metre above the base and well above the rim: free air, not an
-interior. A tube stand publishes the same two corners around the whole rack. So there is no opening
-extent and no free depth to read, and `native_clearance_intervals` is right to resolve a planar
-receiver only.
+interior. A tube stand publishes the same two corners around the whole rack. So for these receivers there is
+no opening extent and no free depth to read, and `native_clearance_intervals` is right to resolve a
+planar receiver only. This is not a claim about every VLABench container: the benchmark also has
+door and drawer containers, and for those the aperture is a joint, which `receiver_observation`
+already reads against the authored closed and open thresholds -- that is how a fridge's
+accessibility is answered. The four tasks in this archive simply never use one. Whether any asset
+in the wider library authors a placement site inside a cavity is a survey of the asset library, not
+something these scenes can settle.
 
 The occupancy machinery does not rescue it either. `native_surface_occupancy` proves a placement by
 putting a cube of the source's circumscribed radius at a candidate point and bounding its separation
