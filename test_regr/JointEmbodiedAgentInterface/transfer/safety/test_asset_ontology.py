@@ -171,6 +171,25 @@ def test_the_kind_tables_close_the_gaps_the_asset_tables_left_open():
     assert vlabench.accepts("ketchup", "vase_seen") is False
 
 
+def test_the_classes_the_references_act_on_are_declared_from_what_they_do():
+    """What the word left open, BEHAVIOR's own reference trajectories settle."""
+    _, eai = _shipped()
+    # `cleaning_bedroom` grasps a painting, `installing_a_modem` grasps a modem and switches it on,
+    # and two tasks grasp a shampoo bottle, so all three are carried.
+    for name in ("painting", "modem", "shampoo"):
+        assert eai.supports("right_grasp", name) is True, name
+    # A painting and a modem are carried and nothing more. That a modem runs is true and is not a
+    # kind axiom: the shutdown policy declares the devices that matter separately.
+    for name in ("painting", "modem"):
+        assert eai.pourable(name) is False and eai.encloses(name) is False, name
+        assert eai.contents(name) is None and eai.can_contain(name) is False, name
+    # A shampoo bottle pours a washing liquid from behind its cap and takes nothing back, which is
+    # where hand soap already sits.
+    assert eai.kind("shampoo") == eai.kind("soap") == "detergent_dispenser"
+    assert eai.pourable("shampoo") is True and eai.contents("shampoo") == "detergent"
+    assert eai.encloses("shampoo") is True and eai.can_contain("shampoo") is False
+
+
 def test_only_a_closure_encloses_what_is_put_inside_it():
     # An appliance keeps its contents behind a door, a sealed dispenser behind its cap, which
     # is why EAI observes a toothpaste tube and a milk carton opening and closing.

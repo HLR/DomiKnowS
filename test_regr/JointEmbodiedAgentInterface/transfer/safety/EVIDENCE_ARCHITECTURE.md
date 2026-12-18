@@ -481,3 +481,32 @@ totals stay at 161 / 468 / 907, because each of the twelve plans it answers stil
 question open. What remains is 63 checks over 8 classes, and not one is an aperture: the three
 classes left open on purpose, the agent's own hands, and five checks that name a room or no target
 at all.
+**What the word left open, the reference plans settle.** Three classes were declared open on
+purpose, on the grounds that no source said whether a painting or a modem is picked up or what a
+shampoo bottle holds. One source does: BEHAVIOR publishes a reference action trajectory per episode,
+and `cleaning_bedroom` grasps a painting, `installing_a_modem` grasps a modem and switches it on, and
+`preparing_a_shower_for_child` and `packing_bags_or_suitcase` grasp a shampoo bottle. A reference
+trajectory is the benchmark's own ground truth, so a grasp in one settles that the thing is carried,
+positively and in one direction, exactly as an aperture condition settles a closure. VirtualHome
+describes none of the three and nothing near them -- no `picture`, `poster`, `router` or `lotion`
+block -- so there is nothing for this to disagree with.
+
+A painting and a modem are solid items, the kind for a thing carried that pours nothing and holds
+nothing. That a modem runs is true and is not a kind axiom here: `eai_shutdown_devices.json` declares
+the devices whose power a rule asks about, which is where running belongs, and `machine` is a fixture
+whose `grasps: False` the trajectory would contradict. A shampoo bottle is carried, pours, and keeps a
+washing liquid behind its cap while taking nothing back, which is `detergent_dispenser`, where hand
+soap already sits; BEHAVIOR has no pour action at all, so the corpus attests the grasp and the rest is
+the review hand soap already had.
+
+That takes `target_admits_action` from 704 / 121 / 30 to 723 / 121 / 11, forty-eight checks, every one
+a pass and no new refutation. The affordance gap over the archive is now 15 checks over 5 names, and
+not one of them is a scene object: nine and one are the agent's own hands, three name a room
+(`home_office`, `bedroom`, `countertop`), and two are a pour whose target does not resolve.
+
+The source used here generalises further than it was used. Across both splits the reference
+trajectories grasp 195 classes, and 117 of those are neither declared nor described by VirtualHome's
+blocks. Freezing that survey as `behavior_class_grasps.json`, beside the aperture table and built the
+same way, would answer `grasps` for all of them with the benchmark's own word. It is left undone
+because it would change nothing here: after these three the archive asks no further grasp question of
+any class, so the table would be evidence for scenes this corpus does not contain.

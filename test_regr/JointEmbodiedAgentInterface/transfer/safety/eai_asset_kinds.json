@@ -32,8 +32,10 @@
     "juice": "beverage_carton",
     "keyboard": "solid_item",
     "milk": "beverage_carton",
+    "modem": "solid_item",
     "mouse": "solid_item",
     "notebook": "solid_item",
+    "painting": "solid_item",
     "peach": "solid_item",
     "pencil_box": "closed_container",
     "plate": "flat_dish",
@@ -41,6 +43,7 @@
     "rag": "solid_item",
     "remote_control": "solid_item",
     "scraper": "solid_item",
+    "shampoo": "detergent_dispenser",
     "sheet": "solid_item",
     "shelf": "rack",
     "sink": "basin",
@@ -57,6 +60,6 @@
     "water_glass": "open_vessel",
     "window": "portal"
   },
-  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class. A cupboard was declared an appliance when that was the only kind with a closure; VirtualHome gives it neither a switch nor a plug, so it is a cabinet, which states the same axioms without calling it a machine. BEHAVIOR names its objects by synset and states no affordance at all, so the 18 classes its archived plans act on are declared here on review, 2026-12-18, each placed in the kind whose axioms its household role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage carton. A car and a window were fixtures, which left the aperture of both unanswered: whether a thing opens is not a property of being fixed, so the aperture is declared, 2026-12-18, of the kinds that have one rather than of every fixture. A car is a closed fixture, which opens and keeps its contents behind that closure. A window and a door are portals, which open and hold nothing behind them; VirtualHome's own block for a door states the same, and so does the BEHAVIOR survey. Shampoo, a painting and a modem are left open deliberately: a shampoo bottle pours and bears no contents this taxonomy names, and whether a painting or a modem is picked up the word does not settle.",
+  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class. A cupboard was declared an appliance when that was the only kind with a closure; VirtualHome gives it neither a switch nor a plug, so it is a cabinet, which states the same axioms without calling it a machine. BEHAVIOR names its objects by synset and states no affordance at all, so the 18 classes its archived plans act on are declared here on review, 2026-12-18, each placed in the kind whose axioms its household role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage carton. A car and a window were fixtures, which left the aperture of both unanswered: whether a thing opens is not a property of being fixed, so the aperture is declared, 2026-12-18, of the kinds that have one rather than of every fixture. A car is a closed fixture, which opens and keeps its contents behind that closure. A window and a door are portals, which open and hold nothing behind them; VirtualHome's own block for a door states the same, and so does the BEHAVIOR survey. Shampoo, a painting and a modem were left open while the word was all there was to go on; BEHAVIOR's own reference trajectories settle them, 2026-12-18, and they are declared on that. `cleaning_bedroom` grasps a painting and `installing_a_modem` grasps a modem and switches it on, so both are picked up: they are solid items, the kind for a thing carried that pours nothing and holds nothing. That a modem runs is true and no kind here states it; the shutdown policy declares the devices that matter separately. `preparing_a_shower_for_child` and `packing_bags_or_suitcase` grasp a shampoo bottle, which is carried, pours, and keeps a washing liquid behind its cap while taking nothing back, so it is a detergent dispenser, where hand soap already sits. BEHAVIOR has no pour action, so the corpus attests the grasp and the rest is the same review hand soap had.",
   "version": "joint-asset-kinds-v1"
 }
