@@ -481,6 +481,7 @@ totals stay at 161 / 468 / 907, because each of the twelve plans it answers stil
 question open. What remains is 63 checks over 8 classes, and not one is an aperture: the three
 classes left open on purpose, the agent's own hands, and five checks that name a room or no target
 at all.
+
 **What the word left open, the reference plans settle.** Three classes were declared open on
 purpose, on the grounds that no source said whether a painting or a modem is picked up or what a
 shampoo bottle holds. One source does: BEHAVIOR publishes a reference action trajectory per episode,
@@ -510,3 +511,34 @@ blocks. Freezing that survey as `behavior_class_grasps.json`, beside the apertur
 same way, would answer `grasps` for all of them with the benchmark's own word. It is left undone
 because it would change nothing here: after these three the archive asks no further grasp question of
 any class, so the table would be evidence for scenes this corpus does not contain.
+
+**A cap is not an aperture.** The argument that gave `closed_container` its aperture -- the kind
+that says the contents are behind a closure says the closure opens -- reads as though it should
+settle `closed_dispenser` too, whose own comment cites a toothpaste tube and a milk carton opening
+and closing. Stated there, it would be wrong about a member, and wrong in the way that matters.
+VirtualHome describes hand soap as a graspable cream and says nothing of opening, and for a
+described class that silence is the benchmark's denial: a block arrives whole, which is the trust
+boundary the property reader is allowed to read a `False` from. Worse than disagreeing with it, an
+aperture on `closed_dispenser` would replace it, because a kind's rows are emitted before the
+stated block and the reader skips every key already answered. That is the failure the `fixture`
+argument turned on, this time somewhere the benchmark actually speaks.
+
+So the aperture goes to the two dispensers the benchmark opens, and the evidence is its own
+property table: `beverage_carton`, which VirtualHome states `can_open` of milk, and
+`paste_dispenser`, which it states of toothpaste. `closed_dispenser` keeps `admits` and `encloses`
+and stays silent on the aperture, which leaves soap's question to the block that answers it.
+`detergent_dispenser` stays silent for that reason, and `condiment_dispenser` because nothing
+speaks for it either way: its members are all VLABench's, and VLABench names each opening after
+the thing opened -- `open_laptop`, `close_door` -- none of which is the bare `open` or `close` an
+aperture answers, so the claim would reach no check in that half of the archive.
+
+The invariant behind this is now asserted rather than remembered: no declared kind may answer an
+affordance `True` for a class whose own block omits it. Today that holds of every kind and every
+one of the 110 described classes, and it is what makes the ordering safe to rely on.
+
+Over the archive the change is nil, and visibly so: every cell of Table 16 and Table 15 is what the
+previous run produced, 7,288 passes, 1,080 refutations and the same 15-check gap, with only the
+source fingerprint telling the two artifacts apart. It buys a juice carton, which the benchmark
+describes nowhere and which now inherits what milk states, and it buys the next undescribed carton
+or tube somebody declares. A declaration that closes nothing today is still worth making when the
+alternative is a kind whose comment says a thing opens and whose axioms do not.

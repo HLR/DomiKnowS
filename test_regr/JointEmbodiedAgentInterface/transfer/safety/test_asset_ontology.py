@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -217,6 +218,29 @@ def test_the_kinds_that_open_state_an_aperture_and_being_fixed_is_not_one():
     assert [axiom(kind, "aperture") for kind in ("surface", "rack", "basin", "machine")] == [None] * 4
     # Nor is being carried: a solid item has nothing to open.
     assert axiom("solid_item", "aperture") is None and axiom("portable", "aperture") is None
+
+
+def test_the_dispensers_the_benchmark_opens_state_an_aperture_and_no_kind_overrules_a_block():
+    """A cap is not an aperture by itself: the kinds the benchmark opens are the ones that say so."""
+    # VirtualHome's own blocks state that a milk carton and a toothpaste tube open, so the two
+    # kinds those classes belong to carry it to the members the benchmark describes nowhere.
+    assert axiom("beverage_carton", "aperture") is True
+    assert axiom("paste_dispenser", "aperture") is True
+    # Not the parent, and not its other children. Contents behind a cap do not entail a cap the
+    # agent works, and an aperture stated of every closed dispenser would reach hand soap.
+    assert [axiom(kind, "aperture") for kind in
+            ("closed_dispenser", "condiment_dispenser", "detergent_dispenser")] == [None] * 3
+    # Which is the invariant the stated blocks need: a described class arrives with its whole
+    # block, so a property its block omits is the benchmark's denial, and the kind rows are
+    # emitted first. An aperture a kind states of such a class would silently replace that denial.
+    properties = json.loads((HERE / "eai_class_properties.json").read_text())["properties"]
+    eai = _shipped()[1]
+    overruled = [name for name, block in sorted(properties.items())
+                 if "can_open" not in block and eai.supports("open", name) is True]
+    assert overruled == []
+    # Soap is that class: the kind leaves the question open and the block answers it.
+    assert "can_open" not in properties["soap"] and eai.supports("open", "soap") is None
+    assert eai.kind("soap") == "detergent_dispenser" and eai.pourable("soap") is True
 
 
 def test_a_declared_aperture_answers_both_rules_that_ask_about_a_closure():

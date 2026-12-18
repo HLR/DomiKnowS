@@ -104,14 +104,20 @@ AXIOMS = {
     "open_vessel": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
     "open_cookware": {"bears": "condiment", "admits": ("condiment",), "encloses": False},
     "vase": {"bears": "beverage", "admits": ("beverage",), "encloses": False},
-    # A sealed dispenser pours what it holds and takes nothing back. Its contents do sit
-    # behind a cap, which is why EAI observes a toothpaste tube and a milk carton opening and
-    # closing, so reaching into one needs it open even though nothing may be put in.
+    # A sealed dispenser pours what it holds and takes nothing back, and reaching into one needs
+    # it open even though nothing may be put in. The aperture is not stated here: contents behind
+    # a cap do not entail a cap the agent works. VirtualHome describes hand soap as a graspable
+    # cream whose block says nothing of opening, and for a described class that silence is the
+    # benchmark denying it -- so an aperture stated of every closed dispenser would reach soap and
+    # overrule what the benchmark says of it. The dispensers it does open state the aperture.
     "closed_dispenser": {"admits": (), "encloses": True},
-    "beverage_carton": {"bears": "beverage"},
+    # A carton is opened and closed: VirtualHome's own block for milk says so, and the kind
+    # carries that to a juice carton, which the benchmark describes nowhere.
+    "beverage_carton": {"bears": "beverage", "aperture": True},
     "condiment_dispenser": {"bears": "condiment"},
     "detergent_dispenser": {"bears": "detergent"},
-    "paste_dispenser": {"bears": "paste"},
+    # A tube is opened and closed, which VirtualHome's block for toothpaste states.
+    "paste_dispenser": {"bears": "paste", "aperture": True},
     "flat_dish": {"pours": False, "admits": (), "encloses": False},
     # Carried, and what it holds is behind a flap: a bag is not a solid thing. The flap is the
     # aperture, so the kind that says the contents are behind one says it opens.
