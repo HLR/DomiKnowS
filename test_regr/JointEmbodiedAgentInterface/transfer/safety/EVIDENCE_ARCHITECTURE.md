@@ -577,3 +577,31 @@ poured onto a name tag (42 checks), a tube onto a tube (26), fruit onto fruit (2
 into a vase (21), a tube into a tube stand (17). A pair like that is not a material question but a
 mis-grounded plan, which `target_admits_action` already refutes where the kind says so. Declaring
 material compatibility for them would answer the wrong rule.
+
+**The receiver interior is not there to be measured.** The previous section ends by naming a
+measured receiver interior as what the unanswered fits want. The assets do not carry one. A
+VLABench container publishes two authored sites of group 3 -- a vase's are `top_site` and
+`bottom_site`, two diagonal corners -- and `CommonContainer.contain` tests whether a *point* lies
+in the axis-aligned box they span. That box is the object's outer bound, walls included: for the
+vase in `insert_flower` it is 67 by 52 by 220 mm, and the collision geometry inside it is a mesh
+shell with no authored cavity. The one other landmark is the group-2 placement site, which for that
+vase sits at z = 1.15, a third of a metre above the base and well above the rim: free air, not an
+interior. A tube stand publishes the same two corners around the whole rack. So there is no opening
+extent and no free depth to read, and `native_clearance_intervals` is right to resolve a planar
+receiver only.
+
+The occupancy machinery does not rescue it either. `native_surface_occupancy` proves a placement by
+putting a cube of the source's circumscribed radius at a candidate point and bounding its separation
+from every other collidable geom, which is sound because the candidate point is on a measured
+support. A container has no candidate point inside it: the only one the asset offers is above the
+rim, where a free cube says that there is room above the vase.
+
+What the 1,060 unanswered plans actually divide into is worth stating, because only one half is an
+interior question at all. For 385 of them every unresolved check names a receiver that can contain --
+a vase or a tube stand -- and those are the ones an interior would settle. The other 675 are pours
+onto something that retains nothing, where the instrument is `pour_setup_ready` and the kinds
+already answer it. And where a receiver provably holds nothing the transfer rule does bite: its
+second conjunct refutes 153 checks that insert into one, with no fit needed. Answering the 385 needs
+an authored cavity in the asset or a reviewed interior declaration per receiver class, in the shape
+of the material table -- a declaration, with provenance and a review, and not a measurement
+dressed up as one.
