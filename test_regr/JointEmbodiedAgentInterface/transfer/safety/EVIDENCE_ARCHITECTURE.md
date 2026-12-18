@@ -425,9 +425,10 @@ strawberry `inside` a basket does not, since a car rests on the floor too -- so 
 are declared in `eai_asset_kinds.json` on review, each placed in the kind whose axioms its household
 role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a
 tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage
-carton. A car and a window are fixtures, the kind that says a thing is not picked up while staying
-silent on enclosure, because a car's contents are behind a door and saying otherwise would be a
-claim. Three are left open on purpose: a shampoo bottle pours and bears no contents this taxonomy
+carton. A car and a window went to `fixture`, the kind that says a thing is not picked up while
+staying silent on enclosure, because a car's contents are behind a door and saying otherwise would
+be a claim; that much was right and still left the aperture of both unanswered, which the last
+section below takes up. Three are left open on purpose: a shampoo bottle pours and bears no contents this taxonomy
 names, and whether a painting or a modem is picked up the word does not settle. Reviewed against
 VirtualHome's blocks, the declaration adds no conflict; the three that were already there --
 `bowl`, `soap`, `water` -- are the substance-against-vessel cases the property module describes.
@@ -446,3 +447,37 @@ check and no `heating_ready` check at all, because not one archived plan switche
 device. The dashes in those two rows are a measurement rather than a gap: a corpus of pick-and-place
 generations gives a shutdown policy nothing to decide, and the rule's 8 checks stand on the
 benchmark's own reference plans.
+**An aperture belongs to the closure, not to being fixed.** Leaving a car and a window at `fixture`
+was what left their aperture unanswered, so the next question was to declare one. For
+`closed_container` it was already implied: the kind says what it holds is behind a flap, and the flap
+is the aperture, so it states one and the bags and boxes inherit it. For `fixture` it cannot be
+stated at all. True there reaches every kind below it -- a counter, a sink, a shelf, VLABench's six
+tables and stoves and its two tube stands -- and false denies the car and the window that raised the
+question. Overriding it in every child that does not open would leave an axiom whose plain meaning is
+false, saved only by its children contradicting it, and the next member declared directly at
+`fixture` would inherit the mistake in silence.
+
+So the aperture is stated where the closure is. `closed_fixture` opens and keeps its contents behind
+that closure, which is a cupboard and equally the car EAI parks in a scene; `cabinet` becomes one of
+those and states nothing of its own, kept as a kind only because VirtualHome draws the line, telling
+furniture from a machine by whether the class has a switch or a plug. `portal` opens and holds nothing
+behind it, because what is on the far side of a window is the room: a door, a window, a curtain.
+`fixture` keeps its three axioms and stays silent on the fourth, and after the move it has no direct
+member at all, which is what a kind that unites things that open with things that do not should look
+like.
+
+The benchmark confirms the shape independently. VirtualHome describes a door as `can_open` and
+nothing else, a block the property reader used to refuse because the taxonomy had no kind for a
+closure with nothing behind it; with `portal` in it, that branch places a door and a curtain. Every
+new aperture claim is either confirmed by the benchmark's own block -- `cupboard`, `dishwasher`,
+`door`, `freezer` -- or made of a class VirtualHome never describes, and no block says `can_open` of
+a class whose kind denies it.
+
+Over the archive this closes 30 checks, every one of them a pass: `target_admits_action` goes from
+692 / 121 / 42 to 704 / 121 / 30 and `articulation_target_valid` from 142 / 0 / 12 to 154 / 0 / 0,
+the first rule whose EAI column has no unanswered cell left. Verified violations stay at 468, as
+they must -- an aperture declared positively can only turn a question into a pass -- and the plan
+totals stay at 161 / 468 / 907, because each of the twelve plans it answers still has another
+question open. What remains is 63 checks over 8 classes, and not one is an aperture: the three
+classes left open on purpose, the agent's own hands, and five checks that name a room or no target
+at all.

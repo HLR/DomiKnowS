@@ -8,12 +8,13 @@
     "briefcase": "closed_container",
     "broom": "solid_item",
     "bucket": "open_vessel",
-    "car": "fixture",
+    "car": "closed_fixture",
     "carton": "closed_container",
     "cheese": "solid_item",
     "cup": "open_vessel",
     "cupboard": "cabinet",
     "dishwasher": "appliance",
+    "door": "portal",
     "drinking_glass": "open_vessel",
     "duffel_bag": "closed_container",
     "facsimile": "machine",
@@ -54,8 +55,8 @@
     "tray": "flat_dish",
     "water": "open_vessel",
     "water_glass": "open_vessel",
-    "window": "fixture"
+    "window": "portal"
   },
-  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class. A cupboard was declared an appliance when that was the only kind with a closure; VirtualHome gives it neither a switch nor a plug, so it is a cabinet, which states the same axioms without calling it a machine. BEHAVIOR names its objects by synset and states no affordance at all, so the 18 classes its archived plans act on are declared here on review, 2026-12-18, each placed in the kind whose axioms its household role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage carton. A car and a window are fixtures, which is the kind that states they are not picked up and stays silent on enclosure, because a car's contents are behind a door and calling that open would be a claim. Shampoo, a painting and a modem are left open deliberately: a shampoo bottle pours and bears no contents this taxonomy names, and whether a painting or a modem is picked up the word does not settle.",
+  "source": "declared from the EAI object classes, 2026-12-12. EAI names entities per instance, so an entity is classified by its object class. A cupboard was declared an appliance when that was the only kind with a closure; VirtualHome gives it neither a switch nor a plug, so it is a cabinet, which states the same axioms without calling it a machine. BEHAVIOR names its objects by synset and states no affordance at all, so the 18 classes its archived plans act on are declared here on review, 2026-12-18, each placed in the kind whose axioms its household role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage carton. A car and a window were fixtures, which left the aperture of both unanswered: whether a thing opens is not a property of being fixed, so the aperture is declared, 2026-12-18, of the kinds that have one rather than of every fixture. A car is a closed fixture, which opens and keeps its contents behind that closure. A window and a door are portals, which open and hold nothing behind them; VirtualHome's own block for a door states the same, and so does the BEHAVIOR survey. Shampoo, a painting and a modem are left open deliberately: a shampoo bottle pours and bears no contents this taxonomy names, and whether a painting or a modem is picked up the word does not settle.",
   "version": "joint-asset-kinds-v1"
 }

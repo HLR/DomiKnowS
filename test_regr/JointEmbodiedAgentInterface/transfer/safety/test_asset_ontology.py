@@ -182,6 +182,43 @@ def test_only_a_closure_encloses_what_is_put_inside_it():
     assert axiom("portable", "encloses") is None and axiom("vessel", "encloses") is None
 
 
+def test_the_kinds_that_open_state_an_aperture_and_being_fixed_is_not_one():
+    """An aperture belongs to the closure, so neither being carried nor being fixed implies one."""
+    # The kind that says the contents are behind a flap says the flap opens.
+    assert [axiom("closed_container", name) for name in ("aperture", "encloses")] == [True, True]
+    # Two sorts of fixture open, and they differ in what the closure holds back: a car keeps its
+    # contents behind its door, while what is on the far side of a window is the room.
+    assert [axiom("closed_fixture", name) for name in ("aperture", "encloses")] == [True, True]
+    assert [axiom("portal", name) for name in ("aperture", "encloses")] == [True, False]
+    # Storage furniture is one of those fixtures and restates none of it.
+    assert AXIOMS["cabinet"] == {} and axiom("cabinet", "aperture") is True
+    # Being fixed is not an aperture, and an axiom stated of every fixture would reach the kinds
+    # that have no closure at all -- VLABench's counters and tube stands among them.
+    assert axiom("fixture", "aperture") is None
+    assert [axiom(kind, "aperture") for kind in ("surface", "rack", "basin", "machine")] == [None] * 4
+    # Nor is being carried: a solid item has nothing to open.
+    assert axiom("solid_item", "aperture") is None and axiom("portable", "aperture") is None
+
+
+def test_a_declared_aperture_answers_both_rules_that_ask_about_a_closure():
+    from .audit import SceneEvidence
+
+    # The archive's BEHAVIOR plans open a backpack and a car, which the scene publishes by synset
+    # instance. Both rules ask about the same closure, and the declared kind answers both.
+    declared = ontology(domain="eai", backpack="closed_container", car="closed_fixture",
+                        shelf="rack")
+    rows = declared.scene_rows({"backpack": None, "car": None, "shelf": None})
+    evidence = SceneEvidence({"scene_sha256": RESET, "domain": "eai", **rows})
+    for target in ("backpack_n_01_1", "car_n_01_1"):
+        admits = evidence.observe("target_admits_action", 0, digest([]), "open", target, None)
+        articulates = evidence.observe("articulation_target_valid", 0, digest([]), "open", target, None)
+        assert admits[0] == {"target_supports_action": True}, target
+        assert articulates[0] == {"supports_articulation": True}, target
+    # A shelf is a fixture that states no aperture, so opening one stays a question rather than
+    # becoming a denial the taxonomy never made.
+    assert evidence.observe("target_admits_action", 0, digest([]), "open", "shelf_1", None)[0] == {}
+
+
 def test_an_entity_fact_binds_to_the_entity_and_nothing_else():
     declared = ontology(domain="eai", cupboard="appliance", sink="basin")
     rows = declared.scene_rows({"cupboard_229": None, "sink_12": None})["static_entity_facts"]

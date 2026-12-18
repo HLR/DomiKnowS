@@ -104,6 +104,10 @@ class StatedClassProperties(Repository):
                 return "appliance" if powered else "cabinet"
             if "surfaces" in signature and not {"can_open", "containers"} & signature:
                 return "surface"
+            # A closure with nothing behind it and no surface to it is an opening in the world:
+            # VirtualHome describes a door and a curtain this way and nothing else.
+            if "can_open" in signature and not {"containers", "surfaces"} & signature:
+                return "portal"
             return None
         if "cream" in signature:
             return None

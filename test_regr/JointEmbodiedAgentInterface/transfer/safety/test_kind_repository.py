@@ -156,6 +156,8 @@ def test_the_virtualhome_properties_place_what_they_decide_and_refuse_the_rest()
         bowl=["grabbable", "movable", "recipient"],           # a receiver the benchmark never pours
         soap=["cream", "grabbable", "movable"],               # a paste, and it does not say which
         sink=["containers", "recipient"],                     # contents, and no closure
+        door=["can_open"],                                    # a closure, and nothing behind it
+        curtain=["can_open", "cover_object", "movable"],
     )
     repository = StatedClassProperties(table)
     assert repository.lookup("microwave") == "appliance"
@@ -164,6 +166,9 @@ def test_the_virtualhome_properties_place_what_they_decide_and_refuse_the_rest()
     assert repository.lookup("novel") == "solid_item"
     assert repository.lookup("plate") == "flat_dish"
     assert repository.lookup("hands_both") == "body_part"
+    # A closure with no contents and no surface to it is an opening in the world, which the
+    # taxonomy now holds: the two classes VirtualHome describes that way are a door and a curtain.
+    assert repository.lookup("door") == "portal" and repository.lookup("curtain") == "portal"
     # Each refusal is a distinction VirtualHome's vocabulary does not carry, so it is a question
     # for whoever knows the asset rather than a kind this may choose.
     for unplaced in ("water", "bowl", "soap", "sink"):

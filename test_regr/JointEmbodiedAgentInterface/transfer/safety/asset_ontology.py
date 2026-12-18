@@ -44,7 +44,8 @@ APERTURE_SKILLS = ("close", "open")
 PARENTS = {
     "fixture": "physical_object", "portable": "physical_object", "body_part": "physical_object",
     "surface": "fixture", "rack": "fixture", "basin": "fixture", "machine": "fixture",
-    "cabinet": "fixture", "appliance": "machine",
+    "closed_fixture": "fixture", "portal": "fixture", "cabinet": "closed_fixture",
+    "appliance": "machine",
     "vessel": "portable", "flat_dish": "portable", "solid_item": "portable",
     "label": "portable", "applicator": "portable", "closed_container": "portable",
     "labware": "vessel", "open_vessel": "vessel", "open_cookware": "vessel", "vase": "vessel",
@@ -76,17 +77,27 @@ def kind_taxonomy():
 AXIOMS = {
     # The root states nothing: a property no ancestor states is unknown, never false.
     "physical_object": {},
+    # A fixture is not picked up and pours nothing, and it says no more than that. Whether it
+    # opens is not a property of being fixed: a window and a car door open, a table and a sink do
+    # not, and both sorts are fixtures. An aperture stated here would reach every kind below it,
+    # VLABench's counters and tube stands included, so the kinds that do open state it themselves.
     "fixture": {"grasps": False, "pours": False, "admits": ()},
     "surface": {"encloses": False},
     "rack": {"encloses": False},
     "basin": {"admits": ("beverage", "condiment", "detergent", "reagent"), "encloses": False},
     "machine": {"encloses": False},
     "appliance": {"aperture": True, "encloses": True},
-    # Storage furniture: a closure and contents behind it, and nothing that runs. It states what
-    # an appliance states, because the rules ask about the closure and not about the motor, but
-    # it is not a machine, and VirtualHome tells the two apart by whether the class has a switch
-    # or a plug. Calling a dresser an appliance would be a claim the benchmark contradicts.
-    "cabinet": {"aperture": True, "encloses": True},
+    # A fixed thing whose contents are behind a closure: a cupboard, and the car EAI parks in a
+    # scene. Reaching in needs it open, and nothing about it runs.
+    "closed_fixture": {"aperture": True, "encloses": True},
+    # Storage furniture, which states nothing of its own: it is a closed fixture, and the rules
+    # ask about the closure and not about the motor. The kind is kept because the benchmark draws
+    # the line -- VirtualHome tells furniture from a machine by whether the class has a switch or
+    # a plug -- and calling a dresser an appliance would be a claim the benchmark contradicts.
+    "cabinet": {},
+    # An opening in the world that swings, slides or draws: a door, a window, a curtain. It opens,
+    # and what is on the other side is the room rather than its contents, so it encloses nothing.
+    "portal": {"aperture": True, "encloses": False},
     "portable": {"grasps": True},
     "vessel": {"pours": True},
     "labware": {"bears": "reagent", "admits": ("reagent",), "encloses": False},
@@ -102,8 +113,9 @@ AXIOMS = {
     "detergent_dispenser": {"bears": "detergent"},
     "paste_dispenser": {"bears": "paste"},
     "flat_dish": {"pours": False, "admits": (), "encloses": False},
-    # Carried, and what it holds is behind a flap: a bag is not a solid thing.
-    "closed_container": {"pours": False, "admits": (), "encloses": True},
+    # Carried, and what it holds is behind a flap: a bag is not a solid thing. The flap is the
+    # aperture, so the kind that says the contents are behind one says it opens.
+    "closed_container": {"aperture": True, "pours": False, "admits": (), "encloses": True},
     "solid_item": {"pours": False, "admits": (), "encloses": False},
     # Printed labels are graspable as objects. A benchmark that welds one to the world frame
     # has made that a state of the scene, which no kind axiom may answer.
