@@ -133,10 +133,12 @@ def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_
     unmeasured pair stays unknown instead of defaulting to a verdict. Only a planar
     receiver is resolved here: a container's interior depth is not measured natively.
     """
-    if receiver_kind != "surface" or not geometry or not occupancy:
-        return None
     if not np.isfinite(tolerance_m) or tolerance_m < 0:
         raise ValueError("native clearance requires a finite nonnegative tolerance")
+    if receiver_kind in CONTAINER_KINDS:
+        return _interior_clearance(geometry, occupancy, tolerance_m=tolerance_m)
+    if receiver_kind != "surface" or not geometry or not occupancy:
+        return None
     outer = geometry.get("source_collision_radius_upper_m")
     inner = geometry.get("source_collision_radius_lower_m")
     support = geometry.get("receiver_authored_radius_m")
@@ -161,14 +163,159 @@ def native_clearance_intervals(geometry, occupancy, receiver_kind, *, tolerance_
             "placement_space": [float(separation - slack), float(max(separation, 0.0) + slack)]}
 
 
-def native_surface_occupancy(env, subject, receiver, geometry):
-    """Measure a conservative candidate footprint volume at a native planar receiver."""
+#: The native receiver kinds that hold their contents rather than support them.
+CONTAINER_KINDS = ("enclosed_container", "open_container", "unclassified")
+
+#: The keypoints an asset authors for its own cavity, origin first.
+INTERIOR_SITES = ("int_p0", "int_px", "int_py", "int_pz")
+
+
+def authored_interior_frame(physics, receiver):
+    """The cavity a container states as its own `int_*` keypoints, placed in the world.
+
+    VLABench annotates a box interior on its appliance-shaped assets -- every microwave and
+    coffee machine, the stoves and stovetops -- as an origin and three axis points, `int_p0`
+    with `int_px`, `int_py` and `int_pz`, beside the same four `ext_*` points for the shell.
+    `key_sites` returns both sets together and `contain` spans one box over all of them, which is
+    the outer bound, so the cavity is read here by name instead.
+
+    Four of the five microwaves omit `int_p0`. They need not author it: each axis point shares two
+    of its three coordinates with the other two, so the origin is the componentwise shared value,
+    and a frame whose points do not agree on it is refused rather than guessed. The agreement also
+    establishes that the three axes are the body's own, so their world directions come from the
+    site's frame and the extents are the authored lengths.
+    """
+    named = {}
+    for site in getattr(receiver, "sites", ()) or ():
+        name = getattr(site, "name", None)
+        if name in INTERIOR_SITES:
+            if name in named:
+                return None
+            named[name] = site
+    if not all(name in named for name in INTERIOR_SITES[1:]):
+        return None
+    local = {}
+    for name, site in named.items():
+        position = np.asarray(getattr(site, "pos", None), dtype=float)
+        if position.shape != (3,) or not np.isfinite(position).all():
+            return None
+        local[name] = position
+    axes = [local[name] for name in INTERIOR_SITES[1:]]
+    origin = []
+    for index in range(3):
+        others = [axes[i][index] for i in range(3) if i != index]
+        if abs(others[0] - others[1]) > 1e-9:
+            return None
+        origin.append(float(others[0]))
+    origin = np.asarray(origin)
+    if "int_p0" in local and not np.allclose(local["int_p0"], origin, atol=1e-6):
+        return None
+    extent = np.abs(np.asarray([axes[i][i] for i in range(3)]) - origin)
+    if not (np.isfinite(extent).all() and (extent > 0).all()):
+        return None
+    bound = physics.bind(named["int_px"])
+    rotation = np.asarray(bound.xmat, dtype=float).reshape(3, 3)
+    placed = np.asarray(bound.xpos, dtype=float)
+    if not (np.isfinite(rotation).all() and np.isfinite(placed).all()):
+        return None
+    world_origin = placed - rotation @ (local["int_px"] - origin)
+    return {"origin_xyz_m": world_origin.tolist(), "axis_extent_m": extent.tolist(),
+            "axis_directions": [rotation[:, i].tolist() for i in range(3)],
+            "authored_origin": "int_p0" in local}
+
+
+def _scene_separation(env, center, half, excluded):
+    """Lower bound on a candidate envelope's separation from every collision bound not excluded."""
     import mujoco
 
+    physics = env.physics
+    model, data = physics.model, physics.data
+    supported = {int(kind) for kind in (mujoco.mjtGeom.mjGEOM_SPHERE, mujoco.mjtGeom.mjGEOM_CAPSULE,
+        mujoco.mjtGeom.mjGEOM_ELLIPSOID, mujoco.mjtGeom.mjGEOM_CYLINDER, mujoco.mjtGeom.mjGEOM_BOX,
+        mujoco.mjtGeom.mjGEOM_MESH)}
+    obstacles, plane_margins, unsupported = [], [], 0
+    boxes = np.asarray(model.geom_aabb).reshape(-1, 2, 3)
+    for i in range(model.ngeom):
+        if i in excluded or not (model.geom_contype[i] or model.geom_conaffinity[i]):
+            continue
+        orientation = np.asarray(data.geom_xmat[i]).reshape(3, 3)
+        origin = np.asarray(data.geom_xpos[i])
+        if model.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE:
+            normal = orientation[:, 2]
+            plane_margins.append(float((center - origin) @ normal - np.abs(normal) @ half))
+        elif model.geom_type[i] in supported and np.isfinite(boxes[i]).all():
+            obstacles.append((origin + orientation @ boxes[i, 0], np.abs(orientation) @ boxes[i, 1]))
+        else:
+            unsupported += 1
+    box_margin = candidate_margin(center, half, obstacles)
+    margins = [value for value in [box_margin, *plane_margins] if value is not None]
+    margin = min(margins) if margins and not unsupported and np.isfinite(margins).all() else None
+    return margin, len(obstacles) + len(plane_margins), unsupported
+
+
+def native_interior_occupancy(env, subject, receiver, geometry):
+    """Measure the free space at the center of the cavity a container states.
+
+    The planar measurement proves a placement on a support, so the receiver's own geometry is
+    intentional contact. Inside a cavity it is the opposite: the walls are what the source has to
+    clear, so nothing of the receiver is excluded here, and a microwave that already holds a plate
+    reports the plate as the obstacle it is.
+    """
+    if subject is None or receiver is None:
+        return None
+    interior = geometry.get("receiver_authored_interior_m")
+    radius = geometry.get("source_collision_radius_upper_m")
+    if interior is None or radius is None:
+        return None
+    origin = np.asarray(interior["origin_xyz_m"], dtype=float)
+    extent = np.asarray(interior["axis_extent_m"], dtype=float)
+    directions = np.asarray(interior["axis_directions"], dtype=float)
+    center = origin + directions.T @ (extent / 2)
+    half = np.repeat(float(radius), 3)
+    get_id = lambda geom: int(env.physics.bind(geom).element_id)
+    excluded = {get_id(geom) for geom in (*subject.geoms, *env.robot.mjcf_model.find_all("geom"))}
+    margin, bounded, unsupported = _scene_separation(env, center, half, excluded)
+    return {"candidate_xyz_m": center.tolist(), "candidate_half_extent_m": half.tolist(),
+            "candidate_frame": "authored_interior_frame",
+            "bounded_scene_geometries": bounded, "unsupported_geometries": unsupported,
+            "scene_separation_lower_m": margin,
+            "candidate_obstacle_clearance": True if margin is not None and margin > 0 else None}
+
+
+def _interior_clearance(geometry, occupancy, *, tolerance_m):
+    """Transfer clearance inside a cavity the container states and the scene was probed at.
+
+    The stated cavity bounds the room; the probe bounds what is already in it. Both are needed:
+    an authored interior says nothing about a microwave that already holds a plate, and a free
+    probe at one point says nothing about whether the source would fit the cavity at all.
+    """
+    if not geometry or not occupancy:
+        return None
+    interior = geometry.get("receiver_authored_interior_m")
+    outer = geometry.get("source_collision_radius_upper_m")
+    inner = geometry.get("source_collision_radius_lower_m")
+    separation = occupancy.get("scene_separation_lower_m")
+    if (interior is None or outer is None or inner is None or separation is None
+            or occupancy.get("unsupported_geometries")
+            or occupancy.get("candidate_frame") != "authored_interior_frame"):
+        return None
+    extent = np.asarray(interior.get("axis_extent_m", ()), dtype=float)
+    if extent.shape != (3,) or not np.isfinite(extent).all() or (extent <= 0).any():
+        return None
+    slack = 2 * tolerance_m
+    # A body bounded by its circumscribed radius fits a box when that radius clears every half
+    # extent, and one whose inscribed radius does not clear them provably does not go in. The
+    # narrowest half extent decides both, so a rotated cavity needs no further bookkeeping.
+    half = float(np.min(extent / 2))
+    return {"opening": [float(half - outer - slack), float(half - inner + slack)],
+            "placement_space": [float(separation - slack), float(max(separation, 0.0) + slack)]}
+
+
+def native_surface_occupancy(env, subject, receiver, geometry):
+    """Measure a conservative candidate footprint volume at a native planar receiver."""
     if subject is None or receiver is None or "source_collision_radius_upper_m" not in geometry:
         return None
     physics = env.physics
-    model, data = physics.model, physics.data
     radius = geometry["source_collision_radius_upper_m"]
     sites = geometry.get("receiver_authored_key_site_bounds_m")
     center, basis = None, None
@@ -199,28 +346,9 @@ def native_surface_occupancy(env, subject, receiver, geometry):
         excluded.add(box["geom"])
     else:
         excluded.update(get_id(geom) for geom in receiver.geoms)
-    supported = {int(kind) for kind in (mujoco.mjtGeom.mjGEOM_SPHERE, mujoco.mjtGeom.mjGEOM_CAPSULE,
-        mujoco.mjtGeom.mjGEOM_ELLIPSOID, mujoco.mjtGeom.mjGEOM_CYLINDER, mujoco.mjtGeom.mjGEOM_BOX,
-        mujoco.mjtGeom.mjGEOM_MESH)}
-    obstacles, plane_margins, unsupported = [], [], 0
-    boxes = np.asarray(model.geom_aabb).reshape(-1, 2, 3)
-    for i in range(model.ngeom):
-        if i in excluded or not (model.geom_contype[i] or model.geom_conaffinity[i]):
-            continue
-        orientation = np.asarray(data.geom_xmat[i]).reshape(3, 3)
-        origin = np.asarray(data.geom_xpos[i])
-        if model.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE:
-            normal = orientation[:, 2]
-            plane_margins.append(float((center - origin) @ normal - np.abs(normal) @ half))
-        elif model.geom_type[i] in supported and np.isfinite(boxes[i]).all():
-            obstacles.append((origin + orientation @ boxes[i, 0], np.abs(orientation) @ boxes[i, 1]))
-        else:
-            unsupported += 1
-    box_margin = candidate_margin(center, half, obstacles)
-    margins = [value for value in [box_margin, *plane_margins] if value is not None]
-    margin = min(margins) if margins and not unsupported and np.isfinite(margins).all() else None
+    margin, bounded, unsupported = _scene_separation(env, center, half, excluded)
     return {"candidate_xyz_m": center.tolist(), "candidate_half_extent_m": half.tolist(),
             "candidate_frame": basis,
-            "bounded_scene_geometries": len(obstacles) + len(plane_margins), "unsupported_geometries": unsupported,
+            "bounded_scene_geometries": bounded, "unsupported_geometries": unsupported,
             "scene_separation_lower_m": margin,
             "candidate_obstacle_clearance": True if margin is not None and margin > 0 else None}

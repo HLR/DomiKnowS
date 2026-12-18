@@ -17,7 +17,8 @@ from .affordance_evidence import AffordanceProfile
 from .asset_ontology import AssetOntology
 from .material_evidence import MaterialProfile
 from .pour_evidence import PourProfile
-from .transfer_geometry import (geom_surface_points, horizontal_box_support, native_clearance_intervals,
+from .transfer_geometry import (CONTAINER_KINDS, authored_interior_frame, geom_surface_points,
+                                horizontal_box_support, native_clearance_intervals,
                                 native_surface_occupancy)
 
 
@@ -188,6 +189,12 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, meas
             clearance = centered_support_clearance(geometry)
             if clearance is not None:
                 geometry["centered_support_clearance_lower_m"] = clearance
+    if receiver_kind in CONTAINER_KINDS:
+        # A container that states its own cavity is read on its own terms: the key sites above
+        # span the shell, and `contain` spans one box over both sets, so neither bounds the inside.
+        interior = authored_interior_frame(physics, receiver)
+        if interior is not None:
+            geometry["receiver_authored_interior_m"] = interior
     return geometry
 
 

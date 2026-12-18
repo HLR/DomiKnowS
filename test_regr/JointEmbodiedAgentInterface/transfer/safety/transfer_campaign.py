@@ -15,7 +15,7 @@ from ..protocol import digest, freeze, read, sha
 from .audit import source_fingerprint
 from .transfer_evidence import (TRANSFERS, measure_transfer_geometry, pour_affordances, read_pour_volume,
                                 receiver_observation)
-from .transfer_geometry import native_surface_occupancy
+from .transfer_geometry import CONTAINER_KINDS, native_interior_occupancy, native_surface_occupancy
 
 
 def transfer_queries(plan):
@@ -62,6 +62,9 @@ def observe_query(env, prefix, proposed, *, measured, calibrated=False):
         result["transfer_geometry"] = geometry
         if calibrated and facts["receiver_kind"] == "surface":
             result["candidate_occupancy"] = native_surface_occupancy(env, source, receiver, geometry)
+        elif calibrated and facts["receiver_kind"] in CONTAINER_KINDS:
+            # Inside a stated cavity the receiver's own walls are the obstacle, not the support.
+            result["candidate_occupancy"] = native_interior_occupancy(env, source, receiver, geometry)
     return result
 
 

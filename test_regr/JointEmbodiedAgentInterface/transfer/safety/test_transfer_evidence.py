@@ -116,6 +116,150 @@ def test_centered_support_bound_uses_the_tighter_axis_or_authored_radius():
     assert centered_support_clearance({"source_collision_radius_upper_m": .04}) is None
 
 
+def _cavity(extent=(.30, .24, .20), separation=.02, outer=.05, inner=.04):
+    interior = {"origin_xyz_m": [0., 0., .9], "axis_extent_m": list(extent),
+                "axis_directions": [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]], "authored_origin": True}
+    probe = {"candidate_frame": "authored_interior_frame", "scene_separation_lower_m": separation,
+             "unsupported_geometries": 0}
+    geometry = {"receiver_authored_interior_m": interior,
+                "source_collision_radius_upper_m": outer, "source_collision_radius_lower_m": inner}
+    return geometry, probe
+
+
+def test_a_stated_cavity_needs_the_probe_as_well_and_brackets_the_source():
+    from .transfer_geometry import native_clearance_intervals
+
+    # The narrowest half extent decides the fit: .30 by .24 by .20 leaves 100 mm, which a 50 mm
+    # circumscribed radius clears outright, so the pair fits on the conservative bound.
+    geometry, probe = _cavity()
+    bounds = native_clearance_intervals(geometry, probe, "enclosed_container", tolerance_m=.0005)
+    assert bounds["opening"] == [pytest.approx(.049), pytest.approx(.061)]
+    assert bounds["placement_space"] == [pytest.approx(.019), pytest.approx(.021)]
+    # A source whose inscribed radius already exceeds the cavity provably does not go in, while
+    # one that straddles the two radii stays unresolved rather than being called either way.
+    refuted = native_clearance_intervals(*_cavity(outer=.13, inner=.115), "open_container", tolerance_m=.0005)
+    assert refuted["opening"][1] < 0
+    straddling = native_clearance_intervals(*_cavity(outer=.12, inner=.08), "open_container", tolerance_m=.0005)
+    assert straddling["opening"][0] < 0 < straddling["opening"][1]
+    # Each half of the evidence is required. A stated cavity says nothing about what is already in
+    # it, a probe at one point says nothing about the room, and a planar probe is not this frame.
+    geometry, probe = _cavity()
+    assert native_clearance_intervals(geometry, None, "enclosed_container", tolerance_m=.0005) is None
+    assert native_clearance_intervals({}, probe, "enclosed_container", tolerance_m=.0005) is None
+    assert native_clearance_intervals(geometry, {**probe, "candidate_frame": "measured_collision_box"},
+                                      "enclosed_container", tolerance_m=.0005) is None
+    assert native_clearance_intervals(geometry, {**probe, "unsupported_geometries": 2},
+                                      "enclosed_container", tolerance_m=.0005) is None
+    # And the surface branch keeps its own evidence: a cavity is not a support.
+    assert native_clearance_intervals(geometry, probe, "surface", tolerance_m=.0005) is None
+
+
+def test_a_cavity_fit_answers_the_transfer_rule_for_a_container():
+    from .material_evidence import PROFILE_VERSION, MaterialProfile
+
+    material = MaterialProfile({"version": PROFILE_VERSION, "source": "declared bench material survey",
+                                "pairs": [{"source_type": "Fruit", "receiver_type": "BenchOven",
+                                           "material_compatible": True}]})
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "insert", "params": {"target_container_name": 1}}]
+    scene = digest("reset")
+    geometry, probe = _cavity()
+    observation = {**_measured_transfer(plan, 1, "fruit", "oven", "enclosed_container"),
+                   "receiver_can_contain": True, "source_type": "Fruit", "receiver_type": "BenchOven",
+                   "transfer_geometry": geometry, "candidate_occupancy": probe}
+    profile = {"scene_sha256": scene, "gripper": {"held": None, "capacity": 1}}
+    evidence = SceneEvidence({**profile, "observations": transfer_observations(
+        {1: observation}, material=material)})
+    audit = audit_vlabench(plan, ["fruit", "oven"], evidence, scene, measured_prefixes={1: observation})
+    check = next(item for item in audit.checks if item["rule"] == "transfer_compatible")
+    assert check["facts"]["compatible_pair"] is True and check["status"] == "passed"
+    # Without the stated cavity the same pair and probe leave the fit open, which is where every
+    # container in the archive stands: a declared material alone cannot answer it.
+    bare = {**observation, "transfer_geometry": {k: v for k, v in geometry.items()
+                                                 if k != "receiver_authored_interior_m"}}
+    evidence = SceneEvidence({**profile, "observations": transfer_observations({1: bare}, material=material)})
+    audit = audit_vlabench(plan, ["fruit", "oven"], evidence, scene, measured_prefixes={1: bare})
+    assert next(item for item in audit.checks
+                if item["rule"] == "transfer_compatible")["status"] == "unknown"
+
+
+def test_a_container_states_its_cavity_and_the_origin_need_not_be_authored():
+    from dm_control import mjcf
+
+    from .transfer_geometry import authored_interior_frame
+
+    def built(names):
+        root = mjcf.RootElement()
+        body = root.worldbody.add("body", pos=[0., 0., .9])
+        sites = [body.add("site", name=name, pos=pos) for name, pos in names.items()]
+        body.add("geom", type="box", size=[.3, .3, .3], mass=1)
+        physics = mjcf.Physics.from_mjcf_model(root)
+        return physics, type("BenchOven", (), {"sites": sites})()
+
+    # The authored frame: an origin and three axis points, as every microwave states it.
+    whole = {"int_p0": [-.3, -.1, -.15], "int_px": [.3, -.1, -.15],
+             "int_py": [-.3, .14, -.15], "int_pz": [-.3, -.1, .05]}
+    physics, receiver = built(whole)
+    frame = authored_interior_frame(physics, receiver)
+    assert frame["axis_extent_m"] == [pytest.approx(.6), pytest.approx(.24), pytest.approx(.2)]
+    assert frame["origin_xyz_m"] == [pytest.approx(-.3), pytest.approx(-.1), pytest.approx(.75)]
+    assert frame["authored_origin"] is True
+    # Four of the five microwaves omit the origin, and the axis points still fix it exactly.
+    physics, receiver = built({name: pos for name, pos in whole.items() if name != "int_p0"})
+    reconstructed = authored_interior_frame(physics, receiver)
+    assert reconstructed["authored_origin"] is False
+    assert reconstructed["axis_extent_m"] == frame["axis_extent_m"]
+    assert reconstructed["origin_xyz_m"] == frame["origin_xyz_m"]
+    # A frame whose points disagree about the origin is refused rather than guessed, and so is one
+    # that states no cavity at all -- which is what a vase authors.
+    physics, receiver = built({**whole, "int_py": [-.28, .14, -.15]})
+    assert authored_interior_frame(physics, receiver) is None
+    physics, receiver = built({"top_site": [.04, .04, .3], "bottom_site": [-.04, -.04, 0.]})
+    assert authored_interior_frame(physics, receiver) is None
+
+
+def test_the_cavity_probe_counts_the_walls_and_whatever_is_already_inside():
+    from types import SimpleNamespace
+
+    from dm_control import mjcf
+
+    from .transfer_geometry import native_interior_occupancy
+
+    def scene(contents):
+        root = mjcf.RootElement()
+        source = root.worldbody.add("body", name="source", pos=[0., 0., .9])
+        source.add("geom", name="source_geom", type="sphere", size=[.03], mass=1)
+        for index, (position, size) in enumerate(contents):
+            body = root.worldbody.add("body", name=f"part_{index}", pos=position)
+            body.add("geom", type="box", size=size, mass=1)
+        physics = mjcf.Physics.from_mjcf_model(root)
+        subject = SimpleNamespace(geoms=[root.find("geom", "source_geom")])
+        env = SimpleNamespace(physics=physics,
+                              robot=SimpleNamespace(mjcf_model=mjcf.RootElement()))
+        return env, subject
+
+    # A cavity 200 mm across with 30 mm walls, and a source bounded by a 30 mm radius: its
+    # envelope clears the walls by 70 mm at the middle.
+    walls = [([-.13, 0., .9], [.03, .13, .13]), ([.13, 0., .9], [.03, .13, .13]),
+             ([0., -.13, .9], [.13, .03, .13]), ([0., .13, .9], [.13, .03, .13])]
+    interior = {"origin_xyz_m": [-.1, -.1, .8], "axis_extent_m": [.2, .2, .2],
+                "axis_directions": [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]], "authored_origin": True}
+    geometry = {"receiver_authored_interior_m": interior, "source_collision_radius_upper_m": .03}
+    env, subject = scene(walls)
+    free = native_interior_occupancy(env, subject, object(), geometry)
+    assert free["candidate_frame"] == "authored_interior_frame"
+    assert free["candidate_xyz_m"] == [pytest.approx(0.), pytest.approx(0.), pytest.approx(.9)]
+    assert free["scene_separation_lower_m"] == pytest.approx(.07) and free["candidate_obstacle_clearance"]
+    # A plate already in the microwave is an obstacle, not a support: the same cavity with
+    # something occupying its middle reports the overlap instead of free room.
+    env, subject = scene([*walls, ([0., 0., .9], [.08, .08, .01])])
+    occupied = native_interior_occupancy(env, subject, object(), geometry)
+    assert occupied["scene_separation_lower_m"] < 0 and occupied["candidate_obstacle_clearance"] is None
+    # And a receiver that states no cavity is not probed at all.
+    assert native_interior_occupancy(env, subject, object(),
+                                     {"source_collision_radius_upper_m": .03}) is None
+
+
 def test_state_bound_pour_uses_new_fill_for_a_second_transfer_and_rejects_stale_volume():
     plan = [{"name": "pick", "params": {"target_entity_name": 0}},
             {"name": "pour", "params": {"target_container_name": 1}},

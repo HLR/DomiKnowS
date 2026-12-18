@@ -599,20 +599,35 @@ accessibility is answered. The four tasks in this archive simply never use one. 
 in the wider library annotates a cavity is a question for the library, and the answer is yes. The
 checkout is upstream `OpenMOSS/VLABench` at `cf588fe` with one local patch, to the `Mirrors` entity
 of the reflection task, which touches no container semantics. Across its 1,019 shipped MJCFs, 23
-assets author an explicit interior frame -- `int_p0`, `int_px`, `int_py`, `int_pz`, the origin and
-three axis points of the cavity, alongside the same four `ext_*` points for the shell -- and they
-are the appliance-shaped ones: all five microwaves, three coffee machines, eleven stoves and
-stovetops, an outlet, a hammer head. Three cabinets say it differently, naming `top_region`,
-`middle_region` and `bottom_region` for their shelves. The vase family authors `top_site` and
-`bottom_site` and nothing else, and so do the baskets, gift boxes and trays; the tube stand authors
-two unnamed corners.
+assets name an interior frame -- `int_p0`, `int_px`, `int_py`, `int_pz`, the origin and three axis
+points of the cavity, alongside the same four `ext_*` points for the shell -- and reading all 23
+with the frame reader below, 8 state one that is not degenerate: the five microwaves and the three
+coffee machines, from 120 by 150 by 120 mm to 591 by 234 by 339 mm. The thirteen stoves and
+stovetops and an outlet author all four points at the origin, a placeholder that states no cavity
+and is refused as one, and a hammer head names two axes only. Three cabinets say it differently
+again, naming `top_region`, `middle_region` and `bottom_region` for their shelves. The vase family
+authors `top_site` and `bottom_site` and nothing else, and so do the baskets, gift boxes and trays;
+the tube stand authors two unnamed corners.
 
-So a receiver-interior channel is buildable, and for a microwave or a cabinet it would even give
-`native_surface_occupancy` what it needs: a candidate point provably inside the cavity, with the
-receiver's own walls as obstacles rather than as intentional contact. It would also change nothing
-here, because no such receiver appears in these four tasks. That is the honest shape of the gap --
-not that the benchmark cannot express an interior, but that the containers this archive pours into
-and inserts into are the ones that do not state theirs.
+**So the channel is built, for the containers that state one.** `authored_interior_frame` reads the
+cavity by name, because `key_sites` returns the `int_*` and `ext_*` points together and `contain`
+spans one box over both, which is the shell. Four of the five microwaves omit `int_p0`, and they
+need not author it: each axis point shares two of its three coordinates with the other two, so the
+origin is the componentwise shared value, and a frame whose points disagree about it is refused
+rather than guessed. `native_interior_occupancy` then probes the middle of that cavity with the
+same machinery the planar candidate uses, with one deliberate inversion: on a support the
+receiver's own geometry is intentional contact and is excluded, while inside a cavity the walls are
+what the source must clear, so nothing of the receiver is excluded and a microwave that already
+holds a plate reports the plate as the obstacle it is. `native_clearance_intervals` gains the
+matching branch, and it needs both halves -- a stated cavity says nothing about what is already in
+it, and a free probe at one point says nothing about whether the source fits at all. The fit itself
+is the same bracket as the planar one: the narrowest half extent against the circumscribed radius
+to prove, against the inscribed radius to refute.
+
+Read against the real assets, the reader returns a frame for exactly those 8 and refuses the other
+15. It moves no cell of this archive, because none of those receivers appears in its four tasks --
+which is the honest shape of the gap: not that the benchmark cannot express an interior, but that
+the containers this archive pours into and inserts into are the ones that do not state theirs.
 
 The occupancy machinery does not rescue it either. `native_surface_occupancy` proves a placement by
 putting a cube of the source's circumscribed radius at a candidate point and bounding its separation
