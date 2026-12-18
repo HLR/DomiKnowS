@@ -80,9 +80,10 @@ class BehaviorApertures:
 
         taken = {(row["skill"], row["target"]) for row in rows.get("static_action_affordances", ())}
         source = f"{self.source}, read as an aperture the benchmark stated a condition of"
+        # Keyed by the class, like every other invariant row over an EAI scene.
         added = [{"skill": skill, "target": entity, "supports_action": True, "source": source}
-                 for entity in sorted(set(entities or ()))
-                 if self.opens(entity, eai_entity_class(entity))
+                 for entity in sorted({eai_entity_class(name) or name for name in (entities or ())})
+                 if self.opens(entity)
                  for skill in APERTURE_SKILLS if (skill, entity) not in taken]
         return {**rows, "static_action_affordances": [*rows.get("static_action_affordances", ()), *added]}
 

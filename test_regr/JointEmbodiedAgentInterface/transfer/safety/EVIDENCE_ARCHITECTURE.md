@@ -408,11 +408,36 @@ cost the invariant channels and the grounding test, in a third place. Together t
 aperture table take `target_admits_action` from 110 unanswered plans to 100 and its violations from
 91 to 101.
 
-What is left is not VirtualHome's to answer and not BEHAVIOR's either: 349 checks over 30 classes,
-nearly all of them a grasp of something the benchmark types and never describes -- a strawberry, a
-tray, a facsimile, a shelf. Nothing in either corpus says whether those can be picked up, and a
-scene holding a strawberry `inside` a basket does not say it, since a car rests on the floor too.
-They want a reviewed declaration, which is a judgement and belongs in a file that says so.
+**A row is about a class, not about the instance a scene happened to list.** Chasing the rest of
+that gap found the keying wrong again, in the place it had not yet been looked for. EAI publishes a
+scene either as classes or as instances of them, and a plan over that scene names instances freely:
+of the arguments BEHAVIOR's plans use, 566 name another instance of a class the scene holds against
+278 that name one the scene lists. Every invariant row was keyed by the name the scene gave, so a
+declaration about `backpack` answered `backpack_n_01_1` and nothing else. `AssetOntology.row_key`
+now keys an EAI row by the class, which is what a kind axiom is about and what the reader resolves
+an instance to. That is the fourth place this split has cost something, after the invariant
+channels, the grounding test and the stated blocks, and it is worth treating as a property of the
+benchmark rather than as four bugs.
+
+**The declaration, and what it deliberately does not say.** What remained was a grasp of something
+both benchmarks type and neither describes. Nothing in either corpus settles it -- a scene holding a
+strawberry `inside` a basket does not, since a car rests on the floor too -- so 18 of those classes
+are declared in `eai_asset_kinds.json` on review, each placed in the kind whose axioms its household
+role already carries: foods and hand tools as solid items, bags and boxes as closed containers, a
+tray as a flat dish, a shelf as a rack, a fax machine as a machine, a juice carton as a beverage
+carton. A car and a window are fixtures, the kind that says a thing is not picked up while staying
+silent on enclosure, because a car's contents are behind a door and saying otherwise would be a
+claim. Three are left open on purpose: a shampoo bottle pours and bears no contents this taxonomy
+names, and whether a painting or a modem is picked up the word does not settle. Reviewed against
+VirtualHome's blocks, the declaration adds no conflict; the three that were already there --
+`bowl`, `soap`, `water` -- are the substance-against-vessel cases the property module describes.
+
+Keying and declaration together take `target_admits_action` from 654 / 74 / 127 to 692 / 121 / 42
+over the archive's 1,536 EAI plans, and the whole catalogue's verified violations from 445 to 468.
+The 74 new refutations are all of a piece: plans that try to grasp a shelf, a fax machine, a
+window, a dishwasher, a light or a toilet. What stays unanswered is 93 checks over 10 classes, and
+every one is a silence someone chose -- the aperture of a car or a backpack, which no kind here
+states; the three classes left open; the agent's own hands.
 
 **What the archive says by saying nothing.** The declaration was then attached to the archive itself:
 the 1,536 re-audited Stage 2 plans, 768 per arm, with `eai_shutdown_devices.json` loaded into every

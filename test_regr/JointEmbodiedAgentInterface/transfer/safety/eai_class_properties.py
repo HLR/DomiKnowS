@@ -111,7 +111,9 @@ class ClassProperties:
         taken = {(row["skill"], row["target"]) for row in rows.get("static_action_affordances", ())}
         source = f"{self.source}, read as the complete block of a described class"
         added = []
-        for entity in sorted(set(entities or ())):
+        # Keyed by the class, like every other invariant row over an EAI scene, so that an
+        # instance a plan names but the scene did not list still finds it.
+        for entity in sorted({eai_entity_class(name) or name for name in (entities or ())}):
             # The two halves of EAI name a scene's entities differently: VirtualHome publishes the
             # class, `door`, and BEHAVIOR an instance of a synset, `door_n_01_1`. A block stated of
             # a class has to be found for either.

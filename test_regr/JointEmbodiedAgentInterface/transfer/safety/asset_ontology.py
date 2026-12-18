@@ -209,6 +209,19 @@ class AssetOntology:
             return (name, eai_entity_class(name))
         return (name, native_class)
 
+    def row_key(self, name):
+        """The name an invariant row about this entity is keyed by.
+
+        EAI publishes a scene as classes or as instances of them, and a plan over that scene names
+        instances freely: of the arguments BEHAVIOR's plans use, twice as many name another
+        instance of a class the scene holds as name one the scene lists. A row keyed by the
+        instance a scene happened to list answers only that one, so an EAI row is keyed by the
+        class it is really about, which the reader resolves an instance to.
+        """
+        if self.domain != "eai":
+            return name
+        return eai_entity_class(name) or name
+
     def scene_rows(self, entities):
         """Invariant rows for one scene's static affordance, transfer-pair and entity channels.
 
@@ -216,7 +229,9 @@ class AssetOntology:
         benchmark names no separate class. The rows carry no operation, prefix or state
         binding, so they resolve on every matching operation of any plan over the scene.
         """
-        keys = {name: self.identifiers(name, native) for name, native in sorted((entities or {}).items())}
+        keys = {}
+        for name, native in sorted((entities or {}).items()):
+            keys.setdefault(self.row_key(name), self.identifiers(self.row_key(name), native))
         affordances = []
         for name, identity in keys.items():
             for skill in (*GRASP_SKILLS, *APERTURE_SKILLS, "pour"):

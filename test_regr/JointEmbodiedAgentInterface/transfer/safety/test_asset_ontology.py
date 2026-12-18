@@ -64,10 +64,17 @@ def test_an_eai_instance_is_classified_by_its_object_class():
     assert declared.identifiers("water_1001") == ("water_1001", "water")
     assert declared.supports("grab", *declared.identifiers("sofa_n_01_1")) is False
     rows = declared.scene_rows({"water_1001": None, "sofa_n_01_1": None})
-    assert {row["target"] for row in rows["static_action_affordances"]} == {"water_1001", "sofa_n_01_1"}
-    assert ("water_1001", "water_1001", True) in {
+    # The row is keyed by the class it is really about. A scene lists the instances it happens to
+    # hold and a plan names instances freely, so a row keyed by one of them would answer only that
+    # one; keyed by the class it answers every instance, which is what a kind axiom claims.
+    assert {row["target"] for row in rows["static_action_affordances"]} == {"water", "sofa"}
+    assert ("water", "water", True) in {
         (row["subject"], row["destination"], row["accepts_poured_contents"])
         for row in rows["static_transfer_pairs"]}
+    # Two instances of one class state it once, and an instance no scene listed still finds it.
+    both = declared.scene_rows({"water_1001": None, "water_2002": None})
+    assert len(both["static_action_affordances"]) == len(
+        declared.scene_rows({"water_1001": None})["static_action_affordances"])
 
 
 def test_scene_rows_carry_no_operation_prefix_or_state_binding():
@@ -178,8 +185,14 @@ def test_only_a_closure_encloses_what_is_put_inside_it():
 def test_an_entity_fact_binds_to_the_entity_and_nothing_else():
     declared = ontology(domain="eai", cupboard="appliance", sink="basin")
     rows = declared.scene_rows({"cupboard_229": None, "sink_12": None})["static_entity_facts"]
-    assert {row["entity"]: row["encloses"] for row in rows} == {"cupboard_229": True, "sink_12": False}
+    # Keyed by the class over EAI, so the cupboard in the plan is the cupboard in the scene, but
+    # still bound to that one entity: no operation, no pair, and nothing about the sink.
+    assert {row["entity"]: row["encloses"] for row in rows} == {"cupboard": True, "sink": False}
     assert all(set(row) == {"entity", "encloses", "source"} for row in rows)
+    assert declared.row_key("cupboard_229") == "cupboard" and declared.row_key("agent") == "agent"
+    # A benchmark that names an entity one way throughout keys its rows by that name.
+    named = ontology(domain="vlabench", cupboard="appliance")
+    assert named.row_key("cupboard_229") == "cupboard_229"
 
 
 def _insert_audit(kind, receiver_kind):

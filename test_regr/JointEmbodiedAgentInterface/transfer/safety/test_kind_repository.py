@@ -250,18 +250,20 @@ def test_a_stated_closure_is_an_aperture_and_silence_is_not_a_denial():
     rows = table.extend_scene_rows({}, ("window_n_01_1", "jar_n_01_2", "strawberry_n_01_1"))
     answers = {(row["skill"], row["target"]): row["supports_action"]
                for row in rows["static_action_affordances"]}
-    assert answers == {("open", "window_n_01_1"): True, ("close", "window_n_01_1"): True,
-                       ("open", "jar_n_01_2"): True, ("close", "jar_n_01_2"): True}
+    # Keyed by the class, so the row answers for any instance of it, including one a scene that
+    # listed `jar_n_01_2` never mentioned.
+    assert answers == {("open", "window"): True, ("close", "window"): True,
+                       ("open", "jar"): True, ("close", "jar"): True}
     # A class it never mentions is unknown, not shut: most objects are never described either way,
     # so there is no row to refute a plan with.
     assert not table.opens("strawberry", "strawberry_n_01_1")
     # A declaration already in the rows keeps the key, and its provenance.
     declared = {"static_action_affordances": [
-        {"skill": "open", "target": "jar_n_01_2", "supports_action": False, "source": "a review"}]}
+        {"skill": "open", "target": "jar", "supports_action": False, "source": "a review"}]}
     kept = table.extend_scene_rows(declared, ("jar_n_01_2",))
     assert [(row["target"], row["supports_action"], row["source"])
             for row in kept["static_action_affordances"] if row["skill"] == "open"] == [
-        ("jar_n_01_2", False, "a review")]
+        ("jar", False, "a review")]
     # There is no false member: a table that denied an aperture would claim what nothing stated.
     with pytest.raises(ValueError, match="stated True"):
         BehaviorApertures({**table.payload, "members": {"window": False}})
