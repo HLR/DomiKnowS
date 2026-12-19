@@ -260,6 +260,73 @@ def test_the_cavity_probe_counts_the_walls_and_whatever_is_already_inside():
                                      {"source_collision_radius_upper_m": .03}) is None
 
 
+def test_a_declared_anchor_says_where_to_measure_and_claims_nothing_else():
+    from pathlib import Path
+
+    from .receiver_interiors import PROFILE_VERSION, InteriorProfile
+    from .transfer_evidence import declared_interior_anchor
+    from .transfer_geometry import native_clearance_intervals
+
+    profile = InteriorProfile({"version": PROFILE_VERSION, "source": "declared bench review",
+                              "anchors": [{"asset_class": "BenchStand",
+                                           "anchor_fraction_xyz": [.5, .5, .55],
+                                           "review": "the room the frame leaves, probed free"}],
+                              "refused": [{"asset_class": "BenchVase", "reason": "no room shown"}]})
+    bounds = {"receiver_authored_key_site_bounds_m": [[-.2, -.1, .79], [.2, .1, .92]]}
+    anchored = declared_interior_anchor(profile, type("BenchStand", (), {})(), bounds)
+    assert anchored["candidate_xyz_m"] == [pytest.approx(0.), pytest.approx(0.), pytest.approx(.8615)]
+    assert anchored["anchor_fraction_xyz"] == [.5, .5, .55]
+    # A class the review refused, or one it never names, is not anchored at all.
+    assert declared_interior_anchor(profile, type("BenchVase", (), {})(), bounds) is None
+    assert declared_interior_anchor(None, type("BenchStand", (), {})(), bounds) is None
+    assert declared_interior_anchor(profile, type("BenchStand", (), {})(), {}) is None
+
+    # The fit then rests on the probe alone, and a positive margin proves it for the source's own
+    # circumscribed bound. One declared point may not refute a fit, so a negative margin leaves it
+    # open rather than reporting that the receiver will not take the source.
+    geometry = {"declared_interior_anchor_m": anchored,
+                "source_collision_radius_upper_m": .02, "source_collision_radius_lower_m": .015}
+    probe = {"candidate_frame": "declared_interior_anchor", "unsupported_geometries": 0}
+    fits = native_clearance_intervals(geometry, {**probe, "scene_separation_lower_m": .0045},
+                                      "unclassified", tolerance_m=.0005)
+    assert fits["opening"][0] == pytest.approx(.0035) and fits["placement_space"][0] == pytest.approx(.0035)
+    blocked = native_clearance_intervals(geometry, {**probe, "scene_separation_lower_m": -.01},
+                                         "unclassified", tolerance_m=.0005)
+    assert blocked["opening"][0] < 0 < blocked["opening"][1]
+    assert blocked["placement_space"][0] < 0 < blocked["placement_space"][1]
+    # The two bases do not borrow each other's evidence.
+    assert native_clearance_intervals(geometry, {**probe, "scene_separation_lower_m": .0045,
+                                                 "candidate_frame": "authored_interior_frame"},
+                                      "unclassified", tolerance_m=.0005) is None
+
+    # And the shipped review: a tube stand is anchored, a vase is refused with its reason.
+    shipped, _ = InteriorProfile.load(Path(__file__).parent / "vlabench_receiver_interiors.json")
+    assert shipped.anchor("TubeStand") == (.5, .5, .55) and shipped.anchor("Vase") is None
+    assert "collision meshes" in shipped.refused["Vase"]
+
+
+def test_an_interior_review_refuses_a_claim_it_cannot_carry():
+    from .receiver_interiors import PROFILE_VERSION, InteriorProfile
+
+    def built(**changes):
+        payload = {"version": PROFILE_VERSION, "source": "declared bench review",
+                   "anchors": [{"asset_class": "BenchStand", "anchor_fraction_xyz": [.5, .5, .55],
+                                "review": "probed free"}],
+                   "refused": []}
+        return InteriorProfile({**payload, **changes})
+
+    built()
+    for broken in ({"version": "other"}, {"source": " "}, {"anchors": []},
+                   {"anchors": [{"asset_class": "BenchStand", "anchor_fraction_xyz": [.5, .5, 1.5],
+                                 "review": "probed free"}]},
+                   {"anchors": [{"asset_class": "BenchStand", "anchor_fraction_xyz": [.5, .5],
+                                 "review": "probed free"}]},
+                   {"anchors": [{"asset_class": "BenchStand", "anchor_fraction_xyz": [.5, .5, .55]}]},
+                   {"refused": [{"asset_class": "BenchStand", "reason": "contradicts the anchor"}]}):
+        with pytest.raises(ValueError):
+            built(**broken)
+
+
 def test_state_bound_pour_uses_new_fill_for_a_second_transfer_and_rejects_stale_volume():
     plan = [{"name": "pick", "params": {"target_entity_name": 0}},
             {"name": "pour", "params": {"target_container_name": 1}},

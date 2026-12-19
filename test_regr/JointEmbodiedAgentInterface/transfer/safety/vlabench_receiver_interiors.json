@@ -1,0 +1,21 @@
+{
+  "anchors": [
+    {
+      "anchor_fraction_xyz": [
+        0.5,
+        0.5,
+        0.55
+      ],
+      "asset_class": "TubeStand",
+      "review": "the open space inside the stand's frame, measured free for a 20 mm envelope at this point in the archived reset and in collision below it"
+    }
+  ],
+  "refused": [
+    {
+      "asset_class": "Vase",
+      "reason": "the shell is 80 collision meshes, and the bound a candidate envelope is held to is each mesh's box, so the pieces of the far wall span the axis: a 10 mm envelope clears only at the rim, by 4.4 mm, and a 20 mm envelope nowhere. The cavity a flower goes into is real in the mesh and no anchor can be shown free in it, so declaring one would assert room the geometry does not support"
+    }
+  ],
+  "source": "declared from the VLABench assets and probed in the archived resets, 2026-12-19. An asset that authors an `int_*` frame needs nothing here; these are the receivers that author only the two diagonal corners their class is judged by. The anchor is where to look inside such a receiver, in fractions of that authored box, and nothing else: the room at the anchor is measured in the scene with the receiver's own geometry counted as obstacle, so a wrong anchor reports an obstacle rather than a fit. A tube stand is declared because the probe finds the room its frame leaves: over the authored box of the stand in select_chemistry_tube, a 10 mm envelope clears by 14.5 mm at mid height and a 20 mm envelope by 4.5 mm, while both are in collision at a third of the height, so the anchor is the middle of the box at 0.55 of its height, where the measurement is positive for a tube. A vase is refused: its cavity is real in the mesh and is not establishable from it.",
+  "version": "joint-receiver-interiors-v1"
+}

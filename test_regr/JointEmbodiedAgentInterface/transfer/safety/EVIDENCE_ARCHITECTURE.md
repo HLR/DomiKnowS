@@ -644,3 +644,30 @@ second conjunct refutes 153 checks that insert into one, with no fit needed. Ans
 an authored cavity in the asset or a reviewed interior declaration per receiver class, in the shape
 of the material table -- a declaration, with provenance and a review, and not a measurement
 dressed up as one.
+
+**Declaring where to look, for the two containers that state nothing.** A vase and a tube stand
+author two diagonal corners and no cavity, which left every pour and insert into one unanswered.
+The declaration that closes that is deliberately small: `vlabench_receiver_interiors.json` states,
+per asset class, *where to look* inside such a receiver, in fractions of the box its own key sites
+span, and nothing else -- no extent, no clearance. The room at that point is then measured in the
+scene with the receiver's own geometry counted as obstacle, so a declaration can only direct the
+probe. An anchor in the wrong place reports an obstacle, not a fit, and because one point cannot
+speak for a whole interior, this branch never refutes: a negative margin leaves the question open.
+
+The two receivers come out differently, and both answers are measured. A **tube stand** is
+declared: over the authored box of the stand in `select_chemistry_tube`, a 10 mm envelope clears
+by 14.5 mm at mid height and a 20 mm envelope by 4.5 mm, while both are in collision a third of the
+way up, so the anchor is the middle of the box at 0.55 of its height. A **vase** is refused. Its
+shell is 80 collision meshes, and the bound a candidate envelope is held to is each mesh's box, so
+the pieces of the far wall span the axis: a 10 mm envelope clears only at the rim, by 4.4 mm, and a
+20 mm envelope nowhere. The cavity a flower goes into is real in the mesh, and no anchor can be
+shown free in it; a declared one would assert room the geometry does not support, which is the one
+thing a declaration here must not do.
+
+Re-capturing every query these two receive -- 46 of them, all 45 prefixes reached -- shows the
+channel working and changes no verdict. The anchor resolves for all 25 tube-stand records and the
+probe measures the room at it; the sources these plans carry are name tags and tubes of about 33 mm
+circumscribed radius, and the room measures a couple of millimetres short of that, so the fit stays
+open: no pass, no refutation. The 21 vase records are not anchored at all, as the review says. What
+changed is the reason: the question is now open on a measurement at a reviewed point, rather than
+for want of any point to measure at.

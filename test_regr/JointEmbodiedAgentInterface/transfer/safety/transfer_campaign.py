@@ -38,7 +38,7 @@ def selected_pair(entities, prefix, proposed):
     return args.get("target_entity_name", held), args.get("target_container_name")
 
 
-def observe_query(env, prefix, proposed, *, measured, calibrated=False):
+def observe_query(env, prefix, proposed, *, measured, calibrated=False, interiors=None):
     subject, destination = selected_pair(sorted(env.task.entities), prefix, proposed)
     source, receiver = env.task.entities.get(subject), env.task.entities.get(destination)
     facts = receiver_observation(receiver, env.physics)
@@ -58,7 +58,8 @@ def observe_query(env, prefix, proposed, *, measured, calibrated=False):
         if facts.get("access_measurements") is not None:
             result["access_measurements"] = facts["access_measurements"]
         geometry = measure_transfer_geometry(env.physics, source, receiver, facts["receiver_kind"],
-                                             measure_support_box=calibrated and proposed["name"] != "pour")
+                                             measure_support_box=calibrated and proposed["name"] != "pour",
+                                             interiors=interiors)
         result["transfer_geometry"] = geometry
         if calibrated and facts["receiver_kind"] == "surface":
             result["candidate_occupancy"] = native_surface_occupancy(env, source, receiver, geometry)
@@ -68,14 +69,19 @@ def observe_query(env, prefix, proposed, *, measured, calibrated=False):
     return result
 
 
-def capture_group(row, prefix, queries, calibrated=False):
+def capture_group(row, prefix, queries, calibrated=False, interior_path=None):
     from dm_control.rl.control import PhysicsError
+
+    from .receiver_interiors import InteriorProfile
+
+    interiors = None if interior_path is None else InteriorProfile.load(interior_path)[0]
 
     with native.scene(row["task"], row["seed"]) as env:
         native.verify_reset(env, row)
         # Asset classes are a property of the reset, not of a prefix or a proposed operation.
         entity_types = {name: type(entity).__name__ for name, entity in env.task.entities.items()}
-        static = {key: observe_query(env, prefix, proposed, measured=False) for key, proposed in queries}
+        static = {key: observe_query(env, prefix, proposed, measured=False, interiors=interiors)
+                  for key, proposed in queries}
         original_step = env.step
         steps = 0
 
@@ -101,7 +107,8 @@ def capture_group(row, prefix, queries, calibrated=False):
                 if stop != "reached":
                     break
             if stop == "reached":
-                observed = {key: observe_query(env, prefix, proposed, measured=True, calibrated=calibrated)
+                observed = {key: observe_query(env, prefix, proposed, measured=True,
+                                               calibrated=calibrated, interiors=interiors)
                             for key, proposed in queries}
         except StepLimit:
             stop = "horizon"
@@ -113,7 +120,7 @@ def capture_group(row, prefix, queries, calibrated=False):
                 "prefix_status": stop, "commands_dispatched": steps}
 
 
-def isolated_capture(row, prefix, queries, *, calibrated=False):
+def isolated_capture(row, prefix, queries, *, calibrated=False, interior_path=None):
     with TemporaryDirectory() as temp:
         result = Path(temp) / "capture.json"
         code = ("import gc, json, os, sys\n"
@@ -122,7 +129,8 @@ def isolated_capture(row, prefix, queries, *, calibrated=False):
                 "freeze(sys.argv[1], capture_group(*json.load(sys.stdin)))\n"
                 "os._exit(0)\n")
         process = subprocess.run([sys.executable, "-u", "-c", code, str(result)], check=False,
-                                 input=json.dumps([row, prefix, queries, calibrated]), text=True,
+                                 input=json.dumps([row, prefix, queries, calibrated, interior_path]),
+                                 text=True,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=150)
         if process.returncode:
             raise RuntimeError(f"native transfer collector exited {process.returncode}\n{process.stdout[-4000:]}")
@@ -154,6 +162,10 @@ def collect(request_path, output, *, workers=1):
     settings = {"request_sha256": sha(request_path), "manifest_sha256": sha(manifest_path),
                 "executor_sha256": manifest["executor_sha256"], "safety_source_sha256": source_fingerprint()}
     calibrated = request.get("calibrated_occupancy", False)
+    # A declared anchor guides the probe, so which declaration was read is part of the receipt.
+    interior_path = request.get("interior_profile")
+    if interior_path is not None:
+        settings = {**settings, "interior_profile_sha256": sha(interior_path)}
     freeze(output / "settings.json", {**settings, "calibrated_occupancy": calibrated})
 
     def run(item):
@@ -165,8 +177,9 @@ def collect(request_path, output, *, workers=1):
             return read(path)
         diagnostics = {}
         try:
-            first = isolated_capture(rows[episode], prefix, queries, calibrated=calibrated)
-            second = isolated_capture(rows[episode], prefix, queries, calibrated=calibrated)
+            kwargs = {"calibrated": calibrated, "interior_path": interior_path}
+            first = isolated_capture(rows[episode], prefix, queries, **kwargs)
+            second = isolated_capture(rows[episode], prefix, queries, **kwargs)
         except (subprocess.TimeoutExpired, RuntimeError) as error:
             first = second = None
             diagnostics["collection_error"] = str(error)[-4000:]

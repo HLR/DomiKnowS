@@ -150,7 +150,24 @@ def centered_support_clearance(geometry):
     return support - source if support is not None and support > 0 else None
 
 
-def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, measure_support_box=False):
+def declared_interior_anchor(interiors, receiver, geometry):
+    """Place a declared anchor in the world, as fractions of the receiver's authored box."""
+    import numpy as np
+
+    bounds = geometry.get("receiver_authored_key_site_bounds_m")
+    fraction = None if interiors is None else interiors.anchor(type(receiver).__name__)
+    if bounds is None or fraction is None:
+        return None
+    lower, upper = np.asarray(bounds, dtype=float)
+    center = lower + np.asarray(fraction, dtype=float) * (upper - lower)
+    if not np.isfinite(center).all():
+        return None
+    return {"candidate_xyz_m": center.tolist(), "asset_class": type(receiver).__name__,
+            "anchor_fraction_xyz": list(fraction), "source": interiors.source}
+
+
+def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, measure_support_box=False,
+                              interiors=None):
     """Record collision bounds and authored receiver geometry for the selected pair."""
     import numpy as np
 
@@ -173,7 +190,7 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, meas
                          if (points := geom_surface_points(model, data, i)) is not None]
                 if inner:
                     geometry["source_collision_radius_lower_m"] = float(max(inner))
-    if receiver_kind in {"surface", "open_container", "enclosed_container"}:
+    if receiver_kind in {"surface", *CONTAINER_KINDS}:
         sites = [physics.bind(site).xpos.tolist() for site in receiver.key_sites(physics)]
         if sites and np.isfinite(sites).all():
             geometry["receiver_authored_key_site_bounds_m"] = [np.min(sites, axis=0).tolist(),
@@ -195,6 +212,11 @@ def measure_transfer_geometry(physics, subject, receiver, receiver_kind, *, meas
         interior = authored_interior_frame(physics, receiver)
         if interior is not None:
             geometry["receiver_authored_interior_m"] = interior
+        else:
+            # Nothing authored: a reviewed anchor may still say where to measure the room.
+            anchor = declared_interior_anchor(interiors, receiver, geometry)
+            if anchor is not None:
+                geometry["declared_interior_anchor_m"] = anchor
     return geometry
 
 

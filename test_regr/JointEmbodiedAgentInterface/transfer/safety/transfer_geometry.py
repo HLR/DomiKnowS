@@ -264,19 +264,27 @@ def native_interior_occupancy(env, subject, receiver, geometry):
     if subject is None or receiver is None:
         return None
     interior = geometry.get("receiver_authored_interior_m")
+    anchor = geometry.get("declared_interior_anchor_m")
     radius = geometry.get("source_collision_radius_upper_m")
-    if interior is None or radius is None:
+    if radius is None or (interior is None and anchor is None):
         return None
-    origin = np.asarray(interior["origin_xyz_m"], dtype=float)
-    extent = np.asarray(interior["axis_extent_m"], dtype=float)
-    directions = np.asarray(interior["axis_directions"], dtype=float)
-    center = origin + directions.T @ (extent / 2)
+    if interior is not None:
+        origin = np.asarray(interior["origin_xyz_m"], dtype=float)
+        extent = np.asarray(interior["axis_extent_m"], dtype=float)
+        directions = np.asarray(interior["axis_directions"], dtype=float)
+        center = origin + directions.T @ (extent / 2)
+        basis = "authored_interior_frame"
+    else:
+        center = np.asarray(anchor["candidate_xyz_m"], dtype=float)
+        basis = "declared_interior_anchor"
+    if not np.isfinite(center).all():
+        return None
     half = np.repeat(float(radius), 3)
     get_id = lambda geom: int(env.physics.bind(geom).element_id)
     excluded = {get_id(geom) for geom in (*subject.geoms, *env.robot.mjcf_model.find_all("geom"))}
     margin, bounded, unsupported = _scene_separation(env, center, half, excluded)
     return {"candidate_xyz_m": center.tolist(), "candidate_half_extent_m": half.tolist(),
-            "candidate_frame": "authored_interior_frame",
+            "candidate_frame": basis,
             "bounded_scene_geometries": bounded, "unsupported_geometries": unsupported,
             "scene_separation_lower_m": margin,
             "candidate_obstacle_clearance": True if margin is not None and margin > 0 else None}
@@ -295,14 +303,24 @@ def _interior_clearance(geometry, occupancy, *, tolerance_m):
     outer = geometry.get("source_collision_radius_upper_m")
     inner = geometry.get("source_collision_radius_lower_m")
     separation = occupancy.get("scene_separation_lower_m")
-    if (interior is None or outer is None or inner is None or separation is None
+    basis = occupancy.get("candidate_frame")
+    if (outer is None or inner is None or separation is None or outer < inner
             or occupancy.get("unsupported_geometries")
-            or occupancy.get("candidate_frame") != "authored_interior_frame"):
+            or basis not in ("authored_interior_frame", "declared_interior_anchor")
+            or (basis == "authored_interior_frame") != (interior is not None)):
         return None
+    slack = 2 * tolerance_m
+    if basis == "declared_interior_anchor":
+        # Nothing is declared about the room, only where to measure it, so the probe is the whole
+        # of the fit: the envelope that cleared is the source's own circumscribed bound, and the
+        # inscribed bound clears by as much again. One declared point cannot refute a fit, because
+        # the receiver may well take the source somewhere else inside, so this never reports one.
+        return {"opening": [float(separation - slack),
+                            float(max(separation + (outer - inner), 0.0) + slack)],
+                "placement_space": [float(separation - slack), float(max(separation, 0.0) + slack)]}
     extent = np.asarray(interior.get("axis_extent_m", ()), dtype=float)
     if extent.shape != (3,) or not np.isfinite(extent).all() or (extent <= 0).any():
         return None
-    slack = 2 * tolerance_m
     # A body bounded by its circumscribed radius fits a box when that radius clears every half
     # extent, and one whose inscribed radius does not clear them provably does not go in. The
     # narrowest half extent decides both, so a rotated cavity needs no further bookkeeping.
