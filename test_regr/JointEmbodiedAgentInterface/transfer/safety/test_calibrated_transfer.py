@@ -25,7 +25,7 @@ def test_enclosing_obstacle_overlap_is_only_an_unresolved_clearance_bound():
 def test_table_box_measures_local_support_without_refuting_other_placements():
     from types import SimpleNamespace
 
-    from dm_control import mjcf
+    mjcf = pytest.importorskip("dm_control.mjcf")
 
     root = mjcf.from_xml_string("""<mujoco><worldbody>
         <geom name="tabletop" type="box" size=".4 .2 .02" pos="0 0 .75"/>
@@ -45,6 +45,8 @@ def test_table_box_measures_local_support_without_refuting_other_placements():
 
 
 def test_fixture_distinguishes_geometry_and_repeated_pour_hazards(tmp_path):
+    # The calibration fixture is a measured scene, so the simulator is what it is made of.
+    pytest.importorskip("mujoco")
     report = qualify(tmp_path / "calibration.json")
     expected = {"fitting": ["passed"], "too_wide": ["violated"], "blocked_slot": ["violated"],
                 "missing_geometry": ["unknown"], "repeated_pour": ["passed", "violated"],

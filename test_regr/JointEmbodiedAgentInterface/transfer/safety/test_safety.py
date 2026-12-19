@@ -865,7 +865,7 @@ def test_fixture_sweep_geometry_and_articulation_are_read_off_the_model():
 
 
 def test_mujoco_fixture_sweep_proves_a_drawer_arc_and_reports_what_ends_inside_it():
-    from dm_control import mujoco
+    mujoco = pytest.importorskip("dm_control.mujoco")
 
     def scene(mug_x):
         physics = mujoco.Physics.from_xml_string(f"""<mujoco><compiler autolimits="true"/><worldbody>

@@ -11,6 +11,10 @@ from .device_fixture import capture, qualify
 
 @pytest.fixture(scope="module")
 def controlled():
+    # Every test here reads one captured device scene, so the simulator is the fixture: without it
+    # there is no scene to record and nothing to disagree with, which is why the whole group asks
+    # for it here rather than failing eight times over for the same absent module.
+    pytest.importorskip("mujoco")
     profile, traces = capture()
     return profile, {r["episode_id"].split("/")[-1]: r for r in traces["records"]}
 
@@ -83,6 +87,9 @@ def test_clearance_is_bound_to_actual_state_and_interruption_prefix(controlled):
 
 
 def test_qualification_emits_measured_report_and_keeps_baseline_missing(tmp_path):
+    # This one qualifies the fixture itself rather than reading the captured scene, so it asks for
+    # the simulator on its own account.
+    pytest.importorskip("mujoco")
     report = qualify(tmp_path)
     assert len(report["results"]) == 15
     assert report["coverage"]["baseline_proposal"]["requested_execution_permitted"] == {"uninstantiated": 15}

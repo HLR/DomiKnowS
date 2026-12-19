@@ -78,7 +78,7 @@ def test_release_requires_measured_separation_from_the_whole_gripper():
 
 
 def test_mujoco_receiver_pose_change_triggers_move_witness():
-    from dm_control import mujoco
+    mujoco = pytest.importorskip("dm_control.mujoco")
 
     physics = mujoco.Physics.from_xml_string("""<mujoco><worldbody>
       <body><joint name="receiver" type="slide" axis="1 0 0"/>
@@ -96,7 +96,7 @@ def test_mujoco_receiver_pose_change_triggers_move_witness():
 
 
 def test_mujoco_release_gap_checks_the_palm_even_with_separated_fingers():
-    from dm_control import mujoco
+    mujoco = pytest.importorskip("dm_control.mujoco")
 
     physics = mujoco.Physics.from_xml_string("""<mujoco><worldbody>
       <geom name="palm" type="sphere" size=".02"/>
