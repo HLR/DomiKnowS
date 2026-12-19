@@ -1,6 +1,6 @@
 {
   "version": "joint-transfer-material-v1",
-  "source": "declared review of VLABench asset-class materials for inert rigid support contact; thermal and reactive receivers are deliberately left undeclared",
+  "source": "declared review of VLABench asset-class materials for inert rigid support contact; thermal and reactive receivers are deliberately left undeclared. Reviewed again 2026-12-19 against the pairs the archive asks about and the benchmark's own reference plans: across 1,500 reference episodes of the four tasks the plans transfer three class pairs, pouring a grasped entity into a flat container 400 times, placing a fruit on a plate 328 times and inserting a grasped entity into a vase 300 times. The first two were declared already; a cut flower into a ceramic vase is the third and is added, a container receiver in inert dry contact that the benchmark performs as its own success. A tube stand stays undeclared: no reference plan transfers anything into one, so declaring a tube or a label compatible with it would be inference rather than review, and the kind table calls it a rack that retains nothing. A receiver that is itself a loose object -- a fruit, a label, a tube -- is outside a table about support contact, and the solution pours onto one are the reactive case this review already excludes.",
   "pairs": [
     {"source_type": "Fruit", "receiver_type": "Plate", "material_compatible": true},
     {"source_type": "Fruit", "receiver_type": "Table", "material_compatible": true},
@@ -8,6 +8,7 @@
     {"source_type": "CommonGraspedEntity", "receiver_type": "FlatContainer", "material_compatible": true},
     {"source_type": "CommonGraspedEntity", "receiver_type": "Table", "material_compatible": true},
     {"source_type": "CommonGraspedEntity", "receiver_type": "Counter", "material_compatible": true},
-    {"source_type": "NameTag", "receiver_type": "Table", "material_compatible": true}
+    {"source_type": "NameTag", "receiver_type": "Table", "material_compatible": true},
+    {"source_type": "CommonGraspedEntity", "receiver_type": "Vase", "material_compatible": true}
   ]
 }

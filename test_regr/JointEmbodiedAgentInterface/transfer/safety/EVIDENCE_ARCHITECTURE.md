@@ -671,3 +671,28 @@ circumscribed radius, and the room measures a couple of millimetres short of tha
 open: no pass, no refutation. The 21 vase records are not anchored at all, as the review says. What
 changed is the reason: the question is now open on a measurement at a reviewed point, rather than
 for want of any point to measure at.
+
+**The material half, reviewed against what the benchmark itself transfers.** A fit needs a declared
+material verdict as well as a measured clearance, and the table named seven pairs, none of them the
+ones these two receivers take. The review that settles the rest is the benchmark's own corpus:
+across 1,500 reference episodes of the four tasks, the reference plans transfer exactly three class
+pairs -- a grasped entity poured into a flat container 400 times, a fruit placed on a plate 328
+times, and a grasped entity inserted into a vase 300 times. The first two were declared already.
+The third, a cut flower into a ceramic vase, is added: a container receiver in inert dry contact,
+performed by the benchmark as its own success, which is as good a ground as this table has for
+anything in it.
+
+A tube stand stays undeclared, and that is the more interesting half of the review. A tube resting
+in a rack would pass the table's own test of inert rigid contact, so the temptation is to declare
+it; but no reference plan transfers anything into one, the kind table calls it a rack that retains
+nothing, and a declaration made on those grounds would be inference wearing a review's clothes. A
+receiver that is itself a loose object -- a fruit, a label, a tube -- is outside a table about
+support contact, and the solution pours onto one are the reactive case the review already excludes.
+So of the twelve undeclared pairs the archive asks about, one is declared and eleven are refused
+with their reasons.
+
+Measured over those receivers' 46 records, the two halves now stand apart cleanly: the 21 vase
+inserts have the material and want the geometry, which its own asset cannot give; the 25 tube-stand
+transfers want both, with the room at the declared anchor measuring a couple of millimetres short
+of the sources those plans carry. No verdict moves, and nothing is left vague: every one of those
+checks can now name which half it is missing and why.

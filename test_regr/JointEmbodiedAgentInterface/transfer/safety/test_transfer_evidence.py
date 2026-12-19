@@ -327,6 +327,27 @@ def test_an_interior_review_refuses_a_claim_it_cannot_carry():
             built(**broken)
 
 
+def test_the_material_review_declares_what_the_references_transfer_and_no_more():
+    from pathlib import Path
+
+    from .material_evidence import MaterialProfile
+
+    material, _ = MaterialProfile.load(Path(__file__).parent / "vlabench_transfer_materials.json")
+    # The three pairs the benchmark's own reference plans transfer are declared: a grasped entity
+    # poured into a flat container, a fruit placed on a plate, and a flower inserted into a vase.
+    assert material.compatible("CommonGraspedEntity", "FlatContainer") is True
+    assert material.compatible("Fruit", "Plate") is True
+    assert material.compatible("CommonGraspedEntity", "Vase") is True
+    # A tube stand is not among them. A tube resting in a rack would pass the review's own test of
+    # inert rigid contact, but no reference plan transfers into one, so it stays a question.
+    assert material.compatible("ChemistryTube", "TubeStand") is None
+    assert material.compatible("NameTag", "TubeStand") is None
+    # Nor is a receiver that is itself a loose object, or the thermal case the review excludes.
+    assert material.compatible("ChemistryTube", "NameTag") is None
+    assert material.compatible("Fruit", "Fruit") is None
+    assert material.compatible("CommonGraspedEntity", "Stove") is None
+
+
 def test_state_bound_pour_uses_new_fill_for_a_second_transfer_and_rejects_stale_volume():
     plan = [{"name": "pick", "params": {"target_entity_name": 0}},
             {"name": "pour", "params": {"target_container_name": 1}},
