@@ -184,7 +184,11 @@ def test_a_cavity_fit_answers_the_transfer_rule_for_a_container():
 
 
 def test_a_container_states_its_cavity_and_the_origin_need_not_be_authored():
-    from dm_control import mjcf
+    # The reader is exercised against a built model, so the simulator is what this needs and all it
+    # needs. Where dm_control is not installed there is nothing here to read, which is a test that
+    # does not apply rather than one that fails -- the same guard the motion and clearance readings
+    # next door are written behind.
+    mjcf = pytest.importorskip("dm_control.mjcf")
 
     from .transfer_geometry import authored_interior_frame
 
@@ -221,7 +225,7 @@ def test_a_container_states_its_cavity_and_the_origin_need_not_be_authored():
 def test_the_cavity_probe_counts_the_walls_and_whatever_is_already_inside():
     from types import SimpleNamespace
 
-    from dm_control import mjcf
+    mjcf = pytest.importorskip("dm_control.mjcf")
 
     from .transfer_geometry import native_interior_occupancy
 
@@ -372,8 +376,11 @@ def test_state_bound_pour_uses_new_fill_for_a_second_transfer_and_rejects_stale_
 
 @pytest.mark.parametrize("qpos,expected", [(0.1, "violated"), (0.6, "unknown"), (1.3, "passed")])
 def test_access_uses_the_selected_native_hinge_position(qpos, expected):
-    from dm_control import mjcf
-    from VLABench.tasks.components.container import ContainerWithDoor
+    mjcf = pytest.importorskip("dm_control.mjcf")
+    # This one reads the benchmark's own door class as well, so it wants the simulator installed
+    # with its assets, not just a physics engine.
+    container = pytest.importorskip("VLABench.tasks.components.container")
+    ContainerWithDoor = container.ContainerWithDoor
 
     root = mjcf.RootElement()
     body = root.worldbody.add("body")
