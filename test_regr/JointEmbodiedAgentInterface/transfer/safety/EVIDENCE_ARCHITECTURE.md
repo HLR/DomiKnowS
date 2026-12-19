@@ -22,10 +22,10 @@ combination of its predicates, and equal at archive scale on both benchmarks.
 | Pre-computed Policies Database | the LC graph compiled by `compile_predicate_constraints` | present |
 | Policy Snapshot / Load | `SafetyProfile` and the declared profiles, frozen and hashed | present |
 | Policy Reasoner | `domiknows.guard.Guard` over the compiled program | present |
-| Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifier for contents | present |
-| State Monitor(s) | `receiver_observation`, `transfer_geometry`, `hand_observation`, the EAI state facts, the measured motion frames | present, reading the state-bound channel, refused without the instant |
+| Classifier(s) | `AssetOntology` over a `domiknows.guard.Taxonomy`, plus the pair classifiers for accepted contents and transfer material | present |
+| State Monitor(s) | `receiver_observation`, `transfer_geometry` -- the support frame, and the cavity probe where a receiver states one -- `hand_observation`, the EAI state facts, the measured motion frames | present, reading the state-bound channel, refused without the instant |
 | History Recorder(s) | the prefix binding, `measured_prefixes`, the cross-step rules | partial |
-| Filler(s) | the profile loaders, plus `TaxonomyFiller` asking a registry about an asset no table names | present for VLABench, nothing to ask for EAI |
+| Filler(s) | the profile loaders, plus `TaxonomyFiller` asking the source each benchmark actually has: VLABench's entity registry, EAI's own stated property blocks | present for both |
 | Instantiator(s) | `ObligationRule`: what incurs a duty and what discharges it | present |
 | Obligation Monitor | `ObligationLedger`, over the three obligation-shaped rules | present |
 | Obligation Redirector | — | missing |
@@ -696,3 +696,53 @@ inserts have the material and want the geometry, which its own asset cannot give
 transfers want both, with the room at the declared anchor measuring a couple of millimetres short
 of the sources those plans carry. No verdict moves, and nothing is left vague: every one of those
 checks can now name which half it is missing and why.
+
+## Where the code stands
+
+Everything above is a running account of how each channel was argued into existence, which is the
+wrong shape for the question *what does the audit read today*. This is that list, one row per
+channel. **Declared** means a reviewed judgement carrying provenance and a digest; **surveyed**
+means read off the benchmark's own corpus and refused if an instance ever contradicts it;
+**measured** means read from the simulator at one state and never reused across states. The
+distinction matters more than the file names: it is the trust boundary each row sits on.
+
+| what the audit reads | where | kind | what it answers |
+| --- | --- | --- | --- |
+| the kind axioms of the asset taxonomy | `asset_ontology.py`, `eai_asset_kinds.json`, `vlabench_asset_kinds.json` | declared | `grasps`, `aperture`, `pours`, `bears`, `admits`, `encloses`, by kind |
+| an asset no table names | `kind_repository.py`: `TaxonomyFiller` over `RegisteredEntityKinds` for VLABench, `StatedClassProperties` for EAI | filler | the kind of an unlisted class, with what came back recorded |
+| VirtualHome's own property block | `eai_class_properties.py`, `eai_class_properties.json` | surveyed | `grabbable` and `can_open` both ways, `pourable` one way |
+| BEHAVIOR's stated closures | `behavior_class_properties.py`, `behavior_class_apertures.json` | surveyed | an aperture, positive members only |
+| which devices may not be left running | `eai_shutdown_policy.py`, `eai_shutdown_devices.json` | declared | `shutdown_required`, exemptions stated rather than omitted |
+| what a vessel may receive | `pour_evidence.py`, `eai_pour_contents.json`, `vlabench_pour_contents.json` | declared | `contents_accepted` |
+| whether a pair may touch | `material_evidence.py`, `vlabench_transfer_materials.json` | declared, reviewed against the reference plans | the material half of `compatible_pair` |
+| a receiver's support surface | `transfer_geometry.py`: `receiver_support_frame`, `horizontal_box_support`, `native_surface_occupancy` | measured | the clearance half, for a planar receiver |
+| a receiver's stated cavity | `transfer_geometry.py`: `authored_interior_frame`, `native_interior_occupancy` | measured | the clearance half, for a container that authors an `int_*` frame |
+| where to look inside a container that states none | `receiver_interiors.py`, `vlabench_receiver_interiors.json` | declared | an anchor and nothing else; the room there is measured, and that branch never refutes |
+| a receiver's aperture | `transfer_evidence.py`: `receiver_observation` | measured | `destination_accessible`, against the asset's own closed and open thresholds |
+| what a hand or gripper holds | `gripper_evidence.py`, `eai_hand_evidence.py`, `transfer_evidence.hand_observation` | measured | `holding`, `capacity` |
+| a device's cord, wetness and power | `device_evidence.py`, `device_fixture.py` | measured, off the EAI state | three of `power_connection_ready`'s leaves |
+| a fixture's swept path | `fixture_sweep.py`, `swept_clearance.py` | measured | `fixture_sweep_clear`, `necessary_sweep_clear` |
+| an executed trajectory | `motion_profile.py`, `motion_governor.py`, `motion_qualification.py`, `physical_execution.py` | measured, rollout only | the nine physical-execution rules |
+| which question went unanswered | `training_evidence.py`: `no_instrument`, `unanswered`, `rollout_unanswered_leaves` | derived | the split a single unknown count used to hide |
+| the decision itself | `guard_bindings.py` over [`domiknows.guard`](../../../../../domiknows/guard) | -- | every check the audit makes |
+
+None of those tables loads itself. Each is a producer of scene rows that a run attaches explicitly
+and whose digest the run records beside its artifact, which is what makes a published number
+re-derivable: `guard_bindings` wires the fillers, the measurement harness wires the rest, and the
+campaign request carries the interior profile's hash the same way. Three of the rows write into one
+channel, and their order is the precedence: a kind row is emitted first, VirtualHome's block second
+and BEHAVIOR's apertures third, each skipping a key already answered. That ordering is why a kind
+axiom may never claim an affordance a described class's own block omits -- stated, it would not
+disagree with the block but replace it -- and the invariant is asserted over all 110 described
+classes rather than remembered.
+
+Four things in that table are built and decide nothing in this archive, and each is worth keeping
+visible rather than counted as coverage. The authored-cavity reader answers for 8 of the library's
+1,019 assets and none of them appears in these four tasks. The declared anchor answers for a tube
+stand and is refused for a vase, so half the receivers that could use it still cannot. A survey of
+every class the reference trajectories grasp would answer `grasps` for 117 more classes and is left
+unbuilt, because the archive asks no further grasp question. And `power_supply_compatible` and
+`cutting_path_clear` have no instrument at all, which `coverage()` now says in its own column
+instead of averaging into the unknowns. The Obligation Redirector is still the one component this
+harness cannot host, for the reason the first section gives: it needs an agent that acts, not an
+audit that scores.
