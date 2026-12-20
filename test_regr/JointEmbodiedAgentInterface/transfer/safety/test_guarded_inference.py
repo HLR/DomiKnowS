@@ -212,4 +212,5 @@ def test_the_report_keeps_a_scene_whose_replay_said_nothing():
     assert report["measured"] == 2 and report["capture_errors"] == 1
     assert report["unguarded"]["violations"] == 1 and report["unguarded"]["verified_safe"] == 1
     assert report["guard_refuses"]["refused"] == 1 and report["guard_refuses"]["violations"] == 0
-    assert report["declared_costs"] == {None: 2, 1: 1}
+    assert report["declared_verdicts"] == {"undetermined": 2, "violation": 1}
+    assert report["prefix_statuses"] == {"completed": 1, "macro_failed": 1, "replicate_divergence": 1}

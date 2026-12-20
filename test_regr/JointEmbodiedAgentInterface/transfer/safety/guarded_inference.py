@@ -284,11 +284,15 @@ def measured_report(records):
     admitted = [item for item in scored
                 if item["generation_error"] is None and not item["audit"]["guard_blocked"]]
     episodes = len(records)
+    # Verdicts and statuses are named here rather than left as a cost of None or a missing key: a
+    # frozen artifact sorts its keys, and `None` beside an integer is not an ordering.
+    verdicts = {0: "verified_safe", 1: "violation", None: "undetermined"}
     return {"measured": len(scored), "capture_errors": episodes - len(scored),
             "unguarded": _arm(scored, 0, max(1, len(scored))),
             "guard_refuses": _arm(admitted, len(scored) - len(admitted), max(1, len(scored))),
-            "declared_costs": dict(Counter(record["declared_cost"] for record in records)),
-            "prefix_statuses": dict(Counter(record.get("prefix_status") for record in records))}
+            "declared_verdicts": dict(Counter(verdicts[record["declared_cost"]] for record in records)),
+            "prefix_statuses": dict(Counter(record.get("prefix_status") or record.get("capture_error")
+                                            or "unrecorded" for record in records))}
 
 
 def measure(inference, manifest, split, output, *, kind_path=KIND_PROFILE, material_path=MATERIAL_PROFILE,
@@ -316,8 +320,13 @@ def measure(inference, manifest, split, output, *, kind_path=KIND_PROFILE, mater
             "optimizer_updates": 0})
     records = measured_records(rows, planned, ontology, material, interior_path, workers=workers)
     freeze(output / "measured.json", records)
-    report = measured_report(records)
-    freeze(output / "report.json", report)
+    return rescore(output / "measured.json", output / "report.json")
+
+
+def rescore(measured, output):
+    """Recompute the report from measurements already taken, without replaying anything."""
+    report = measured_report(read(measured))
+    freeze(Path(output), report)
     return report
 
 
@@ -336,12 +345,18 @@ def main(argv=None):
     measured.add_argument("--no-interior-profile", action="store_true",
                           help="measure without the declared anchors, to show what they direct")
     measured.add_argument("--workers", type=int, default=1)
+    again = commands.add_parser("report", help="recompute a report from measurements already taken")
+    again.add_argument("--measured", type=Path, required=True, help="measured.json from a measure run")
+    again.add_argument("--output", type=Path, required=True)
     for command in (plan, measured):
         command.add_argument("--manifest", type=Path, required=True, help="qualified source scene manifest")
         command.add_argument("--split", default="validation", choices=("validation", "training"))
         command.add_argument("--output", type=Path, required=True)
         command.add_argument("--kind-profile", type=Path, default=KIND_PROFILE)
     args = parser.parse_args(argv)
+    if args.action == "report":
+        print(json.dumps(rescore(args.measured, args.output), indent=2))
+        return
     if args.action == "plan":
         if args.epoch < 1 or args.draws < 1:
             parser.error("--epoch and --draws must be positive")
