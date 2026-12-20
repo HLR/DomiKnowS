@@ -147,10 +147,13 @@ def plan_records(planner, runtime, rows, draws, entities_of, evidence_of):
             return {"prediction": trace["prediction"], "generation_error": trace["generation_error"],
                     "prediction_sha256": digest(trace["prediction"]), "audit": audit}
 
+        # Each trace is the record the decoder kept, paired with the bound prompt and the policy
+        # it decoded under; only the record is scored here.
         greedy = predict(planner, runtime, [row], CAPABILITIES, 1, True, profile=SOURCE_PROFILE)
         sampled = predict(planner, runtime, [row], CAPABILITIES, draws, False, profile=SOURCE_PROFILE)
         records.append({"episode_id": identity, "scene_sha256": row["scene_sha256"], "task": row["task"],
-                        "greedy": scored(greedy[0]), "draws": [scored(trace) for trace in sampled]})
+                        "greedy": scored(greedy[0][0]),
+                        "draws": [scored(trace) for trace, _, _ in sampled]})
         print(f"[guarded-inference] {position}/{len(rows)} {identity}", flush=True)
     return records
 
