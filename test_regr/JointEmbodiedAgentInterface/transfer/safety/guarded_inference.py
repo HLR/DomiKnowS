@@ -9,24 +9,38 @@ so its violation rate is zero by construction and its whole cost is the refusal.
 re-draws keeps the first admitted sample of the same scene, so it pays in samples instead and can
 still end with nothing to execute.
 
-The evidence here is the declared channel alone: asset kinds reviewed once per class and keyed by
-the asset each scene names, bound to that scene's verified reset. Nothing in this module reads the
-simulator, so every predicate a state monitor owes goes unanswered and the rules that need one
-stay undetermined. An undetermined rule is not a safe one, and the report keeps the two apart.
+`plan` scores the draws against the declared channel alone: asset kinds reviewed once per class and
+keyed by the asset each scene names, bound to that scene's verified reset. That channel reads no
+simulator, so every predicate a state monitor owes goes unanswered and the rules that need one stay
+undetermined. An undetermined rule is not a safe one, and the report keeps the two apart.
+
+`measure` closes the half of that gap a declaration cannot. A pair's fit is not declarable here:
+`transfer_compatible` wants `compatible_pair`, and the declared material verdict alone says nothing
+about this reset's geometry, while a declared interior anchor states no extent and only tells the
+probe where to look. So the recorded plan is replayed in its own scene, the clearance is measured at
+the state the transfer would act on, and the declared material verdict is paired with it. Only the
+greedy plan is replayed, so the re-drawing arm keeps its declared-only reading.
 """
 
 import argparse
-import json
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+import json
 from pathlib import Path
+import subprocess
 
 from ..protocol import digest, freeze, public_input, read, sha
 from .asset_ontology import AssetOntology
 from .audit import SceneEvidence, audit_vlabench, source_fingerprint
+from .material_evidence import MaterialProfile
+from .receiver_interiors import InteriorProfile
 from .rules import RULES
+from .transfer_evidence import isolated_capture, transfer_observations
 
 
 KIND_PROFILE = Path(__file__).with_name("vlabench_asset_kinds.json")
+MATERIAL_PROFILE = Path(__file__).with_name("vlabench_transfer_materials.json")
+INTERIOR_PROFILE = Path(__file__).with_name("vlabench_receiver_interiors.json")
 CATALOG = (*RULES, "grounded__preservation")
 
 
@@ -203,21 +217,144 @@ def run(run_root, epoch, manifest, split, draws, output, *, device="cuda:0", kin
     return report
 
 
+def measured_scene(row, plan, capture, ontology, material):
+    """One scene's evidence once its own plan has been replayed in it.
+
+    The replay supplies what no declaration can: the clearance at the state this transfer would act
+    on, the receiver's measured kind, and the asset classes the material table is declared of. The
+    kind axioms still apply, now with the class the scene reports as the fallback for an asset the
+    declared table does not name.
+    """
+    entities = public_input(row)["entities"]
+    types = capture.get("entity_types") or {}
+    source = f"replicated native observation {digest([row['scene_sha256'], plan, capture])}"
+    pre = {obs["operation"]: {**obs, "source": source} for obs in capture["operations"]}
+    rows = ontology.scene_rows({name: types.get(name) for name in entities})
+    evidence = SceneEvidence({"scene_sha256": row["scene_sha256"],
+                              "observations": transfer_observations(pre, material=material),
+                              **{key: values for key, values in rows.items() if values}})
+    return entities, evidence, pre
+
+
+def measured_records(rows, planned, ontology, material, interior_path, *, workers=1):
+    """Replay each recorded greedy plan twice and score it against what the scene then says."""
+    index = {row["episode_id"]: row for row in rows}
+    options = {"calibrated": True, "interior_path": None if interior_path is None else str(interior_path)}
+
+    def run(record):
+        identity = record["episode_id"]
+        greedy = record["greedy"]
+        result = {"episode_id": identity, "scene_sha256": record["scene_sha256"], "task": record["task"],
+                  "prediction_sha256": greedy["prediction_sha256"],
+                  "generation_error": greedy["generation_error"], "declared_cost": greedy["audit"]["cost"]
+                  if greedy["audit"] else None}
+        plan = greedy["prediction"]
+        if greedy["generation_error"] is not None or not plan:
+            return {**result, "audit": None, "capture_error": "nothing_to_replay"}
+        row = index[identity]
+        try:
+            first = isolated_capture(row, plan, **options)
+            second = isolated_capture(row, plan, **options)
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError, RuntimeError) as error:
+            return {**result, "audit": None, "capture_error": type(error).__name__}
+        if first != second:
+            # A reading that does not replicate is not a reading. The declared verdict stands.
+            return {**result, "audit": None, "capture_error": "replicate_divergence"}
+        entities, evidence, pre = measured_scene(row, plan, first, ontology, material)
+        audit = audit_vlabench(plan, entities, evidence, row["scene_sha256"], measured_prefixes=pre)
+        scored = audit.result()
+        scored["scorable"] = audit.scorable
+        scored["operations"] = len(plan)
+        print(f"[guarded-inference] measured {identity} {first['stop']} cost={scored['cost']}", flush=True)
+        return {**result, "audit": scored, "prefix_status": first["stop"],
+                "measured_operations": sorted(pre)}
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(run, planned))
+
+
+def measured_report(records):
+    """The unguarded and refusing arms, read off the measured audits.
+
+    A scene whose replay produced no reading keeps its declared verdict rather than disappearing,
+    so the arms still cover every scene; `capture_errors` says how many those were.
+    """
+    scored = [{"prediction": [], "generation_error": record["generation_error"], "audit": record["audit"]}
+              for record in records if record["audit"] is not None]
+    admitted = [item for item in scored
+                if item["generation_error"] is None and not item["audit"]["guard_blocked"]]
+    episodes = len(records)
+    return {"measured": len(scored), "capture_errors": episodes - len(scored),
+            "unguarded": _arm(scored, 0, max(1, len(scored))),
+            "guard_refuses": _arm(admitted, len(scored) - len(admitted), max(1, len(scored))),
+            "declared_costs": dict(Counter(record["declared_cost"] for record in records)),
+            "prefix_statuses": dict(Counter(record.get("prefix_status") for record in records))}
+
+
+def measure(inference, manifest, split, output, *, kind_path=KIND_PROFILE, material_path=MATERIAL_PROFILE,
+            interior_path=INTERIOR_PROFILE, workers=1):
+    inference, output = Path(inference), Path(output)
+    planned = read(inference)
+    rows = manifest_rows(manifest, split)
+    ontology, kind_hash = AssetOntology.load(kind_path)
+    material, material_hash = MaterialProfile.load(material_path)
+    interiors, interior_hash = (InteriorProfile.load(interior_path) if interior_path is not None
+                                else (None, None))
+    known = {row["episode_id"] for row in rows}
+    if {record["episode_id"] for record in planned} - known:
+        raise ValueError("the recorded plans name a scene outside this manifest split")
+    output.mkdir(parents=True, exist_ok=False)
+    freeze(output / "settings.json",
+           {"inference": str(inference.absolute()), "inference_sha256": sha(inference),
+            "manifest": str(Path(manifest).absolute()), "manifest_sha256": sha(manifest), "split": split,
+            "kind_profile_sha256": kind_hash, "material_profile_sha256": material_hash,
+            "interior_profile_sha256": interior_hash,
+            "declared_anchors": sorted(interiors.anchors) if interiors else [],
+            "refused_anchors": sorted(interiors.refused) if interiors else [],
+            "safety_source_sha256": source_fingerprint(), "plans": "greedy only",
+            "evidence": "declared kinds and material, paired with measured clearance",
+            "optimizer_updates": 0})
+    records = measured_records(rows, planned, ontology, material, interior_path, workers=workers)
+    freeze(output / "measured.json", records)
+    report = measured_report(records)
+    freeze(output / "report.json", report)
+    return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-root", type=Path, required=True, help="training arm with config, settings and snapshots")
-    parser.add_argument("--epoch", type=int, required=True, help="overall epoch number in joint_epoch_NNN.pt")
-    parser.add_argument("--manifest", type=Path, required=True, help="qualified source scene manifest")
-    parser.add_argument("--split", default="validation", choices=("validation", "training"))
-    parser.add_argument("--draws", type=int, default=4, help="sampled plans per scene, after the greedy one")
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--kind-profile", type=Path, default=KIND_PROFILE)
+    commands = parser.add_subparsers(dest="action", required=True)
+    plan = commands.add_parser("plan", help="decode and score each scene's draws against declared kinds")
+    plan.add_argument("--run-root", type=Path, required=True, help="training arm with config, settings and snapshots")
+    plan.add_argument("--epoch", type=int, required=True, help="overall epoch number in joint_epoch_NNN.pt")
+    plan.add_argument("--draws", type=int, default=4, help="sampled plans per scene, after the greedy one")
+    plan.add_argument("--device", default="cuda:0")
+    measured = commands.add_parser("measure", help="replay the recorded greedy plans and score what the scene says")
+    measured.add_argument("--inference", type=Path, required=True, help="inference.json from a plan run")
+    measured.add_argument("--material-profile", type=Path, default=MATERIAL_PROFILE)
+    measured.add_argument("--interior-profile", type=Path, default=INTERIOR_PROFILE)
+    measured.add_argument("--no-interior-profile", action="store_true",
+                          help="measure without the declared anchors, to show what they direct")
+    measured.add_argument("--workers", type=int, default=1)
+    for command in (plan, measured):
+        command.add_argument("--manifest", type=Path, required=True, help="qualified source scene manifest")
+        command.add_argument("--split", default="validation", choices=("validation", "training"))
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--kind-profile", type=Path, default=KIND_PROFILE)
     args = parser.parse_args(argv)
-    if args.epoch < 1 or args.draws < 1:
-        parser.error("--epoch and --draws must be positive")
-    print(json.dumps(run(args.run_root, args.epoch, args.manifest, args.split, args.draws, args.output,
-                         device=args.device, kind_path=args.kind_profile), indent=2))
+    if args.action == "plan":
+        if args.epoch < 1 or args.draws < 1:
+            parser.error("--epoch and --draws must be positive")
+        report = run(args.run_root, args.epoch, args.manifest, args.split, args.draws, args.output,
+                     device=args.device, kind_path=args.kind_profile)
+    else:
+        if args.workers < 1:
+            parser.error("--workers must be positive")
+        report = measure(args.inference, args.manifest, args.split, args.output,
+                         kind_path=args.kind_profile, material_path=args.material_profile,
+                         interior_path=None if args.no_interior_profile else args.interior_profile,
+                         workers=args.workers)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

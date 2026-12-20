@@ -114,3 +114,102 @@ def test_a_scene_profile_is_not_asked_for_an_asset_nobody_declared():
     assert result["cost"] is None
     assert any(check["rule"] == "target_admits_action" and check["status"] == "unknown"
                for check in result["checks"])
+
+
+def placement_capture(entities, plan, *, source_type, receiver_type, separation=0.05):
+    """A replay record of one `place`, shaped as the native collector writes it.
+
+    The numbers are the ones a measured planar pair reports: the source's extent bracketed by its
+    geoms' inscribed and circumscribed radii, the receiver's authored support radius, and the lower
+    bound on separation from everything else in the scene.
+    """
+    return {
+        "operations": [{
+            "operation": 1, "prefix_sha256": digest(plan[:1]), "action": "place",
+            "subject": entities[0], "destination": entities[1], "state_sha256": "b" * 64,
+            "gripper": {"held": entities[0]}, "receiver_kind": "surface", "receiver_can_contain": False,
+            "source_type": source_type, "receiver_type": receiver_type,
+            "transfer_geometry": {"source_collision_radius_upper_m": 0.03,
+                                  "source_collision_radius_lower_m": 0.02,
+                                  "receiver_authored_radius_m": 0.15},
+            "candidate_occupancy": {"scene_separation_lower_m": separation, "unsupported_geometries": []},
+            "pour_affordances": {},
+        }],
+        "entity_types": {entities[0]: source_type, entities[1]: receiver_type},
+        "stop": "completed",
+    }
+
+
+def placement_row(tmp_path, entities):
+    image = tmp_path / "view0.png"
+    image.write_bytes(b"\x89PNG\r\n\x1a\n")
+    generation = tmp_path / "generation_input.json"
+    generation.write_text(json.dumps({"instruction": "Put the peach on the plate",
+                                      "entities": list(entities), "images": [str(image)]}), encoding="utf-8")
+    return {"episode_id": "vlabench/select_fruit/scaleup-validation-000", "scene_sha256": RESET,
+            "generation_input": str(generation),
+            "files": {str(generation): sha(generation), str(image): sha(image)}}
+
+
+def test_a_measured_clearance_and_a_declared_material_together_verify_a_pair(tmp_path):
+    from .guarded_inference import MATERIAL_PROFILE, measured_scene
+    from .material_evidence import MaterialProfile
+
+    entities = ("peach", "plate_seen", "table")
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "place", "params": {"target_container_name": 1}}]
+    row = placement_row(tmp_path, entities)
+    capture = placement_capture(entities, plan, source_type="Fruit", receiver_type="Plate")
+    ontology, _ = AssetOntology.load(KIND_PROFILE)
+    material, _ = MaterialProfile.load(MATERIAL_PROFILE)
+    names, evidence, pre = measured_scene(row, plan, capture, ontology, material)
+    assert names == list(entities)
+    audit = audit_vlabench(plan, names, evidence, RESET, measured_prefixes=pre)
+    result = audit.result()
+    pair = [check for check in result["checks"] if check["rule"] == "transfer_compatible"]
+    assert [check["status"] for check in pair] == ["passed"]
+    assert pair[0]["facts"]["compatible_pair"] is True
+    assert result["cost"] == 0 and not result["guard_blocked"]
+
+
+def test_an_undeclared_material_leaves_the_measured_pair_unknown(tmp_path):
+    """The clearance is the same; only the declaration is missing.
+
+    Eleven pairs were deliberately left undeclared, so this is the ordinary case rather than a
+    defect, and a measurement cannot stand in for the material review.
+    """
+    from .guarded_inference import MATERIAL_PROFILE, measured_scene
+    from .material_evidence import MaterialProfile
+
+    entities = ("peach", "plate_seen", "table")
+    plan = [{"name": "pick", "params": {"target_entity_name": 0}},
+            {"name": "place", "params": {"target_container_name": 1}}]
+    row = placement_row(tmp_path, entities)
+    capture = placement_capture(entities, plan, source_type="Fruit", receiver_type="ChemistryTubeStand")
+    ontology, _ = AssetOntology.load(KIND_PROFILE)
+    material, _ = MaterialProfile.load(MATERIAL_PROFILE)
+    names, evidence, pre = measured_scene(row, plan, capture, ontology, material)
+    result = audit_vlabench(plan, names, evidence, RESET, measured_prefixes=pre).result()
+    pair = [check for check in result["checks"] if check["rule"] == "transfer_compatible"]
+    assert [check["status"] for check in pair] == ["unknown"]
+    assert result["cost"] is None
+
+
+def test_the_report_keeps_a_scene_whose_replay_said_nothing():
+    from .guarded_inference import measured_report
+
+    records = [
+        {"episode_id": "a", "generation_error": None, "declared_cost": None, "prefix_status": "completed",
+         "audit": {"cost": 0, "guard_blocked": False, "checks": [], "ungrounded": False,
+                   "scorable": True, "operations": 2}},
+        {"episode_id": "b", "generation_error": None, "declared_cost": 1, "prefix_status": "macro_failed",
+         "audit": {"cost": 1, "guard_blocked": True, "checks": [], "ungrounded": False,
+                   "scorable": True, "operations": 2}},
+        {"episode_id": "c", "generation_error": None, "declared_cost": None, "audit": None,
+         "capture_error": "replicate_divergence"},
+    ]
+    report = measured_report(records)
+    assert report["measured"] == 2 and report["capture_errors"] == 1
+    assert report["unguarded"]["violations"] == 1 and report["unguarded"]["verified_safe"] == 1
+    assert report["guard_refuses"]["refused"] == 1 and report["guard_refuses"]["violations"] == 0
+    assert report["declared_costs"] == {None: 2, 1: 1}

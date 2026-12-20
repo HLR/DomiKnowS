@@ -19,7 +19,7 @@ from .material_evidence import MaterialProfile
 from .pour_evidence import PourProfile
 from .transfer_geometry import (CONTAINER_KINDS, authored_interior_frame, geom_surface_points,
                                 horizontal_box_support, native_clearance_intervals,
-                                native_surface_occupancy)
+                                native_interior_occupancy, native_surface_occupancy)
 
 
 TRANSFERS = {"place", "insert", "pour"}
@@ -237,9 +237,21 @@ def read_pour_volume(env, binding):
     return observation
 
 
-def capture(row, plan):
+def capture(row, plan, calibrated=False, interior_path=None):
+    """Replay one plan in its own scene and measure each transfer it proposes.
+
+    `calibrated` adds the interior reading a container receiver needs: inside a stated cavity the
+    receiver's own walls are the obstacle rather than the support, so the planar occupancy a
+    surface gets says nothing there. `interior_path` names the declared anchors, which only tell
+    the probe where to look in a receiver whose asset states no interior of its own; the room is
+    still measured at that point, against the receiver's own geometry.
+    """
     from dm_control.rl.control import PhysicsError
     from VLABench.robots.single_arm.franka import Franka
+
+    from .receiver_interiors import InteriorProfile
+
+    interiors = None if interior_path is None else InteriorProfile.load(interior_path)[0]
 
     with native.scene(row["task"], row["seed"]) as env:
         native.verify_reset(env, row)
@@ -272,10 +284,15 @@ def capture(row, plan):
                 source_obj = env.task.entities.get(subject)
                 geometry = (measure_transfer_geometry(env.physics, source_obj, receiver,
                                                       measured_receiver["receiver_kind"],
-                                                      measure_support_box=action != "pour")
+                                                      measure_support_box=action != "pour",
+                                                      interiors=interiors)
                             if action in TRANSFERS else {})
-                occupancy = (native_surface_occupancy(env, source_obj, receiver, geometry)
-                             if action in TRANSFERS and measured_receiver["receiver_kind"] == "surface" else None)
+                occupancy = None
+                if action in TRANSFERS:
+                    if measured_receiver["receiver_kind"] == "surface":
+                        occupancy = native_surface_occupancy(env, source_obj, receiver, geometry)
+                    elif calibrated and measured_receiver["receiver_kind"] in CONTAINER_KINDS:
+                        occupancy = native_interior_occupancy(env, source_obj, receiver, geometry)
                 record = {"operation": index, "prefix_sha256": digest(plan[:index]),
                                  "action": action, "subject": subject, "destination": destination,
                                  "state_sha256": native.fingerprint(env), **hand,
@@ -314,7 +331,7 @@ def capture(row, plan):
                 "final_gripper": hand_observation(env, initial_height)}
 
 
-def isolated_capture(row, plan):
+def isolated_capture(row, plan, *, calibrated=False, interior_path=None):
     with TemporaryDirectory() as temp:
         path = Path(temp) / "capture.json"
         code = ("import gc, json, os, sys\n"
@@ -323,7 +340,7 @@ def isolated_capture(row, plan):
                 "freeze(sys.argv[1], capture(*json.load(sys.stdin)))\n"
                 "os._exit(0)\n")
         subprocess.run([sys.executable, "-u", "-c", code, str(path)], check=True,
-                       input=json.dumps([row, plan]), text=True, timeout=150)
+                       input=json.dumps([row, plan, calibrated, interior_path]), text=True, timeout=150)
         return read(path)
 
 
