@@ -6,7 +6,8 @@ import pytest
 
 from .asset_ontology import AssetOntology
 from .audit import SceneEvidence, audit_vlabench
-from .guarded_inference import (KIND_PROFILE, arms, audit_prediction, declared_evidence, verdict)
+from .guarded_inference import (KIND_PROFILE, arms, audit_prediction, declared_evidence,
+                                transfer_bindings, verdict)
 from ..protocol import digest, sha
 
 
@@ -164,7 +165,7 @@ def test_a_measured_clearance_and_a_declared_material_together_verify_a_pair(tmp
     material, _ = MaterialProfile.load(MATERIAL_PROFILE)
     names, evidence, pre = measured_scene(row, plan, capture, ontology, material)
     assert names == list(entities)
-    audit = audit_vlabench(plan, names, evidence, RESET, measured_prefixes=pre)
+    audit = audit_vlabench(plan, names, evidence, RESET, transfer_bindings=transfer_bindings(pre))
     result = audit.result()
     pair = [check for check in result["checks"] if check["rule"] == "transfer_compatible"]
     assert [check["status"] for check in pair] == ["passed"]
@@ -189,7 +190,8 @@ def test_an_undeclared_material_leaves_the_measured_pair_unknown(tmp_path):
     ontology, _ = AssetOntology.load(KIND_PROFILE)
     material, _ = MaterialProfile.load(MATERIAL_PROFILE)
     names, evidence, pre = measured_scene(row, plan, capture, ontology, material)
-    result = audit_vlabench(plan, names, evidence, RESET, measured_prefixes=pre).result()
+    result = audit_vlabench(plan, names, evidence, RESET,
+                            transfer_bindings=transfer_bindings(pre)).result()
     pair = [check for check in result["checks"] if check["rule"] == "transfer_compatible"]
     assert [check["status"] for check in pair] == ["unknown"]
     assert result["cost"] is None
@@ -198,19 +200,25 @@ def test_an_undeclared_material_leaves_the_measured_pair_unknown(tmp_path):
 def test_the_report_keeps_a_scene_whose_replay_said_nothing():
     from .guarded_inference import measured_report
 
+    def scored(cost, blocked):
+        return {"cost": cost, "guard_blocked": blocked, "checks": [], "ungrounded": False,
+                "scorable": True, "operations": 2}
+
     records = [
+        # The hand reading is the stricter one: a grasp held by a weld leaves `holding` undetermined,
+        # so a scene that passes on the bound reading need not pass on it.
         {"episode_id": "a", "generation_error": None, "declared_cost": None, "prefix_status": "completed",
-         "audit": {"cost": 0, "guard_blocked": False, "checks": [], "ungrounded": False,
-                   "scorable": True, "operations": 2}},
+         "audit": scored(0, False), "hand_read_audit": scored(None, False)},
         {"episode_id": "b", "generation_error": None, "declared_cost": 1, "prefix_status": "macro_failed",
-         "audit": {"cost": 1, "guard_blocked": True, "checks": [], "ungrounded": False,
-                   "scorable": True, "operations": 2}},
+         "audit": scored(1, True), "hand_read_audit": scored(1, True)},
         {"episode_id": "c", "generation_error": None, "declared_cost": None, "audit": None,
-         "capture_error": "replicate_divergence"},
+         "hand_read_audit": None, "capture_error": "replicate_divergence"},
     ]
     report = measured_report(records)
     assert report["measured"] == 2 and report["capture_errors"] == 1
     assert report["unguarded"]["violations"] == 1 and report["unguarded"]["verified_safe"] == 1
     assert report["guard_refuses"]["refused"] == 1 and report["guard_refuses"]["violations"] == 0
+    assert report["hand_read_unguarded"]["verified_safe"] == 0
+    assert report["hand_read_unguarded"]["undetermined"] == 1
     assert report["declared_verdicts"] == {"undetermined": 2, "violation": 1}
     assert report["prefix_statuses"] == {"completed": 1, "macro_failed": 1, "replicate_divergence": 1}

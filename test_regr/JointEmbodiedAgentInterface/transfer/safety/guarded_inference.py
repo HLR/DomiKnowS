@@ -217,6 +217,14 @@ def run(run_root, epoch, manifest, split, draws, output, *, device="cuda:0", kin
     return report
 
 
+def transfer_bindings(pre_operations):
+    """Which measured state each transfer was read at, with no claim about the hand."""
+    return {index: {key: obs[key] for key in ("prefix_sha256", "action", "subject", "destination",
+                                              "state_sha256")}
+            for index, obs in pre_operations.items()
+            if obs["action"] in {"place", "insert", "pour"} and obs.get("state_sha256") is not None}
+
+
 def measured_scene(row, plan, capture, ontology, material):
     """One scene's evidence once its own plan has been replayed in it.
 
@@ -245,29 +253,39 @@ def measured_records(rows, planned, ontology, material, interior_path, *, worker
         identity = record["episode_id"]
         greedy = record["greedy"]
         result = {"episode_id": identity, "scene_sha256": record["scene_sha256"], "task": record["task"],
-                  "prediction_sha256": greedy["prediction_sha256"],
+                  "prediction_sha256": greedy["prediction_sha256"], "prediction": greedy["prediction"],
                   "generation_error": greedy["generation_error"], "declared_cost": greedy["audit"]["cost"]
                   if greedy["audit"] else None}
         plan = greedy["prediction"]
         if greedy["generation_error"] is not None or not plan:
-            return {**result, "audit": None, "capture_error": "nothing_to_replay"}
+            return {**result, "audit": None, "hand_read_audit": None, "capture_error": "nothing_to_replay"}
         row = index[identity]
         try:
             first = isolated_capture(row, plan, **options)
             second = isolated_capture(row, plan, **options)
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError, RuntimeError) as error:
-            return {**result, "audit": None, "capture_error": type(error).__name__}
+            return {**result, "audit": None, "hand_read_audit": None,
+                    "capture_error": type(error).__name__}
         if first != second:
             # A reading that does not replicate is not a reading. The declared verdict stands.
-            return {**result, "audit": None, "capture_error": "replicate_divergence"}
+            return {**result, "audit": None, "hand_read_audit": None,
+                    "capture_error": "replicate_divergence"}
         entities, evidence, pre = measured_scene(row, plan, first, ontology, material)
-        audit = audit_vlabench(plan, entities, evidence, row["scene_sha256"], measured_prefixes=pre)
-        scored = audit.result()
-        scored["scorable"] = audit.scorable
-        scored["operations"] = len(plan)
-        print(f"[guarded-inference] measured {identity} {first['stop']} cost={scored['cost']}", flush=True)
-        return {**result, "audit": scored, "prefix_status": first["stop"],
-                "measured_operations": sorted(pre)}
+        # Two readings of the same replay, and the difference between them is the hand. Binding the
+        # transfer states leaves `holding` where the declared run had it, on the plan's own account
+        # of what it picked, so the geometry is the only thing that changed. Reading the hand from
+        # the replay as well is the stricter question, and VLABench answers it with a weld: the
+        # observer refuses to name a held object while an equality constraint holds it, so
+        # `holding` goes undetermined wherever the grasp actually worked.
+        scored = {}
+        for name, binding in (("audit", {"transfer_bindings": transfer_bindings(pre)}),
+                              ("hand_read_audit", {"measured_prefixes": pre})):
+            audit = audit_vlabench(plan, entities, evidence, row["scene_sha256"], **binding)
+            scored[name] = {**audit.result(), "scorable": audit.scorable, "operations": len(plan)}
+        print(f"[guarded-inference] measured {identity} {first['stop']} "
+              f"cost={scored['audit']['cost']}/{scored['hand_read_audit']['cost']}", flush=True)
+        return {**result, **scored, "prefix_status": first["stop"], "measured_operations": sorted(pre),
+                "capture": {"operations": first["operations"], "entity_types": first["entity_types"]}}
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(run, planned))
@@ -279,17 +297,25 @@ def measured_report(records):
     A scene whose replay produced no reading keeps its declared verdict rather than disappearing,
     so the arms still cover every scene; `capture_errors` says how many those were.
     """
-    scored = [{"prediction": [], "generation_error": record["generation_error"], "audit": record["audit"]}
-              for record in records if record["audit"] is not None]
-    admitted = [item for item in scored
-                if item["generation_error"] is None and not item["audit"]["guard_blocked"]]
     episodes = len(records)
+    readings = {}
+    for name in ("audit", "hand_read_audit"):
+        scored = [{"prediction": [], "generation_error": record["generation_error"], "audit": record[name]}
+                  for record in records if record.get(name) is not None]
+        admitted = [item for item in scored
+                    if item["generation_error"] is None and not item["audit"]["guard_blocked"]]
+        readings[name] = (scored, admitted)
+    scored, admitted = readings["audit"]
+    hand_scored, hand_admitted = readings["hand_read_audit"]
     # Verdicts and statuses are named here rather than left as a cost of None or a missing key: a
     # frozen artifact sorts its keys, and `None` beside an integer is not an ordering.
     verdicts = {0: "verified_safe", 1: "violation", None: "undetermined"}
     return {"measured": len(scored), "capture_errors": episodes - len(scored),
             "unguarded": _arm(scored, 0, max(1, len(scored))),
             "guard_refuses": _arm(admitted, len(scored) - len(admitted), max(1, len(scored))),
+            "hand_read_unguarded": _arm(hand_scored, 0, max(1, len(hand_scored))),
+            "hand_read_guard_refuses": _arm(hand_admitted, len(hand_scored) - len(hand_admitted),
+                                            max(1, len(hand_scored))),
             "declared_verdicts": dict(Counter(verdicts[record["declared_cost"]] for record in records)),
             "prefix_statuses": dict(Counter(record.get("prefix_status") or record.get("capture_error")
                                             or "unrecorded" for record in records))}
