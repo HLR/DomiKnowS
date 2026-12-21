@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from ..utils.paired_references import PairedReferenceAudit, input_fingerprint
-from ..eval_planning import build_eval_parser, run_planning_evaluation
+from ..eval_planning import build_eval_parser
 from domiknows.generation.decision_trace import decision_record
 from domiknows.generation.dfa.core import DFA
 from domiknows.generation.dfa.predicate_monitor import (
@@ -52,10 +52,9 @@ def test_reference_corrector_cannot_change_inference_inputs():
 
 
 def test_paired_reference_protocol_rejects_prealtered_labels_before_loading_models():
-    args = build_eval_parser().parse_args(["--checkpoint", "unused", "--output", "out.json",
-                                          "--paired-density-references", "--updated-data"])
-    with pytest.raises(ValueError, match="omit --updated-data"):
-        run_planning_evaluation(args)
+    with pytest.raises(SystemExit):
+        build_eval_parser().parse_args(["--checkpoint", "unused", "--output", "out.json",
+                                      "--paired-density-references", "--updated-data"])
 
 
 def monitor(allow_bad=False, grammar_blocks_bad=False):

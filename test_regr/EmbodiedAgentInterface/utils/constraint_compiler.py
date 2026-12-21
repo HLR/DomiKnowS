@@ -1,6 +1,6 @@
 """EAI action adapter for the shared predicate compiler and grounded state.
 
-Only planning_facts and exposed entity metadata initialize decoding. The
+Only public scene observations and explicit planning facts initialize decoding. The
 reference-derived PreparedEAIGoal state is deliberately not an input.
 """
 
@@ -60,6 +60,27 @@ def compile_world_constraints(world, *, defaults_only=False):
 class CompiledEAIPlannerDFA(PredicateConstrainedDFA):
     world_constraint_bundle: object = None
     generation_graph: object = None
+    requires_nonempty_plan: bool = False
+
+
+def compile_eai_policy(graph, generation, world):
+    """Compile the shared grammar and world program once, then bind per task."""
+    from domiknows.generation import constraints_to_dfa_from_graph
+
+    from domiknows.graph.logicalConstrain import atLeastAL
+
+    grammar = constraints_to_dfa_from_graph(
+        graph, generation, on_unsupported="raise", minimize=False
+    )
+    return CompiledEAIPlannerDFA.from_dfa(
+        grammar, compile_world_constraints(world),
+        world_constraint_bundle=world, generation_graph=graph,
+        # The initial EOS exception may bypass the action-start rule only.
+        requires_nonempty_plan=any(
+            isinstance(lc, atLeastAL) and lc.headLC and lc.active
+            for lc in graph.logicalConstrains.values()
+        ),
+    )
 
 
 _UNSET = object()
@@ -80,6 +101,32 @@ class EAIState:
     pending: str | None = None
     args: tuple = ()
     ended: bool = False
+    # Only goals that inspect earlier snapshots need a trace in the DFA key.
+    history: tuple = ()
+    extra_entities: frozenset = frozenset()
+
+
+def valid_placement_arguments(action, args, holdings):
+    # The serialized NEXTTO_ONTOP token denotes two distinct roles.
+    if not action.endswith("_nextto_ontop"):
+        return True
+    hand = "left" if action.startswith("left_") else "right"
+    return len(args) == 2 and dict(holdings).get(hand) not in args
+
+
+def observed_arguments(action, entity, entities, categories, facts):
+    """Resolve a serialized argument against the scene at this step."""
+    if action.endswith("_nextto_ontop"):
+        pairs = [(first, entity[len(first)+1:]) for first in entities
+                 if entity.startswith(first + "_") and entity[len(first)+1:] in entities]
+        if len(pairs) == 1:
+            return pairs[0]
+    parent, sep, index = entity.rpartition("_part_")
+    if sep and index in {"0", "1"} and parent in entities:
+        return (entity,) if ("sliced", parent) in facts else None
+    if observed_entity_allowed(entity, entities, categories):
+        return (entity,)
+    return None
 
 
 class EAIExecutor:
@@ -157,6 +204,11 @@ class EAIExecutor:
         entity = args[0] if args else None
         holdings = dict(state.holdings)
         grasp = any(word in name for word in ("grasp", "grab", "pickup", "take"))
+        if name == "pour":
+            from .effect_runtime import pour_source
+
+            source = pour_source(state.facts.positive)
+            hand = "left" if source and holdings.get("left") == source else "right"
         if hand is None:
             hand = (
                 ("right" if holdings.get("right") is None else "left")
@@ -170,19 +222,14 @@ class EAIExecutor:
                     next((h for h in ("right", "left") if holdings.get(h) is not None), "right"),
                 )
             )
-        entity = args[0] if args else None
+        transfer = "transfer_contents" in name
         relation = _placement_relation(name)
-        effect_name = name
-        if self.context.get("observed_placement_semantics") and name == "putback" and entity:
-            # VirtualHome flattens the same PUTBACK token for surfaces and
-            # containers. Resolve an inside placement from observed capability.
-            if (("containers", entity) in state.facts.positive
-                    and ("surfaces", entity) not in state.facts.positive):
-                effect_name = "putin"
-                relation = _placement_relation(effect_name)
+        if name.endswith("_nextto_ontop") and len(args) == 2:
+            entity = args[1]
         destination = entity if relation or name == "pour" else None
         subject = holdings.get(hand) if destination is not None else entity
-        release = bool(relation) or any(
+        water = name == "pour" and subject and subject.rsplit("_", 1)[0] == "water"
+        release = bool(water or (relation and not transfer)) or any(
             word in name for word in ("release", "realease", "drop", "putobjback")
         )
         already = bool(
@@ -227,7 +274,39 @@ class EAIExecutor:
         for h, obj in state.holdings:
             if obj is not None:
                 source.add(("holds_lh" if h == "left" else "holds_rh", "character", obj))
-        predicted = apply_observed_action(_ActionEvent(effect_name, args), source, world_bundle=self.world)
+        if transfer:
+            # Transfer the vessel's contents. The vessel remains in hand.
+            predicted = {("inside", fact[1], destination)
+                         if len(fact) == 3 and fact[0] == "inside" and fact[2] == subject
+                         else fact for fact in source}
+        else:
+            predicted = apply_observed_action(_ActionEvent(name, args), source, world_bundle=self.world)
+        if name == "find" and entity:
+            predicted.add(("nextto", "character", entity))
+        if grasp and subject:
+            predicted = {f for f in predicted if not (
+                f[0] in {"nextto", "touching", "under", "onfloor"} and subject in f[1:])}
+        if relation in {"nextto", "under"} and subject and destination:
+            # EvolvingGraph uses the target's support, or the floor itself.
+            if destination.startswith("room_floor_"):
+                predicted.add(("onfloor", subject, destination))
+            else:
+                predicted.update((f[0], subject, f[2]) for f in source
+                                 if len(f) == 3 and f[1] == destination
+                                 and f[0] in {"inside", "ontop", "onfloor"})
+        if subject and (relation == "nextto" or name.endswith("_nextto_ontop")):
+            predicted.add(("nextto", args[0], subject))
+        if self.context.get("behavior_graph_observed") and relation == "ontop":
+            # The benchmark graph has no Touching edges. A support alone
+            # is insufficient to synthesize a measured contact.
+            predicted.discard(("touching", subject, destination))
+        if name == "toggle_on" and entity and entity.startswith("dishwasher_"):
+            contents = {f[1] for f in source if len(f) == 3 and f[0] == "inside" and f[2] == entity}
+            predicted.difference_update(f for f in source if f[0] in {"dusty", "stained"} and f[1] in contents)
+        if name == "slice" and entity:
+            predicted.update((f[0], entity + suffix, *f[2:])
+                             for f in tuple(predicted) if len(f) >= 2 and f[1] == entity
+                             for suffix in ("_part_0", "_part_1"))
         predicted_signed = self.signed(FactState(frozenset(predicted)))
         positive = predicted_signed.positive - source
         negative = (source - predicted_signed.positive) | predicted_signed.negative
@@ -243,10 +322,10 @@ class EAIExecutor:
                 self.rule_revision, op, (entity,), state.facts, positive, negative, self.planning.capability,
             )
             actions = {schema.name for schema in self.rule_revision.domain.actions}
-            if subject is not None and relation and destination is not None and effect_name in actions:
+            if subject is not None and relation and destination is not None and name in actions:
                 preserve_location = frozenset({(relation, subject, destination)})
                 positive, negative, revision = action_rule_transition(
-                    self.rule_revision, GroundedAction(effect_name, (subject, destination)), state.facts,
+                    self.rule_revision, GroundedAction(name, (subject, destination)), state.facts,
                     positive, negative, self.planning.capability, held=(subject, True), managed=preserve_location,
                 )
             elif subject is not None and name in actions and name in EAI_GRASPS | EAI_RELEASES:
@@ -271,7 +350,7 @@ class EAIExecutor:
             clear_relations=tuple(
                 (r, subject)
                 for r in ("inside", "ontop", "under", "onfloor")
-                if subject and (grasp or relation)
+                if subject and (grasp or (relation and not transfer))
             ),
             preserve_clear_facts=preserve_location,
         )
@@ -331,10 +410,32 @@ class EAIExecutor:
         return self.audit_details(events)[:3]
 
 
+def _goal_context(world, context):
+    """Ground public SimpleTL and PDDL without consulting a demonstrated plan."""
+    from ..observed_reward import prepare_observed_eai_goal
+    from ..reward import _parse_tl_goal
+
+    goal = context.get("observed_goal")
+    text = context.get("tl_goal")
+    if not text:
+        return context, goal
+    model = context.get("transition_model") or ""
+    if model.strip():
+        goal = prepare_observed_eai_goal(context, world_bundle=world)
+        scene = goal.policy_context(planning_facts=context.get("planning_facts"))
+        return {**context, **scene}, goal
+    if goal is not None:
+        goal = replace(goal, ast=_parse_tl_goal(text))
+    return context, goal
+
+
 class EAIAdapter:
     def __init__(self, world, vocabulary, context):
+        from ..observed_reward import explicit_goal, needs_goal_history
+
         self.vocabulary = vocabulary
         self.world = world
+        context, self.goal = _goal_context(world, context)
         entities = context.get("entities") or context.get("entity_table")
         if isinstance(entities, dict):
             entities = entities.values()
@@ -348,8 +449,21 @@ class EAIAdapter:
         self.aliases = context.get("observation_entity_aliases") or {}
         self.observed_entities = frozenset(entities) if context.get("require_observed_entities") else None
         self.indexed_categories = frozenset(context.get("observation_indexed_categories") or ())
+        if self.goal is None and context.get("tl_goal"):
+            self.goal = explicit_goal(context["tl_goal"], entities, self.aliases, self.indexed_categories)
+        self.trace_goal = self.goal is not None and needs_goal_history(self.goal, world)
         self.start_state = EAIState(self.executor.planning.initial)
         self._finished = {}
+
+    def goal_satisfied(self, state):
+        if self.goal is None:
+            return True
+        from ..observed_reward import goal_with_entities, observed_goal_outcomes
+
+        events = tuple(event for _, event in state.history)
+        states = [facts for facts, _ in state.history] + [state.grounded.facts.positive]
+        goal = goal_with_entities(self.goal, state.extra_entities)
+        return goal is not None and all(observed_goal_outcomes(goal, states, events, self.world))
 
     def finish(self, state):
         if state.pending is None:
@@ -365,13 +479,23 @@ class EAIAdapter:
         return cached
 
     def _finish(self, state):
+        if not valid_placement_arguments(state.pending, state.args, state.grounded.holdings):
+            return None
         if len(state.args) < ACTION_SPECS[state.pending].min_args:
             return None
         from domiknows.generation.grounded import requirement_events
 
         successor, checks, values = self.executor.advance(state.grounded, state.pending, state.args)
+        history = state.history
+        if self.trace_goal:
+            from ..reward import _ActionEvent
+
+            history += ((state.grounded.facts.positive, _ActionEvent(state.pending, state.args)),)
+        extra = state.extra_entities
+        if self.goal is not None and (self.goal.indexed_categories or self.goal.landmarks):
+            extra = extra.union(name for name in state.args if name not in self.goal.types)
         return SemanticTransition(
-            EAIState(successor),
+            EAIState(successor, history=history, extra_entities=extra),
             (
                 PredicateEvent("operation", values),
                 *requirement_events(self.world.grounded_constraints, checks),
@@ -381,12 +505,14 @@ class EAIAdapter:
     def step(self, state, symbol):
         from test_regr.EmbodiedAgentInterface.reward import _normalize_name
 
+        if self.goal is not None and self.goal.unresolved:
+            return None
         token = self.vocabulary.token_for_label(int(symbol))
         if state.ended:
             return SemanticTransition(state) if token == self.vocabulary.eos_token else None
         if token == self.vocabulary.eos_token:
             result = self.finish(state)
-            if result is None:
+            if result is None or not self.goal_satisfied(result.state):
                 return None
             ended = replace(result.state, ended=True)
             return SemanticTransition(ended, result.events + self.acceptance_events(ended))
@@ -395,7 +521,7 @@ class EAIAdapter:
             previous = self.finish(state)
             if previous is None:
                 return None
-            successor = EAIState(previous.state.grounded, token)
+            successor = replace(previous.state, pending=token)
             if ACTION_SPECS[token].max_args == 0:
                 result = self.finish(successor)
                 return SemanticTransition(result.state, previous.events + result.events)
@@ -403,12 +529,16 @@ class EAIAdapter:
         if state.pending is None:
             return None
         entity = self.aliases.get(token, token)
-        if self.observed_entities is not None and not observed_entity_allowed(
-            entity, self.observed_entities, self.indexed_categories
-        ):
+        args = (entity,)
+        if self.observed_entities is not None:
+            args = observed_arguments(state.pending, entity, self.observed_entities,
+                                      self.indexed_categories, state.grounded.facts.positive)
+            if args is None:
+                return None
+        successor = replace(state, args=state.args + args)
+        if len(successor.args) > ACTION_SPECS[state.pending].max_args:
             return None
-        successor = replace(state, args=state.args + (entity,))
-        if len(successor.args) >= ACTION_SPECS[state.pending].max_args:
+        if len(successor.args) == ACTION_SPECS[state.pending].max_args:
             return self.finish(successor)
         return SemanticTransition(successor)
 
@@ -445,8 +575,10 @@ def bind_eai_policy(dfa, vocabulary, context):
         and not completion.missing
         and not context.get("task_skill_sequence")
     )
-    grammar = with_initial_completion(
-        dfa, vocabulary.label_for_token(vocabulary.eos_token), enabled=allow_noop
-    )
+    if adapter.goal is not None:
+        allow_noop = adapter.goal_satisfied(adapter.start_state) and not context.get("task_skill_sequence")
+    eos = vocabulary.label_for_token(vocabulary.eos_token)
+    # EOS-padded batches must recognize the same empty plan as a single EOS.
+    grammar = with_initial_completion(dfa, eos, enabled=allow_noop and not dfa.requires_nonempty_plan, repeat=True)
     grammar = bind_contextual_dfa(grammar, dfa.generation_graph, context)
     return PredicateMonitorDFA(grammar, dfa.constraint_program, adapter)

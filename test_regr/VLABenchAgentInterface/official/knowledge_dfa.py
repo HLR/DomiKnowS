@@ -15,13 +15,13 @@ try:
     from ..visibility import visible_entity_ids
     from ..object_grounding import ObjectConstraints
     from .causal_dfa import CausalPlanDFA
-    from .decoding_graph import build_decoding_graph
+    from .decoding_graph import advance_chosen, build_decoding_graph, can_finish_chosen
     from .perception_observations import operation_for
 except ImportError:  # pragma: no cover - flat-module execution
     from visibility import visible_entity_ids
     from object_grounding import ObjectConstraints
     from causal_dfa import CausalPlanDFA
-    from decoding_graph import build_decoding_graph
+    from decoding_graph import advance_chosen, build_decoding_graph, can_finish_chosen
     from perception_observations import operation_for
 
 START_PATTERN_PREFIXES = ((),)
@@ -57,20 +57,12 @@ class KnowledgePlanDFA(CausalPlanDFA):
     @lru_cache(maxsize=None)
     def next_chosen(self, prefixes, skill):
         """``next_semantics`` over the named patterns only."""
-        following = set()
-        for prefix in prefixes:
-            candidate = prefix + (skill,)
-            for pattern in self.chosen_patterns:
-                if pattern[:len(candidate)] == candidate:
-                    following.add(() if len(candidate) == len(pattern) else candidate)
-        return tuple(sorted(following))
+        return advance_chosen(self.chosen_patterns, prefixes, skill)
 
     @lru_cache(maxsize=None)
     def continues_chosen(self, prefixes, skill, count) -> bool:
-        remaining = self.max_operations - count - 1
-        return any(prefix == () or any(pattern[:len(prefix)] == prefix and len(pattern) - len(prefix) <= remaining
-                                       for pattern in self.chosen_patterns)
-                   for prefix in self.next_chosen(prefixes, skill))
+        return can_finish_chosen(self.chosen_patterns, self.next_chosen(prefixes, skill),
+                                 self.max_operations - count - 1)
 
     def operation_event(self, action, count, extras):
         """Observe this candidate operation; the compiled formulas decide whether it is allowed."""

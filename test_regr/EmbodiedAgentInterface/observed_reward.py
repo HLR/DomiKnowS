@@ -1,6 +1,10 @@
-"""Reference-independent SimpleTL evaluation for Joint Stage 2."""
+"""Reference-independent SimpleTL evaluation for EAI decoding and scoring."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from functools import lru_cache
+import json
+from pathlib import Path
 import re
 
 from .reward import (
@@ -9,7 +13,10 @@ from .reward import (
     _is_type_atom, _is_variable, _normalize_name, _parse_tl_goal,
     _tokens_for_sequence, _using_world_bundle, _walk_atoms,
 )
-from .utils.constraint_compiler import EAIExecutor, observed_entity_allowed
+from .utils.constraint_compiler import (
+    EAIExecutor, observed_arguments, observed_entity_allowed, valid_placement_arguments,
+)
+from .utils.effect_runtime import pour_source
 from .utils.goal_constraints import evaluate_goal_operator
 from .utils.world_domain import ACTION_SPECS
 
@@ -79,6 +86,35 @@ def _observed_facts(expressions, aliases):
     return frozenset(positive), frozenset(negative)
 
 
+def _behavior_graph_facts(graph):
+    """Read an initial GraphState.get_state_dict() snapshot, never a result graph."""
+    facts = []
+    nodes = graph["nodes"]
+    for raw, node in nodes.items():
+        name = _normalize_name(raw)
+        if "_part_" in name:
+            continue  # Parts become addressable only when the parent is sliced.
+        states = set(node["states"])
+        for prop in node["properties"]:
+            if prop in {"open", "dusty", "stained", "frozen", "cooked", "sliced", "soaked", "toggledon"}:
+                fact = [prop, name]
+                facts.append(fact if prop in states else ["not", fact])
+    for edge in graph["edges"]:
+        src, dst = edge["from_name"], edge["to_name"]
+        if src not in nodes or dst not in nodes:
+            raise ValueError("BEHAVIOR edge refers to an unknown scene object")
+        if "_part_" not in src and "_part_" not in dst:
+            facts.append([edge["relation"], src, dst])
+    return facts
+
+
+@lru_cache(maxsize=1)
+def _scene_observations():
+    path = Path(__file__).parent / "scenes" / "initial.jsonl"
+    with path.open(encoding="utf8") as records:
+        return dict(json.loads(line) for line in records)
+
+
 @dataclass(frozen=True)
 class ObservedEAIGoal:
     domain: str
@@ -89,8 +125,10 @@ class ObservedEAIGoal:
     positive: frozenset
     negative: frozenset
     unresolved: tuple
+    landmarks: frozenset = frozenset()
+    behavior_graph_observed: bool = False
 
-    def policy_context(self):
+    def policy_context(self, *, planning_facts=None):
         capabilities = {"grabbable": "graspable", "can_open": "openable",
                         "pourable": "pourable", "containers": "container"}
         properties = {}
@@ -98,18 +136,25 @@ class ObservedEAIGoal:
             for fact in facts:
                 if len(fact) == 2 and fact[0] in capabilities:
                     properties.setdefault(fact[1], {})[capabilities[fact[0]]] = truth
-        return {
-            "entities": tuple(self.types),
-            "planning_facts": {
+
+        # An explicit continuation state supersedes the PDDL start. Adding
+        # only requirements keeps the observed scene and its capabilities.
+        if planning_facts is None or isinstance(planning_facts, Mapping):
+            planning_facts = {
                 "initial_state": {"positive": tuple(sorted(self.positive)),
                                   "negative": tuple(sorted(self.negative))},
                 "entity_properties": properties,
-            },
+                **(planning_facts or {}),
+            }
+        return {
+            "observed_goal": self,
+            "behavior_graph_observed": self.behavior_graph_observed,
+            "entities": (*self.types, *sorted(self.landmarks)),
+            "planning_facts": planning_facts,
             "observation_entity_aliases": self.aliases,
             "observation_indexed_categories": tuple(self.indexed_categories),
             "require_observed_entities": True,
             "allow_empty_observed_plan": True,
-            "observed_placement_semantics": True,
         }
 
 
@@ -124,6 +169,28 @@ def prepare_observed_eai_goal(sample, *, world_bundle=None):
         objects = _object_types(sections[":objects"])
         indexed_categories = {name: kind for name, kind in objects.items() if _entity_parts(name)[1] is None
                               and kind not in {"agent", "character"}} if domain == "virtualhome" else {}
+        landmarks = frozenset()
+        scene = _scene_observations().get(sample["scene_key"]) if sample.get("scene_key") else None
+        if scene and ((domain == "virtualhome") == ("objects" in scene)):
+            # Benchmark PDDL represents classes or a different number of
+            # instances. Bind the simulator's actual initial observation.
+            indexed_categories = {}
+            if domain == "virtualhome":
+                objects = {name: _category(name) for name in scene["objects"]}
+                landmarks = frozenset(name for name in (*_scene_observations()["_scene1"], *scene["extra"])
+                                      if name not in objects)
+            else:
+                objects = {_normalize_name(name): _normalize_name(kind)
+                           for name, kind in scene["types"].items()}
+            sections[":init"] = [["not", fact[1:]] if fact[0] == "not" else fact
+                                 for fact in scene["initial"]]
+        graph = sample.get("behavior_initial_graph")
+        if graph is not None:
+            if domain != "igibson":
+                raise ValueError("A BEHAVIOR graph requires the igibson domain")
+            objects = {_normalize_name(name): _normalize_name(node["category"])
+                       for name, node in graph["nodes"].items() if "_part_" not in name}
+            sections[":init"] = _behavior_graph_facts(graph)
         aliases = {name: "character" for name, kind in objects.items()
                    if kind in {"agent", "character"}}
         aliases.update({"agent": "character", "character": "character"})
@@ -149,7 +216,7 @@ def prepare_observed_eai_goal(sample, *, world_bundle=None):
                         aliases[root] = name
                     continue
                 candidates = [obj for obj in objects if _category(obj) == root]
-                if domain == "igibson" and len(candidates) == len(names) == 1:
+                if graph is None and not scene and domain == "igibson" and len(candidates) == len(names) == 1:
                     aliases[name] = candidates[0]
                 else:
                     unresolved.add(name)
@@ -160,15 +227,65 @@ def prepare_observed_eai_goal(sample, *, world_bundle=None):
         for fact in positive | negative:
             for entity in fact[1:]:
                 types.setdefault(entity, {_category(entity)})
-        return ObservedEAIGoal(domain, ast, types, aliases, indexed_categories,
-                              positive, negative, tuple(sorted(unresolved)))
+        goal = ObservedEAIGoal(domain, ast, types, aliases, indexed_categories,
+                              positive, negative, tuple(sorted(unresolved)), landmarks, graph is not None)
+
+    actor = goal.aliases.get("character", "character")
+    if actor != "character":
+        if not {"agent", "character"} & goal.types.get(actor, set()):
+            raise ValueError("indexed EAI agent lacks an observed actor type")
+        aliases = {key: "character" if value == actor else value
+                   for key, value in goal.aliases.items()}
+        aliases[actor] = "character"
+        types = dict(goal.types)
+        types["character"] = types["character"] | types.pop(actor)
+
+        def normalize(facts):
+            return frozenset((fact[0], *("character" if name == actor else name for name in fact[1:]))
+                             for fact in facts)
+
+        goal = replace(goal, aliases=aliases, types=types, positive=normalize(goal.positive),
+                       negative=normalize(goal.negative))
+    return goal
+
+
+def explicit_goal(text, entities, aliases, indexed_categories):
+    """Bind SimpleTL to explicit entity IDs when no PDDL problem is available."""
+    ast = _parse_tl_goal(text)
+    if ast is None:
+        raise ValueError("Empty SimpleTL goal")
+    types = {name: {_category(name)} for name in entities}
+    types["character"] = {"agent", "character"}
+    aliases = {"agent": "character", **aliases}
+    unresolved = set()
+    for atom, _ in _walk_atoms(ast):
+        for arg in atom.args:
+            name = _normalize_name(arg)
+            if _is_variable(arg) or name in types or name in aliases:
+                continue
+            # Never guess which of several indexed objects a class name means.
+            matches = [obj for obj in types if _category(obj) == name]
+            if len(matches) == 1:
+                aliases[name] = matches[0]
+            elif not observed_entity_allowed(name, types, indexed_categories):
+                unresolved.add(name)
+    return ObservedEAIGoal(
+        "explicit", ast, types, aliases, {name: name for name in indexed_categories},
+        frozenset(), frozenset(), tuple(sorted(unresolved)),
+    )
+
+
+def needs_goal_history(goal, world):
+    """Final-state formulas over fixed domains can merge equivalent prefixes."""
+    with _using_world_bundle(world):
+        return _contains_then(goal.ast) or any(
+            _is_action_atom(atom) for atom, _ in _walk_atoms(goal.ast)
+        )
 
 
 def _witness(node, states, events, goal, start=0, bindings=None):
     """Return the earliest witness, with strict order for successive Then terms."""
     bindings = {} if bindings is None else bindings
-    if start >= len(states):
-        return None
     if isinstance(node, _Then):
         for child in node.args:
             found = _witness(child, states, events, goal, start, bindings)
@@ -177,13 +294,16 @@ def _witness(node, states, events, goal, start=0, bindings=None):
             start = found + 1
         return start - 1
     if _contains_then(node):
+        if start >= len(states):
+            return None
         if isinstance(node, (_And, _Or)):
             matches = [_witness(child, states, events, goal, start, bindings) for child in node.args]
             if isinstance(node, _And):
                 return max(matches) if all(value is not None for value in matches) else None
             return min((value for value in matches if value is not None), default=None)
         if isinstance(node, _Not):
-            return start if _witness(node.arg, states, events, goal, start, bindings) is None else None
+            found = _witness(node.arg, states, events, goal, start, bindings)
+            return start if evaluate_goal_operator("not", (found is not None,)) else None
         if isinstance(node, _Quantifier):
             domain, body = _quantifier_domain(node, goal)
             witnesses = [_witness(body, states, events, goal, start, {**bindings, node.variable: name})
@@ -192,8 +312,13 @@ def _witness(node, states, events, goal, start=0, bindings=None):
             if evaluate_goal_operator(node.kind, [value is not None for value in witnesses], node.count or 0):
                 return min(matches) if node.kind == "exists" else max(matches, default=start)
             return None
-    return next((index for index in range(start, len(states))
-                 if _matches(node, states[index], events[index], goal, bindings)), None)
+    # Supply the time comparison as evidence. The declared witness formula
+    # decides whether an earlier snapshot is eligible.
+    for index, facts in enumerate(states):
+        holds = _matches(node, facts, events[index], goal, bindings)
+        if evaluate_goal_operator("temporal_witness", (holds, index < start)):
+            return index
+    return None
 
 
 def _quantifier_domain(node, goal):
@@ -221,9 +346,15 @@ def _matches(node, facts, event, goal, bindings):
             return event == _ActionEvent(_normalize_name(node.name), names)
         if _is_type_atom(node):
             return len(names) == 1 and _normalize_name(node.name) in goal.types.get(names[0], ())
-        return (_canonical_predicate(node.name), *names) in facts
+        predicate = _canonical_predicate(node.name)
+        if len(names) == 2 and predicate in {"nextto", "touching"}:
+            return (predicate, *names) in facts or (predicate, *reversed(names)) in facts
+        if names and predicate != "sliced" and ("sliced", names[0]) in facts:
+            return all((predicate, names[0] + suffix, *names[1:]) in facts
+                       for suffix in ("_part_0", "_part_1"))
+        return (predicate, *names) in facts
     if isinstance(node, _Not):
-        return not _matches(node.arg, facts, event, goal, bindings)
+        return evaluate_goal_operator("not", (_matches(node.arg, facts, event, goal, bindings),))
     if isinstance(node, (_And, _Or)):
         return evaluate_goal_operator("and" if isinstance(node, _And) else "or",
                                       [_matches(child, facts, event, goal, bindings) for child in node.args])
@@ -262,6 +393,42 @@ def _events(tokens, aliases):
     return result
 
 
+def goal_with_entities(goal, entities):
+    extra_types = {}
+    for name in set(entities) - goal.types.keys():
+        if name in goal.landmarks:
+            extra_types[name] = {_category(name)}
+            continue
+        if not observed_entity_allowed(name, goal.types, goal.indexed_categories):
+            return None
+        category, _ = _entity_parts(name)
+        extra_types[name] = {category, goal.indexed_categories[category]}
+    if extra_types:
+        # VirtualHome exports some objects by class alone, while the
+        # action labels carry numeric IDs. Keep IDs distinct in effects
+        # and action predicates. Never copy class facts to the new IDs.
+        goal = replace(goal, types={**goal.types, **extra_types})
+    return goal
+
+
+def observed_goal_outcomes(goal, states, events, world_bundle):
+    """Use the same grounded timeline semantics in scoring and DFA acceptance."""
+    if goal.unresolved:
+        return (False,)
+    with _using_world_bundle(world_bundle):
+        # Each action leaves the corresponding state. The final state has no action.
+        timeline = []
+        for facts, event in zip(states, events):
+            if event.name == "pour" and len(event.args) == 1:
+                source = pour_source(facts)
+                if source:
+                    event = _ActionEvent("pour", (source, *event.args))
+            timeline.append(event)
+        timeline.append(None)
+        parts = goal.ast.args if isinstance(goal.ast, _And) else (goal.ast,)
+        return tuple(_top_level_score(part, states, timeline, goal) for part in parts)
+
+
 def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule_revision=None):
     """Score generated effects against the goal using exact scene identities."""
     if goal.unresolved:
@@ -274,31 +441,31 @@ def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule
         events = _events(tokens, goal.aliases)
         if events is None:
             return {"is_success": False, "recall": 0.0, "unresolved": ()}
-        extra_types = {}
-        for name in {name for event in events for name in event.args} - goal.types.keys():
-            if not observed_entity_allowed(name, goal.types, goal.indexed_categories):
-                return {"is_success": False, "recall": 0.0, "unresolved": ()}
-            category, _ = _entity_parts(name)
-            extra_types[name] = {category, goal.indexed_categories[category]}
-        if extra_types:
-            # VirtualHome exports some objects by class alone, while the
-            # action labels carry numeric IDs. Keep IDs distinct in effects
-            # and action predicates. Never copy class facts to the new IDs.
-            goal = replace(goal, types={**goal.types, **extra_types})
         context = goal.policy_context()
+        entities = frozenset(context["entities"])
         if rule_revision is not None:
             context["rule_revision"] = rule_revision
-        executor = EAIExecutor(world_bundle, context, goal.types)
+        executor = EAIExecutor(world_bundle, context, entities)
         state = executor.planning.initial
         states = [state.facts.positive]
-        for event in events:
+        for i, event in enumerate(events):
+            args = []
+            for name in event.args:
+                resolved = observed_arguments(event.name, name, entities, goal.indexed_categories,
+                                              state.facts.positive)
+                if not resolved:
+                    return {"is_success": False, "recall": 0.0, "unresolved": ()}
+                args.extend(resolved)
+            if not valid_placement_arguments(event.name, args, state.holdings):
+                return {"is_success": False, "recall": 0.0, "unresolved": ()}
+            event = events[i] = _ActionEvent(event.name, tuple(args))
             state, checks, _ = executor.advance(state, event.name, event.args)
             if rule_revision is not None and any(check.satisfied is False for check in checks):
                 return {"is_success": False, "recall": 0.0, "unresolved": ()}
             states.append(state.facts.positive)
-        timeline = (None, *events)
-        parts = goal.ast.args if isinstance(goal.ast, _And) else (goal.ast,)
-        outcomes = [_top_level_score(part, states, timeline, goal) for part in parts]
+        goal = goal_with_entities(goal, (name for event in events for name in event.args
+                                         if name in goal.landmarks or goal.indexed_categories))
+        outcomes = observed_goal_outcomes(goal, states, events, world_bundle)
         return {"is_success": all(outcomes), "recall": sum(outcomes) / len(outcomes), "unresolved": ()}
 
 

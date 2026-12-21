@@ -91,8 +91,11 @@ def test_loader_grounding_is_invariant_to_gold_conditions_and_output(tmp_path):
     config["task"]["conditions"]["press_button"]["target_button"] = "button1"
     (episode / "env_config/env_config.json").write_text(json.dumps(config))
     output.write_text(json.dumps({"skill_sequence": [{"name": "pick", "params": {"target_entity_name": "gold_only"}}]}))
-    second = load_planning_examples(tmp_path, observation_mode="metadata-assisted")[0]
-    safe = load_scene_planning_examples(tmp_path, observation_mode="metadata-assisted")[0]
+    with pytest.raises(ValueError, match="single press"):
+        load_planning_examples(tmp_path, observation_mode="metadata-assisted")
+    # Inspect the intentionally malformed raw reference without correcting it.
+    second = load_planning_examples(tmp_path, observation_mode="metadata-assisted", correct_density=False)[0]
+    safe = load_scene_planning_examples(tmp_path, observation_mode="metadata-assisted", correct_density=False)[0]
     assert first.planning_facts == second.planning_facts == safe.planning_facts
     assert second.planning_observation_profile == PHYSICS_PROFILE
     assert second.as_reward_item()["planning_facts"] == second.planning_facts

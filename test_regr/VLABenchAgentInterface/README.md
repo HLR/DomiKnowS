@@ -102,7 +102,9 @@ revision pinned in `planning_benchmark.json`:
 - **Data:** every episode of every task (45 tasks x 100 = 4,500), taken from a
   fresh clone of `VLABench/vlm_evaluation_v1.0` with its original labels. There is
   no train/validation/test split. The summary records a `dataset_fingerprint` of
-  episode ids, instructions and reference files; compare it between runs.
+  episode IDs, instructions, original reference files and corrected density targets.
+  Scoring uses corrected density labels by default and marks these runs `standard=false`. Use `--original-labels` for
+  direct comparisons with upstream scores. Few-shot prompts stay unchanged.
 - **Input:** the unlabeled image, the number-labeled image (`input_mask.png`) and
   the instruction under the unmodified `official/official_vlm_prompt_en.txt` (SHA-256 checked
   at load). Entity names are never given. `--few-shot-num` examples are drawn at
@@ -469,7 +471,7 @@ before comparisons. Source patching affects newly loaded generator code.
 All six PhysLaw QA task aliases declare a single `press` operation. Evaluation
 uses `--observation-mode visual` by default in standalone and joint CLIs. Visual
 mode leaves the property-based button choice to the VLM, enforces the existing
-structural LCs, and scores every episode against its stored reference answer.
+structural LCs, and scores each episode against its reference with density corrections enabled by default.
 Missing numeric reflectance does not remove reflection episodes or assign them
 a failure automatically. Symbolic property grounding is reported separately.
 
@@ -482,6 +484,11 @@ has been removed from the entire benchmark pipeline.
 
 Use `--observation-mode metadata-assisted` to enable the qualitative material/
 shape adapters, explicitly annotated selection facts, or reflection observations.
+In that mode, a reflection answer requires a decided comparison. Missing or incomplete
+measurements cannot certify an answer. Supply button-bound reflectance using
+`input/property_observations.json` or the saved Mirrors component. The same profile
+grounds face-up Texas Holdem cards from their physical holders. See the
+[planner request fields and poker inputs](docs/PRACTICAL_CONSTRAINTS.md#planner-request-inputs).
 This is a separate input contract and should use a separate output report.
 The generic selection engine supports min/max, thresholds, and zero-based ranks,
 including ties and unknown-score diagnostics. Enforcement uses the compiled LCs.
@@ -520,15 +527,17 @@ planner-head adaptation with entity-order augmentation and validation selection.
 
 ### Original and corrected scoring labels
 
-`eval_planning` uses the labels stored in `--planning-dir` by default. The server's
-main planning dataset has been restored to its original density labels. Add
-`--updated-data` (alias `--updated-labels`) to compute corrected density reference
-plans in memory. This changes scoring references only: images, instructions,
-entity tables, decoder facts, and disk files remain unchanged. The option works
-with both `--observation-mode visual` and `--observation-mode metadata-assisted`.
-Reports record `updated_data` and `reference_labels` (`as-stored` or
-`density-material-button-v1`). As-stored labels are only original when the supplied
-dataset itself contains original labels.
+Standalone and joint training and evaluation use scene-corrected `density_qa`
+references by default in both visual and metadata-assisted modes. The loader
+computes the answer from the instruction, button positions and material ordering.
+It leaves images, instructions, entity tables, decoder facts and disk files unchanged.
+An ambiguous scene raises an error.
+
+Use `--original-labels` with standalone `evaluate-planner` or joint `eval_planning`
+to score the stored labels. Python callers can pass `correct_density=False` to
+the loaders. Joint evaluation also accepts `--updated-data` and `--updated-labels`
+for the default behavior. Use `--paired-density-references` in joint evaluation
+to compare both scores for the same predictions.
 
 For an explicit on-disk migration, audit first, then apply with a new backup:
 

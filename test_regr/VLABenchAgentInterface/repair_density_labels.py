@@ -58,9 +58,25 @@ def scene_answer(config, instruction):
         return candidates[0]
 
     answer = choose(instruction)
-    if any(choose(text) != answer for text in config["task"]["instructions"]):
+    if any(choose(text) != answer for text in config["task"].get("instructions", ())):
         raise ValueError("input and environment instructions disagree")
     return answer, names.index(answer), {b: obj["material"] for b, obj in pairs.items()}
+
+
+def corrected_density_plan(plan, config, instruction):
+    """Return a fresh scoring/training label without changing any input facts."""
+    if len(plan) != 1 or plan[0]["name"] != "press":
+        raise ValueError("density_qa requires a single press reference")
+    answer, index, _ = scene_answer(config, instruction)
+    params = plan[0]["params"]
+    target = params["target_entity_name"]
+    if type(target) is int:
+        target = index
+    elif isinstance(target, str):
+        target = answer
+    else:
+        raise ValueError("unsupported density_qa reference encoding")
+    return ({**plan[0], "params": {**params, "target_entity_name": target}},)
 
 
 def generator_repair(source):

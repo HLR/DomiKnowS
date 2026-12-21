@@ -413,6 +413,7 @@ def first_action_label(row):
 def row_to_example(row, device="cpu", max_steps=8, vocab=None):
     vocab = vocab or build_generation_vocab([row])
     sequence_labels = action_sequence_labels(row, max_steps=max_steps)
+    required_steps = 1 + sum(1 + bool(obj) for action, obj in trajectory_action_object_tokens(row) if action)
     sequence_ids = action_sequence_ids(sequence_labels, vocab=vocab)
     label = next((item for item in sequence_labels if item != EOS_TOKEN), "other")
     task_entity_types = transition_model_entity_types(row.get("transition_model"))
@@ -442,17 +443,25 @@ def row_to_example(row, device="cpu", max_steps=8, vocab=None):
     object_tokens = set(object_tokens_from_row(row))
     openable_object_tokens = set(openable_object_tokens_from_row(row))
     action_object_constraint_pairs = constrained_action_object_pairs_from_row(row)
-    return {
+    policy_context = {
+        "scene_key": row.get("scene_key"),
+        "behavior_initial_graph": row.get("behavior_initial_graph"),
         "planning_facts": row.get("planning_facts"),
         "task_target_container": row.get("task_target_container"),
-        "task_id": str(task_id),
-        "task_name": str(row.get("task_name", "")),
-        "natural_language_description": str(row.get("natural_language_description", "")),
         "tl_goal": str(row.get("tl_goal", "")),
         "transition_model": transition_model,
-        "task_entity_types": task_entity_types,
         "generation_entity_types": generation_entity_types,
         "semantic_action_permissions": semantic_action_permissions,
+    }
+    return {
+        **policy_context,
+        "policy_context": policy_context,
+        "task_id": str(task_id),
+        "reference_steps": required_steps,
+        "reference_truncated": required_steps > max_steps,
+        "task_name": str(row.get("task_name", "")),
+        "natural_language_description": str(row.get("natural_language_description", "")),
+        "task_entity_types": task_entity_types,
         "text": text,
         "causal_prompt_text": causal_text,
         "first_action": label,
@@ -554,6 +563,9 @@ def load_eai_dataset(dataset_name="all", split=None, limit=None, data_path=None,
         rows = rows[:limit]
 
     rows = [dict(row) for row in rows]
+    if not data_path:
+        for row in rows:
+            row["scene_key"] = str(row.get("task_id", ""))
     vocab = build_generation_vocab(rows)
     examples = [row_to_example(row, device=device, max_steps=max_steps, vocab=vocab) for row in rows]
     return add_action_concept_labels(examples, device=device)

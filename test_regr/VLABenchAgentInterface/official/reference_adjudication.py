@@ -131,7 +131,7 @@ def audit_dataset(root, output):
     from ..repair_density_labels import scene_answer
     if Path(output).resolve().is_relative_to(Path(root).resolve()):
         raise ValueError('review manifests must be outside the benchmark dataset')
-    examples = load_official_examples(root)
+    examples = load_official_examples(root, correct_density=False)
     entries = []
     for e in examples:
         config_path = Path(root)/e.episode_id/'env_config/env_config.json'
@@ -196,7 +196,7 @@ def main():
         print(json.dumps({'examples': result['examples'], 'needs_review': len(result['entries'])}))
     else:
         from .official_protocol import load_official_examples
-        result = score_adjudicated(load_official_examples(args.planning_dir), args.outputs, args.manifest, args.output_dir)
+        result = score_adjudicated(load_official_examples(args.planning_dir, correct_density=False), args.outputs, args.manifest, args.output_dir)
         print(json.dumps({'examples': result['examples'], 'changed_references': result['changed_references'], 'standard': False}))
 
 

@@ -7068,6 +7068,11 @@ Sequence template: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:103](
 
 ### Complex-task obligations: eight logical constraints
 
+For `cool_drink`, `manage_study_table` and `texas_holdem`, an empty continuation
+is allowed when the observed state already proves completion, all required
+observations are available and no requested sequence steps remain. The rules
+below still apply to every nonempty plan, including when scene facts are missing.
+
 These require a minimum total operation count and the presence of every listed skill somewhere in the completed history. They do not impose a complete order; grammar, supplied milestone requirements, and other active rules further restrict possible orders. The example in each row is its explicit minimum/history obligation, not a claim that any ordering of those skills is an accepted full plan.
 
 Formula template: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:123](../knowledge/task_lcs.py#L123).

@@ -341,6 +341,13 @@ class PlanningExample:
     scene_group: str | None = None
     research_split: str | None = None
     perception_image_paths: tuple[Path, ...] = ()
+    # Explicit caller obligations and model observations, never inferred from labels.
+    min_operations: int | None = None
+    required_skills: tuple[str, ...] = ()
+    press_answer: bool = False
+    scene_bound: int | None = None
+    chosen_patterns: tuple[tuple[str, ...], ...] = ()
+    visibility_complete: bool = True
 
     def as_reward_item(self) -> dict[str, Any]:
         return {
@@ -360,6 +367,12 @@ class PlanningExample:
             "predicted_task": self.predicted_task,
             "visible_entities": self.visible_entities,
             "object_candidates": self.object_candidates,
+            "min_operations": self.min_operations,
+            "required_skills": self.required_skills,
+            "press_answer": self.press_answer,
+            "scene_bound": self.scene_bound,
+            "chosen_patterns": self.chosen_patterns,
+            "visibility_complete": self.visibility_complete,
         }
 
 
@@ -565,6 +578,9 @@ def ground_planning_facts(task, instruction, config, entities, input_dir, *, obs
             if observation_mode == "metadata-assisted" and observations.is_file() else None,
         )
     if ground_complex:
+        if task == "texas_holdem" and observation_mode == "metadata-assisted":
+            from test_regr.VLABenchAgentInterface.complex_grounding import observed_holdem_facts
+            facts = observed_holdem_facts(scene.get("components", ()), facts)
         facts = complex_planning_facts(task, instruction, entities, facts)
     return facts, profile
 
@@ -595,8 +611,9 @@ def with_predicted_task(example: PlanningExample, predicted: str | None, *, obse
 
 
 def load_planning_examples(root: str | Path, *, limit: int | None = None,
-                           observation_mode: str = "visual", ground_complex: bool = True) -> list[PlanningExample]:
-    """Group the official image-folder layout back into complete episodes."""
+                           observation_mode: str = "visual", ground_complex: bool = True,
+                           correct_density: bool = True) -> list[PlanningExample]:
+    """Load episodes with scene-corrected density references unless auditing stored labels."""
     if observation_mode not in OBSERVATION_MODES:
         raise ValueError(f"observation_mode must be one of {OBSERVATION_MODES}")
     root = Path(root).resolve()
@@ -629,6 +646,8 @@ def load_planning_examples(root: str | Path, *, limit: int | None = None,
         config = _read_json(config_path) if config_path is not None else {}
         episode_id = str(example_dir.relative_to(root)).replace("\\", "/")
         task, dimension = planning_metadata(episode_id)
+        if not task:  # A single task directory or an individual episode was supplied.
+            task, dimension = planning_metadata(f"{example_dir.parent.name}/{example_dir.name}")
         try:
             from .physics_grounding import QA_TASK_PATTERNS
         except ImportError:
@@ -655,13 +674,22 @@ def load_planning_examples(root: str | Path, *, limit: int | None = None,
             pair=tuple((input_dir/specification[key]).resolve() for key in ("raw","numbered"))
             if any(not p.is_relative_to(input_dir.resolve()) or not p.is_file() for p in pair):
                 raise ValueError("Perception image pair must stay inside its episode input directory")
+        reference = tuple(canonicalize_plan(plan_payload))
+        if correct_density and task == "density_qa":
+            try:
+                from .repair_density_labels import corrected_density_plan
+            except ImportError:
+                from repair_density_labels import corrected_density_plan
+            if config_path is None:
+                raise ValueError(f"{episode_id}: density correction requires a scene configuration")
+            reference = corrected_density_plan(reference, config, instruction)
         examples.append(PlanningExample(
             episode_id=episode_id,
             perception_image_paths=pair,
             scene_group=(_read_json(example_dir/"provenance/research.json").get("scene_group") if (example_dir/"provenance/research.json").is_file() else None),
             research_split=(_read_json(example_dir/"provenance/research.json").get("split") if (example_dir/"provenance/research.json").is_file() else None),
             instruction=instruction,
-            operation_sequence=tuple(canonicalize_plan(plan_payload)),
+            operation_sequence=reference,
             image_paths=image_paths,
             segmented_image_paths=segmented_paths,
             env_config_path=config_path,
@@ -672,6 +700,8 @@ def load_planning_examples(root: str | Path, *, limit: int | None = None,
             task_skill_sequence=QA_TASK_PATTERNS[task] if visual_qa else
                 tuple(config["task_skill_sequence"]) if config.get("task_skill_sequence") is not None else None,
             dependency=dependency,
+            min_operations=config.get("min_operations"),
+            required_skills=tuple(config.get("required_skills") or ()),
             entities=tuple(entities),
             task=task,
             dimension=dimension,
@@ -685,10 +715,11 @@ def load_planning_examples(root: str | Path, *, limit: int | None = None,
 
 
 def load_scene_planning_examples(root: str | Path, *, limit: int | None = None,
-                                 observation_mode: str = "visual") -> list[PlanningExample]:
+                                 observation_mode: str = "visual", correct_density: bool = True) -> list[PlanningExample]:
     """Load independent VLM inputs without reference-derived entity augmentation."""
     result = []
-    for example in load_planning_examples(root, limit=limit, observation_mode=observation_mode):
+    for example in load_planning_examples(root, limit=limit, observation_mode=observation_mode,
+                                          correct_density=correct_density):
         if example.env_config_path is None:
             raise ValueError(f"scene configuration required for independent evaluation: {example.episode_id}")
         config = _read_json(example.env_config_path)

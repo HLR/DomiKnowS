@@ -45,6 +45,11 @@ def parse_args():
     parser.add_argument("--constraint-modes", nargs="+", choices=["general", "specific"], default=["general", "specific"])
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--allow-missing", action="store_true")
+    if __package__:
+        from .token_counts import add_token_count_arguments
+    else:
+        from token_counts import add_token_count_arguments
+    add_token_count_arguments(parser)
     return parser.parse_args()
 
 
@@ -96,6 +101,8 @@ def main():
             "--dataset", args.dataset,
             "--device", args.device,
             "--max-steps", str(args.max_steps),
+            *(f"--require-token={token}={count}" for token, count in (args.eai_required_tokens or {}).items()),
+            *(f"--forbid-token={token}" for token in args.eai_forbidden_tokens or ()),
             "--eval-split", args.eval_split,
             "--dev-fraction", str(args.dev_fraction),
             "--baseline-model", args.baseline_model,

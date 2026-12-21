@@ -74,8 +74,11 @@ def _standalone_args(checkpoint: Path, device: str, backbone: str, max_steps: in
         sys.argv = old_argv
 
 
-def _load_standalone(checkpoint: Path, device: str, backbone: str, examples, max_steps: int):
+def _load_standalone(checkpoint: Path, device: str, backbone: str, examples, max_steps: int,
+                     *, required_tokens=None, forbidden_tokens=None):
     args = _standalone_args(checkpoint, device, backbone, max_steps)
+    args.eai_required_tokens = required_tokens
+    args.eai_forbidden_tokens = forbidden_tokens
     program, bundle = build_trainable_program(args, examples, device)
     load_eai_checkpoint(program, bundle, args, checkpoint, map_location="cpu")
     program.model.eval()
@@ -87,7 +90,8 @@ def _load_standalone(checkpoint: Path, device: str, backbone: str, examples, max
     return predict
 
 
-def _load_joint(checkpoint: Path, device: str, backbone: str, examples, max_steps: int):
+def _load_joint(checkpoint: Path, device: str, backbone: str, examples, max_steps: int,
+                     *, required_tokens=None, forbidden_tokens=None):
     args = build_parser().parse_args([
         "train-agent", "--two-stage", "--planner-model", backbone,
         "--device", device, "--eai-max-steps", str(max_steps),
@@ -98,6 +102,8 @@ def _load_joint(checkpoint: Path, device: str, backbone: str, examples, max_step
         world,
         vocabulary,
         max_eai_steps=args.eai_max_steps,
+        eai_required_tokens=required_tokens,
+        eai_forbidden_tokens=forbidden_tokens,
         eai_object_tokens=_ordered_union(examples, "object_tokens"),
         eai_action_tokens=_ordered_union(examples, "action_tokens"),
         eai_action_sequence_tokens=_ordered_union(examples, "action_tokens"),
@@ -211,6 +217,8 @@ def main(argv=None):
         help="decoding and reference-trajectory budget shared by both models; "
              "reference trajectories only reach 95% goal success at 30 steps",
     )
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(parser)
     args = parser.parse_args(argv)
     if not args.checkpoint.is_file():
         parser.error(f"checkpoint does not exist: {args.checkpoint}")
@@ -233,7 +241,8 @@ def main(argv=None):
         else "Qwen/Qwen2.5-VL-3B-Instruct"
     )
     loader = _load_standalone if args.model == "standalone" else _load_joint
-    predict = loader(args.checkpoint, args.device, backbone, examples, max_steps)
+    predict = loader(args.checkpoint, args.device, backbone, examples, max_steps,
+                     required_tokens=args.eai_required_tokens, forbidden_tokens=args.eai_forbidden_tokens)
     with torch.no_grad():
         result = score_examples(examples, indices, predict)
     result.update({
@@ -243,6 +252,8 @@ def main(argv=None):
         "selection": args.selection,
         "row_indices": indices,
         "max_steps": max_steps,
+        "required_tokens": args.eai_required_tokens,
+        "forbidden_tokens": args.eai_forbidden_tokens,
         "seed": args.seed,
     })
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -74,7 +74,8 @@ def _with_operation_history(dfa, vocabulary, max_operations):
     return DFA(frozenset(states), dfa.alphabet, transitions, start, frozenset(accepting))
 
 
-def _domain_dfa(world, vocabulary, max_operations, complete_sequences=None, *, include_pattern=False):
+def _domain_dfa(world, vocabulary, max_operations, complete_sequences=None, *, include_pattern=False,
+                annotate_history=True):
     """Compatibility helper: build and compile the same declarative graph."""
     from domiknows.generation import constraints_to_dfa_from_graph
     graph, bundle = create_planner_generation_graph(
@@ -83,7 +84,7 @@ def _domain_dfa(world, vocabulary, max_operations, complete_sequences=None, *, i
         skill_language=complete_sequences,
     )
     raw = constraints_to_dfa_from_graph(graph, bundle, on_unsupported="error")
-    result = _with_operation_history(raw, vocabulary, max_operations)
+    result = _with_operation_history(raw, vocabulary, max_operations) if annotate_history else raw
     if include_pattern:
         return result, project_skill_progress(raw, vocabulary)
     return result
@@ -235,12 +236,15 @@ def _compiled_request_grammar(base_dfa, vocabulary, sequences):
         if sequences in cache:
             cache.move_to_end(sequences)
             return cache[sequences]
-        operation_dfa, pattern_dfa = _domain_dfa(world, vocabulary, base_dfa.max_operations, sequences,
-                                                include_pattern=True)
+        annotate = base_dfa.operation_dfa is not None
+        operation_dfa, pattern_dfa = _domain_dfa(
+            world, vocabulary, base_dfa.max_operations, sequences,
+            include_pattern=True, annotate_history=annotate,
+        )
         grammar = type(base_dfa).from_dfa(
             product_dfa([base_dfa.token_dfa, operation_dfa]), base_dfa.constraint_program,
             world_constraint_bundle=world, token_dfa=base_dfa.token_dfa,
-            max_operations=base_dfa.max_operations, operation_dfa=operation_dfa,
+            max_operations=base_dfa.max_operations, operation_dfa=operation_dfa if annotate else None,
             pattern_dfa=pattern_dfa,
         )
         cache[sequences] = grammar

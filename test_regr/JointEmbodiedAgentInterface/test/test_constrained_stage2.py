@@ -30,7 +30,7 @@ def sample(goal, init="(closed fridge) (open cabinet)", domain="virtualhome"):
         "transition_model": f"""(define (problem observed) (:domain {domain})
             (:objects character - character apple_1 apple_2 fridge cabinet lamp_1 lamp_2 - object)
             (:init {init}) (:goal (inside apple_2 fridge)))""",
-        "target_action_tokens": ["grab", "apple_2", "putback", "fridge"],
+        "target_action_tokens": ["grab", "apple_2", "putin", "fridge"],
     }
 
 
@@ -41,11 +41,12 @@ def score(row, labels, world):
 
 def test_reference_independent_observed_transition_and_wrong_instance(eai_world):
     row = sample("inside(apple.1, fridge)", init="(open fridge) (containers fridge)")
-    valid = ["grab", "apple_1", "putback", "fridge", "<eos>"]
-    wrong = ["grab", "apple_2", "putback", "fridge", "<eos>"]
+    valid = ["grab", "apple_1", "putin", "fridge", "<eos>"]
+    wrong = ["grab", "apple_2", "putin", "fridge", "<eos>"]
     assert score(row, valid, eai_world)["is_success"]
     assert not score(row, wrong, eai_world)["is_success"]
-    assert not score(row, ["grab", "apple_3", "putback", "fridge"], eai_world)["is_success"]
+    assert not score(row, ["grab", "apple_1", "putback", "fridge"], eai_world)["is_success"]
+    assert not score(row, ["grab", "apple_3", "putin", "fridge"], eai_world)["is_success"]
     assert not score(row, ["<eos>"], eai_world)["is_success"]
     edited = dict(row, target_action_tokens=["sleep"], target_action_labels=[0, 1])
     assert score(row, valid, eai_world) == score(edited, valid, eai_world)

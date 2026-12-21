@@ -17,6 +17,8 @@ sys.path.append(str(SCRIPT_DIR.parents[1]))
 
 from test_regr.EmbodiedAgentInterface.dataset import EOS_TOKEN, split_train_dev
 from test_regr.EmbodiedAgentInterface.graph import create_generation_graph
+from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy, compile_eai_policy
+from test_regr.EmbodiedAgentInterface.world_graph import build_eai_world_graph
 from test_regr.EmbodiedAgentInterface.main import (
     action_object_constraint_tokens_from_examples,
     action_tokens_from_examples,
@@ -59,6 +61,8 @@ def parse_args():
     parser.add_argument("--eval-limit", type=int, default=None, help="Limit examples scored after selecting the eval split.")
     parser.add_argument("--eval-split", choices=["dev", "train", "full"], default="dev")
     parser.add_argument("--dev-fraction", type=float, default=0.2)
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(parser)
     parser.add_argument("--max-steps", type=int, default=135)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=13)
@@ -195,7 +199,8 @@ def score_predictions(name, predictions, examples, vocabulary, dfa=None, show=0,
         token_total += len(effective_gold)
         # Same check as main.sequence_score: the EOS-padded sequence against the
         # contextual DFA that constrains decoding, not the unbound global DFA.
-        sample_dfa = dfa if dfa is None or policy_for is None else policy_for(sample)
+        sample_dfa = (policy_for(sample) if dfa is not None and policy_for is not None
+                      else bind_eai_policy(dfa, vocabulary, sample))
         dfa_valid += int(True if sample_dfa is None else sample_dfa.accepts(padded))
         goal_result = evaluate_goal_satisfaction(pred_trimmed, sample, vocabulary)
         predicted_state = goal_result["predicted_state"]
@@ -340,7 +345,9 @@ def qwen_dfa_predictions(args, examples, dfa, vocabulary, desc="Qwen+DFA"):
     predictions = []
     failures = 0
     iterator = progress_bar(examples, total=len(examples), desc=desc)
+    template = dfa
     for sample in iterator:
+        dfa = bind_eai_policy(template, vocabulary, sample)
         state = dfa.start_state
         prefix = [int(vocabulary.eos_label)]
         labels = []
@@ -377,6 +384,8 @@ def qwen_dfa_predictions(args, examples, dfa, vocabulary, desc="Qwen+DFA"):
 
 def build_no_training_graph(args, examples, constraint_mode="specific"):
     graph, bundle = create_generation_graph(
+        required_tokens=getattr(args, "eai_required_tokens", None),
+        forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         max_steps=args.max_steps,
         vocab=generation_vocab_from_examples(examples),
         object_tokens=object_tokens_from_examples(examples),
@@ -394,12 +403,9 @@ def build_no_training_graph(args, examples, constraint_mode="specific"):
 
 
 def build_no_training_dfa(args, examples, constraint_mode="specific"):
-    from domiknows.generation import constraints_to_dfa_from_graph
-
     graph, bundle = build_no_training_graph(args, examples, constraint_mode=constraint_mode)
-    dfa = constraints_to_dfa_from_graph(
-        graph, bundle, on_unsupported="raise", minimize=False
-    )
+    world = build_eai_world_graph("eai_eval_world", include_default_constraints=True)
+    dfa = compile_eai_policy(graph, bundle, world)
     return dfa, bundle.vocabulary, graph, bundle
 
 
@@ -548,17 +554,17 @@ def _domiknows_hmm_dfa_predictions(args, dfa, bundle, generator, examples, desc=
     from domiknows.generation.applications.hybrid import HybridController
 
     scorer_head = load_hmm_generation_head(args.hmm, bundle.vocabulary, args.device)
-    controller = HybridController(
-        dfa=dfa,
-        vocabulary=bundle.vocabulary,
-        generator=generator,
-        scorer_head=scorer_head,
-        tokenizer=None,
-    )
     predictions = []
     failures = 0
     iterator = progress_bar(enumerate(examples), total=len(examples), desc=desc)
     for index, sample in iterator:
+        controller = HybridController(
+            dfa=bind_eai_policy(dfa, bundle.vocabulary, sample),
+            vocabulary=bundle.vocabulary,
+            generator=generator,
+            scorer_head=scorer_head,
+            tokenizer=None,
+        )
         prompt = torch.tensor([[int(bundle.vocabulary.eos_label)]], dtype=torch.long, device=args.device)
         results = controller.decode_hmm_dfa(
             prompt,

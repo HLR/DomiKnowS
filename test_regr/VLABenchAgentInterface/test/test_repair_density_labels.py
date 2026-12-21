@@ -159,10 +159,41 @@ def test_in_memory_labels_preserve_inputs_and_leave_disk_original(tmp_path, mode
     from ..dataset import load_planning_examples
     episode = write_episode(tmp_path)
     before = {p: p.read_bytes() for p in episode.rglob("*") if p.is_file()}
-    examples = load_planning_examples(tmp_path, observation_mode=mode)
-    updated = updated_density_examples(examples)
+    examples = load_planning_examples(tmp_path, observation_mode=mode, correct_density=False)
+    updated = load_planning_examples(tmp_path, observation_mode=mode)
+    assert updated == updated_density_examples(examples)
+    assert load_planning_examples(episode.parent, observation_mode=mode)[0].operation_sequence == updated[0].operation_sequence
     assert examples[0].operation_sequence[0]["params"]["target_entity_name"] == 5
     assert updated[0].operation_sequence[0]["params"]["target_entity_name"] == 3
     from dataclasses import replace
     assert replace(updated[0], operation_sequence=examples[0].operation_sequence) == examples[0]
     assert all(p.read_bytes() == raw for p, raw in before.items())
+
+
+def test_official_and_joint_density_defaults_preserve_original_inputs(tmp_path):
+    from ..official.official_protocol import load_official_examples, dataset_fingerprint, run_official_protocol
+    from ..main import build_parser
+    from test_regr.JointEmbodiedAgentInterface.eval_planning import build_eval_parser, _evaluation_examples
+
+    episode = write_episode(tmp_path)
+    (episode / "input/input_mask.png").write_bytes(b"mask")
+    raw = load_official_examples(tmp_path, correct_density=False)
+    corrected = load_official_examples(tmp_path)
+    assert corrected[0].reference[0]["params"]["target_entity_name"] == 3
+    assert raw[0].reference[0]["params"]["target_entity_name"] == 5
+    assert corrected[0].reference_payload == raw[0].reference_payload
+    assert dataset_fingerprint(raw) != dataset_fingerprint(corrected)
+    answer = "```json\n" + json.dumps(corrected[0].reference) + "\n```"
+    report = run_official_protocol(corrected, lambda items: answer, output_dir=tmp_path / "run", model_name="fixture")
+    assert report["reference_labels"] == "density-material-button-v1"
+    assert not report["standard"]
+    assert json.loads((tmp_path / "run/final_scores.jsonl").read_text())["scores"]["score"] == 100
+    with pytest.raises(ValueError, match="different configuration"):
+        run_official_protocol(raw, lambda items: answer, output_dir=tmp_path / "run", model_name="fixture")
+    standalone = ["evaluate-planner", "--planning-dir", str(tmp_path)]
+    assert build_parser().parse_args(standalone).correct_density
+    assert not build_parser().parse_args(standalone + ["--original-labels"]).correct_density
+    for flags, expected in [([], corrected), (["--original-labels"], raw),
+                            (["--paired-density-references"], raw), (["--updated-labels"], corrected)]:
+        args = build_eval_parser().parse_args(["--checkpoint", "unused", *flags])
+        assert _evaluation_examples(args, tmp_path)[0].operation_sequence == expected[0].reference

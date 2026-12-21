@@ -15,9 +15,9 @@ Python object can serve as a state identifier or an alphabet symbol.
 """
 from __future__ import annotations
 
-from collections import deque
+from collections import ChainMap, deque
 from dataclasses import dataclass
-from typing import Hashable, Iterable
+from typing import Hashable, Iterable, Mapping
 
 # Type aliases — any hashable value is valid as a state or symbol.
 State = Hashable
@@ -43,7 +43,7 @@ class DFA:
 
     states: frozenset[State]
     alphabet: frozenset[Symbol]
-    transitions: dict[tuple[State, Symbol], State]
+    transitions: Mapping[tuple[State, Symbol], State]
     start_state: State
     accepting_states: frozenset[State]
     dead_states: frozenset[State] = frozenset()
@@ -493,12 +493,16 @@ def complement_dfa(dfa: DFA) -> DFA:
     )
 
 
-def with_initial_completion(dfa: DFA, symbol: Symbol, *, enabled: bool = True) -> DFA:
+def with_initial_completion(
+    dfa: DFA, symbol: Symbol, *, enabled: bool = True, repeat: bool = False
+) -> DFA:
     """Set completion on the first transition, preserving later grammar loops."""
     start = ("initial_completion_start", dfa.start_state)
     while start in dfa.states:
         start = ("initial_completion_start", start)
-    transitions = dict(dfa.transitions)
+    # Only the new states need entries. Keep the immutable grammar shared
+    # across request-bound monitors, even while reachability caches are live.
+    transitions = ChainMap({}, dfa.transitions)
     for token in dfa.alphabet - {symbol}:
         successor = dfa.step(dfa.start_state, token)
         if successor is not None:
@@ -511,4 +515,6 @@ def with_initial_completion(dfa: DFA, symbol: Symbol, *, enabled: bool = True) -
         states = states | {terminal}
         accepting = accepting | {terminal}
         transitions[start, symbol] = terminal
+        if repeat:
+            transitions[terminal, symbol] = terminal
     return DFA(states, dfa.alphabet | {symbol}, transitions, start, accepting, dfa.dead_states)

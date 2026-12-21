@@ -237,7 +237,7 @@ These **26 constraints** describe the established abstract simulator, including 
             result_fact(&quot;nextto&quot;),
             name=&quot;compound_placement_nextto&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">legacy_unbound_placement</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Legacy reward may create relation(object,destination) with no known source. Observed-state decoding removes this placeholder.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L158"><code>state_effects.py:158</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">legacy_unbound_placement</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Legacy only. Reward simulation may create relation(object,destination) with no known source. Both observed DFA programs omit this rule.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L158"><code>state_effects.py:158</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(
                 input_fact(&quot;placement_action&quot;),
@@ -430,14 +430,135 @@ Parsing supplies expression structure and the entity domain. Atomic observations
 
 Empty conjunctions/universal domains use true_observation; empty disjunctions/existentials use notL(true_observation). Exact counting over an empty domain is true exactly for N=0. Typed syntax `not TYPE(x) or body` first grounds the entity domain. Witness search scans the finite timeline and selects the earliest admissible index. Quantification over temporal bodies uses the same Boolean/counting equations. `open(cup) then closed(cup)` requires distinct ordered snapshots; both in one snapshot are insufficient. Numerical temporal-prefix fractions, recall and reward discounts are scoring, not additional logical constraints.
 
+### SimpleTL in constrained decoding
+
+Standalone and joint EAI call `compile_eai_policy` and `bind_eai_policy` in
+[`utils/constraint_compiler.py`](../utils/constraint_compiler.py). The shared template contains
+the token grammar and the configured world predicate program. Each request binds its own
+observations and goal. The default world program has 62 rules. SimpleTL uses the separate
+operator templates above and adds no world declarations. Both policies evaluate
+negation and temporal witness admissibility through the declared DomiKnowS
+equations in [goal_constraints.py](../utils/goal_constraints.py).
+
+Constraints 3 and 4 are optional. For example, use
+`--require-token open=2 --forbid-token clean` in standalone EAI or
+`--eai-require-token open=2 --eai-forbid-token clean` in joint training and planning.
+Repeat each option for different vocabulary tokens. A minimum count still applies
+when the initial observation satisfies the goal. Constraint 76 is legacy-only.
+Observed decoding uses the other 25 state effects.
+
+At EOS the adapter first completes any pending action. It checks the resulting timeline
+with the same [observed goal evaluator](../observed_reward.py) used for joint scoring.
+State goals use the final snapshot, action goals use completed events, and successive
+`then` terms require strictly increasing snapshot indices. The initial observation is
+snapshot zero. Action *i* leaves snapshot *i*. The last snapshot has no outgoing
+action, so a final touch can witness `TOUCH then NEXT_TO` when the resulting
+state establishes proximity. A satisfied goal permits an empty continuation only when the other
+completion requirements also allow it. Without a SimpleTL goal, the existing world
+and completion checks still apply.
+
+The policy uses the public `tl_goal` and initial observations. The standard dataset
+loader supplies a `scene_key` to select the benchmark scene because PDDL can collapse
+instances or describe different object counts. Local rows without a scene key use
+their own PDDL objects and initial facts. Explicit continuation state takes priority.
+A goal with unresolved scene identities cannot be accepted, even under negation.
+An exhausted bounded search is reported separately from a proven lack of a plan.
+Reference actions, target labels and the PDDL `:goal` clause do not establish SimpleTL success.
+
+### Reference replay
+
+From the repository root run either command below. The default budget fits the longest
+reference including EOS. With an explicit limit the loader ends at an action boundary.
+`reference_steps` and `reference_truncated` describe the labels outside the policy context.
+
+```powershell
+python -m test_regr.EmbodiedAgentInterface.utils.audit_reference_plans --max-steps 30 --output limited.jsonl
+python -m test_regr.EmbodiedAgentInterface.utils.audit_reference_plans --output full.jsonl
+```
+
+[Scene observations](../scenes/initial.jsonl) come from the
+[upstream EAI repository](https://github.com/embodied-agent-interface/embodied-agent-interface/tree/531c62f8df2cb392bdf1907923c76da41cad4fe6)
+under its [MIT license](../scenes/LICENSE). To regenerate, check out that revision
+and pass its root to [build_scene_observations.py](../utils/build_scene_observations.py).
+The projection retains BEHAVIOR object names, types and initial facts, VirtualHome
+object IDs, initial states, properties and prompt relations, and shared navigation
+landmarks. No final graph, target facts or reference actions are stored.
+
+Acceptance tests a supplied sequence against this symbolic model. It does not measure
+planner success or establish geometric feasibility. For example, two items on one
+shelf need not be adjacent. The model also recovers a flattened POUR source from
+the held objects, preferring a known pourable and then the right hand. A flattened
+argument cannot distinguish two equally plausible sources.
+
+On the 438-task replay the 30-token budget accepts 366 sequences, including 14
+truncated prefixes. Of 83 truncated references, 61 fail at 30 tokens and pass
+when completed, and 8 fail at both lengths. With 135 tokens including EOS the
+DFA accepts 338/338 VirtualHome and 89/100 BEHAVIOR references.
+
+The remaining BEHAVIOR references reach EOS with unsatisfied goals. The following
+table identifies missing evidence for each. These are symbolic findings. Actual
+distances and contacts may depend on simulator geometry.
+
+| Task | Missing goal evidence |
+| --- | --- |
+| Cleaning sneakers | The shoes are moved under or beside a coffee table whose supporting floor is unspecified. |
+| Serving a meal | Placing salads on the table does not establish one adjacent plate per salad. |
+| Filling a Christmas stocking | Moving candy again leaves stocking 0 empty of candy and stocking 3 with two pieces. |
+| Rearranging furniture | No observed contact between chaise longue 0 and bed 11. |
+| Cleaning bedroom | The vacuum starts on the floor and no action establishes proximity to bed 10. |
+| Sorting groceries | The carrots and apples are put in the fridge without establishing adjacency within each group. |
+| Packing a child's bag | The backpack is placed on the bedroom floor without establishing proximity to bed 43. |
+| Thawing frozen food | The dates and fish are placed beside the sink without establishing proximity to each other. |
+| Laying wood floors | Placing boards on a shared floor does not establish adjacency between boards. |
+| Organizing school stuff | The folder and hardback are both placed beside the backpack without establishing adjacency to each other. |
+| Storing the groceries | Shared containers do not establish adjacency for the pairs of groceries. |
+
+### Cross-check against the BEHAVIOR graph executor
+
+The comparison used [the benchmark graph executor](https://github.com/embodied-agent-interface/embodied-agent-interface/blob/531c62f8df2cb392bdf1907923c76da41cad4fe6/src/behavior_eval/evolving_graph/evolving_graph.py)
+and its relation tree, with initial facts from the public prompts. Object-state
+interfaces were stand-ins, dimensions were uniform and relevant capabilities
+were assumed. The graph code executed all 256 actions. With the same initial
+graphs, the DFA matched the directed spatial edges after every action for
+`inside`, `ontop`, `onfloor`, `under`, and `nextto`. The graph does not track
+`touching`. This comparison cannot validate collision, size or distance checks.
+
+Four [upstream tasks](https://github.com/embodied-agent-interface/embodied-agent-interface/tree/531c62f8df2cb392bdf1907923c76da41cad4fe6/src/behavior_eval/evaluation/action_sequencing/resources)
+differ materially from the Hugging Face rows. Both the graph replay and the
+DFA accept these four with the upstream annotations and goal definitions.
+
+| Task | Difference in the upstream version |
+| --- | --- |
+| Filling a Christmas stocking | Each candy goes into a separate stocking without subsequent moves. |
+| Laying wood floors | Compound placements specify a neighboring board and the floor. |
+| Rearranging furniture | The benchmark has no chaise longue 0 contact requirement. |
+| Organizing school stuff | Both objects must be next to the backpack. They need not be next to each other. |
+
+Both symbolic runs still fail the seven other tasks. In particular the public
+observations omit the coffee table's supporting floor and any initial
+vacuum-to-bed proximity. Initial simulator observations can resolve such facts.
+The reference audit keeps the supplied SimpleTL goals and plans unchanged.
+
+For a physical comparison, run the first command in the upstream benchmark
+environment with iGibson, licensed assets and PyArrow, using the full audit
+above and the corresponding BEHAVIOR parquet. Run the second in DomiKnowS.
+The two simulator success flags are diagnostic only. The policy reads only the
+initial graph captured before the first action and matched by task ID.
+
+```powershell
+python test_regr/EmbodiedAgentInterface/utils/replay_behavior_simulator.py full.jsonl behavior.parquet snapshots.jsonl
+python -m test_regr.EmbodiedAgentInterface.utils.audit_reference_plans --behavior-snapshots snapshots.jsonl --output observed.jsonl
+```
+
+
 ## Activation and new knowledge
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 25%;"><col style="width: 39%;"><col style="width: 36%;"></colgroup>
 <thead><tr><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Setting/input change</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">What changes</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Example effect</th></tr></thead>
 <tbody>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=always</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone EAI applies token/context DFA during training and evaluation. Joint EAI additionally binds the compiled world predicate monitor.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Invalid token successors are masked; joint grounded decoding additionally rejects observed world violations.</td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=eval</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone token/context enforcement applies only at evaluation; declarations stay the same.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Training can sample an invalid sequence that constrained evaluation rejects.</td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=always</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone and joint EAI use the same world-aware DFA when constrained decoding is enabled.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Both decoders reject observed world violations and require a supplied SimpleTL goal to hold at acceptance.</td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=eval</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone constrained generation applies the same policy only at evaluation.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Training can sample an invalid sequence that constrained evaluation rejects.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=off</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone generation enforcement is bypassed; world reward evaluation is independently configured.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Invalid syntax can still receive a low semantic reward.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Default world rules enabled</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">54 preconditions plus 8 grounded families.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Known closed destination or wrong held source violates the applicable formula.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">--no-world-constraints / empty custom builders</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Default world rules are omitted. Effect and goal evaluation still run.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">World reward discount disappears; opening still changes abstract state.</td></tr>

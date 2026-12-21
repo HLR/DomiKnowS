@@ -173,6 +173,8 @@ def evaluate():
     if proof['config_sha256'] != sha(a.epoch_config) or sha(proof['text_path']) != proof['text_sha256']:
         raise ValueError('prepared evaluation fingerprint changed')
     a.knowledge = 'metadata'; a.observation_mode = 'metadata-assisted'; a.split = 'test'
+    # The paired audit below records raw and corrected references separately.
+    a.updated_data = False
     a.vlabench_planning_dir = str(a.planning_dir)
     apply_research_arguments(a); apply_knowledge_argument(a)
     random.seed(42); torch.manual_seed(42)

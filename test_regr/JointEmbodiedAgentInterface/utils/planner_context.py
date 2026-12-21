@@ -21,6 +21,12 @@ KNOWLEDGE_CONTEXT_FIELDS = (
     "task",
     "task_name",
     "task_skill_sequence",
+    "min_operations",
+    "required_skills",
+    "press_answer",
+    "scene_bound",
+    "chosen_patterns",
+    "visibility_complete",
     "predicted_task",
     "planning_interface",
     "episode_id",
@@ -49,6 +55,13 @@ def planner_context(domain, source=None, *, context=None):
         if value is not missing:
             result[key] = value
     if domain == "eai":
+        for key in ("tl_goal", "transition_model", "scene_key", "behavior_initial_graph",
+                    "behavior_graph_observed", "observed_goal", "observation_entity_aliases",
+                    "observation_indexed_categories", "require_observed_entities",
+                    "allow_empty_observed_plan"):
+            value = get(key, missing)
+            if value is not missing:
+                result[key] = value
         result["instruction"] = (
             get("causal_prompt_text")
             or get("instruction_text")
@@ -73,11 +86,14 @@ def planner_context(domain, source=None, *, context=None):
             scope = result["rule_task_scope"]
             revision = definitions.task(scope, "working_goal") or definitions.task(scope, "task_goal")
             if revision is not None:
-                original = get("tl_goal") or result.get("rule_original_goal") or result.get("goal")
+                original = result.get("tl_goal") or result.get("goal")
+                if original == revision.replacement:
+                    # Rebinding an already revised context must retain its source.
+                    original = result.get("rule_original_goal")
                 if revision.original != original:
                     raise ValueError("planner goal revision does not match the original EAI specification")
                 result["rule_original_goal"] = original
-                result["goal"] = revision.replacement
+                result["goal"] = result["tl_goal"] = revision.replacement
     if domain=="vlabench":
         from test_regr.VLABenchAgentInterface.research.config import observation_context
         result=observation_context(result)

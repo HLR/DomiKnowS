@@ -1068,13 +1068,16 @@ def official_metadata_policy(args, examples):
     apply_knowledge_argument(SimpleNamespace(knowledge="metadata", task_identity=None,
                                              observation_mode="metadata-assisted"))
     planning = {example.episode_id: example for example in load_planning_examples(
-        args.planning_dir, observation_mode="metadata-assisted")}
+        args.planning_dir, observation_mode="metadata-assisted", correct_density=getattr(args, "correct_density", True))}
     missing = [example.episode_id for example in examples if example.episode_id not in planning]
     if missing:
         raise ValueError(f"--knowledge metadata needs the scene configuration of {missing[:3]}")
     by_mask = {str(example.mask_path): planning[example.episode_id] for example in examples}
     world = build_vlabench_world_graph("vlabench_official_metadata_world")
+    # ReachablePlanDFA checks concrete action histories. Avoid enumerating
+    # every skill subset for optional token-level pruning at the full horizon.
     runtime = build_constraint_runtime(world, max_entities=64, max_operations=DFA_MAX_OPERATIONS,
+                                       annotate_history=False,
                                        name_prefix="vlabench_official_metadata")
 
     def policy(items):
@@ -1103,7 +1106,8 @@ def command_evaluate_official(args) -> None:
     from test_regr.VLABenchAgentInterface.official.official_protocol import (
         DFA_MAX_OPERATIONS, load_official_examples, make_grammar_dfa_generator, make_vlm_generator, run_official_protocol,
     )
-    examples = load_official_examples(args.planning_dir, tasks=args.tasks, limit=args.limit)
+    examples = load_official_examples(args.planning_dir, tasks=args.tasks, limit=args.limit,
+                                      correct_density=getattr(args, "correct_density", True))
     standard = args.limit is None and not args.tasks and not prompt_level and not metadata_dfa
     episode_policy = None
     if metadata_dfa:
@@ -1129,7 +1133,7 @@ def command_evaluate_official(args) -> None:
         # and oracle task, which the official protocol does not give. Their object ids are the entity-table ids.
         from test_regr.VLABenchAgentInterface.official.prompt_metadata import episode_facts_for
         planning = {example.episode_id: example for example in load_planning_examples(
-            args.planning_dir, observation_mode="metadata-assisted")}
+            args.planning_dir, observation_mode="metadata-assisted", correct_density=getattr(args, "correct_density", True))}
         missing = [example.episode_id for example in examples if example.episode_id not in planning]
         if missing:
             raise ValueError(f"--prompt-constraints {prompt_level} needs the scene configuration of {missing[:3]}")
@@ -1247,6 +1251,9 @@ def command_evaluate_planner(args) -> None:
         # The stated facts are grounded from the scene metadata, as --knowledge metadata would ground them.
         args.observation_mode = "metadata-assisted"
     observation_mode = getattr(args, "observation_mode", "visual")
+    from test_regr.VLABenchAgentInterface.repair_density_labels import REPAIR_REVISION
+    correct_density = getattr(args, "correct_density", True)
+    reference_labels = REPAIR_REVISION if correct_density else "as-stored"
     knowledge = apply_knowledge_argument(args)
     # Omitted --generation-mode: without a DFA, these options run on the frozen VLM.
     args.generation_mode = args.generation_mode or ("frozen-vlm" if prompt_level or anonymous else "graph")
@@ -1262,7 +1269,8 @@ def command_evaluate_planner(args) -> None:
         from test_regr.VLABenchAgentInterface.dataset import load_scene_planning_examples
         from test_regr.VLABenchAgentInterface.native_planning import FrozenNativePlanner
         from test_regr.VLABenchAgentInterface.prompt_protocol import planner_input_protocol
-        examples = load_scene_planning_examples(args.planning_dir, limit=args.limit, observation_mode=observation_mode)
+        examples = load_scene_planning_examples(
+            args.planning_dir, limit=args.limit, observation_mode=observation_mode, correct_density=correct_density)
         splits = deterministic_split(examples, seed=args.seed)
         eval_examples = examples if args.split == "all" else splits[args.split]
         if getattr(args, "dimension", None):
@@ -1289,7 +1297,7 @@ def command_evaluate_planner(args) -> None:
         result = evaluate_planner(planner, eval_examples,
                                   generation_mode="frozen-vlm", max_new_tokens=args.max_new_tokens,
                                   **({"prompt_constraints": stated} if stated is not None else {}))
-        _json(result | {"generation_mode": "frozen-vlm", "planner_model": args.planner_model,
+        _json(result | {"reference_labels": reference_labels, "generation_mode": "frozen-vlm", "planner_model": args.planner_model,
                         "dfa_constrained": False, "max_new_tokens": args.max_new_tokens,
                         "observation_mode": observation_mode,
                         # No constraint group is active: any rules reach the model only as prompt text.
@@ -1301,7 +1309,8 @@ def command_evaluate_planner(args) -> None:
     if not args.resume_adapter:
         raise ValueError("graph evaluation requires --resume-adapter with trained graph-decoder weights; "
                          "use --generation-mode frozen-vlm for the unconstrained pretrained VLM baseline")
-    examples = load_planning_examples(args.planning_dir, limit=args.limit, observation_mode=observation_mode)
+    examples = load_planning_examples(
+        args.planning_dir, limit=args.limit, observation_mode=observation_mode, correct_density=correct_density)
     splits = deterministic_split(examples, seed=args.seed)
     eval_examples = examples if args.split == "all" else splits[args.split]
     if getattr(args, "dimension", None):
@@ -1320,7 +1329,7 @@ def command_evaluate_planner(args) -> None:
         raise ValueError("loaded vocabulary differs from the graph-derived runtime vocabulary")
     planner = _load_planner(args, runtime.vocabulary)
     _json(evaluate_planner(planner, eval_examples, runtime)
-          | {"generation_mode": "graph", "dfa_constrained": True, "observation_mode": observation_mode,
+          | {"reference_labels": reference_labels, "generation_mode": "graph", "dfa_constrained": True, "observation_mode": observation_mode,
              "knowledge": knowledge, "task_identity": default_task_identity()})
 
 
@@ -1717,6 +1726,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     evaluate = sub.add_parser("evaluate-planner")
     planner_options(evaluate)
+    evaluate.add_argument("--original-labels", dest="correct_density", action="store_false",
+                          help="score stored labels instead of scene-corrected density references")
     evaluate.add_argument("--observation-mode", choices=OBSERVATION_MODES, default="visual",
                           help="QA property selection: visual predictions (default) or metadata-assisted constraints")
     add_knowledge_argument(evaluate)

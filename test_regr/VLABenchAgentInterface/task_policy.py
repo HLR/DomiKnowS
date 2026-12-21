@@ -30,6 +30,13 @@ class TaskRequirements:
     planning: PlanningFacts = PlanningFacts()
     allowed_sequences: frozenset | None = None
     skill_cycle: tuple = ()
+    min_operations: int | None = None
+    required_skills: tuple = ()
+    press_answer: bool = False
+    scene_bound: int | None = None
+    chosen_patterns: tuple = ()
+    visibility_complete: bool = True
+    official_checks: bool = False
     # Task identity as an observation for the ``task__<name>`` concepts, the plan interface that picks the declared
     # sequence, and whether ``expected_skills`` was supplied explicitly (it then overrides the declared sequence).
     task: str | None = None
@@ -75,7 +82,7 @@ def knowledge_monitors(world, raw, resolve, task):
         block = {**block, "candidates": [names[c] for c in block["candidates"]],
                  "attributes": {names[c]: value for c, value in (block.get("attributes") or {}).items()},
                  "measurements": {names[c]: value for c, value in (block.get("measurements") or {}).items()}}
-        monitors.append(PhysicsMonitor(physics.get(), task, block))
+        monitors.append(PhysicsMonitor(physics.get(), task, block, require_decision=task == "reflection_qa"))
     block = raw.get("complex_request") if isinstance(raw, Mapping) else None
     complex_knowledge = getattr(world, "complex_knowledge", None)
     if block and complex_knowledge is not None and task:
@@ -105,9 +112,29 @@ def task_requirements(context, world, entities):
     state = getattr(world, "knowledge_state", None)
     level = state.level if state is not None else default_level()
     predicted = (state.task_identity if state is not None else default_task_identity()) == "predicted"
+    episode = {}
+    if level in ("task", "official"):
+        press = get("press_answer")
+        bound = get("scene_bound")
+        patterns = get("chosen_patterns") or ()
+        complete = get("visibility_complete", True)
+        if press is not None and type(press) is not bool:
+            raise ValueError("press_answer must be Boolean")
+        if bound is not None and (type(bound) is not int or bound < 0):
+            raise ValueError("scene_bound must be a nonnegative exclusive ID bound")
+        if type(complete) is not bool:
+            raise ValueError("visibility_complete must be Boolean")
+        if not isinstance(patterns, (list, tuple)) or any(
+                not isinstance(seq, (list, tuple)) or not seq or
+                any(skill not in world.skill_arguments for skill in seq) for seq in patterns):
+            raise ValueError("chosen_patterns must contain nonempty skill sequences")
+        episode = dict(press_answer=bool(press), scene_bound=bound, visibility_complete=complete,
+                       chosen_patterns=tuple(tuple(seq) for seq in patterns),
+                       official_checks=bool(press or bound is not None or patterns or instruction_candidates
+                                            or (level == "official" and visible is not None)))
     if not task_facts_available(level):
         # Visibility and instruction candidates are independent of task identity.
-        return TaskRequirements(visible_entities=visible, object_candidates=instruction_candidates)
+        return TaskRequirements(visible_entities=visible, object_candidates=instruction_candidates, **episode)
     normalize = lambda value: str(value or "").strip().lower().replace("-", "_")
     task = normalize(get("task") or get("task_name"))
     if predicted:
@@ -158,31 +185,35 @@ def task_requirements(context, world, entities):
         return name
     planning = PlanningFacts.parse(get("planning_facts"), entities=table.values(), resolve=resolve,
                                    default_destination=get("task_target_container"), constants=("left", "right"))
-    planning = replace(planning, monitors=knowledge_monitors(world, get("planning_facts"), resolve, task))
+    # Parsed facts may already carry bound task monitors. Preserve them and
+    # still bind any missing task requirements, even without raw observations.
+    raw = get("planning_facts")
+    raw = raw if isinstance(raw, Mapping) else {}
+    planning = replace(planning, monitors=(*planning.monitors, *knowledge_monitors(world, raw, resolve, task)))
     from .research.config import ResearchConfig
     research_config = ResearchConfig.parse(get("research_config") or getattr(world,"research_config",None))
     if research_config.enabled and getattr(world,"research_knowledge",None) is not None:
         from .research.monitor import ResearchMonitor
-        block = (get("planning_facts") or {}).get("research",{}) if isinstance(get("planning_facts"),Mapping) else {}
-        planning = replace(planning,monitors=(*planning.monitors,ResearchMonitor(world.research_knowledge.get(),block,research_config,resolve)))
-    raw = get("planning_facts")
-    if raw is None or isinstance(raw, Mapping):
+        if not any(isinstance(m, ResearchMonitor) for m in planning.monitors):
+            monitor = ResearchMonitor(world.research_knowledge.get(), raw.get("research", {}), research_config, resolve)
+            planning = replace(planning, monitors=(*planning.monitors, monitor))
+    try:
+        from .articulation import ArticulationMonitor, articulation_monitor
+    except ImportError:
+        from articulation import ArticulationMonitor, articulation_monitor
+    if world.articulation_knowledge is not None and not any(
+            isinstance(m, ArticulationMonitor) and m.task == task for m in planning.monitors):
+        articulation = articulation_monitor(world, task if task in knowledge.tasks() else None,
+                                            raw, resolve, context, tuple(table.values()))
+        if articulation is not None:
+            planning = replace(planning, initial=articulation.initial(planning.initial, raw, resolve),
+                               monitors=(*planning.monitors, articulation))
+    if task in ("texas_holdem", "texas_holdem_explore") and task in knowledge.tasks() and world.poker_knowledge is not None:
         try:
-            from .articulation import articulation_monitor
+            from .knowledge.poker_lcs import PokerMonitor, parse_poker_selection
         except ImportError:
-            from articulation import articulation_monitor
-        raw = raw or {}
-        if world.articulation_knowledge is not None:
-            articulation = articulation_monitor(world, task if task in knowledge.tasks() else None,
-                                                raw, resolve, context, tuple(table.values()))
-            if articulation is not None:
-                planning = replace(planning, initial=articulation.initial(planning.initial, raw, resolve),
-                                   monitors=(*planning.monitors, articulation))
-        if task in ("texas_holdem", "texas_holdem_explore") and task in knowledge.tasks() and world.poker_knowledge is not None:
-            try:
-                from .knowledge.poker_lcs import PokerMonitor, parse_poker_selection
-            except ImportError:
-                from knowledge.poker_lcs import PokerMonitor, parse_poker_selection
+            from knowledge.poker_lcs import PokerMonitor, parse_poker_selection
+        if not any(isinstance(m, PokerMonitor) for m in planning.monitors):
             poker = PokerMonitor(world.poker_knowledge.get(), parse_poker_selection(raw.get("poker_selection"), resolve))
             planning = replace(planning, monitors=(*planning.monitors, poker))
     if (knowledge.is_qa(task) and not any(s.action == "press" for s in planning.selections)
@@ -207,11 +238,17 @@ def task_requirements(context, world, entities):
         raise ValueError("completed_skill_prefix contradicts the task skill sequence")
     if prefix and "pick" in prefix and not any(obj is not None for _,obj in planning.initial.holdings) and prefix[-1] not in ("place", "insert"):
         raise ValueError("completed grasp progress requires an explicitly held object")
-    raw = get("planning_facts")
     cycle = planning.skill_cycle
     if any(skill not in world.skill_arguments for skill in cycle):
         raise ValueError("skill_cycle contains an unknown skill")
+    minimum = get("min_operations")
+    required = get("required_skills") or ()
+    if minimum is not None and (type(minimum) is not int or minimum < 0):
+        raise ValueError("min_operations must be a nonnegative integer")
+    if not isinstance(required, (tuple, list, set, frozenset)) or not all(isinstance(s, str) for s in required):
+        raise ValueError("required_skills must be a collection of skill names")
     return TaskRequirements(expected, target, knowledge.schema(task), planning, skill_cycle=cycle,
+                            min_operations=minimum, required_skills=tuple(sorted(set(required))), **episode,
                             task=task or None, interface=interface, explicit_sequence=explicit_sequence,
                             visible_entities=visible, object_candidates=instruction_candidates)
 
@@ -241,6 +278,13 @@ def request_sequences(world, max_operations, requirements):
         roots.add(tuple(remaining))
     completion = requirements.planning.completion(requirements.planning.initial)
     schema = requirements.schema
-    obligations_met = schema is None or (len(prefix) >= schema.min_operations and set(schema.required_skills) <= set(prefix))
-    allow_empty = bool(completion.applicable and completion.satisfied is True and not completion.missing and not remaining and obligations_met)
+    # Only the empty continuation can bypass the historical skill requirements.
+    # An unknown task fact is not evidence that the goal already holds.
+    proven = completion.applicable and completion.satisfied is True and not completion.missing
+    obligations_met = (schema is None or schema.allow_satisfied_noop or
+                       (len(prefix) >= schema.min_operations and set(schema.required_skills) <= set(prefix)))
+    allow_empty = bool(proven and not remaining and requirements.sequence_complete(len(prefix)) and obligations_met
+                       and len(prefix) >= (requirements.min_operations or 0)
+                       and set(requirements.required_skills) <= set(prefix)
+                       and not requirements.press_answer and not requirements.chosen_patterns)
     return BoundedPatternLanguage(world.subtask_patterns, max_operations, tuple(sorted(roots)), allow_empty)

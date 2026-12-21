@@ -155,6 +155,7 @@ def _simulate_events(
     events: Sequence[_ActionEvent],
     initial_state: Iterable[Fact] = (),
     goal_facts: Iterable[Fact] = (),
+    *, include_legacy=True,
 ) -> tuple[list[Set[Fact]], list[_ActionEvent]]:
     state: Set[Fact] = set(initial_state)
     # Snapshot zero precedes the first action; later snapshots hold each action's
@@ -165,8 +166,10 @@ def _simulate_events(
         if len(fact) == 3 and fact[1] == "character" and fact[0] in ("holds_lh", "holds_rh"):
             held["left" if fact[0] == "holds_lh" else "right"] = fact[2]
     from test_regr.EmbodiedAgentInterface.utils.effect_runtime import apply_event_effects
+    from test_regr.EmbodiedAgentInterface.utils.state_effects import state_effect_program
+    program = state_effect_program(include_legacy=include_legacy)
     for event in events:
-        state = apply_event_effects(event, state, held, goal_facts)
+        state = apply_event_effects(event, state, held, goal_facts, program=program)
         states.append(set(state))
     return states, list(events)
 
@@ -178,7 +181,7 @@ def apply_observed_action(event, initial_state, *, world_bundle=None):
     other_predicate = "holds_rh" if side == "left" else "holds_lh"
     untouched = {fact for fact in source if side is not None and fact[0] == other_predicate}
     with _using_world_bundle(world_bundle):
-        states, _ = _simulate_events((event,), initial_state=source - untouched, goal_facts=())
+        states, _ = _simulate_events((event,), initial_state=source - untouched, include_legacy=False)
     # The legacy evaluator supports placeholders for unobserved sources. They
     # are not observations and must never become decoder knowledge.
     return {fact for fact in states[-1] if "object" not in fact[1:]} | untouched

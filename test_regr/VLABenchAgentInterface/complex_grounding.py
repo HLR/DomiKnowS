@@ -78,6 +78,47 @@ REASONS = {
 }
 
 
+def observed_holdem_facts(components, existing=None):
+    """Bind the face-up Holdem deal from the numbered holders in a saved scene.
+
+    The upstream tie breaker depends on deal order. A card name is never
+    parsed as a face and the hidden-card exploration variant is excluded.
+    """
+    if existing and ("poker_selection" in existing or "initial_state" in existing
+                     or "completed_skill_prefix" in existing):
+        return existing
+    mats = [c for c in components if c.get("class") == "PlaceMat"]
+    holders = {c.get("name"): c for c in components if c.get("class") == "CardHolder"}
+    cards = [c for c in components if c.get("class") == "Poker"]
+    if len(mats) != 1 or len(cards) != 7 or len(holders) != len(cards):
+        return existing
+    destination = mats[0]["name"]
+    ordered = []
+    for index in range(len(cards)):
+        holder = holders.get(f"card_holder{index}")
+        if not holder or len(holder.get("position", ())) < 2:
+            return existing
+        x, y = holder["position"][:2]
+        # Match the card to its physical support, independently of JSON order.
+        matches = [c for c in cards if len(c.get("position", ())) >= 2
+                   and (c["position"][0] - x)**2 + (c["position"][1] - y)**2 < .02**2]
+        if len(matches) != 1:
+            return existing
+        card = matches[0]
+        if (card.get("face_down") or card.get("face_observed") is False
+                or card.get("face_up") is False or not card.get("value") or not card.get("suite")):
+            return existing
+        ordered.append(dict(entity=card["name"], rank=card["value"], suit=card["suite"], face_observed=True))
+    if len({c["entity"] for c in ordered}) != len(ordered):
+        return existing
+    facts = deepcopy(existing or {})
+    facts["poker_selection"] = dict(cards=ordered, destination=destination, order_known=True)
+    # Every card starts in its holder, outside the mat. A place effect
+    # establishes its new location and clears this negative observation.
+    facts["initial_state"] = {"negative": [["at", c["entity"], destination] for c in ordered]}
+    return facts
+
+
 def complex_planning_facts(task, instruction, entities, existing=None):
     """Return facts and coverage. Explicit declarations remain authoritative."""
     if task not in COMPLEX_TASKS:

@@ -92,8 +92,11 @@ def build_eval_parser() -> argparse.ArgumentParser:
                         help="partition the selected examples into this many disjoint evaluation shards")
     parser.add_argument("--shard-index", type=int, default=0,
                         help="zero-based evaluation shard; aggregate every shard for a full-split score")
-    parser.add_argument("--updated-data", "--updated-labels", action="store_true",
-                        help="score against corrected density labels computed in memory; default uses labels stored in --planning-dir")
+    labels = parser.add_mutually_exclusive_group()
+    labels.add_argument("--updated-data", "--updated-labels", action="store_true", default=True,
+                        help="use scene-corrected density references in memory (default)")
+    labels.add_argument("--original-labels", dest="updated_data", action="store_false",
+                        help="score against the unmodified references stored on disk")
     parser.add_argument(
         "--limit",
         type=int,
@@ -144,6 +147,8 @@ def build_eval_parser() -> argparse.ArgumentParser:
     parser.add_argument("--eai-split", default="train")
     parser.add_argument("--eai-data-path", default=None)
     parser.add_argument("--eai-limit", type=int, default=None)
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(parser, joint=True)
     parser.add_argument("--eai-max-steps", type=int, default=60)
     parser.add_argument("--eai-reward-mode", default="dense")
     parser.add_argument("--max-entities", type=int, default=64)
@@ -152,7 +157,7 @@ def build_eval_parser() -> argparse.ArgumentParser:
                         help="enable input-grounded Complex goals; disable for the representation-only ablation")
     parser.add_argument("--decision-trace", type=Path, help="write read-only token logits, masks, and probabilities as JSONL")
     parser.add_argument("--predictions-output", type=Path, help="save per-episode predictions and reference scores as JSONL")
-    parser.add_argument("--paired-density-references", action="store_true",
+    labels.add_argument("--paired-density-references", action="store_true",
                         help="score each prediction against original and in-memory corrected density references")
     parser.add_argument("--input-probe", choices=("original", "permuted-entities", "no-images", "shuffled-images", "shuffled-instructions"), default="original",
                         help="diagnostic ablation; non-original results are not benchmark scores")
@@ -171,14 +176,17 @@ def build_eval_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _correct_density(args):
+    # Paired scoring and the frozen pilot apply their own corrections to raw inputs.
+    return bool(getattr(args, "updated_data", True) and not getattr(args, "paired_density_references", False)
+                and not getattr(args, "pilot_manifest", None))
+
+
 def _evaluation_examples(args, root):
-    examples = load_planning_examples(root,
+    return load_planning_examples(root,
         observation_mode=getattr(args, "observation_mode", "visual"),
+        correct_density=_correct_density(args),
         **({"ground_complex": False} if not getattr(args, "ground_complex", True) else {}))
-    if getattr(args, "updated_data", False):
-        from test_regr.VLABenchAgentInterface.repair_density_labels import updated_density_examples
-        examples = updated_density_examples(examples)
-    return examples
 
 
 def _prepare_eval(args, device):
@@ -216,6 +224,8 @@ def _prepare_eval(args, device):
         world,
         vocabulary,
         max_eai_steps=args.eai_max_steps,
+        eai_required_tokens=getattr(args, "eai_required_tokens", None),
+        eai_forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         eai_object_tokens=_ordered_union(eai_examples, "object_tokens"),
         eai_action_tokens=_ordered_union(eai_examples, "action_tokens"),
         eai_action_sequence_tokens=_ordered_union(eai_examples, "action_tokens"),
@@ -247,8 +257,6 @@ def run_planning_evaluation(args: argparse.Namespace) -> dict[str, Any]:
         apply_research_arguments(args)
     if getattr(args, "pilot_condition", "original") != "original" and not getattr(args, "pilot_manifest", None):
         raise ValueError("--pilot-condition requires --pilot-manifest")
-    if getattr(args, "paired_density_references", False) and getattr(args, "updated_data", False):
-        raise ValueError("--paired-density-references requires original input examples; omit --updated-data")
     if getattr(args, "paired_density_references", False) and not (args.output or args.predictions_output):
         raise ValueError("paired references require --output or --predictions-output")
     shard_count = getattr(args, "num_shards", 1)
@@ -265,7 +273,7 @@ def run_planning_evaluation(args: argparse.Namespace) -> dict[str, Any]:
         if (not args.no_dfa or args.split != "test" or not args.output
                 or getattr(args, "knowledge", None) != "grammar"
                 or args.observation_mode != "visual" or args.input_probe != "original"
-                or args.paired_density_references or args.updated_data or args.audit_probes
+                or args.paired_density_references or args.audit_probes
                 or args.limit or args.dimension or args.num_shards != 1):
             raise ValueError("pilot requires --no-dfa --knowledge grammar --split test --output; "
                              "no other filters, probes, reference repair flags or sharding")
@@ -442,8 +450,8 @@ def run_planning_evaluation(args: argparse.Namespace) -> dict[str, Any]:
         "declare_heldout_knowledge": bool(getattr(args, "declare_heldout_knowledge", False)),
         "task_identity": default_task_identity(),
         "task_classifier": str(args.task_classifier) if uses_predicted_task() else None,
-        "reference_labels": "density-material-button-v1" if getattr(args, "updated_data", False) else "as-stored",
-        "updated_data": getattr(args, "updated_data", False),
+        "reference_labels": "density-material-button-v1" if _correct_density(args) else "as-stored",
+        "updated_data": _correct_density(args),
         "ground_complex": getattr(args, "ground_complex", True),
         "input_probe": getattr(args, "input_probe", "original"),
         "pilot_audit": pilot_audit.report() if pilot_audit is not None else None,

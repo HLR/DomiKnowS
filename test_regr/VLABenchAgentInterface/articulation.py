@@ -67,6 +67,8 @@ class ArticulationMonitor:
     requirements: tuple  # (kind, fact, desired truth); None fact denotes missing bindings
     _cache: dict = field(default_factory=dict, repr=False)
 
+    task: str | None = None
+
     @property
     def tracked_locations(self):
         return tuple(fact for _, fact, _ in self.requirements if fact and fact[0] == "inside")
@@ -143,7 +145,7 @@ def articulation_monitor(world, task, raw, resolve, context, entities):
         elif any((t.lower, t.upper) != (1.2, 1.5) for t in matching):
             raise ValueError("study-table laptop contract requires interval [1.2, 1.5]")
     requirements.extend(("joint_target", t.fact, True) for t in targets)
-    return ArticulationMonitor(world.articulation_knowledge.get(), targets, tuple(requirements))
+    return ArticulationMonitor(world.articulation_knowledge.get(), targets, tuple(requirements), task=task)
 
 
 def refreshed_articulation_context(env, context, entities):

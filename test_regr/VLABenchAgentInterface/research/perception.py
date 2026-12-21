@@ -445,6 +445,7 @@ def enrich_examples(examples,model=None):
         result.append(replace(example,planning_facts=context["planning_facts"],task_target_entity=None,task_target_container=None,
             visible_entities=tuple(context["visible_entities"]) if context["visible_entities"] is not None else None,
             object_candidates=candidates,
+            visibility_complete=bool(observed["grounding"]["complete"]),
             planning_observation_profile="image_vlm_unvalidated"))
     return result
 

@@ -46,8 +46,6 @@ def _apply_default_constraints(bundle, max_steps, required_tokens, forbidden_tok
     # Each required token must appear at least the requested number of
     # times anywhere in the generated sequence.
     for token, count in (required_tokens or {}).items():
-        if token not in bundle.vocabulary.tokens:
-            continue
         mark_for_dfa(
             atLeastAL(
                 ctx.token_value(token, "position"), int(count), name="required_token__" + token
@@ -56,8 +54,6 @@ def _apply_default_constraints(bundle, max_steps, required_tokens, forbidden_tok
 
     # Each forbidden token is barred entirely.
     for token in forbidden_tokens or ():
-        if token not in bundle.vocabulary.tokens:
-            continue
         mark_for_dfa(
             atMostAL(ctx.token_value(token, "position"), 0, name="forbidden_token__" + token)
         )
@@ -257,6 +253,20 @@ def create_generation_graph(
     from domiknows.generation import GenerationEncoder
 
     vocab = tuple(vocab or ACTION_VOCAB)
+    required_tokens = dict(required_tokens or {})
+    forbidden_tokens = tuple(dict.fromkeys(forbidden_tokens or ()))
+    configured = set(required_tokens).union(forbidden_tokens)
+    unknown = configured.difference(vocab)
+    if unknown:
+        raise ValueError(f"Unknown EAI constraint tokens: {sorted(unknown)}")
+    if EOS_TOKEN in configured:
+        raise ValueError("EAI token counts apply to plan tokens before EOS")
+    if any(type(n) is not int or n < 1 for n in required_tokens.values()):
+        raise ValueError("Required EAI token counts must be positive integers")
+    if required_tokens.keys() & set(forbidden_tokens):
+        raise ValueError("An EAI token cannot be both required and forbidden")
+    if sum(required_tokens.values()) > max(0, max_steps - 1):
+        raise ValueError("Required EAI token counts exceed the plan budget before EOS")
     object_tokens = tuple(object_tokens or ())
     action_tokens = tuple(action_tokens or ())
     action_sequence_tokens = tuple(action_sequence_tokens or action_tokens)

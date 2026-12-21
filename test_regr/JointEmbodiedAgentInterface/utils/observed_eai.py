@@ -1,7 +1,5 @@
 """Public EAI planner inputs and reference-independent Stage 2 rewards."""
 
-from dataclasses import replace
-
 from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
 from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
 from test_regr.EmbodiedAgentInterface.observed_reward import (
@@ -17,24 +15,8 @@ LEGACY = "legacy-reference"
 
 def input_and_goal(item, world, *, archived_prompt=False):
     goal = prepare_observed_eai_goal(
-        {key: item[key] for key in ("tl_goal", "transition_model")}, world_bundle=world
+        {key: item.get(key) for key in ("tl_goal", "transition_model", "scene_key", "behavior_initial_graph")}, world_bundle=world
     )
-    actor = goal.aliases.get("character", "character")
-    if actor != "character":
-        if not {"agent", "character"} & goal.types.get(actor, set()):
-            raise ValueError("indexed EAI agent lacks an observed actor type")
-        aliases = {key: "character" if value == actor else value
-                   for key, value in goal.aliases.items()}
-        aliases[actor] = "character"
-        types = dict(goal.types)
-        types["character"] = types["character"] | types.pop(actor)
-
-        def normalize(facts):
-            return frozenset((fact[0], *("character" if name == actor else name for name in fact[1:]))
-                             for fact in facts)
-
-        goal = replace(goal, aliases=aliases, types=types, positive=normalize(goal.positive),
-                       negative=normalize(goal.negative))
     if archived_prompt:
         prompt = planner_context("eai", {
             key: item[key] for key in ("causal_prompt_text", "instruction_text", "instruction", "goal", "tl_goal")
@@ -43,7 +25,11 @@ def input_and_goal(item, world, *, archived_prompt=False):
     else:
         prompt = {"instruction": item.get("natural_language_description") or item.get("instruction") or "",
                   "goal": item["tl_goal"]}
-    return {**prompt, **goal.policy_context()}, goal
+    scene = goal.policy_context(planning_facts=item.get("planning_facts"))
+    for key in ("generation_entity_types", "semantic_action_permissions", "task_target_container"):
+        if key in item:
+            scene[key] = item[key]
+    return {**prompt, **scene}, goal
 
 
 def score(labels, goal, runtime, *, rule_revision=None):

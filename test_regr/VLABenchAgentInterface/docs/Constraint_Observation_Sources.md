@@ -252,7 +252,10 @@ when the plan presses a button, and here it allows the same button as the refere
 **Reflection is the exception:** reflectance isn't saved in the scene, so `reflection_qa` needs an
 `input/property_observations.json` file ([`reflection_observations`](../physics_grounding.py#L96); the format is in
 [VLABENCH_LOGICAL_CONSTRAINTS_AND_COMPONENTS.md](VLABENCH_LOGICAL_CONSTRAINTS_AND_COMPONENTS.md)). The planning dataset in
-this repository has no such files, so reflectance stays unknown and all three options remain allowed in all 100 episodes.
+this repository has no such files. The metadata-assisted planner requires a decided comparison before
+admitting a press. It reports the missing observations and allows no verified answer in those episodes.
+An explicit parallel `reflectance` and `option_buttons` pair on the Mirrors component also supplies evidence.
+Visual mode still delegates the property choice to the model.
 
 **How the rules compare with the reference answers** across the 100 episodes of each task:
 
@@ -263,14 +266,14 @@ this repository has no such files, so reflectance stays unknown and all three op
 | `speed_of_sound_qa` | 100 | 0 | 1 |
 | `thermal_expansion_qa` | 100 | 0 | 1 |
 | `density_qa` | 26 | 74 | 1 |
-| `reflection_qa` | unknown: no values | 0 | 3 |
+| `reflection_qa` | 0 | 100 missing measurements | 0 |
 
 **`density_qa` has wrong labels in the dataset, not a wrong rule:** in 74 of 100 episodes as stored here, the rule allows
 only one option and it isn't the reference answer. For example, `density_qa/example1` asks for the smallest density among
 metal, stone and wood. The rule allows wood, but the stored plan and goal both choose metal. The README traces this to a
 [bug in the upstream density generator](../README.md#density-qa-label-repair), which used a material's density rank as its button index even
 though materials are assigned to buttons in shuffled order. So a score against the stored labels counts these correct
-answers as wrong. In `eval_planning`, [`--updated-data`](../README.md#original-and-corrected-scoring-labels) scores against the corrected labels without
+answers as wrong. Standalone and joint evaluation [score corrected labels by default](../README.md#original-and-corrected-scoring-labels) without
 changing the files or the decoder's inputs.
 
 **Why it is privileged:** a material read from the configuration is exact, while the planner under the standard protocol has

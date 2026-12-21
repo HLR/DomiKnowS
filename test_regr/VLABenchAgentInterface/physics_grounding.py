@@ -153,6 +153,8 @@ def physics_planning_facts(task, instruction, components, existing=None, observa
     facts = deepcopy(existing) if existing is not None else {}
     if any(s.get("action") == "press" for s in facts.get("selections", ())):
         return facts, "declared_planning_facts"
+    if task == "reflection_qa" and facts.get("physics_selection"):
+        return facts, "declared_planning_facts"
     options = option_objects(components)
     if not options:
         if task == "reflection_qa":

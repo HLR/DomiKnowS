@@ -8,6 +8,14 @@ from .state_effects import INPUTS, RESULTS, state_effect_program
 from domiknows.generation.dfa.predicate_monitor import _evaluate
 
 
+def pour_source(facts):
+    """Recover the omitted source from held objects, preferring a known pourable."""
+    hands = {fact[0]: fact[2] for fact in facts if len(fact) == 3 and fact[1] == "character"
+             and fact[0] in {"holds_lh", "holds_rh"}}
+    held = [hands[side] for side in ("holds_rh", "holds_lh") if side in hands]
+    return next((obj for obj in held if ("pourable", obj) in facts), held[0] if held else None)
+
+
 def effect_observations(event, state, held, goal_facts):
     from ..reward import _side_for_action, _placement_relation, _entities_match
 
@@ -58,12 +66,14 @@ def effect_observations(event, state, held, goal_facts):
             ),
             None,
         )
-        source = source or held.get("right") or held.get("left")
+        source = source or pour_source(state) or held.get("right") or held.get("left")
     destination = (
         "character"
         if action == "puton" and source and obj and _entities_match(source, obj)
         else obj
     )
+    if "nextto_ontop" in action and len(event.args) == 2:
+        destination = event.args[1]
     effective_relation = (
         "onfloor"
         if relation == "ontop" and destination and destination.startswith("room_floor_")
@@ -169,7 +179,7 @@ def effect_observations(event, state, held, goal_facts):
         {("not_" + effective_relation, source, destination)} if effective_relation else set()
     )
     writes["touching"] = {("touching", source, destination)}
-    writes["nextto"] = {("nextto", source, destination)}
+    writes["nextto"] = {("nextto", source, obj)}
     writes["source_hand_contents"] = {
         ("holds_lh" if hand_name == "left" else "holds_rh", "character", source)
         for hand_name in ("left", "right")

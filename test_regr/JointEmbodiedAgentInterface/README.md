@@ -753,15 +753,15 @@ CUDA_VISIBLE_DEVICES=2 python \
 | `--paired-density-references` | Generate each plan once and score the identical prediction against original and in-memory corrected density references. Requires `--output` or `--predictions-output`; cannot be combined with `--updated-data`. |
 | `--predictions-output` | JSONL records containing predictions, entity tables, both references and scores, and an inference-input fingerprint. With paired references, defaults to the report filename with `.predictions.jsonl`. |
 | `--output` | Saves the aggregate metrics, dimension breakdown, generation failures, observation mode, and label protocol to JSON. Use a different filename for each condition. |
-| `--updated-data` | Optional; computes corrected density scoring labels in memory. Images, instructions, decoder grounding, and disk data remain unchanged. Alias: `--updated-labels`. |
+| `--updated-data` | Default. Computes corrected density scoring labels in memory. Use `--original-labels` to score stored labels. Images, instructions, decoder grounding, and disk data remain unchanged. Alias: `--updated-labels`. |
 
 Observation mode and scoring labels are independent. To run another condition,
 change the flags below and use the corresponding output/trace filename stem:
 
 | Scoring labels | Observation flags | Filename stem |
 | --- | --- | --- |
-| Original, as stored | `--observation-mode visual` | `original_labels_visual` |
-| Original, as stored | `--observation-mode metadata-assisted` | `original_labels_metadata_assisted` |
+| Original, as stored | `--observation-mode visual --original-labels` | `original_labels_visual` |
+| Original, as stored | `--observation-mode metadata-assisted --original-labels` | `original_labels_metadata_assisted` |
 | Corrected density labels | `--observation-mode visual --updated-data` | `updated_labels_visual` |
 | Corrected density labels | `--observation-mode metadata-assisted --updated-data` | `updated_labels_metadata_assisted` |
 
@@ -770,9 +770,9 @@ supplied property observations to constrain QA answers. Report it separately
 from visual mode when comparing methods with different inputs. Missing facts
 are disclosed; the mode does not create missing reflectance observations.
 
-Without `--updated-data`, the JSON field `reference_labels` is `as-stored`;
-this alone does not certify original labels if a different dataset was supplied.
-With the flag it is `density-material-button-v1`, and `updated_data` is `true`.
+By default, the JSON field `reference_labels` is `density-material-button-v1`
+and `updated_data` is `true`. With `--original-labels` the report records
+`as-stored`, which reflects the supplied files.
 See [original/corrected label migration and restoration](../VLABenchAgentInterface/README.md#original-and-corrected-scoring-labels)
 for reversible on-disk updates. These tests measure non-interactive planning,
 not simulator execution success.

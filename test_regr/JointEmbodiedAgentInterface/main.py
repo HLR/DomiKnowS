@@ -321,6 +321,7 @@ def _prepare(args, device, *, path_auditor=None):
 
     _status(f"loading VLABench planning data from {args.vlabench_planning_dir}")
     vlabench_examples = load_planning_examples(args.vlabench_planning_dir, limit=args.vlabench_limit,
+        correct_density=not getattr(args, "scene_verified_training_references", False),
         observation_mode=getattr(args, "observation_mode", "visual"))
     if getattr(args, "allow_internal_evaluation_training", False) and len(vlabench_examples) != 4500:
         raise ValueError("historical internal experiment requires all 4,500 canonical episodes")
@@ -341,6 +342,8 @@ def _prepare(args, device, *, path_auditor=None):
         world,
         vocabulary,
         max_eai_steps=args.eai_max_steps,
+        eai_required_tokens=getattr(args, "eai_required_tokens", None),
+        eai_forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         eai_object_tokens=_ordered_union(eai_schema_examples, "object_tokens"),
         eai_action_tokens=_ordered_union(eai_schema_examples, "action_tokens"),
         eai_action_sequence_tokens=_ordered_union(eai_schema_examples, "action_tokens"),
@@ -1562,6 +1565,8 @@ def build_parser():
     agent.add_argument("--eai-split", default="train")
     agent.add_argument("--eai-data-path")
     agent.add_argument("--eai-limit", type=int)
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(agent, joint=True)
     agent.add_argument("--eai-max-steps", type=int, default=60)
     agent.add_argument("--eai-reward-mode", choices=["binary", "dense"], default="dense")
     add_knowledge_argument(agent)
@@ -1913,6 +1918,7 @@ def build_parser():
     eval_planning.add_argument("--eai-split", default="train")
     eval_planning.add_argument("--eai-data-path", default=None)
     eval_planning.add_argument("--eai-limit", type=int, default=None)
+    add_token_count_arguments(eval_planning, joint=True)
     eval_planning.add_argument("--eai-max-steps", type=int, default=60)
     eval_planning.add_argument("--eai-reward-mode", default="dense")
     eval_planning.add_argument("--max-entities", type=int, default=64)

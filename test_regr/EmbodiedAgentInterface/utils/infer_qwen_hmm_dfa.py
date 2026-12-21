@@ -46,6 +46,8 @@ def parse_args():
         default=4,
         help="Only used with --dfa-build-mode batch. Build graph/DFA and decode in chunks of this many selected examples.",
     )
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(parser)
     parser.add_argument("--max-steps", type=int, default=135)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=13)
@@ -119,7 +121,8 @@ def _add_batch_counts(counts, predictions, examples, vocabulary, dfa, show, offs
         effective_gold = ev.labels_through_first_eos(gold, eos_label)
         counts["token_correct"] += sum(int(p == g) for p, g in zip(padded, effective_gold))
         counts["token_total"] += len(effective_gold)
-        counts["dfa_valid"] += int(dfa.accepts(pred_trimmed) or dfa.accepts(padded))
+        policy = ev.bind_eai_policy(dfa, vocabulary, sample)
+        counts["dfa_valid"] += int(policy.accepts(pred_trimmed) or policy.accepts(padded))
         goal_result = ev.evaluate_goal_satisfaction(pred_trimmed, sample, vocabulary)
         predicted_state = goal_result["predicted_state"]
         gold_state = goal_result["gold_state"]
@@ -228,7 +231,7 @@ def _decode_one_dfa_per_example(args, all_examples, examples):
     trace_log = None
     iterator = ev.progress_bar(enumerate(examples), total=len(examples), desc="4 product HMM+DFA per-example")
     for index, sample in iterator:
-        dfa = base_dfa
+        dfa = bundle.policy_for(sample)
         trace_stats = {
             "constraint_count": len(program.graph.logicalConstrains),
             "runtime_overlay_count": 0,

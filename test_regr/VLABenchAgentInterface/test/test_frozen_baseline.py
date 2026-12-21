@@ -83,7 +83,8 @@ def test_cli_native_uses_scene_loader_and_never_constructs_graph(monkeypatch, ca
         pytest.fail("native baseline entered the graph generation path")
     for name in ("load_planning_examples", "build_constraint_runtime", "build_vlabench_world_graph", "_load_planner"):
         monkeypatch.setattr(main, name, forbidden)
-    def load_scene(root, *, limit, observation_mode):
+    def load_scene(root, *, limit, observation_mode, correct_density):
+        assert correct_density is True
         assert root == "data" and limit == 2 and observation_mode == "visual"
         return [example(), example()]
     monkeypatch.setattr(dataset, "load_scene_planning_examples", load_scene)

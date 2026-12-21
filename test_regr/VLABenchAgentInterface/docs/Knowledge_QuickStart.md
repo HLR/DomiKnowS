@@ -97,8 +97,8 @@ omitted, the decoder runs with no constraints at all, not even the grammar.
 own world policy, bound from the episode's scene configuration and the oracle task as the internal `--knowledge
 metadata` binds it, together with the grammar and causal rules. The policy is non-strict: an LC whose observation is
 missing doesn't refuse. Its ids are the entity-table ids, assumed equal to the image tags. When the policy's search
-hits its limit or finds no reachable plan, the episode falls back to the grammar and causal DFA, and the reply's
-`metadata-dfa` comment says so. It takes no image perception, model questions or `--hmm`.
+hits its limit, cannot establish reachability, or rejects the generated sequence, the reply contains only a
+`metadata-dfa` diagnostic. The decoder never retries under weaker constraints. It takes no image perception, model questions or `--hmm`.
 
 ## Flags that ask the model first (`--protocol official`)
 

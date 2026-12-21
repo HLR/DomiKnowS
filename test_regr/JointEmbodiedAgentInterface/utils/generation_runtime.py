@@ -156,13 +156,16 @@ def build_joint_runtime(
     eai_action_sequence_tokens=(),
     eai_openable_object_tokens=(),
     eai_action_object_constraint_tokens=None,
+    eai_required_tokens=None,
+    eai_forbidden_tokens=None,
     max_vlabench_entities: int = 64,
     max_vlabench_operations: int = 12,
 ) -> JointDomainRuntime:
     """Attach both generation schemas and compile both immutable DFAs."""
-    from domiknows.generation import constraints_to_dfa_from_graph
 
+    eai_forbidden_tokens = tuple(sorted(set(eai_forbidden_tokens or ())))
     eai_graph, eai_generation = create_generation_graph(
+        required_tokens=eai_required_tokens, forbidden_tokens=eai_forbidden_tokens,
         max_steps=max_eai_steps,
         vocab=tuple(getattr(eai_vocabulary, "tokens", eai_vocabulary)),
         object_tokens=eai_object_tokens,
@@ -171,6 +174,10 @@ def build_joint_runtime(
         openable_object_tokens=eai_openable_object_tokens,
         action_object_constraint_tokens=eai_action_object_constraint_tokens or {},
     )
+    # Callers may pass raw tokens. Binding and checksumming need the same
+    # label map that the EAI graph compiled.
+    if not hasattr(eai_vocabulary, "label_for_token"):
+        eai_vocabulary = eai_generation.vocabulary
     if vlabench_vocabulary is None:
         vlabench_vocabulary = PlanVocabulary.from_world(
             world_bundle.vlabench,
@@ -193,23 +200,9 @@ def build_joint_runtime(
     # attach the completed schemas explicitly to the already-built joint root.
     world_bundle.root.attach(eai_graph)
     world_bundle.root.attach(vlabench_graph)
-    eai_dfa = constraints_to_dfa_from_graph(
-        eai_graph,
-        eai_generation,
-        on_unsupported="raise",
-        minimize=False,
-    )
-    from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import (
-        CompiledEAIPlannerDFA,
-        compile_world_constraints,
-    )
+    from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import compile_eai_policy
 
-    eai_dfa = CompiledEAIPlannerDFA.from_dfa(
-        eai_dfa,
-        compile_world_constraints(world_bundle.eai),
-        world_constraint_bundle=world_bundle.eai,
-        generation_graph=eai_graph,
-    )
+    eai_dfa = compile_eai_policy(eai_graph, eai_generation, world_bundle.eai)
     vlabench_dfa = compile_planner_dfa(
         vlabench_graph,
         vlabench_generation,
@@ -233,6 +226,8 @@ def build_joint_runtime(
             ),
             "vlabench_vocabulary": vlabench_vocabulary.checksum,
             "max_eai_steps": int(max_eai_steps),
+            **({"eai_required_tokens": dict(eai_required_tokens)} if eai_required_tokens else {}),
+            **({"eai_forbidden_tokens": eai_forbidden_tokens} if eai_forbidden_tokens else {}),
             "max_vlabench_operations": int(max_vlabench_operations),
         }
     )

@@ -182,6 +182,7 @@ def build_constraint_runtime(
     max_entities: int = 64,
     max_operations: int = 12,
     name_prefix: str = "vlabench",
+    annotate_history: bool = True,
     rule_revision=None,
 ) -> PlannerConstraintRuntime:
     if rule_revision is not None:
@@ -220,6 +221,7 @@ def build_constraint_runtime(
         generation_bundle=bundle,
         dfa=compile_planner_dfa(
             graph, bundle, world_bundle, vocabulary, max_operations=max_operations,
+            annotate_history=annotate_history,
         ),
         world_bundle=world_bundle,
         max_operations=max_operations,

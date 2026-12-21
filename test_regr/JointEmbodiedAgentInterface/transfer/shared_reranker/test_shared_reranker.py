@@ -28,7 +28,7 @@ def _eai_case(world, text="inside(apple.1, fridge)"):
             (:objects character - character apple_1 apple_2 fridge - object)
             (:init (open fridge) (containers fridge) (not (inside apple_1 fridge)))
             (:goal (inside apple_2 fridge)))""",
-        "target_action_tokens": ["grab", "apple_2", "putback", "fridge"],
+        "target_action_tokens": ["grab", "apple_2", "putin", "fridge"],
     }
     goal = prepare_observed_eai_goal(sample, world_bundle=world)
     context = goal.policy_context()
@@ -66,7 +66,7 @@ def test_open_world_transition_compiles_soft_regression_only():
 
 def test_eai_pairwise_fit_uses_independent_replay_and_loads(tmp_path, eai_world):
     _, observed, policy, _ = _eai_case(eai_world)
-    tokens = ("grab", "putback", "apple_1", "apple_2", "fridge", "<eos>")
+    tokens = ("grab", "putin", "apple_1", "apple_2", "fridge", "<eos>")
     from domiknows.generation.dfa.vocabulary import TokenVocabulary
     from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import CompiledEAIPlannerDFA, bind_eai_policy
     from domiknows.generation.dfa.core import DFA
@@ -79,10 +79,16 @@ def test_eai_pairwise_fit_uses_independent_replay_and_loads(tmp_path, eai_world)
                                                generation_graph=eai_world.graph)
     policy = bind_eai_policy(template, vocabulary, observed.policy_context())
     candidates = [
-        SimpleNamespace(labels=tuple(encode(vocabulary, ("grab", apple, "putback", "fridge"))),
+        SimpleNamespace(labels=tuple(encode(vocabulary, ("grab", apple, "putin", "fridge"))),
                         log_probability=score)
         for apple, score in (("apple_2", -.1), ("apple_1", -.2))
     ]
+    assert [policy.accepts(c.labels) for c in candidates] == [False, True]
+    # Pairwise training needs a negative example. Replay both under world
+    # constraints alone and keep SimpleTL as the independent training label.
+    scene = observed.policy_context()
+    scene.pop("observed_goal")
+    policy = bind_eai_policy(template, vocabulary, scene)
     goal = eai_public_goal(observed, eai_world)
     head = SharedPlanReranker()
     features = encode_candidates(candidates, policy, vocabulary, goal=goal)

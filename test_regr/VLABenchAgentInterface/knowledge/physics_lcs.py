@@ -191,6 +191,7 @@ class PhysicsMonitor:
     knowledge: RelayedKnowledge
     task: str
     block: dict
+    require_decision: bool = False
     _cache: dict = field(default_factory=dict, repr=False)
 
     def __hash__(self):
@@ -237,6 +238,10 @@ class PhysicsMonitor:
             return ((self.block.get("attributes") or {}).get(entity) or {}).get(kind) is None
         needed = (chosen,) if any(o.name.endswith("__below") for o in criteria) else (chosen, *candidates)
         missing += [f"{self.block.get('property', 'value')} of {entity}" for entity in dict.fromkeys(needed) if unknown(entity)]
+        # A missing measurement is an unknown comparison. Keep that diagnostic
+        # and separately require evidence before certifying a metadata answer.
+        if self.require_decision:
+            relayed.append(RequirementObservation("reflection_decidable", satisfied is not None))
         requirements, missing = tuple(relayed), tuple(missing)
         return (Check("affordance", True, satisfied, missing, requirements), Check("selection", True, satisfied, missing, requirements))
 

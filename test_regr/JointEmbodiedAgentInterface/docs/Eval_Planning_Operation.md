@@ -169,7 +169,7 @@ Reference operations are scoring targets. Dependency metadata uses the output
 payload first, then environment configuration, then the bundled task default.
 The fallback is sequential unless the task is declared sequence-independent.
 
-By default, references are the labels stored on disk. `--updated-data` (alias
+Use `--original-labels` to score references as stored on disk. The default `--updated-data` (alias
 `--updated-labels`) computes the corrected density material/button reference
 in memory. It changes scoring references without rewriting the dataset or
 adding corrected answers to model inputs. Reports record either `as-stored`

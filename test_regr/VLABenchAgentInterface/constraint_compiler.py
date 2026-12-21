@@ -85,6 +85,7 @@ class PlanDecodingState:
     last_values: tuple = ()
     ended: bool = False
     pattern_state: Any = None
+    chosen_prefixes: tuple = ((),)
 
 
 class VLABenchPredicateAdapter:
@@ -132,25 +133,38 @@ class VLABenchPredicateAdapter:
         )
         events = [PredicateEvent("operation", values), PredicateEvent("operation", values, "task_target")]
         events.extend(requirement_events(self.world.grounded_constraints, grounded_checks))
+        prefixes = state.chosen_prefixes
+        if self.requirements.official_checks:
+            from .official.decoding_graph import episode_operation
+            prefixes, checks = episode_operation(
+                self.requirements, self.entities, prefixes, state.skill, params, completed_in_plan,
+                self.requirements.allowed_sequences.maximum)
+            events.extend(checks)
         if completed_in_plan:
             events.append(PredicateEvent("transition", values))
         return SemanticTransition(
             PlanDecodingState(self.semantics.advance(state.semantic, state.skill, params, grounded=successor),
-                              last_values=tuple(sorted(values.items())), pattern_state=next_pattern), tuple(events),
+                              last_values=tuple(sorted(values.items())), pattern_state=next_pattern,
+                              chosen_prefixes=prefixes), tuple(events),
         )
 
     def _completion_events(self, state, *, eos):
         values = dict(state.last_values)
         from domiknows.generation.grounded import observations, requirement_events
-        final_check = self.requirements.planning.completion(state.semantic.grounded)
-        pattern_complete = (state.pattern_state is not None and self.pattern_dfa.is_accepting(state.pattern_state))
-        root_event = PredicateEvent("episode", {"episode": True, "pattern_complete": pattern_complete,
-                                                **observations((final_check,))}, "completion")
-        final_events = (root_event, *requirement_events(self.world.grounded_constraints, (final_check,)))
+        final_events = ()
+        if eos:
+            final_check = self.requirements.planning.completion(state.semantic.grounded)
+            pattern_complete = state.pattern_state is not None and self.pattern_dfa.is_accepting(state.pattern_state)
+            root_event = PredicateEvent("episode", {"episode": True, "pattern_complete": pattern_complete,
+                                                    **observations((final_check,))}, "completion")
+            final_events = (root_event, *requirement_events(self.world.grounded_constraints, (final_check,)))
+        if eos and self.requirements.official_checks:
+            from .official.decoding_graph import episode_end
+            final_events += (episode_end(self.requirements, state.chosen_prefixes),)
         if not values:
-            return final_events if eos else ()
+            return final_events
         values.update(self.task_completion_values(state.semantic, eos=eos))
-        return (PredicateEvent("operation", values, "completion"),) + (final_events if eos else ())
+        return (PredicateEvent("operation", values, "completion"),) + final_events
 
     def task_completion_values(self, semantic, *, eos):
         # Declared obligations (minimum operations, required skills) are task LCs over the history concepts.
@@ -168,7 +182,8 @@ class VLABenchPredicateAdapter:
         from_task = self.requirements
         return knowledge_values(concepts, from_task.task, from_task.interface, index,
                                 explicit=from_task.explicit_sequence, choice=choice, final=final, history=history,
-                                requirements=from_task, params=params, entities=self.entities)
+                                requirements=from_task, params=params, entities=self.entities,
+                                min_operations=from_task.min_operations, required_skills=from_task.required_skills)
 
     def task_skill_values(self, count, skill):
         return {"operation": True,
@@ -196,14 +211,23 @@ class VLABenchPredicateAdapter:
                 return None
             skill = token[6:]
             next_state = PlanDecodingState(state.semantic, skill=skill, last_values=state.last_values,
-                                           pattern_state=state.pattern_state)
+                                           pattern_state=state.pattern_state, chosen_prefixes=state.chosen_prefixes)
             result = (SemanticTransition(next_state) if self.world.skill_arguments[skill] or self.world.optional_skill_arguments.get(skill)
                       else self._finish(next_state))
             # Finalize the previous operation's deferred predicates with False:
             # only the actual last operation is grounded as a premature EOS.
             skill_values = self.task_skill_values(state.semantic.completed_operations, skill)
             skill_event = PredicateEvent("operation", skill_values, "task_skill")
-            return SemanticTransition(result.state, self._completion_events(state, eos=False) + (skill_event,) + result.events)
+            events = self._completion_events(state, eos=False) + (skill_event,)
+            if self.requirements.official_checks and result.state.skill is not None:
+                # Reject an impossible press or pattern immediately, before
+                # sampling its arguments. Advance progress only in _finish.
+                from .official.decoding_graph import episode_operation
+                count = state.semantic.completed_operations - len(self.requirements.planning.completed_skill_prefix)
+                _, early = episode_operation(self.requirements, self.entities, state.chosen_prefixes,
+                                             skill, {}, count, self.requirements.allowed_sequences.maximum)
+                events += early
+            return SemanticTransition(result.state, events + result.events)
         if token.startswith("arg:"):
             return SemanticTransition(replace(state, pending_argument=token[4:]))
         if token.startswith("obj:") and state.skill is not None and state.pending_argument:
@@ -230,6 +254,10 @@ class WorldConstraintDFA(PredicateMonitorDFA):
         adapter = VLABenchPredicateAdapter(vocabulary, world, entities, schema, requirements,
                                            pattern_dfa=getattr(base_dfa, "pattern_dfa", None),
                                            operation_binding=operation_binding, rule_revision=rule_revision)
+        if adapter.requirements.official_checks:
+            from .official.decoding_graph import episode_rules
+            if not any(r.domain == "official_operation" for r in program.rules):
+                program = replace(program, rules=program.rules + episode_rules())
         bounds = task_completion_bounds(base_dfa, vocabulary, adapter, program)
         from .research.runtime import config_for
         self.research_search_limit=config_for(world=world).max_state_expansions
@@ -274,7 +302,8 @@ def task_completion_bounds(base_dfa, vocabulary, adapter, program):
     # Entity facts are absent from the projection and remain request-bound.
     key = (projected, requirements.expected_skills, requirements.skill_cycle, prefix,
            None if schema is None else (schema.min_operations, schema.required_skills),
-           requirements.task, requirements.interface, requirements.explicit_sequence)
+           requirements.task, requirements.interface, requirements.explicit_sequence,
+           requirements.min_operations, requirements.required_skills)
     cache = base_dfa.completion_bounds_cache
     if key in cache:
         return cache[key]
@@ -341,15 +370,18 @@ def bind_task_policy(policy, vocabulary, context):
         raise ValueError("bind task facts before adding outer runtime policies")
     world = monitor.adapter.world
     previous = monitor.adapter.requirements
-    requirements = task_requirements(context, world, monitor.adapter.entities)
-    if "visible_entities" not in context:
-        requirements = replace(requirements, visible_entities=previous.visible_entities)
-    if "object_candidates" not in context:
-        requirements = replace(requirements, object_candidates=previous.object_candidates)
+    defaults = {key: getattr(previous, key) for key in
+                ("min_operations", "required_skills", "press_answer", "scene_bound", "chosen_patterns",
+                 "visibility_complete", "visible_entities", "object_candidates")}
+    requirements = task_requirements({**defaults, **context}, world, monitor.adapter.entities)
     if "planning_facts" not in context:
         requirements = replace(requirements, planning=previous.planning, allowed_sequences=previous.allowed_sequences)
     if not context.get("task") and not context.get("task_name"):
         requirements = replace(requirements, schema=monitor.adapter.requirements.schema)
+    if requirements.allowed_sequences is None:
+        from .task_policy import request_sequences
+        requirements = replace(requirements, allowed_sequences=request_sequences(
+            world, monitor.base_dfa.max_operations, requirements))
     return WorldConstraintDFA(
         monitor.base_dfa, vocabulary, world, monitor.program, monitor.adapter.entities,
         requirements=requirements,

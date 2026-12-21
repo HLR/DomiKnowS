@@ -98,7 +98,7 @@ class EffectGraph:
     results: dict
 
 
-def build_state_effect_graph():
+def build_state_effect_graph(*, include_legacy=True):
     with Graph("eai_state_effects") as graph:
         transition = Concept(name="action_transition")
         inputs = {name: transition(name="observed__" + name) for name in INPUTS}
@@ -147,16 +147,17 @@ def build_state_effect_graph():
             after("nextto"),
             name="compound_placement_nextto",
         )
-        # This placeholder belongs to legacy abstract reward simulation only.
-        ifL(
-            andL(
-                observed("placement_action"),
-                observed("argument_supplied"),
-                notL(observed("source_exists")),
-            ),
-            after("placement"),
-            name="legacy_unbound_placement",
-        )
+        if include_legacy:
+            # This placeholder belongs to legacy abstract reward simulation only.
+            ifL(
+                andL(
+                    observed("placement_action"),
+                    observed("argument_supplied"),
+                    notL(observed("source_exists")),
+                ),
+                after("placement"),
+                name="legacy_unbound_placement",
+            )
         ifL(
             release,
             andL(after("released"), after("floor_goal"), notL(after("source_hand_contents"))),
@@ -281,6 +282,7 @@ def compile_state_effects(bundle):
     return compile_predicate_constraints(bundle.graph, bindings)
 
 
-@lru_cache(maxsize=1)
-def state_effect_program():
-    return compile_state_effects(build_state_effect_graph())
+@lru_cache(maxsize=2)
+def state_effect_program(*, include_legacy=True):
+    """Observed policies never compile the legacy placeholder placement (rule 76)."""
+    return compile_state_effects(build_state_effect_graph(include_legacy=include_legacy))

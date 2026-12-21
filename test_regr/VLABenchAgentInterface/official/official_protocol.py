@@ -70,11 +70,12 @@ class OfficialExample:
     reference_payload: Any  # the output JSON exactly as stored (few-shot answers print it)
     reference: tuple[dict[str, Any], ...]
     reference_sha256: str
+    reference_labels: str = "as-stored"
 
 
 def load_official_examples(root: str | Path, *, tasks: Sequence[str] | None = None,
-                           limit: int | None = None) -> list[OfficialExample]:
-    """Read ``<root>/**/<task>/example<N>/{input,output}`` without touching env configs."""
+                           limit: int | None = None, correct_density: bool = True) -> list[OfficialExample]:
+    """Correct density scoring labels only. Few-shot payloads and input images stay original."""
     root = Path(root).resolve()
     if not root.exists():
         raise FileNotFoundError(f"official VLM evaluation data does not exist: {root}")
@@ -94,12 +95,20 @@ def load_official_examples(root: str | Path, *, tasks: Sequence[str] | None = No
         raw = outputs[0].read_bytes()
         payload = json.loads(raw)
         plan = payload.get("skill_sequence", payload.get("operation_sequence")) if isinstance(payload, Mapping) else payload
+        instruction = instruction_path.read_text(encoding="utf-8")
+        reference = tuple(canonicalize_plan(plan))
+        labels = "as-stored"
+        if correct_density and task == "density_qa":
+            from test_regr.VLABenchAgentInterface.repair_density_labels import corrected_density_plan, REPAIR_REVISION
+            config = json.loads((example_dir / "env_config" / "env_config.json").read_bytes())
+            reference = corrected_density_plan(reference, config, instruction)
+            labels = REPAIR_REVISION
         examples.append(OfficialExample(
             episode_id=example_dir.relative_to(root).as_posix(), task=task,
             dimension=OFFICIAL_TASK_DIMENSIONS.get(task),
-            instruction=instruction_path.read_text(encoding="utf-8"),
+            instruction=instruction,
             image_path=image, mask_path=mask, reference_payload=payload,
-            reference=tuple(canonicalize_plan(plan)), reference_sha256=hashlib.sha256(raw).hexdigest(),
+            reference=reference, reference_labels=labels, reference_sha256=hashlib.sha256(raw).hexdigest(),
         ))
         if limit is not None and len(examples) >= limit:
             break
@@ -109,11 +118,13 @@ def load_official_examples(root: str | Path, *, tasks: Sequence[str] | None = No
 
 
 def dataset_fingerprint(examples: Sequence[OfficialExample]) -> str:
-    """Hash of episode ids, instructions and reference files (images are not hashed)."""
+    """Hash source references and any corrected scoring labels, plus episode IDs and instructions."""
     digest = hashlib.sha256()
     for example in sorted(examples, key=lambda item: item.episode_id):
         digest.update(f"{example.episode_id}\t{hashlib.sha256(example.instruction.encode()).hexdigest()}"
                       f"\t{example.reference_sha256}\n".encode())
+        if example.reference_labels != "as-stored":
+            digest.update(json.dumps([example.reference_labels, example.reference], sort_keys=True).encode())
     return digest.hexdigest()
 
 
@@ -276,6 +287,13 @@ def run_official_protocol(
               "seed": seed, "prompt_sha256": PROMPT_SHA256, "dataset_fingerprint": dataset_fingerprint(examples)}
     if decoding != "greedy":  # runs made before this option exist keep their recorded configuration
         config["decoding"] = decoding
+    label_modes = {e.reference_labels for e in examples if e.task == "density_qa"}
+    if len(label_modes) > 1:
+        raise ValueError("cannot mix stored and corrected density references in one run")
+    reference_labels = next(iter(label_modes), "as-stored")
+    if reference_labels != "as-stored":
+        config["reference_labels"] = reference_labels
+        standard = False  # Upstream scores use the stored targets.
     if perception is not None:  # the perception model, threshold and grounding policy of the run
         config["perception"] = dict(perception)
     if prompt_constraints is not None:
@@ -320,7 +338,7 @@ def run_official_protocol(
     coerced = official_report(coerced_rows)
     (output_dir / "final_scores.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
     summary = {
-        **config, "standard": standard, "examples": len(examples),
+        **config, "reference_labels": reference_labels, "standard": standard, "examples": len(examples),
         "format_errors": sum(row["format_error"] for row in rows),
         "inputs": "unlabeled image, number-labeled image, instruction; no entity names",
         "source_revision": _CONFIG["source_revision"],
@@ -493,8 +511,8 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
     ``episode_policy`` (``--knowledge metadata``, privileged) maps the episode's items to its bound world LC policy:
     the plan is decoded under a :class:`..reachability.ReachablePlanDFA` over that policy and the same grammar,
     causal and decoding LCs, non-strict (an LC whose observation is missing does not refuse), with the entity-table
-    ids. When the policy's search exceeds its limit or proves no plan reachable, the episode falls back to the
-    grammar and causal DFA, and the reply's ``metadata-dfa`` comment says so.
+    ids. If the bound policy cannot produce an accepted plan, return a diagnostic
+    ``metadata-dfa`` comment without a plan.
     """
     import torch
     from transformers import LogitsProcessorList
@@ -594,19 +612,22 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
         class SemanticSearchLimitExceeded(Exception):  # never raised without a metadata policy
             pass
 
-    def metadata_language(items, fallback):
-        """The episode's metadata DFA and its note, or the grammar and causal DFA when the policy cannot decide."""
-        policy = episode_policy(items)
+    def metadata_language(items):
+        """Bind once. A failed search must never change the episode's constraints."""
         try:
+            policy = episode_policy(items)
+            if policy is None:
+                return None, "unavailable"
             dfa = ReachablePlanDFA(planner.token_bytes, planner.tokenizer.eos_token_id, policy=policy, strict=False,
                                    causal=causal, decoding_graph=decoding_graph,
                                    entity_count=len(policy.adapter.entities),
                                    max_operations=min(max_operations, policy.base_dfa.max_operations),
                                    grammar_profile="benchmark")
-            if dfa.can_reach_goal() is not True:
-                return fallback, "fallback-unreachable"
+            reachable = dfa.can_reach_goal()
+            if reachable is not True:
+                return None, "unreachable" if reachable is False else "undetermined"
         except SemanticSearchLimitExceeded:
-            return fallback, "fallback-search-limit"
+            return None, "search-limit"
         return dfa, "bound"
 
     def lookahead_for(key, dfa):
@@ -662,11 +683,14 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
                 verification = observe_episode(perception_verifier, items, selection=selection)
                 observed = verified_observation(observed, verification, episode_inputs(items)[2], selection)
             observed = soft_observation(observed)
-        key, dfa = language(press_only, bound, tuple(sorted(chosen)), observed)
         metadata_note = None
         if episode_policy is not None:
-            dfa, metadata_note = metadata_language(items, dfa)
+            dfa, metadata_note = metadata_language(items)
+            if dfa is None:
+                return f"<!-- metadata-dfa: {metadata_note} -->"
             key = None
+        else:
+            key, dfa = language(press_only, bound, tuple(sorted(chosen)), observed)
         steered = operators is not None and not press_only
         inputs, images = prepare_inputs(planner, items, prefix="```json\n")
         try:
@@ -700,13 +724,13 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
                     return list(failure.tokens)
             try:
                 output = decode(constraint)
-            except SemanticSearchLimitExceeded:  # the metadata policy's search ran out mid-plan
-                key, dfa = language(press_only, bound, tuple(sorted(chosen)), observed)
-                metadata_note = "fallback-search-limit"
-                constraint = NativeConstraintProcessor(dfa, length, max_new_tokens)
-                output = decode(constraint)
+                accepted = dfa.accepts(output)
+            except SemanticSearchLimitExceeded:
+                return "<!-- metadata-dfa: search-limit -->"
+            if metadata_note is not None and not accepted:
+                return "<!-- metadata-dfa: rejected -->"
             plan = planner.tokenizer.decode(output, skip_special_tokens=True).strip()
-            reply = f"```json\n{plan}\n```" if dfa.accepts(output) else plan
+            reply = f"```json\n{plan}\n```" if accepted else plan
             notes = []
             if metadata_note is not None:
                 notes.append(f"<!-- metadata-dfa: {metadata_note} -->")

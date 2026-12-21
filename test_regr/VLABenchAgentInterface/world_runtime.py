@@ -122,6 +122,19 @@ def materialize_plan(
         progress = getattr(getattr(monitor, "adapter", None), "pattern_dfa", None)
         if progress is None:
             progress = pattern_progress_for(bundle, requirements)
+        if requirements.official_checks:
+            from .official.decoding_graph import episode_operation, episode_end, episode_rules
+            from domiknows.generation.dfa.predicate_monitor import PredicateConstraintProgram
+            prefixes, events = ((),), []
+            for index, op in enumerate(plan):
+                prefixes, checks = episode_operation(requirements, entities, prefixes, op["name"],
+                                                     op["params"], index, requirements.allowed_sequences.maximum)
+                events.extend(checks)
+            events.append(episode_end(requirements, prefixes))
+            root.attributes["episode_checks"] = {
+                rule.name: all(PredicateConstraintProgram((rule,)).check(event) for event in events
+                               if event.domain == rule.domain) for rule in episode_rules()
+            }
         prefix_viable, pattern_complete = trace_progress(progress, (operation["name"] for operation in plan))
         _truth(root, bundle.pattern_complete, pattern_complete)
         from domiknows.generation.grounded import observations, report
@@ -144,7 +157,8 @@ def materialize_plan(
             primitive_observations.append(semantics.primitive_observations(state, operation["name"], operation["params"]))
             state = semantics.advance(state, operation["name"], operation["params"], grounded=_successor)
         is_premature_composite = semantics.premature_composite_eos(
-            state, min_operations=min_operations, required_skills=required_skills,
+            state, min_operations=requirements.min_operations if min_operations is None else min_operations,
+            required_skills=requirements.required_skills if required_skills is None else required_skills,
         )
 
         final_check = requirements.planning.completion(state.grounded)
@@ -210,7 +224,8 @@ def materialize_plan(
                     task_concepts, requirements.task, requirements.interface, index + offset,
                     explicit=requirements.explicit_sequence, choice=True, final=index == len(plan) - 1,
                     history=history_skills, requirements=requirements, params=params, entities=entities,
-                    min_operations=min_operations, required_skills=required_skills)
+                    min_operations=requirements.min_operations if min_operations is None else min_operations,
+                    required_skills=requirements.required_skills if required_skills is None else required_skills)
                 for predicate, concept in _task_concept_rows(task_concepts):
                     _truth(operation_node, concept, observed[predicate])
             _truth(operation_node, bundle.valid_pointer, predicates.valid_pointer)
@@ -279,6 +294,9 @@ def verify_plan_constraints(
                     raise KeyError(f"constraint {key!r} produced no satisfaction value")
             named[name] = value
             scores.append(1.0 if vacuous else max(0.0, min(1.0, float(percent) / 100.0)))
+        for name, passed in root.attributes.get("episode_checks", {}).items():
+            named["official/" + name] = {"satisfied": 100.0 if passed else 0.0}
+            scores.append(float(passed))
         if aggregate == "mean":
             score = sum(scores) / len(scores)
         elif aggregate == "min":

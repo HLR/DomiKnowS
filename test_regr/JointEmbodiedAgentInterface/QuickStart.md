@@ -113,7 +113,7 @@ Use a separate report filename per condition. Match the training run’s EAI inp
 
 The report includes **strict complete-plan match**, generation failures and the **Progress Score** on a 0–100 scale. Progress combines skill recall (SR), parameter recall (PR), skill–parameter recall (SPR) and precise match (PM) as `0.4·SR + 0.4·PR + 0.1·SPR + 0.1·PM`. **Macro** equally averages the six dimension scores (M&T, Spatial, ComSense, Semantic, PhysLaw and Complex) when all six are represented. `legacy_macro_score` uses the two-term SR/PR formula on the 0–80 scale. These scores compare the generated plan against reference labels. Add `--predictions-output PATH` or `--decision-trace PATH` for per-episode predictions or token decisions.
 
-The default uses labels as stored. `--updated-data` scores with the in-memory density corrections. `--paired-density-references` scores the same generated plans against both label sets and requires `--output` or `--predictions-output`.
+The default corrects density labels in memory. Use `--original-labels` to score the stored labels. `--paired-density-references` scores the same generated plans against both label sets and requires `--output` or `--predictions-output`.
 
 ### EAI symbolic goal evaluation
 

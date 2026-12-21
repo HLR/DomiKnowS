@@ -917,7 +917,7 @@ class SmallLLMPlanGenerator(torch.nn.Module):
         generated_ids = output_ids[0, inputs["input_ids"].shape[-1]:]
         return self.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
 
-    def normalize_generated_text(self, text):
+    def normalize_generated_text(self, text, context=None):
         actions = []
         for line in str(text).splitlines():
             item = line.strip().strip("-0123456789. )").lower()
@@ -930,12 +930,15 @@ class SmallLLMPlanGenerator(torch.nn.Module):
         if self.vocabulary.eos_token not in actions:
             actions.append(self.vocabulary.eos_token)
         if self.policy_dfa is not None:
+            from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy
+
+            policy = bind_eai_policy(self.policy_dfa, self.vocabulary, context)
             constrained = []
-            state = self.policy_dfa.start_state
+            state = policy.start_state
             for step in range(self.max_steps):
                 allowed = {
                     int(label)
-                    for label in self.policy_dfa.allowed_tokens(
+                    for label in policy.allowed_tokens(
                         state, remaining_steps=self.max_steps - step - 1
                     )
                 }
@@ -950,7 +953,7 @@ class SmallLLMPlanGenerator(torch.nn.Module):
                     candidate_label = self.vocabulary.other_label
                 label = candidate_label if candidate_label in allowed else min(allowed)
                 constrained.append(self.vocabulary.token_for_label(label))
-                next_state = self.policy_dfa.step(state, label)
+                next_state = policy.step(state, label)
                 if next_state is None:
                     raise RuntimeError("graph policy DFA rejected an allowed label")
                 state = next_state
@@ -978,21 +981,24 @@ class SmallLLMPlanGenerator(torch.nn.Module):
         return logits
 
     def generate_action_sequence(self, sample):
-        return self.normalize_generated_text(self.generate(sample))
+        return self.normalize_generated_text(self.generate(sample), sample)
 
     def generate(self, sample):
         instruction = sample.get("natural_language_description") or sample.get("text") or ""
         goal = sample.get("tl_goal") or ""
         return self.generate_from_text(instruction, goal)
 
-    def forward(self, _contains, text, goal=""):
+    def forward(self, _contains, text, goal="", context=None):
         if isinstance(text, (list, tuple)):
             if not isinstance(goal, (list, tuple)):
                 goal = [goal] * len(text)
-            return torch.stack(
-                [self.sequence_to_logits(self.normalize_generated_text(self.generate_from_text(item, g)))
-                 for item, g in zip(text, goal)],
-                dim=0,
-            )
-        actions = self.normalize_generated_text(self.generate_from_text(text, goal))
+            if not isinstance(context, (list, tuple)):
+                context = [context] * len(text)
+            return torch.stack([
+                self.forward(None, item, g, ctx)
+                for item, g, ctx in zip(text, goal, context, strict=True)
+            ])
+        actions = self.normalize_generated_text(
+            self.generate_from_text(text, goal), context or {"tl_goal": goal}
+        )
         return self.sequence_to_logits(actions)

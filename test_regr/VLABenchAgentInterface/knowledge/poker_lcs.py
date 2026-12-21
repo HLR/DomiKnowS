@@ -111,8 +111,22 @@ class PokerKnowledge(RelayedKnowledge):
                 snapshot = PredicateEvent("poker_selection", values, "completion", variable_domains={"c": (candidate,)})
                 self._classification_cache[key] = {n: p.check(snapshot) for n, p in self.classifiers.items()}
             values.update({(n, candidate): truth for n, truth in self._classification_cache[key].items()})
-        derived = PredicateEvent(event.domain, values, event.phase, variable_domains=event.variable_domains)
-        yield from super().relay(derived, names)
+        domains = event.variable_domains
+        derived = PredicateEvent(event.domain, values, event.phase, variable_domains=domains)
+        if names is None or "poker__observations" in names:
+            yield from super().relay(derived, {"poker__observations"})
+        # The category predicate is a mandatory conjunct of each candidate
+        # guard. Restrict c to its compiled extension, leaving d unrestricted
+        # so the declared dominance and tie-breaking formulas still decide.
+        for category in self.classifiers:
+            name = f"poker__{category}__required_cards"
+            if names is not None and name not in names:
+                continue
+            candidates = tuple(c for c in domains["c"] if values[category, c])
+            if candidates:
+                restricted = PredicateEvent(event.domain, values, event.phase,
+                                            variable_domains={**domains, "c": candidates})
+                yield from super().relay(restricted, {name})
 
 
 def build_poker_knowledge(active=True):
@@ -207,9 +221,13 @@ class PokerMonitor:
         return ()
 
     def completion(self, state):
-        if state.facts not in self._cache:
+        # Only the card locations can vary during a single deal.
+        key = (tuple(state.facts.truth(("at", entity, self.selection.destination))
+                     for entity, _, _ in self.selection.cards),
+               tuple(lc.active for lc in self.knowledge.enforce_constraints.values()))
+        if key not in self._cache:
             observations = tuple(o for _, o in self.knowledge.relay(poker_event(self.selection, state)))
             truths = [o.truth for o in observations]
             truth = False if False in truths else None if None in truths else True
-            self._cache[state.facts] = (Check("goal_completion", bool(observations), truth, (), observations),)
-        return self._cache[state.facts]
+            self._cache[key] = (Check("goal_completion", bool(observations), truth, (), observations),)
+        return self._cache[key]

@@ -4,7 +4,7 @@ import os
 import random
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 _default_hf_home = "/egr/research-hlr2/premsrit/transformer_cache"
@@ -68,28 +68,15 @@ class EAIProgramBundle:
     generation_graph: object | None = None
     generation_constraints: str = "always"
     model_metadata: dict | None = None
-    _policy_cache: dict = field(
-        default_factory=dict, compare=False, repr=False
-    )
 
     def __getattr__(self, name):
         return getattr(self.generation, name)
 
     def policy_for(self, context):
         """Bind graph-declared contextual policies to one task example."""
-        if self.policy_dfa is None or self.generation_graph is None:
-            return self.policy_dfa
-        from domiknows.generation import bind_contextual_dfa
+        from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy
 
-        cache_key = id(context)
-        cached = self._policy_cache.get(cache_key)
-        if cached is not None:
-            return cached
-        bound = bind_contextual_dfa(
-            self.policy_dfa, self.generation_graph, context or {}
-        )
-        self._policy_cache[cache_key] = bound
-        return bound
+        return bind_eai_policy(self.policy_dfa, self.vocabulary, context)
 
 RUN_DIR = Path(__file__).parent.resolve()
 RESULTS_DIR = RUN_DIR / "results"
@@ -153,6 +140,8 @@ def build_program(
     generation_constraints="always",
     causal_label_head="pretrained-adapter",
     label_adapter_rank=64,
+    required_tokens=None,
+    forbidden_tokens=None,
 ):
     if not 0.0 <= float(rl_constraint_weight) <= 1.0:
         raise ValueError("rl_constraint_weight must be between 0 and 1")
@@ -171,9 +160,11 @@ def build_program(
     from domiknows.sensor.pytorch.relation_sensors import EdgeSensor
 
     from test_regr.EmbodiedAgentInterface.graph import create_generation_graph
+    from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import compile_eai_policy
 
     setProductionLogMode(True)
     graph, generation_bundle = create_generation_graph(
+        required_tokens=required_tokens, forbidden_tokens=forbidden_tokens,
         max_steps=max_steps,
         vocab=vocab,
         object_tokens=object_tokens,
@@ -184,10 +175,6 @@ def build_program(
         enforce_action_object=enforce_action_object,
         enforce_action_object_constraints=enforce_action_object_constraints,
     )
-    from domiknows.generation import constraints_to_dfa_from_graph
-    policy_dfa = constraints_to_dfa_from_graph(
-        graph, generation_bundle, on_unsupported="raise", minimize=False
-    )
     graph.detach()
     include_default_constraints = world_constraint_builders is None
     if world_constraint_builders is None:
@@ -197,6 +184,7 @@ def build_program(
         constraint_builders=world_constraint_builders,
         include_default_constraints=include_default_constraints,
     )
+    policy_dfa = compile_eai_policy(graph, generation_bundle, world_bundle)
     bundle = EAIProgramBundle(
         generation=generation_bundle,
         world=world_bundle,
@@ -240,6 +228,7 @@ def build_program(
     token["target_action_label"] = ReaderSensor(keyword="target_action_labels")
 
     if use_llm:
+        text["policy_context"] = ReaderSensor(keyword="policy_context")
         llm_generator = SmallLLMPlanGenerator(
             model_path=llm_model_path or "Qwen/Qwen2.5-0.5B-Instruct",
             device=device,
@@ -252,6 +241,7 @@ def build_program(
             bundle.contains,
             text["instruction_text"],
             text["tl_goal"],
+            text["policy_context"],
             module=llm_generator,
             device=device,
         )
@@ -649,6 +639,8 @@ def labels_through_first_eos(labels, eos_label):
 
 
 def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=False, limit=None, show=False):
+    from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
+
     eval_examples = examples if limit is None else examples[:limit]
     if not eval_examples:
         return {
@@ -657,6 +649,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
             "token_accuracy": 0.0,
             "dfa_valid": 0.0,
             "dfa_checked": bool(use_dfa),
+            "decode_failures": 0,
+            "search_limit_failures": 0,
             "gt_state_success": 0.0,
             "gt_state_recall": 0.0,
             "temporal_progress": 0.0,
@@ -678,6 +672,7 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
     token_correct = 0
     token_total = 0
     dfa_valid = 0
+    decode_failures = search_limit_failures = 0
     gt_state_success = 0
     gt_state_recall_total = 0.0
     temporal_progress_total = 0.0
@@ -698,7 +693,27 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
 
     for idx, sample in enumerate(eval_examples):
         program.populate_one(sample, device=device)
-        labels = dfa_constrained_sequence(program, bundle, sample, max_steps) if use_dfa else greedy_sequence(program, bundle, sample, max_steps)
+        decode = dfa_constrained_sequence if use_dfa else greedy_sequence
+        try:
+            labels = decode(program, bundle, sample, max_steps)
+        except (SemanticSearchLimitExceeded, ValueError) as exc:
+            exhausted = isinstance(exc, SemanticSearchLimitExceeded)
+            if not exhausted and str(exc) != "DFA masking removed every label from the logits":
+                raise
+            # A failed search is not an empty plan. Count it as a failure even
+            # when the reference is EOS-only, and retain the full denominator.
+            decode_failures += 1
+            search_limit_failures += int(exhausted)
+            world_constraint_declared_total += sum(
+                bool(getattr(rule, "headLC", True))
+                for rule in bundle.world.graph.logicalConstrains.values()
+            )
+            token_total += len(labels_through_first_eos(
+                sample["target_action_labels"][:max_steps], bundle.vocabulary.eos_label
+            ))
+            if show:
+                print(f"{sample.get('task_id', idx)}: {exc}")
+            continue
         gold = [int(x.item() if torch.is_tensor(x) else x) for x in sample["target_action_labels"][:max_steps]]
         pred = [int(x.item() if torch.is_tensor(x) else x) for x in labels[:max_steps]]
         effective_pred = labels_through_first_eos(pred, bundle.vocabulary.eos_label)
@@ -758,6 +773,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
         "token_accuracy": token_correct / token_total if token_total else 0.0,
         "dfa_valid": dfa_valid / len(eval_examples),
         "dfa_checked": dfa is not None,
+        "decode_failures": decode_failures,
+        "search_limit_failures": search_limit_failures,
         "gt_state_success": gt_state_success / len(eval_examples),
         "gt_state_recall": gt_state_recall_total / len(eval_examples),
         "temporal_progress": temporal_progress_total / len(eval_examples),
@@ -867,6 +884,8 @@ def print_score(title, score, program_type=None):
         f"average_predicted_length={score.get('average_predicted_length', 0.0):.2f} "
         f"positive_reward_rate={score.get('positive_reward_rate', 0.0):.3f} "
         f"dfa_valid={dfa_value} "
+        f"decode_failures={score.get('decode_failures', 0)} "
+        f"search_limit_failures={score.get('search_limit_failures', 0)} "
         f"gt_state_success={score.get('gt_state_success', 0.0):.3f} "
         f"gt_state_recall={score.get('gt_state_recall', 0.0):.3f} "
         f"temporal_progress={score.get('temporal_progress', 1.0):.3f} "
@@ -887,6 +906,8 @@ def build_trainable_program(args, examples, device, shared_autoregressive_head=N
     if getattr(args, "no_world_constraints", False):
         world_constraint_builders = ()
     program, bundle = build_program(
+        required_tokens=getattr(args, "eai_required_tokens", None),
+        forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         device=device,
         feature_dim=args.feature_dim,
         hidden_dim=args.hidden_dim,
@@ -1454,6 +1475,8 @@ def run_train_or_evaluate(args, examples, device):
 
 def generate_baseline_sequences(args, examples, device):
     program, bundle = build_program(
+        required_tokens=getattr(args, "eai_required_tokens", None),
+        forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         device=device,
         feature_dim=args.feature_dim,
         hidden_dim=args.hidden_dim,
@@ -1504,6 +1527,8 @@ def generate_baseline_sequences(args, examples, device):
 
 def generate_llm_sequences(args, examples, device):
     program, bundle = build_program(
+        required_tokens=getattr(args, "eai_required_tokens", None),
+        forbidden_tokens=getattr(args, "eai_forbidden_tokens", None),
         device=device,
         max_steps=args.max_steps,
         use_llm=True,
@@ -1535,6 +1560,8 @@ def parse_args():
     parser.add_argument("--data-path", default=None, help="Local parquet/csv/json/jsonl copy of EAI.")
     parser.add_argument("--dummy", action="store_true", help="Use a tiny local smoke-test dataset.")
     parser.add_argument("--limit", type=int, default=None, help="Limit loaded rows.")
+    from test_regr.EmbodiedAgentInterface.utils.token_counts import add_token_count_arguments
+    add_token_count_arguments(parser)
     parser.add_argument("--max-steps", type=int, default=60, help="Padded action-token sequence length including EOS.")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--lr", type=float, default=None, help="Stage 1 learning rate. Defaults to 1e-4 for causal-lm and 1e-3 for smaller baselines.")

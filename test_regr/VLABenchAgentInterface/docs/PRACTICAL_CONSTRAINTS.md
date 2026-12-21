@@ -64,7 +64,28 @@ joint/door observations with actual simulator measurements and discards stale
 predicted range/open/closed facts. A missing sensor yields unknown evidence.
 The authoritative success check remains the simulator task evaluator.
 
+## Planner request inputs
+
+Standalone and joint planners share the same request fields. At task level, `min_operations`
+and `required_skills` add explicit obligations to constraint 229. A completed prefix counts
+towards both obligations. Explicit requests also constrain empty continuations.
+
+At task and official levels, pass `press_answer=True` to require one press,
+`scene_bound=N` to admit only zero-based IDs below N, and `chosen_patterns` as a list
+of skill sequences. The compiled official rules check continuation and completion
+against the operation budget. A supplied complete `visible_entities` inventory in
+official mode requires exact membership. For a partial perception result, set
+`visibility_complete=False` to keep the upper bound without assuming unseen IDs are absent.
+Hard `object_candidates` restrict only their specified skill and argument role.
+
 ## Poker inputs and logical selection
+
+For the metadata-assisted `texas_holdem` starting scene the loader matches each exposed
+Poker component to its numbered holder by position. The deal uses the observed value
+and suit in holder order. Each card begins outside the placemat, so leaving a required
+card on its holder fails completion. This adapter does not read task conditions, hidden
+winning targets or reference actions. It skips visual-only scenes, hidden-card exploration,
+ambiguous layouts and continuations. Explicit observations take precedence.
 
 Supply `planning_facts.poker_selection` for `texas_holdem` or
 `texas_holdem_explore`. It contains an ordered list of all scene cards, a

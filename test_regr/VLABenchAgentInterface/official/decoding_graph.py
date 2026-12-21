@@ -5,7 +5,8 @@ the subtask patterns it named), image perception's largest visible tag and the
 instruction's object candidates are observations of one episode. These formulas decide which operations they allow;
 ``KnowledgePlanDFA`` grounds the observations and compiles the formulas.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import lru_cache
 
 from domiknows.graph import Concept, Graph
 from domiknows.graph.logicalConstrain import andL, ifL
@@ -76,3 +77,67 @@ def build_decoding_graph(name="vlabench_decoding_knowledge"):
         ifL(andL(o["visibility_supplied"]("operation"), o["has_target"]("operation")),
             o["target_seen_initially"]("operation"), name="observation_supported_references")
     return DecodingGraph(graph, o, p)
+
+
+def advance_chosen(patterns, prefixes, skill):
+    """Keep both completed and extendible parses of an ambiguous prefix."""
+    following = set()
+    for prefix in prefixes:
+        candidate = prefix + (skill,)
+        for pattern in patterns:
+            if pattern[:len(candidate)] == candidate:
+                following.add(() if len(candidate) == len(pattern) else candidate)
+    return tuple(sorted(following))
+
+
+def can_finish_chosen(patterns, following, remaining):
+    return remaining >= 0 and any(not prefix or any(
+        pattern[:len(prefix)] == prefix and len(pattern) - len(prefix) <= remaining
+        for pattern in patterns) for prefix in following)
+
+
+@lru_cache(maxsize=1)
+def episode_rules():
+    """Isolate official LC events from the world graph's operation predicates."""
+    program = build_decoding_graph("vlabench_planner_episode").compile()
+    return tuple(replace(rule, domain="official_" + rule.domain) for rule in program.rules)
+
+
+def episode_operation(request, entities, prefixes, skill, params, count, maximum):
+    from domiknows.generation.dfa.predicate_monitor import PredicateEvent
+    from test_regr.VLABenchAgentInterface.visibility import visible_entity_ids
+
+    patterns = request.chosen_patterns
+    following = advance_chosen(patterns, prefixes, skill) if patterns else prefixes
+    common = {
+        "press": skill == "press", "first_operation": count == 0,
+        "press_answer_yes": request.press_answer,
+        "scene_bound_read": request.scene_bound is not None,
+        "patterns_chosen": bool(patterns),
+        "continues_chosen_pattern": can_finish_chosen(patterns, following, maximum - count - 1),
+        "visibility_supplied": request.visibility_complete and request.visible_entities is not None,
+    }
+    events = []
+    for role, value in params.items() or [(None, None)]:
+        pointer = value
+        if isinstance(pointer, str):
+            pointer, = visible_entity_ids((pointer,), entities)
+        candidates = next((ids for s, r, ids in request.object_candidates or ()
+                           if (s, r) == (skill, role)), None)
+        events.append(PredicateEvent("official_operation", dict(
+            common, has_target=pointer is not None,
+            target_within_scene_bound=pointer is not None and request.scene_bound is not None
+                                      and pointer < request.scene_bound,
+            target_seen_initially=pointer in (request.visible_entities or ()),
+            instruction_candidates_known=candidates is not None,
+            target_is_instruction_candidate=pointer in (candidates or ()),
+        )))
+    return following, tuple(events)
+
+
+def episode_end(request, prefixes):
+    from domiknows.generation.dfa.predicate_monitor import PredicateEvent
+    return PredicateEvent("official_plan", {
+        "plan_patterns_chosen": bool(request.chosen_patterns),
+        "chosen_patterns_complete": () in prefixes,
+    })

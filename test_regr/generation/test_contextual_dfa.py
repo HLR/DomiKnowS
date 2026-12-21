@@ -74,3 +74,27 @@ def test_missing_context_can_preserve_unconditioned_behavior():
     cup = bundle.vocabulary.label_for_token("cup")
     bound = bind_contextual_dfa(base, graph, {})
     assert bound.accepts([cup])
+
+
+def test_initial_completion_shares_the_grammar_and_keeps_eos_padding_local():
+    from collections.abc import Mapping
+    from domiknows.generation.dfa.core import DFA, with_initial_completion
+
+    class SparseTransitions(Mapping):
+        def __getitem__(self, key):
+            return {(0, "act"): 0, (0, "end"): 1}[key]
+
+        def __iter__(self):
+            raise AssertionError("binding must not copy the full grammar")
+
+        def __len__(self):
+            return 2
+
+    grammar = DFA(frozenset({0, 1}), frozenset({"act", "end"}), SparseTransitions(), 0, frozenset({1}))
+    strict = with_initial_completion(grammar, "end", enabled=False)
+    padded = with_initial_completion(grammar, "end", repeat=True)
+    assert not strict.accepts(["end"])
+    assert strict.accepts(["act", "end"])
+    assert padded.accepts(["end", "end"])
+    assert not padded.accepts(["end", "act"])
+    assert not grammar.accepts(["end", "end"])

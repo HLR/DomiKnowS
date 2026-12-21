@@ -146,7 +146,7 @@ def prepare(args):
     output = Path(args.output)
     if output.exists():
         raise ValueError("use a new audit directory; manifests are immutable")
-    examples = load_planning_examples(args.planning_dir, observation_mode="visual")
+    examples = load_planning_examples(args.planning_dir, observation_mode="visual", correct_density=False)
     splits = deterministic_split(examples, seed=args.seed)
     selected = select_pilot(splits, args.size, args.seed)
     corrected = updated_density_examples(selected)
