@@ -27,23 +27,36 @@ KIND_PROFILE = Path(__file__).with_name("vlabench_asset_kinds.json")
 GRASPABLE = "graspable"
 RETAINS = "retains"
 
-#: The frozen source actions, each declaring what it needs of its target. The actions, hands and
-#: capacities are the executor's own; only the capability requirements are added here, so a plan
-#: this profile admits is one the frozen executor would also accept.
-GUARDED_PROFILE = ExecutorProfile((
-    Action("pick", (SUBJECT,), grasp=True, affordances=((SUBJECT, GRASPABLE),)),
-    Action("insert", (DESTINATION,), requires_held=True, affordances=((DESTINATION, RETAINS),)),
-    Action("pour", (DESTINATION,), requires_held=True, affordances=((DESTINATION, RETAINS),)),
-), capacities=(("right", 1),), initial_holdings=(("right", None),))
+#: What a pick does to the hand, and what an insert gives back. The grounded view tracks holdings
+#: from the action declarations, but its capacity test reads a second grasp of the *same* object as
+#: a harmless re-grasp, which the catalogue's `capacity` rule refuses: a pick with a full hand needs
+#: `regrasp_allowed`, and this adapter does not allow it. So the hand is also carried as a fact the
+#: pick consumes and the insert restores, which is the audit's own bookkeeping -- it releases on
+#: insert and holds through a pour -- and the two can then no longer disagree about the same plan.
+HAND_EFFECTS = (("pick", (), (("hand_empty", "$hand"),), ()),
+                ("insert", (("hand_empty", "$hand"),), (), ()))
 
-#: The same actions with nothing declared, for the arm that isolates the mask: it decodes under
-#: the same grounded view -- holdings, capacity, the executor's own operation binding -- and
-#: differs from the guarded arm only in whether the kind axioms are supplied.
-PLAIN_PROFILE = ExecutorProfile((
-    Action("pick", (SUBJECT,), grasp=True),
-    Action("insert", (DESTINATION,), requires_held=True),
-    Action("pour", (DESTINATION,), requires_held=True),
-), capacities=(("right", 1),), initial_holdings=(("right", None),))
+
+def _actions(capabilities):
+    return (Action("pick", (SUBJECT,), grasp=True, requires_empty=True,
+                   affordances=((SUBJECT, GRASPABLE),) if capabilities else ()),
+            Action("insert", (DESTINATION,), requires_held=True, release=True,
+                   affordances=((DESTINATION, RETAINS),) if capabilities else ()),
+            Action("pour", (DESTINATION,), requires_held=True,
+                   affordances=((DESTINATION, RETAINS),) if capabilities else ()))
+
+
+#: The frozen source actions, each declaring what it needs of its target. The actions, hands and
+#: capacities are the executor's own; only the capability requirements and the hand bookkeeping are
+#: added here, so a plan this profile admits is one the frozen executor would also accept.
+GUARDED_PROFILE = ExecutorProfile(_actions(True), capacities=(("right", 1),),
+                                  initial_holdings=(("right", None),), effects=HAND_EFFECTS)
+
+#: The same actions with no capability declared, for the arm that isolates the mask: it decodes
+#: under the same grounded view -- holdings, capacity, the hand fact, the executor's own operation
+#: binding -- and differs from the guarded arm only in whether the kind axioms are supplied.
+PLAIN_PROFILE = ExecutorProfile(_actions(False), capacities=(("right", 1),),
+                                initial_holdings=(("right", None),), effects=HAND_EFFECTS)
 
 
 def ontology(path=KIND_PROFILE):

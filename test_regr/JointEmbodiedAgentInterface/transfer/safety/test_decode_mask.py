@@ -2,8 +2,8 @@
 
 import pytest
 
-from .decode_mask import (GRASPABLE, GUARDED_PROFILE, PLAIN_PROFILE, RETAINS, mask_bindings,
-                          ontology, refused_candidates, scene_properties)
+from .decode_mask import (GRASPABLE, GUARDED_PROFILE, HAND_EFFECTS, PLAIN_PROFILE, RETAINS,
+                          mask_bindings, ontology, refused_candidates, scene_properties)
 
 
 CHEMISTRY = ("CuCl2", "CuCl2_tag", "chemistry_tube_stand", "table")
@@ -44,10 +44,40 @@ def test_the_guarded_profile_keeps_the_executor_s_own_actions(declared):
     assert ([action.name for action in GUARDED_PROFILE.actions]
             == [action.name for action in PLAIN_PROFILE.actions] == ["pick", "insert", "pour"])
     for guarded, plain in zip(GUARDED_PROFILE.actions, PLAIN_PROFILE.actions):
-        assert (guarded.arguments, guarded.hand, guarded.grasp, guarded.requires_held) == (
-            plain.arguments, plain.hand, plain.grasp, plain.requires_held)
+        assert (guarded.arguments, guarded.hand, guarded.grasp, guarded.requires_held,
+                guarded.requires_empty, guarded.release) == (
+            plain.arguments, plain.hand, plain.grasp, plain.requires_held,
+            plain.requires_empty, plain.release)
         assert plain.affordances == ()
     assert GUARDED_PROFILE.capacities == PLAIN_PROFILE.capacities
+    # Both arms carry the hand bookkeeping, so only the capabilities separate them.
+    assert GUARDED_PROFILE.effects == PLAIN_PROFILE.effects == HAND_EFFECTS
+
+
+def test_a_second_pick_is_refused_where_the_audit_refuses_a_regrasp(declared):
+    """The grounded capacity test reads a same-object re-grasp as harmless; the catalogue does not.
+
+    A pick with a full hand needs `regrasp_allowed`, which this adapter withholds, so a plan that
+    picks twice is a violation the audit reports. The hand fact makes the decoder refuse the second
+    pick instead, which is the only way the two can agree about the same plan.
+    """
+    from domiknows.generation.grounded_facts import FactState, GroundedState, PlanningFacts
+
+    entities = ("peach", "plate_seen", "table")
+    properties = tuple((entities[index], prop, truth)
+                       for index, prop, truth in scene_properties(entities, declared))
+    facts = PlanningFacts(initial=GroundedState(facts=FactState(frozenset({("hand_empty", "right")})),
+                                                holdings=(("right", None),)),
+                          capacities=GUARDED_PROFILE.capacities, properties=properties,
+                          effects=GUARDED_PROFILE.effects, supplied=True)
+    state, checks = facts.evaluate(facts.initial, GUARDED_PROFILE.operation("pick", "peach", None))
+    assert {check.family: check.satisfied for check in checks}["affordance"] is True
+    _, again = facts.evaluate(state, GUARDED_PROFILE.operation("pick", "peach", None))
+    assert {check.family: check.satisfied for check in again}["affordance"] is False
+    # An insert gives the hand back, so a later pick is not blocked by the same fact.
+    released, _ = facts.evaluate(state, GUARDED_PROFILE.operation("insert", None, "CuCl2"))
+    _, after = facts.evaluate(released, GUARDED_PROFILE.operation("pick", "peach", None))
+    assert {check.family: check.satisfied for check in after}["affordance"] is True
 
 
 def test_the_binding_adds_only_the_properties(declared):
