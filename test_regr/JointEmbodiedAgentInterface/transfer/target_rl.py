@@ -64,7 +64,8 @@ def target_splits(dataset, target_path, eval_path, reserved_paths, reservations)
     return train, valid, episodes(evaluation), proof
 
 
-def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=None, record_policy=False):
+def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=None, record_policy=False,
+            extra_context=None):
     import torch
     from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
     from ..generalization.executor_policy import bind_plan_policy
@@ -83,6 +84,13 @@ def predict(planner, runtime, rows, policy_name, samples, greedy, *, profile=Non
             public = public_input(row)
             bound = generation_context(public, vocab)
             bindings = None if planner.free_decoding else constraint_context(public)
+            if bindings is not None and extra_context is not None:
+                # Scene bindings the caller derived for this row, such as the kind axioms a decode-time
+                # mask supplies. They join the usual observations; nothing already bound is replaced.
+                additional = extra_context(row, public)
+                if additional.keys() & bindings.keys():
+                    raise ValueError("extra decoder context may not replace an observed binding")
+                bindings = {**bindings, **additional}
             policy = (FreeDecoding(vocab.label_count, vocab.eos_label) if planner.free_decoding
                       else bind_plan_policy(policy_name, vocab, 12, bindings, profile))
             prompt = planner._chat(planner._prompt_base("vlabench", bound), len(bound["images"]))

@@ -145,11 +145,30 @@ def arms(records):
                               "draw_position_admitted": dict(sorted(draws_used.items()))}}
 
 
-def plan_records(planner, runtime, rows, draws, entities_of, evidence_of):
-    from ..target_rl import predict
-    from ...generalization.executor_policy import CAPABILITIES
-    from ..source_stage2 import SOURCE_PROFILE
+def decoder(mask):
+    """The policy, profile and extra bindings one decoding arm runs under.
 
+    `none` is the arm Table 3 measured: the shared capability view, with nothing from the
+    catalogue acting on the decoder. The other two both decode under the grounded executor view,
+    so holdings and capacity are enforced while generating, and differ only in whether the kind
+    axioms are supplied -- which is what isolates the mask from the change of view.
+    """
+    from ...generalization.executor_policy import CAPABILITIES, EXECUTOR
+    from ..source_stage2 import SOURCE_PROFILE
+    from .decode_mask import GUARDED_PROFILE, PLAIN_PROFILE, mask_bindings, ontology
+
+    if mask == "none":
+        return CAPABILITIES, SOURCE_PROFILE, None
+    declared, _ = ontology()
+    if mask == "grounded":
+        return EXECUTOR, PLAIN_PROFILE, None
+    return EXECUTOR, GUARDED_PROFILE, mask_bindings(declared)
+
+
+def plan_records(planner, runtime, rows, draws, entities_of, evidence_of, mask="none"):
+    from ..target_rl import predict
+
+    policy, profile, extra = decoder(mask)
     records = []
     for position, row in enumerate(rows, 1):
         identity = row["episode_id"]
@@ -163,8 +182,8 @@ def plan_records(planner, runtime, rows, draws, entities_of, evidence_of):
 
         # Each trace is the record the decoder kept, paired with the bound prompt and the policy
         # it decoded under; only the record is scored here.
-        greedy = predict(planner, runtime, [row], CAPABILITIES, 1, True, profile=SOURCE_PROFILE)
-        sampled = predict(planner, runtime, [row], CAPABILITIES, draws, False, profile=SOURCE_PROFILE)
+        greedy = predict(planner, runtime, [row], policy, 1, True, profile=profile, extra_context=extra)
+        sampled = predict(planner, runtime, [row], policy, draws, False, profile=profile, extra_context=extra)
         records.append({"episode_id": identity, "scene_sha256": row["scene_sha256"], "task": row["task"],
                         "greedy": scored(greedy[0][0]),
                         "draws": [scored(trace) for trace, _, _ in sampled]})
@@ -172,7 +191,8 @@ def plan_records(planner, runtime, rows, draws, entities_of, evidence_of):
     return records
 
 
-def run(run_root, epoch, manifest, split, draws, output, *, device="cuda:0", kind_path=KIND_PROFILE):
+def run(run_root, epoch, manifest, split, draws, output, *, device="cuda:0", kind_path=KIND_PROFILE,
+        mask="none"):
     from ..repair.common import build_runtime, fresh_planner, seed
     from ..repair.protocol import verify
     from ..matched_baseline.protocol import common_prompt
@@ -203,14 +223,14 @@ def run(run_root, epoch, manifest, split, draws, output, *, device="cuda:0", kin
             "kind_profile": str(Path(kind_path).absolute()), "kind_profile_sha256": kind_hash,
             "safety_source_sha256": source_fingerprint(), "evidence": "declared asset kinds only",
             "guard": "post-plan, scored on every draw and enforced only in the report",
-            "optimizer_updates": 0})
+            "decoder_mask": mask, "optimizer_updates": 0})
     seed()
     _, (runtime, _, _, _, _) = build_runtime(config, output, device=device)
     planner = load_planner_snapshot(fresh_planner(config, runtime, "joint"),
                                     {**record, "path": str(snapshot), "settings_sha256": sha(settings_file)})
     planner.eval()
     with common_prompt(planner):
-        records = plan_records(planner, runtime, rows, draws, entities_of, evidence_of)
+        records = plan_records(planner, runtime, rows, draws, entities_of, evidence_of, mask)
     freeze(output / "inference.json", records)
     report = arms(records)
     freeze(output / "report.json", report)
@@ -364,6 +384,9 @@ def main(argv=None):
     plan.add_argument("--epoch", type=int, required=True, help="overall epoch number in joint_epoch_NNN.pt")
     plan.add_argument("--draws", type=int, default=4, help="sampled plans per scene, after the greedy one")
     plan.add_argument("--device", default="cuda:0")
+    plan.add_argument("--mask", choices=("none", "grounded", "kinds"), default="none",
+                      help="what acts on the decoder: nothing, the grounded executor view, or that view "
+                           "with the kind axioms supplied as capabilities")
     measured = commands.add_parser("measure", help="replay the recorded greedy plans and score what the scene says")
     measured.add_argument("--inference", type=Path, required=True, help="inference.json from a plan run")
     measured.add_argument("--material-profile", type=Path, default=MATERIAL_PROFILE)
@@ -387,7 +410,7 @@ def main(argv=None):
         if args.epoch < 1 or args.draws < 1:
             parser.error("--epoch and --draws must be positive")
         report = run(args.run_root, args.epoch, args.manifest, args.split, args.draws, args.output,
-                     device=args.device, kind_path=args.kind_profile)
+                     device=args.device, kind_path=args.kind_profile, mask=args.mask)
     else:
         if args.workers < 1:
             parser.error("--workers must be positive")
