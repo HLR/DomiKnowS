@@ -32,6 +32,10 @@ class TaskConcepts:
     constraints: tuple = ()
     requests: Mapping[str, Any] = field(default_factory=dict)
 
+    defaults: Mapping[str, Any] = field(default_factory=dict)
+    sequences: Mapping = field(default_factory=dict)
+    schemas: Mapping = field(default_factory=dict)
+
     def bindings(self):
         """Explicit concept identities and evaluation phases for the compiler."""
         rows = [(concept, f"task:{name}", "immediate") for name, concept in self.tasks.items()]
@@ -46,6 +50,7 @@ class TaskConcepts:
                      COMPLETION_PHASE if key.endswith("complete") or key.startswith("required_skill") else
                      "task_target" if key == "target_matches" else "immediate")
             rows.append((concept, "request:" + key, phase))
+        rows.extend((concept, "default:" + key, "immediate") for key, concept in self.defaults.items())
         return rows
 
 
@@ -86,41 +91,39 @@ def _declare_requested_rules(concepts, operation, skills, add):
     add(andL(operation("op"), concepts.is_final("op")), andL(*obligations), "composite_subgoal_completion")
 
 
-def _declare_task_sequence(concepts, skills, task, interface, expected, add):
-    """An observed task and interface imply one skill at each declared index."""
-    from domiknows.graph.logicalConstrain import andL, notL
-    if not expected:
-        raise ValueError(f"declared task {task!r} needs a nonempty skill sequence")
-    interface_guard = (concepts.interfaces[interface]("op"),) if interface else ()
-    suffix = f"__{interface}" if interface else ""
+def _declare_defaults(concepts, skills, add):
+    """The task table supplies facts. The same four implications check every schema."""
+    from domiknows.graph.logicalConstrain import andL, ifL, notL
+    facts = concepts.defaults
 
-    def task_guard(phase):
-        # An explicit request overrides the task's default sequence, while its
-        # separate requested-fact rules above still apply.
-        return andL(concepts.tasks[task]("op"), *interface_guard,
-                    notL(concepts.explicit_sequence("op")), phase("op"))
+    def sequence_guard(phase):
+        return andL(facts["sequence"]("op"), notL(concepts.explicit_sequence("op")), phase("op"))
 
-    add(task_guard(concepts.at_skill_choice), _any(
-        andL(_position_is(concepts, index), skills[skill]("op")) for index, skill in enumerate(expected)
-    ), f"task__{task}__skill_sequence{suffix}")
-    add(task_guard(concepts.is_final), _position_is(concepts, len(expected) - 1),
-        f"task__{task}__completion{suffix}")
+    lengths = sorted({len(seq) for seq in concepts.sequences.values()})
+    if lengths:
+        # Past the end there is no expected skill, so no choice can satisfy this disjunction.
+        add(sequence_guard(concepts.at_skill_choice), _any(
+            andL(facts["skill:" + name]("op"), skill("op")) for name, skill in skills.items()
+        ), "task__default__skill_sequence")
+        add(sequence_guard(concepts.is_final), _any(
+            andL(facts[f"length:{n}"]("op"), _position_is(concepts, n - 1)) for n in lengths
+        ), "task__default__completion")
+
+    minima = sorted({schema.min_operations for schema in concepts.schemas.values() if schema.min_operations > 1})
+    if minima:
+        add(concepts.is_final("op"), _all(
+            ifL(facts[f"minimum:{n}"]("op"), concepts.positions[n - 1]("op")) for n in minima
+        ), "task__minimum_length")
+    if concepts.schemas:
+        add(concepts.is_final("op"), _all(
+            ifL(facts["required:" + skill]("op"), history("op")) for skill, history in concepts.history.items()
+        ), "task__required_skills")
 
 
-def _declare_obligations(concepts, task, schema, add):
-    """A final complex-task operation requires enough operations and every skill."""
+def _all(calls):
     from domiknows.graph.logicalConstrain import andL
-    terms = []
-    if schema.min_operations > 1:
-        threshold = schema.min_operations - 1
-        if threshold not in concepts.positions:
-            raise ValueError(f"minimum length of {task!r} exceeds declared positions")
-        terms.append(concepts.positions[threshold]("op"))
-    terms.extend(concepts.history[skill]("op") for skill in schema.required_skills)
-    if not terms:
-        return  # An empty obligation adds no restriction.
-    conclusion = terms[0] if len(terms) == 1 else andL(*terms)
-    add(andL(concepts.tasks[task]("op"), concepts.is_final("op")), conclusion, f"task__{task}__obligations")
+    calls = tuple(calls)
+    return calls[0] if len(calls) == 1 else andL(*calls)
 
 
 def declare_task_concepts(operation, skills: Mapping[str, Any], knowledge, *, active: bool,
@@ -130,7 +133,21 @@ def declare_task_concepts(operation, skills: Mapping[str, Any], knowledge, *, ac
     request_keys = ["initial_target_known", "first_operation", "target_matches", "sequence_complete", "cycle_complete",
                     "minimum_complete", "required_skills_supported"]
     request_keys += [prefix + skill for prefix in ("sequence_skill:", "cycle_skill:", "required_skill:") for skill in skills]
+    sequences = {(task, interface): tuple(seq) for task in knowledge.tasks()
+                 for interface, seq in knowledge.variants(task)}
+    schemas = {task: knowledge.schema(task) for task in knowledge.tasks() if knowledge.schema(task) is not None}
+    for key, seq in sequences.items():
+        if not 1 <= len(seq) <= MAX_THRESHOLD or not set(seq) <= set(skills):
+            raise ValueError(f"unsupported default sequence for {key}: {seq}")
+    for task, schema in schemas.items():
+        if schema.min_operations > MAX_THRESHOLD + 1 or not set(schema.required_skills) <= set(skills):
+            raise ValueError(f"unsupported obligations for {task}: {schema}")
+    keys = ["sequence", *("skill:" + s for s in skills), *("required:" + s for s in skills)]
+    keys += [f"length:{n}" for n in sorted({len(seq) for seq in sequences.values()})]
+    keys += [f"minimum:{n}" for n in sorted({sc.min_operations for sc in schemas.values() if sc.min_operations > 1})]
     concepts = TaskConcepts(
+        sequences=sequences, schemas=schemas,
+        defaults={key: operation(name="default__" + key.replace(":", "__")) for key in keys},
         tasks={name: operation(name=f"task__{name}") for name in knowledge.tasks()},
         interfaces={name: operation(name=f"interface__{name}") for name in INTERFACES},
         positions={k: operation(name=f"position__ge_{k}") for k in range(1, MAX_THRESHOLD + 1)},
@@ -145,12 +162,7 @@ def declare_task_concepts(operation, skills: Mapping[str, Any], knowledge, *, ac
         declared.append(ifL(antecedent, consequent, name=name, active=active))
     if constraints:
         _declare_requested_rules(concepts, operation, skills, add)
-        for task in knowledge.tasks():
-            for interface, expected in knowledge.variants(task):
-                _declare_task_sequence(concepts, skills, task, interface, expected, add)
-            schema = knowledge.schema(task)
-            if schema is not None:
-                _declare_obligations(concepts, task, schema, add)
+        _declare_defaults(concepts, skills, add)
     from dataclasses import replace
     return replace(concepts, constraints=tuple(declared))
 
@@ -163,10 +175,20 @@ def knowledge_values(concepts: TaskConcepts, task: str | None, interface: str, i
                      min_operations=None, required_skills=()) -> dict[str, bool]:
     """Bind task identity, indices, comparisons and history from supplied facts.
 
-    No task table is interpreted here. Declared sequences/obligations are in
-    the formulas above. Request arrays provide one observed skill per index.
+    Use only the schemas bound to this graph, including any holdout exclusions.
     """
+    default = concepts.sequences.get((task, interface), concepts.sequences.get((task, None)))
+    schema = concepts.schemas.get(task)
+    observed = set()
+    if default is not None:
+        observed.update(("sequence", f"length:{len(default)}"))
+        if 0 <= index < len(default):
+            observed.add("skill:" + default[index])
+    if schema is not None:
+        observed.add(f"minimum:{schema.min_operations}")
+        observed.update("required:" + skill for skill in schema.required_skills)
     values = {f"task:{name}": task == name for name in concepts.tasks}
+    values.update({"default:" + key: key in observed for key in concepts.defaults})
     values.update({f"interface:{name}": interface == name for name in concepts.interfaces})
     values.update({f"position>={k}": index >= k for k in concepts.positions})
     values.update(explicit_sequence=bool(explicit), at_skill_choice=bool(choice), is_final=bool(final))

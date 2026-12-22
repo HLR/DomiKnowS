@@ -134,9 +134,9 @@ COMPLEX_ROLE_FRAGMENTS: Mapping[str, str] = MappingProxyType({
     "plate": "plate", "shelf": "shelf", "flask": "flask", "table": "table",
     "hammer": "hammer", "nail": "nail", "counter": "counter",
 })
-COMPLEX_ROLES = (*COMPLEX_ROLE_FRAGMENTS, "painting", "book", "reagent")
+COMPLEX_ROLES = (*COMPLEX_ROLE_FRAGMENTS, "painting", "book", "reagent", "ingredient")
 COMPLEX_TASK_ROLES: Mapping[str, tuple[str, ...]] = MappingProxyType({
-    "cook_dishes": ("plate",),
+    "cook_dishes": ("plate", "ingredient"),
     "book_rearrange": ("shelf",),
     "take_chemistry_experiment": ("flask", "table"),
     "hammer_nail_and_hang_picture": ("hammer", "nail", "counter", "painting"),

@@ -81,3 +81,21 @@ def test_the_inventory_and_operator_tables_count_the_declared_grammar(grammar):
     for operator in ("ifL", "andL", "atLeastAL", "atMostAL"):
         assert first_numeric_cell(f"<code>{operator}</code>") == operators[operator], operator
     assert first_numeric_cell("<strong>Total</strong>") == len(grammar)
+
+
+def test_full_constraint_inventory_across_profiles(grammar):
+    from ..official.causal_graph import build_causal_graph
+    from ..official.decoding_graph import build_decoding_graph
+    from ..official.selection_graph import build_selection_graph
+
+    world = build_vlabench_world_graph("inventory_world", knowledge_level="task")
+    counts = {name: len(group) for name, group in world.knowledge_groups.items()}
+    for name in ("complex", "physics", "articulation", "poker", "research"):
+        counts[name] = len(getattr(world, name + "_knowledge").get().enforce_constraints)
+    for name, builder in (("id_causal", build_causal_graph), ("episode", build_decoding_graph),
+                          ("selection", build_selection_graph)):
+        counts[name] = sum(bool(lc.headLC) for lc in builder().graph.logicalConstrains.values())
+    assert counts == {"causal": 3, "generic": 9, "scene": 7, "task": 16, "official": 2,
+                      "complex": 26, "physics": 15, "articulation": 4, "poker": 11, "research": 15,
+                      "id_causal": 3, "episode": 6, "selection": 9}
+    assert f"**{len(grammar) + sum(counts.values())} declarations**" in DOC

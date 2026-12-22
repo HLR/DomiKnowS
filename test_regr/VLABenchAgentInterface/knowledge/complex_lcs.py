@@ -23,17 +23,13 @@ from domiknows.generation.dfa.predicate_monitor import PredicateEvent
 from domiknows.generation.grounded_facts import Check
 from domiknows.generation.lc_relay import RelayedKnowledge
 
-from .tables import COMPLEX_ROLES, COMPLEX_TASK_ROLES, FOODS, HAMMER_CHAIN, RECIPES
+from .tables import COMPLEX_ROLES, COMPLEX_TASK_ROLES, HAMMER_CHAIN, RECIPES
 
 DOMAIN = "complex_task"
 SKILLS = ("pick", "place", "push", "pull", "pour")
 RELATIONS = ("at", "pushed_to", "poured_into")
 DONE = ("push", "place", "pour")  # performed (skill, subject, destination) pairs; picks are unary
 _IDS = count()
-
-
-def recipe_key(recipe):
-    return "".join(ch if ch.isalnum() else "_" for ch in recipe)
 
 
 def declare_complex(rules):
@@ -52,13 +48,11 @@ def declare_complex(rules):
         return concept
 
     tasks = {task: request(name=f"task__{task}") for task in COMPLEX_TASK_ROLES}
-    recipes = {recipe: request(name=f"recipe__{recipe_key(recipe)}") for recipe in RECIPES}
     bound = {role: request(name=f"role_bound__{role}") for role in COMPLEX_ROLES}
     flags = {name: request(name=name) for name in ("books_keyed", "asks_reverse")}
     ops = {skill: request(name=f"op__{skill}") for skill in SKILLS}
     ending = request(name="at_completion")
     roles = {role: entity(name=f"role__{role}") for role in COMPLEX_ROLES}
-    foods = {food: entity(name=f"food__{food}") for food in FOODS}
     done_pick = entity(name="done__pick")
     earlier = relation("earlier_year")
     done = {skill: relation(f"done__{skill}") for skill in DONE}
@@ -78,26 +72,19 @@ def declare_complex(rules):
                    lambda: orL(notL(known[rel]("e", "c")), final[rel]("e", "c")),
                    lambda: andL(known[rel]("e", "c"), final[rel]("e", "c")))
 
-    # Cooking: the named recipe's ingredients go to the plate.
-    for recipe, ingredients in RECIPES.items():
-        key = recipe_key(recipe)
+    # The request binds one ingredient role for all dishes.
+    def cook():
+        return guard("cook_dishes")
 
-        def cook(recipe=recipe, ingredients=ingredients):
-            return [*guard("cook_dishes"), recipes[recipe]("q"),
-                    *(notL(recipes[other]("q")) for other in RECIPES if other != recipe),
-                    *(existsL(foods[food]("v")) for food in ingredients)]
-
-        def ingredient(z, ingredients=ingredients):
-            atoms = [foods[food](z) for food in ingredients]
-            return atoms[0] if len(atoms) == 1 else orL(*atoms)
-        rules.rule(f"complex__cook__{key}__pick", "affordance",
-                   lambda c=cook: andL(*c(), ops["pick"]("q")), lambda i=ingredient: i("x"))
-        rules.rule(f"complex__cook__{key}__destination", "destination",
-                   lambda c=cook, i=ingredient: andL(*c(), i("x")), lambda: roles["plate"]("y"))
-        rules.rule(f"complex__cook__{key}__placed", "goal_completion",
-                   lambda c=cook, i=ingredient: andL(*c(), ending("q"), i("e")),
-                   lambda: placed("e", "place", "plate", "c"))
-        open_goal(f"complex__cook__{key}__at", "at", lambda i=ingredient: i("e"), "plate", cook)
+    ingredient = roles["ingredient"]
+    rules.rule("complex__cook__pick", "affordance",
+               lambda: andL(*cook(), ops["pick"]("q")), lambda: ingredient("x"))
+    rules.rule("complex__cook__destination", "destination",
+               lambda: andL(*cook(), ingredient("x")), lambda: roles["plate"]("y"))
+    rules.rule("complex__cook__placed", "goal_completion",
+               lambda: andL(*cook(), ending("q"), ingredient("e")),
+               lambda: placed("e", "place", "plate", "c"))
+    open_goal("complex__cook__at", "at", lambda: ingredient("e"), "plate", cook)
 
     # Books: each is shelved in the requested chronological order.
     def books():
@@ -155,16 +142,15 @@ def declare_complex(rules):
         rules.rule(f"complex__hammer__{skill}_{subject}_destination", "destination",
                    lambda s=skill, r=subject: andL(*hammer(), ops[s]("q"), roles[r]("x")),
                    lambda d=destination: roles[d]("y"))
-    for index in range(1, len(HAMMER_CHAIN)):
-        skill, subject, destination = HAMMER_CHAIN[index]
-
-        def fresh(skill=skill, destination=destination):
-            if destination is None:
-                return [roles[HAMMER_CHAIN[index][1]]("x"), notL(done_pick("x"))]
-            return [roles[destination]("y"), notL(done[skill]("x", "y"))]
-        rules.rule(f"complex__hammer__step{index + 1}_after_step{index}", "milestone_order",
-                   lambda s=skill, r=subject, f=fresh: andL(*hammer(), ops[s]("q"), roles[r]("x"), *f()),
-                   lambda i=index: step_done(i - 1, "v", "w"))
+    step = Concept(name="chain_step")
+    current = step(name="matches_operation")
+    repeated = step(name="same_operation_done")
+    completed = step(name="step_completed")
+    requires = Concept(name="requires_predecessor")
+    requires.has_a(**{f"successor_{build}": step, f"predecessor_{build}": step})
+    rules.rule("complex__hammer__predecessor", "milestone_order",
+               lambda: andL(*hammer(), current("i"), notL(repeated("i")), requires("i", "j")),
+               lambda: completed("j"))
     rules.rule("complex__hammer__steps_done", "goal_completion",
                lambda: andL(*hammer(), ending("q")),
                lambda: andL(*(step_done(i, "v", "w") for i in range(len(HAMMER_CHAIN)))))
@@ -172,11 +158,12 @@ def declare_complex(rules):
     open_goal("complex__hammer__pushed_to_nail", "pushed_to", lambda: roles["painting"]("e"), "nail", hammer)
 
     rows = [(tasks[t], f"task__{t}", "immediate") for t in tasks]
-    rows += [(recipes[r], f"recipe__{recipe_key(r)}", "immediate") for r in recipes]
     rows += [(bound[r], f"role_bound__{r}", "immediate") for r in bound]
     rows += [(flags[n], n, "immediate") for n in flags] + [(ops[s], f"op__{s}", "immediate") for s in ops]
+    rows += [(current, "matches_operation", "immediate"), (repeated, "same_operation_done", "immediate"),
+             (completed, "step_completed", "immediate"), (requires, "requires_predecessor", "immediate")]
     rows += [(ending, "at_completion", "completion")]
-    rows += [(roles[r], f"role__{r}", "immediate") for r in roles] + [(foods[f], f"food__{f}", "immediate") for f in foods]
+    rows += [(roles[r], f"role__{r}", "immediate") for r in roles]
     rows += [(done_pick, "done__pick", "immediate"), (earlier, "earlier_year", "immediate")]
     rows += [(done[s], f"done__{s}", "immediate") for s in done]
     rows += [(final[n], f"final__{n}", "completion") for n in final] + [(known[n], f"known__{n}", "completion") for n in known]
@@ -190,17 +177,20 @@ def build_complex_knowledge(active=True):
 def complex_event(task, block, state, op=None):
     """One complete valuation of an operation (``op``) or of the finished plan (``op is None``)."""
     roles = {role: set(block.get("roles", {}).get(role, ())) for role in COMPLEX_ROLES}
-    present_foods = {name for name in block.get("entities", ()) if name in FOODS}
-    universe = set().union(*roles.values(), present_foods)
+    # Older serialized requests predate the ingredient role.
+    recipes = block.get("recipes", ())
+    if task == "cook_dishes" and "ingredient" not in block["roles"] and len(recipes) == 1:
+        required = set(RECIPES.get(recipes[0], ()))
+        if required <= set(block["entities"]):
+            roles["ingredient"] = required
+    universe = set().union(*roles.values())
     subject = destination = None
     if op is not None:
         subject, destination = op.subject, op.destination
     entities = tuple(sorted(universe | {e for e in (subject, destination) if e is not None}, key=str))
-    named = set(block.get("recipes", ()))
     years = block.get("years", {})
     performed = state.performed if state is not None else frozenset()
     values = {(f"task__{t}", "request"): t == task for t in COMPLEX_TASK_ROLES}
-    values.update({(f"recipe__{recipe_key(r)}", "request"): r in named for r in RECIPES})
     values.update({(f"role_bound__{r}", "request"): bool(roles[r]) for r in COMPLEX_ROLES})
     values[("books_keyed", "request")] = bool(block.get("books_keyed"))
     values[("asks_reverse", "request")] = bool(block.get("asks_reverse"))
@@ -209,7 +199,6 @@ def complex_event(task, block, state, op=None):
     picked = {s for a, s, _ in performed if a == "pick"}
     for e in entities:
         values.update({(f"role__{r}", e): e in roles[r] for r in COMPLEX_ROLES})
-        values.update({(f"food__{f}", e): e == f and e in present_foods for f in FOODS})
         values[("done__pick", e)] = e in picked
     facts = state.facts if state is not None else None
     for a in entities:
@@ -224,6 +213,21 @@ def complex_event(task, block, state, op=None):
     domains = {"q": ("request",), "x": () if subject is None else (subject,),
                "y": () if destination is None else (destination,),
                "e": entities, "c": entities, "v": entities, "w": entities}
+    if task == "hammer_nail_and_hang_picture" and op is not None:
+        steps = tuple(f"step_{i}" for i in range(len(HAMMER_CHAIN)))
+        domains.update(i=steps, j=steps)
+        for i, (skill, source, target) in enumerate(HAMMER_CHAIN):
+            # A repeated action refers to this exact pair. A predecessor may
+            # have been completed with any entities bound to its roles.
+            values["matches_operation", steps[i]] = (
+                op.action == skill and subject in roles[source] and (target is None or destination in roles[target]))
+            values["same_operation_done", steps[i]] = (
+                subject in picked if target is None else (skill, subject, destination) in performed)
+            values["step_completed", steps[i]] = any(
+                a == skill and x in roles[source] and (target is None or y in roles[target])
+                for a, x, y in performed)
+            for j, prior in enumerate(steps):
+                values["requires_predecessor", steps[i], prior] = i == j + 1
     return PredicateEvent(DOMAIN, values, "immediate" if op is not None else "completion", variable_domains=domains)
 
 

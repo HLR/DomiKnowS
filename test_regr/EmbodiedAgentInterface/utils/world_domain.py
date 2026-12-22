@@ -39,7 +39,7 @@ class StatePredicateSpec:
 @dataclass(frozen=True)
 class ActionPreconditionSpec:
     name: str
-    action: str
+    actions: tuple[str, ...]
     kind: str
 
 

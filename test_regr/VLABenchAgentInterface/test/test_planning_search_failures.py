@@ -57,7 +57,7 @@ def test_task_completion_bound_follows_lc_deactivation_addition_and_frozen_progr
     from ..constraint_compiler import WorldConstraintDFA, compile_world_constraints
     world = wide_complex_runtime.world_bundle
     original, state, labels, context = complex_prefix(wide_complex_runtime, "take_chemistry_experiment")
-    rule = next(rule for rule in world.graph.logicalConstrains.values() if rule.name == "task__take_chemistry_experiment__obligations")
+    rule = next(rule for rule in world.graph.logicalConstrains.values() if rule.name == "task__required_skills")
     rule.active = False
     try:
         relaxed = WorldConstraintDFA(original.base_dfa, wide_complex_runtime.vocabulary, world,

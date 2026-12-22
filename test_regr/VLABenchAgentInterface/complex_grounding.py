@@ -9,16 +9,36 @@ import re
 
 try:
     from .knowledge.tables import (
-        COMPLEX_EFFECTS, COMPLEX_ROLE_FRAGMENTS, COMPLEX_SKILL_TEMPLATES, COMPLEX_TASKS, RECIPES,
+        COMPLEX_EFFECTS, COMPLEX_ROLE_FRAGMENTS, COMPLEX_SKILL_TEMPLATES, COMPLEX_TASKS, FOODS, RECIPES,
     )
 except ImportError:
-    from knowledge.tables import COMPLEX_EFFECTS, COMPLEX_ROLE_FRAGMENTS, COMPLEX_SKILL_TEMPLATES, COMPLEX_TASKS, RECIPES
+    from knowledge.tables import COMPLEX_EFFECTS, COMPLEX_ROLE_FRAGMENTS, COMPLEX_SKILL_TEMPLATES, COMPLEX_TASKS, FOODS, RECIPES
 
 REVERSE_PHRASES = ("latest to earliest", "newest to oldest", "descending", "reverse chronological")
 
 
 def normalized(text):
     return " ".join(str(text).lower().replace("_", " ").split())
+
+
+# Longest phrases first so "sweet potato" is a single ingredient.
+_FOOD_NAMES = {normalized(food): food for food in FOODS}
+_FOOD_NAMES.update({name + ("es" if name.endswith("ato") else "s"): food
+                    for name, food in tuple(_FOOD_NAMES.items())})
+_FOOD_PATTERN = re.compile(r"(?<!\w)(?:" + "|".join(
+    re.escape(name) for name in sorted(_FOOD_NAMES, key=len, reverse=True)) + r")(?!\w)")
+
+
+def cooking_request(instruction):
+    """Combine explicitly named foods with the unique recipe's implicit ingredients."""
+    text = normalized(instruction.replace("-", " "))
+    recipes = [recipe for recipe in RECIPES
+               if re.search(r"(?<!\w)" + re.escape(normalized(recipe)) + r"(?!\w)", text)]
+    if len(recipes) > 1:
+        return recipes, []
+    explicit = [_FOOD_NAMES[match.group()] for match in _FOOD_PATTERN.finditer(text)]
+    ingredients = RECIPES[recipes[0]] if recipes else ()
+    return recipes, list(dict.fromkeys([*explicit, *ingredients]))
 
 
 def complex_observations(task, instruction, entities):
@@ -45,8 +65,10 @@ def complex_observations(task, instruction, entities):
         for match in re.finditer(grouped, text):
             reagents.update(by_lower[value] for value in match.groups() if value)
     roles["reagent"] = sorted(reagents, key=lambda name: text.find(name.lower()))
-    return {"task": task, "entities": list(names), "roles": roles,
-            "recipes": [recipe for recipe in RECIPES if normalized(recipe) in text],
+    recipes = []
+    if task == "cook_dishes":
+        recipes, roles["ingredient"] = cooking_request(instruction)
+    return {"task": task, "entities": list(names), "roles": roles, "recipes": recipes,
             "years": years, "books_keyed": bool(years) and len(set(years.values())) == len(years),
             "asks_reverse": any(phrase in text for phrase in REVERSE_PHRASES), "formulae": formulae}
 
@@ -55,8 +77,9 @@ def bound_subjects(task, block):
     """Subjects the task template is bound to, or None when the episode does not bind it."""
     roles, names = block["roles"], set(block["entities"])
     if task == "cook_dishes":
-        if len(block["recipes"]) == 1 and roles["plate"] and all(food in names for food in RECIPES[block["recipes"][0]]):
-            return list(RECIPES[block["recipes"][0]])
+        ingredients = roles.get("ingredient", ())
+        if ingredients and roles["plate"] and set(ingredients) <= names:
+            return list(ingredients)
     elif task == "book_rearrange":
         if roles["book"] and roles["shelf"] and block["books_keyed"]:
             return roles["book"]
@@ -70,7 +93,7 @@ def bound_subjects(task, block):
 
 
 REASONS = {
-    "cook_dishes": "unique named recipe, visible ingredients, and plate required",
+    "cook_dishes": "unambiguous ingredients, all required foods and one plate must be available",
     "book_rearrange": "unique chronological keys for visible books and a shelf required",
     "take_chemistry_experiment": "explicitly named reagents, flask, and table required; no amounts inferred",
     "hammer_nail_and_hang_picture": "unique hammer, nail, counter, and instruction-selected painting required",

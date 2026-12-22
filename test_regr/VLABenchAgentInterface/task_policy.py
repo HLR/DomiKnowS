@@ -145,11 +145,18 @@ def task_requirements(context, world, entities):
         except ImportError:
             from planning_metrics import planning_metadata
         task = planning_metadata(str(get("episode_id")))[0] or ""
+    raw = get("planning_facts")
+    # Bare command requests do not pass through the dataset loader. Preserve
+    # its explicitly supplied facts (including an intentional ablation).
+    if (task == "cook_dishes" and task in knowledge.tasks() and get("instruction")
+            and get("ground_complex", True) and isinstance(context, Mapping) and "planning_facts" not in context):
+        from .complex_grounding import complex_planning_facts
+        raw = complex_planning_facts(task, get("instruction"), entity_mapping(entities).values())
     expected = None if predicted else get("task_skill_sequence")
-    if expected is None and isinstance(get("planning_facts"), Mapping):
-        expected = get("planning_facts").get("required_skill_sequence")
-    if expected is None and isinstance(get("planning_facts"), PlanningFacts):
-        expected = get("planning_facts").required_skill_sequence or None
+    if expected is None and isinstance(raw, Mapping):
+        expected = raw.get("required_skill_sequence")
+    if expected is None and isinstance(raw, PlanningFacts):
+        expected = raw.required_skill_sequence or None
     explicit_sequence = expected is not None
     interface = "compact" if get("planning_interface") == "compact" else "full"
     if expected is None:
@@ -183,11 +190,10 @@ def task_requirements(context, world, entities):
         if not valid:
             raise ValueError(f"planning entity {value!r} is absent from the current scene")
         return name
-    planning = PlanningFacts.parse(get("planning_facts"), entities=table.values(), resolve=resolve,
+    planning = PlanningFacts.parse(raw, entities=table.values(), resolve=resolve,
                                    default_destination=get("task_target_container"), constants=("left", "right"))
     # Parsed facts may already carry bound task monitors. Preserve them and
     # still bind any missing task requirements, even without raw observations.
-    raw = get("planning_facts")
     raw = raw if isinstance(raw, Mapping) else {}
     planning = replace(planning, monitors=(*planning.monitors, *knowledge_monitors(world, raw, resolve, task)))
     from .research.config import ResearchConfig

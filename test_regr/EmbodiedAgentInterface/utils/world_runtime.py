@@ -545,7 +545,7 @@ def _compatibility_precondition_program():
         _declare_precondition_constraints(
             {"operation": action},
             facts,
-            tuple(ActionPreconditionSpec(kind, "operation", kind) for kind in kinds),
+            tuple(ActionPreconditionSpec(kind, ("operation",), kind) for kind in kinds),
         )
     bindings = [PredicateBinding(action, "operation", "operation")]
     bindings.extend(PredicateBinding(concept, name, "operation") for name, concept in facts.items())

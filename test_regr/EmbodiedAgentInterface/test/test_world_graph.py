@@ -217,8 +217,8 @@ def test_default_precondition_registry_and_verification():
     blocked_fast = evaluate_default_world_constraints(
         blocked_states, event, bundle
     )
-    holding_name = "action_precondition__right_place_inside__source_holding"
-    open_name = "action_precondition__right_place_inside__destination_open_if_known"
+    holding_name = "action_precondition__placement_source_ready"
+    open_name = "action_precondition__destination_open_if_known"
     assert blocked_graph.results[holding_name]["satisfied"] == 0.0
     assert blocked_graph.results[open_name]["satisfied"] == 0.0
     assert blocked_fast.score == 0.0

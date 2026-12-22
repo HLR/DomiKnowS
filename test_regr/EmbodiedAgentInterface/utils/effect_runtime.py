@@ -4,8 +4,14 @@ Entity matching, selecting the legacy hand/source, and enumerating matching
 relation tuples are grounding. The DomiKnowS formulas choose which writes run.
 """
 
-from .state_effects import INPUTS, RESULTS, state_effect_program
+from .state_effects import INPUTS, RESULTS, POSTURES, REVERSIBLE_STATES, SINGLE_STATES, state_effect_program
 from domiknows.generation.dfa.predicate_monitor import _evaluate
+
+
+_SWITCH_ALIASES = {
+    **dict.fromkeys(("toggle_on", "switchon", "switch_on", "turnon"), "turn_on"),
+    **dict.fromkeys(("toggle_off", "switchoff", "switch_off", "turnoff"), "turn_off"),
+}
 
 
 def pour_source(facts):
@@ -80,6 +86,7 @@ def effect_observations(event, state, held, goal_facts):
         else relation
     )
     observations = {name: False for name in INPUTS}
+    canonical = _SWITCH_ALIASES.get(action, action)
     observations.update(
         argument_supplied=obj is not None,
         source_exists=source is not None,
@@ -91,27 +98,13 @@ def effect_observations(event, state, held, goal_facts):
         compound_nextto="nextto_ontop" in action,
         clean_action=action in {"clean", "wipe", "scrub", "wash", "rinse"},
         wash_action=action in {"wash", "rinse"},
-        turn_on_action=action in {"toggle_on", "switchon", "switch_on", "turn_on", "turnon"},
-        turn_off_action=action in {"toggle_off", "switchoff", "switch_off", "turn_off", "turnoff"},
+        reversible_action=canonical in REVERSIBLE_STATES,
+        posture_action=action in POSTURES,
+        single_state_action=action in SINGLE_STATES,
+        pour_action=action == "pour",
         walk_action=action in {"walk", "run"},
         look_action=action in {"turnto", "lookat", "watch"},
     )
-    for name in (
-        "open",
-        "close",
-        "slice",
-        "soak",
-        "freeze",
-        "unfreeze",
-        "cook",
-        "plugin",
-        "plugout",
-        "pour",
-        "touch",
-        "sit",
-        "lie",
-    ):
-        observations[name + "_action"] = action == name
     # Result bindings identify fact tuples. Their truth is chosen by the formulas.
     writes = {name: set() for name in RESULTS}
     for name in (
@@ -122,23 +115,16 @@ def effect_observations(event, state, held, goal_facts):
         "stained",
         "washed",
         "rinsed",
-        "open",
-        "closed",
-        "not_open",
-        "not_closed",
-        "on",
-        "off",
-        "not_on",
-        "sliced",
-        "soaked",
-        "frozen",
-        "not_frozen",
-        "cooked",
-        "plugged_in",
-        "not_plugged_in",
-        "touch",
     ):
         writes[name] = {(name, obj)}
+    if canonical in REVERSIBLE_STATES:
+        established, incompatible = REVERSIBLE_STATES[canonical]
+        writes["established_effects"] = {(name, obj) for name in established}
+        writes["incompatible_effects"] = {(name, obj) for name in incompatible}
+    if action in SINGLE_STATES:
+        writes["declared_state_effect"] = {(SINGLE_STATES[action], obj)}
+    if action in POSTURES:
+        writes["requested_posture"] = {(POSTURES[action], "character")}
     predicate = "holds_lh" if hand == "left" else "holds_rh"
     writes["selected_hand_contents"] = {
         fact for fact in state if len(fact) == 3 and fact[0] == predicate and fact[1] == "character"
@@ -198,8 +184,6 @@ def effect_observations(event, state, held, goal_facts):
         character_inside={("inside", "character", obj)},
         character_nextto={("nextto", "character", obj)},
         facing={("facing", "character", obj)},
-        sitting={("sitting", "character")},
-        lying={("lying", "character")},
         character_ontop={("ontop", "character", obj)},
     )
     return {"input:" + key: value for key, value in observations.items()}, writes

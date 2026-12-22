@@ -160,14 +160,20 @@ def _declare_generic_rules(world, level):
          orL(notL(facts["target_previously_picked"]("edge")), facts["target_reusable"]("edge")),
          "no_redundant_repeated_picks")
 
-    # Preserve the individually named role requirements as readable diagnostics.
-    for skill, required in world.skill_arguments.items():
+    # Project the schema onto the two role predicates. Optional arguments
+    # occur in neither group, so their presence and absence are both legal.
+    for mode in ("required", "forbidden"):
+        violations = []
         for role, present in (("target_entity_name", world.has_target_entity),
                               ("target_container_name", world.has_target_container)):
-            if role in world.optional_skill_arguments.get(skill, ()):
-                continue
-            rule(skills[skill]("op"), present("op") if role in required else notL(present("op")),
-                 f"skill_argument__{skill}__{role}")
+            group = [skills[name]("op") for name, required in world.skill_arguments.items()
+                     if role not in world.optional_skill_arguments.get(name, ())
+                     and (role in required) == (mode == "required")]
+            if group:
+                mismatch = notL(present("op")) if mode == "required" else present("op")
+                violations.append(andL(_any(group), mismatch))
+        if violations:
+            rule(op("op"), notL(_any(violations)), f"skill_argument__{mode}")
 
 
 def _declare_causal_rules(world, level):

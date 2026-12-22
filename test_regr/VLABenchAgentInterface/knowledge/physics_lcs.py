@@ -1,17 +1,9 @@
-"""Qualitative physics of the VLABench QA tasks as DomiKnowS logical constraints.
+"""Shared DomiKnowS rules for qualitative physics and measured reflectance.
 
-``knowledge.tables`` holds the property orders and the instruction phrases; this module turns them into
-rules over one press (variables ``q`` the request, ``s`` the pressed option, ``o`` every candidate option):
-
-* ``physics__press_option_membership``: the pressed entity is one of the candidate buttons;
-* ``physics__<task>__<phrase>__max|min``: no known candidate is strictly above (below) the pressed one;
-* ``physics__density_qa__float__below``: the pressed object's material is below water;
-* ``physics__<task>__<phrase>__n<k>``: with k options, the pressed one has the requested rank.
-
-Observations only describe the episode: the task, which phrases occur in the instruction, the option count,
-each option's material, shape or measured value, and which option is pressed. An option whose attribute is
-unknown takes part in no comparison, so it never causes a violation; ``PhysicsMonitor`` relays the verdicts
-into the ``affordance`` requirement family through ``domiknows.generation.lc_relay``.
+The instruction binds a comparison or rank. Grounding supplies the ordering of
+all options from property tiers or measurements, never a winning option. Ties
+share a tier. Missing comparisons do not disprove a choice, but prevent a
+definitive verdict in the strict view of the same rules.
 """
 from __future__ import annotations
 
@@ -23,7 +15,7 @@ from domiknows.generation.dfa.predicate_monitor import PredicateEvent
 from domiknows.generation.lc_relay import RelayedKnowledge
 
 from .tables import (
-    PHYSICS_MATERIALS, PHYSICS_MAX_OPTIONS, PHYSICS_PHRASES, PHYSICS_PROPERTIES, PHYSICS_REVERSED, PHYSICS_SHAPES,
+    PHYSICS_MAX_OPTIONS, PHYSICS_PHRASES, PHYSICS_PROPERTIES, PHYSICS_REVERSED,
     PHYSICS_TASK_PHRASES,
 )
 
@@ -33,7 +25,7 @@ _ROLES = count()
 
 
 def criterion_chain(task):
-    """``(label, condition_phrases, excluded_phrases, criterion)`` in the order the instruction is read.
+    """``(label, criterion)`` in the order the instruction is read.
 
     ``second_fastest`` is consumed only with at least two options; ``medium`` is always consumed (an even
     option count then has no middle, so no criterion applies).
@@ -61,93 +53,44 @@ def declare_physics(rules):
     role = next(_ROLES)
     request = Concept(name="physics_request")
     option = Concept(name="physics_option")
-    greater = Concept(name="physics_measured_greater")
+    greater = Concept(name="physics_greater")
     greater.has_a(**{f"physics_left_{role}": option, f"physics_right_{role}": option})
-    tasks = {task: request(name=f"task__{task}") for task in PHYSICS_PROPERTIES}
-    phrases = {phrase: request(name=f"phrase__{phrase}") for phrase in PHYSICS_PHRASES}
+    selected, candidate, known = (option(name=name) for name in ("selected", "candidate", "known"))
+    criteria = {key: request(name=f"wants_{key}") for key in ("max", "min", "below", "second", "medium")}
     sizes = {k: request(name=f"option_count__{k}") for k in range(1, PHYSICS_MAX_OPTIONS + 1)}
-    selected, candidate, measured = (option(name=name) for name in ("selected", "candidate", "measured"))
-    materials = {m: option(name=f"material__{m}") for m in PHYSICS_MATERIALS}
-    shapes = {sh: option(name=f"shape__{sh}") for sh in PHYSICS_SHAPES}
-
-    def attribute(kind, values, x):
-        table = materials if kind == "material" else shapes
-        atoms = [table[value](x) for value in values]
-        return atoms[0] if len(atoms) == 1 else orL(*atoms)
-
-    def above(task, a, b):
-        """``a`` is strictly above ``b`` on the task's scale."""
-        kind, tiers = PHYSICS_PROPERTIES[task]
-        if kind == "measurement":
-            return greater(a, b)
-        pairs = [andL(attribute(kind, high, a), attribute(kind, low, b))
-                 for i, high in enumerate(tiers) for low in tiers[:i]]
-        return pairs[0] if len(pairs) == 1 else orL(*pairs)
-
-    def known(task, x):
-        kind, tiers = PHYSICS_PROPERTIES[task]
-        if kind == "measurement":
-            return measured(x)
-        return attribute(kind, [value for tier in tiers for value in tier], x)
-
-    def condition(entry, chain_before, size=None):
-        """The phrase of ``entry`` occurs and no phrase read before it was consumed."""
-        terms = [tasks[entry[2]]("q")]
-        for label, _ in chain_before:
-            if label == "second_fastest":
-                terms.append(notL(andL(phrases[label]("q"), notL(sizes[1]("q")))))
-            elif label in ("small", "large"):
-                other = "large" if label == "small" else "small"
-                terms.append(notL(andL(phrases[label]("q"), notL(phrases[other]("q")))))
-            else:
-                terms.append(notL(phrases[label]("q")))
-        label = entry[0]
-        terms.append(phrases[label]("q"))
-        if label in ("small", "large"):
-            terms.append(notL(phrases["large" if label == "small" else "small"]("q")))
-        if size is not None:
-            terms.append(sizes[size]("q"))
-        return terms
-
     rules.rule(MEMBERSHIP, "affordance", lambda: selected("s"), lambda: candidate("s"))
-    for task in PHYSICS_PROPERTIES:
-        chain = criterion_chain(task)
-        for index, (label, criterion) in enumerate(chain):
-            entry, before = (label, criterion, task), chain[:index]
-            base = f"physics__{task}__{label}"
-            if criterion in ("max", "min"):
-                def violation(t=task, c=criterion):
-                    return above(t, "o", "s") if c == "max" else above(t, "s", "o")
-                rules.rule(f"{base}__{criterion}", "affordance",
-                           lambda e=entry, b=before: andL(*condition(e, b), selected("s"), candidate("o")),
-                           lambda v=violation: notL(v()),
-                           lambda t=task, v=violation: andL(known(t, "s"), known(t, "o"), notL(v())))
-            elif criterion.startswith("below:"):
-                kind, tiers = PHYSICS_PROPERTIES[task]
-                limit = next(i for i, tier in enumerate(tiers) if criterion[6:] in tier)
-                lower = [value for tier in tiers[:limit] for value in tier]
-                rules.rule(f"{base}__below", "affordance",
-                           lambda e=entry, b=before: andL(*condition(e, b), selected("s")),
-                           lambda t=task, k=kind, lo=tuple(lower): orL(notL(known(t, "s")), attribute(k, lo, "s")),
-                           lambda t=task, k=kind, lo=tuple(lower): andL(known(t, "s"), attribute(k, lo, "s")))
-            else:
-                for size in range(1, PHYSICS_MAX_OPTIONS + 1):
-                    rank = rank_for(criterion, task, size)
-                    if rank is None:
-                        continue
-                    def counts(t=task, r=rank, n=size):
-                        return [atMostL(andL(candidate("o"), above(t, "s", "o")), limit=r),
-                                atMostL(andL(candidate("o"), above(t, "o", "s")), limit=n - r - 1)]
-                    rules.rule(f"{base}__n{size}", "affordance",
-                               lambda e=entry, b=before, n=size: andL(*condition(e, b, n), selected("s")),
-                               lambda c=counts: andL(*c()),
-                               lambda t=task, c=counts: andL(known(t, "s"),
-                                                            atMostL(andL(candidate("o"), notL(known(t, "o"))), limit=0),
-                                                            *c()))
-    concepts = [(tasks[t], f"task__{t}") for t in tasks] + [(phrases[p], f"phrase__{p}") for p in phrases]
-    concepts += [(sizes[k], f"option_count__{k}") for k in sizes]
-    concepts += [(selected, "selected"), (candidate, "candidate"), (measured, "measured"), (greater, "measured_greater")]
-    concepts += [(materials[m], f"material__{m}") for m in materials] + [(shapes[sh], f"shape__{sh}") for sh in shapes]
+
+    for direction, left, right in (("max", "o", "s"), ("min", "s", "o")):
+        def allowed(a=left, b=right):
+            return notL(greater(a, b))
+        rules.rule(f"physics__property__{direction}", "affordance",
+                   lambda d=direction: andL(criteria[d]("q"), selected("s"), candidate("o")),
+                   allowed, lambda check=allowed: andL(known("s"), known("o"), check()))
+
+    rules.rule("physics__threshold__below", "affordance",
+               lambda: andL(criteria["below"]("q"), selected("s")),
+               lambda: orL(notL(known("s")), greater("t", "s")),
+               lambda: andL(known("s"), greater("t", "s")))
+
+    # atMostL needs a fixed integer. Share each pair of bounds across tasks.
+    for label, criterion in (("second", "rank:second"), ("medium", "rank:middle")):
+        for size in sizes:
+            rank = rank_for(criterion, None, size)  # all scales normalized to increasing order
+            if rank is None:
+                continue
+
+            def bounds(r=rank, n=size):
+                return [atMostL(andL(candidate("o"), greater("s", "o")), limit=r),
+                        atMostL(andL(candidate("o"), greater("o", "s")), limit=n - r - 1)]
+
+            rules.rule(f"physics__{label}__n{size}", "affordance",
+                       lambda k=label, n=size: andL(criteria[k]("q"), sizes[n]("q"), selected("s")),
+                       lambda counts=bounds: andL(*counts()),
+                       lambda counts=bounds: andL(known("s"),
+                           atMostL(andL(candidate("o"), notL(known("o"))), limit=0), *counts()))
+    concepts = [(selected, "selected"), (candidate, "candidate"), (known, "known"), (greater, "greater")]
+    concepts += [(concept, f"wants_{key}") for key, concept in criteria.items()]
+    concepts += [(concept, f"option_count__{k}") for k, concept in sizes.items()]
     return [(concept, name, DOMAIN, "immediate") for concept, name in concepts]
 
 
@@ -160,28 +103,52 @@ def instruction_phrases(instruction):
     return tuple(phrase for phrase, words in PHYSICS_PHRASES.items() if any(word in text for word in words))
 
 
+def requested_criterion(task, phrases, size):
+    """Resolve phrase precedence without consulting option values or the chosen button."""
+    if task not in PHYSICS_PROPERTIES:
+        return None
+    for label, criterion in criterion_chain(task):
+        if label not in phrases or (label == "second_fastest" and size < 2):
+            continue
+        if label in ("small", "large") and {"small", "large"} <= set(phrases):
+            continue
+        return criterion
+    return None
+
+
 def physics_event(task, block, chosen):
-    """One complete valuation of a press of ``chosen`` (no key the rules can read is left out)."""
     candidates = tuple(block["candidates"])
+    entities = tuple(dict.fromkeys((*candidates, chosen)))
+    criterion = requested_criterion(task, block.get("phrases", ()), len(candidates))
+    kind, tiers = PHYSICS_PROPERTIES.get(task, ("material", ()))
+    # Higher values mean faster on the normalized friction scale. Convert
+    # extrema from the original property scale along with the ordering.
+    if task in PHYSICS_REVERSED:
+        tiers = tuple(reversed(tiers))
+        criterion = {"max": "min", "min": "max"}.get(criterion, criterion)
+    order = {value: i for i, tier in enumerate(tiers) for value in tier}
     attributes = block.get("attributes") or {}
     measurements = block.get("measurements") or {}
-    entities = tuple(dict.fromkeys((*candidates, chosen)))
-    phrases = set(block.get("phrases", ()))
-    values = {(f"task__{t}", "request"): t == task for t in PHYSICS_PROPERTIES}
-    values.update({(f"phrase__{p}", "request"): p in phrases for p in PHYSICS_PHRASES})
-    values.update({(f"option_count__{k}", "request"): k == len(candidates) for k in range(1, PHYSICS_MAX_OPTIONS + 1)})
+    scores = {e: measurements.get(e) if kind == "measurement" else
+              order.get((attributes.get(e) or {}).get(kind)) for e in entities}
+    threshold = ("threshold", task)
+    if criterion and criterion.startswith("below:"):
+        scores[threshold] = order[criterion.split(":", 1)[1]]
+        criterion = "below"
+    criterion = {"rank:second": "second", "rank:middle": "medium"}.get(criterion, criterion)
+    values = {(f"wants_{key}", "request"): key == criterion
+              for key in ("max", "min", "below", "second", "medium")}
+    values.update({(f"option_count__{k}", "request"): k == len(candidates)
+                   for k in range(1, PHYSICS_MAX_OPTIONS + 1)})
     for entity in entities:
-        attribute = attributes.get(entity) or {}
-        values[("selected", entity)] = entity == chosen
-        values[("candidate", entity)] = entity in candidates
-        values[("measured", entity)] = measurements.get(entity) is not None
-        values.update({(f"material__{m}", entity): attribute.get("material") == m for m in PHYSICS_MATERIALS})
-        values.update({(f"shape__{sh}", entity): attribute.get("shape") == sh for sh in PHYSICS_SHAPES})
-    for a in entities:
-        for b in entities:
-            left, right = measurements.get(a), measurements.get(b)
-            values[("measured_greater", a, b)] = left is not None and right is not None and left > right
-    return PredicateEvent(DOMAIN, values, variable_domains={"q": ("request",), "s": (chosen,), "o": candidates})
+        values["selected", entity] = entity == chosen
+        values["candidate", entity] = entity in candidates
+        values["known", entity] = scores[entity] is not None
+    for a, left in scores.items():
+        for b, right in scores.items():
+            values["greater", a, b] = left is not None and right is not None and left > right
+    return PredicateEvent(DOMAIN, values, variable_domains={
+        "q": ("request",), "s": (chosen,), "o": candidates, "t": (threshold,)})
 
 
 @dataclass
@@ -220,11 +187,8 @@ class PhysicsMonitor:
             requirements = (RequirementObservation(MEMBERSHIP, None),)
             missing = ("selection subject",)
             return (Check("affordance", True, None, missing, requirements), Check("selection", True, None, missing, requirements))
-        # Only the membership rule and this task's rules can fire; the others are guarded by another task.
-        names = {name for name in self.knowledge.enforce_constraints
-                 if name == MEMBERSHIP or name.startswith(f"physics__{self.task}__")}
-        relayed = [observation for _, observation in
-                   self.knowledge.relay(physics_event(self.task, self.block, chosen), names)]
+        event = physics_event(self.task, self.block, chosen)
+        relayed = [observation for _, observation in self.knowledge.relay(event)]
         criteria = [o for o in relayed if o.name != MEMBERSHIP]
         truths = [o.truth for o in relayed]
         satisfied = False if False in truths else (True if criteria and all(truths) else None)

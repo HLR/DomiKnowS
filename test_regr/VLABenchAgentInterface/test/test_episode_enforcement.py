@@ -109,3 +109,31 @@ def test_holdem_uses_observed_deal_and_not_output(runtime, tmp_path):
     assert "poker_selection" not in grounded("visual")
     scene[-1]["face_down"] = True
     assert "poker_selection" not in grounded("metadata-assisted")
+
+
+def test_generic_cooking_from_command(runtime):
+    entities = ("plate", "tomato", "egg", "eggplant", "counter")
+    dfa = policy(runtime, task="cook_dishes", entities=entities,
+                 instruction="Put the tomatoes and eggs on the plate.")
+    assert accepts(dfa, "pick 2", "place 0", "pick 1", "place 0")
+    assert not accepts(dfa, "pick 1", "place 0", "pick 3", "place 0")
+    assert not accepts(dfa, "pick 1", "place 4", "pick 2", "place 0")
+    # Same grammar, different command. The first request must retain its binding.
+    other = policy(runtime, task="cook_dishes", entities=entities,
+                   instruction="Plate the tomato and eggplant.")
+    assert accepts(other, "pick 1", "place 0", "pick 3", "place 0")
+    assert not accepts(other, "pick 1", "place 0", "pick 2", "place 0")
+    assert accepts(dfa, "pick 1", "place 0", "pick 2", "place 0")
+
+
+def test_default_sequences_are_bound_by_task_and_interface(runtime):
+    compact = policy(runtime, task="select_toy", planning_interface="compact")
+    full = policy(runtime, task="select_toy", planning_interface="full")
+    override = policy(runtime, task="select_toy", task_skill_sequence=("press",))
+    short = ("pick 0", "place 1")
+    long = ("pick 0", "lift", "place 1")
+    assert accepts(compact, *short) and not accepts(compact, *long)
+    assert accepts(full, *long) and not accepts(full, *short)
+    assert not accepts(full, *long, "press 2")
+    assert accepts(override, "press 2") and not accepts(override, *long)
+    assert not accepts(compact, "press 2")

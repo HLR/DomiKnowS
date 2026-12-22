@@ -8,12 +8,29 @@ ordinary DomiKnowS implications; no action-name switch chooses the effects.
 
 from dataclasses import dataclass
 from functools import lru_cache
+from types import MappingProxyType
 from domiknows.graph import Concept, Graph
-from domiknows.graph.logicalConstrain import ifL, andL, orL, notL
+from domiknows.graph.logicalConstrain import ifL, andL, notL
 from domiknows.generation.dfa.predicate_monitor import (
     PredicateBinding,
     compile_predicate_constraints,
 )
+
+# Each entry binds two sets of fact names. Only the consequence of the
+# reversible rule assigns their signs. Explicit negative facts are distinct
+# from removing a positive fact, especially for closed and switched-off states.
+REVERSIBLE_STATES = MappingProxyType({
+    "open": (("open", "not_closed"), ("closed", "not_open")),
+    "close": (("closed", "not_open"), ("open", "not_closed")),
+    "turn_on": (("on",), ("off", "not_on")),
+    "turn_off": (("off", "not_on"), ("on",)),
+    "freeze": (("frozen",), ("not_frozen",)),
+    "unfreeze": (("not_frozen",), ("frozen",)),
+    "plugin": (("plugged_in",), ("not_plugged_in",)),
+    "plugout": (("not_plugged_in",), ("plugged_in",)),
+})
+POSTURES = MappingProxyType({"sit": "sitting", "lie": "lying"})
+SINGLE_STATES = MappingProxyType({"slice": "sliced", "soak": "soaked", "cook": "cooked", "touch": "touch"})
 
 INPUTS = (
     "argument_supplied",
@@ -26,23 +43,12 @@ INPUTS = (
     "compound_nextto",
     "clean_action",
     "wash_action",
-    "open_action",
-    "close_action",
-    "turn_on_action",
-    "turn_off_action",
-    "slice_action",
-    "soak_action",
-    "freeze_action",
-    "unfreeze_action",
-    "cook_action",
-    "plugin_action",
-    "plugout_action",
+    "reversible_action",
+    "single_state_action",
+    "posture_action",
     "pour_action",
     "walk_action",
     "look_action",
-    "touch_action",
-    "sit_action",
-    "lie_action",
 )
 RESULTS = (
     "selected_hand_contents",
@@ -64,30 +70,17 @@ RESULTS = (
     "stained",
     "washed",
     "rinsed",
-    "open",
-    "closed",
-    "not_open",
-    "not_closed",
-    "on",
-    "off",
-    "not_on",
-    "sliced",
-    "soaked",
-    "frozen",
-    "not_frozen",
-    "cooked",
-    "plugged_in",
-    "not_plugged_in",
+    "established_effects",
+    "incompatible_effects",
+    "declared_state_effect",
+    "requested_posture",
     "poured_inside",
     "near_object",
     "near_character",
     "character_inside",
     "character_nextto",
     "facing",
-    "touch",
-    "sitting",
     "character_ontop",
-    "lying",
 )
 
 
@@ -182,60 +175,14 @@ def build_state_effect_graph(*, include_legacy=True):
             name="washing_effects",
         )
         ifL(
-            andL(observed("open_action"), observed("argument_supplied")),
-            andL(
-                after("open"), after("not_closed"), notL(after("closed")), notL(after("not_open"))
-            ),
-            name="opening_effects",
+            andL(observed("reversible_action"), observed("argument_supplied")),
+            andL(after("established_effects"), notL(after("incompatible_effects"))),
+            name="effect__reversible_transition",
         )
         ifL(
-            andL(observed("close_action"), observed("argument_supplied")),
-            andL(
-                after("closed"), after("not_open"), notL(after("open")), notL(after("not_closed"))
-            ),
-            name="closing_effects",
-        )
-        ifL(
-            andL(observed("turn_on_action"), observed("argument_supplied")),
-            andL(after("on"), notL(after("off")), notL(after("not_on"))),
-            name="switch_on_effects",
-        )
-        ifL(
-            andL(observed("turn_off_action"), observed("argument_supplied")),
-            andL(after("off"), after("not_on"), notL(after("on"))),
-            name="switch_off_effects",
-        )
-        # Single-state effects share the same argument guard.
-        for action, result in (
-            ("slice", "sliced"),
-            ("soak", "soaked"),
-            ("cook", "cooked"),
-            ("touch", "touch"),
-        ):
-            ifL(
-                andL(observed(action + "_action"), observed("argument_supplied")),
-                after(result),
-                name=action + "_effects",
-            )
-        ifL(
-            andL(observed("freeze_action"), observed("argument_supplied")),
-            andL(after("frozen"), notL(after("not_frozen"))),
-            name="freezing_effects",
-        )
-        ifL(
-            andL(observed("unfreeze_action"), observed("argument_supplied")),
-            andL(after("not_frozen"), notL(after("frozen"))),
-            name="unfreezing_effects",
-        )
-        ifL(
-            andL(observed("plugin_action"), observed("argument_supplied")),
-            andL(after("plugged_in"), notL(after("not_plugged_in"))),
-            name="plugging_in_effects",
-        )
-        ifL(
-            andL(observed("plugout_action"), observed("argument_supplied")),
-            andL(after("not_plugged_in"), notL(after("plugged_in"))),
-            name="unplugging_effects",
+            andL(observed("single_state_action"), observed("argument_supplied")),
+            after("declared_state_effect"),
+            name="effect__single_state",
         )
         ifL(
             andL(observed("pour_action"), observed("argument_supplied"), observed("source_exists")),
@@ -258,14 +205,9 @@ def build_state_effect_graph(*, include_legacy=True):
             name="looking_effects",
         )
         ifL(
-            andL(observed("sit_action"), observed("argument_supplied")),
-            andL(after("sitting"), after("character_ontop")),
-            name="sitting_effects",
-        )
-        ifL(
-            andL(observed("lie_action"), observed("argument_supplied")),
-            andL(after("lying"), after("character_ontop")),
-            name="lying_effects",
+            andL(observed("posture_action"), observed("argument_supplied")),
+            andL(after("requested_posture"), after("character_ontop")),
+            name="effect__posture",
         )
     return EffectGraph(graph, inputs, results)
 
@@ -284,5 +226,5 @@ def compile_state_effects(bundle):
 
 @lru_cache(maxsize=2)
 def state_effect_program(*, include_legacy=True):
-    """Observed policies never compile the legacy placeholder placement (rule 76)."""
+    """Observed policies never compile the legacy placeholder placement."""
     return compile_state_effects(build_state_effect_graph(include_legacy=include_legacy))

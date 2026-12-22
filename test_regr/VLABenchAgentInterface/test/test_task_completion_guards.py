@@ -37,7 +37,7 @@ def labels(policy, plan):
 def test_missing_observations_do_not_waive_task_history(runtime, task, minimum):
     entities = ("apple", "bowl", "button", "laptop")
     policy = runtime.dfa_for("vlabench", {"task": task, "entities": entities})
-    rule = f"task__{task}__obligations"
+    rule = "task__minimum_length"
     assert rule in {r.name for r in policy.rules}
     press = [op("press", 2)]
     world = policy.adapter.world

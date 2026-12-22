@@ -120,7 +120,7 @@ def test_editing_precondition_changes_decoding_fast_and_graph_verification():
     rule = next(
         lc
         for lc in world.default_constraints
-        if lc.name == "action_precondition__right_place_inside__source_holding"
+        if lc.name == "action_precondition__placement_source_ready"
     )
     for lc in world.default_constraints:
         lc.active = lc is rule
@@ -213,7 +213,7 @@ def test_removing_effect_formula_changes_state_without_action_name_dispatch():
     event = _ActionEvent("open", ("bowl",))
     original = compile_state_effects(bundle)
     rule = next(
-        lc for lc in bundle.graph.logicalConstrains.values() if lc.name == "opening_effects"
+        lc for lc in bundle.graph.logicalConstrains.values() if lc.name == "effect__reversible_transition"
     )
     rule.name = "name_is_only_a_label"
     assert ("open", "bowl") in apply_event_effects(
@@ -238,8 +238,9 @@ def test_documented_declaration_counts_match_the_configured_graphs():
     from ..graph import create_generation_graph
 
     world = build_eai_world_graph("documented_eai", include_default_constraints=True)
-    assert len(world.default_constraints) == 62
-    assert Counter(spec.kind for spec in world.default_preconditions) == {
+    assert len(world.default_constraints) == 13
+    assert len(world.default_preconditions) == 5
+    assert {spec.kind: len(spec.actions) for spec in world.default_preconditions} == {
         "argument_available_in_task": 26,
         "placement_source_ready": 17,
         "release_source_ready": 5,
@@ -257,8 +258,77 @@ def test_documented_declaration_counts_match_the_configured_graphs():
     assert Counter(type(lc).__name__ for lc in rules) == {"ifL": 4, "atMostAL": 1, "andL": 1}
     effects = build_state_effect_graph()
     effects = [lc for lc in effects.graph.logicalConstrains.values() if lc.headLC]
-    assert len(effects) == 26
+    assert len(effects) == 15
     document = unescape(
         (Path(__file__).parents[1] / "docs/EAILogicalConstraints.md").read_text(encoding="utf-8")
     )
     assert all(f'name="{lc.name}"' in document for lc in effects)
+
+
+@pytest.mark.parametrize("aliases,added,removed", [
+    ("open", "open not_closed", "closed not_open"),
+    ("close", "closed not_open", "open not_closed"),
+    ("switchon switch_on toggle_on turnon turn_on", "on", "off not_on"),
+    ("switchoff switch_off toggle_off turnoff turn_off", "off not_on", "on"),
+    ("freeze", "frozen", "not_frozen"),
+    ("unfreeze", "not_frozen", "frozen"),
+    ("plugin", "plugged_in", "not_plugged_in"),
+    ("plugout", "not_plugged_in", "plugged_in"),
+    ("slice", "sliced", ""),
+    ("soak", "soaked", ""),
+    ("cook", "cooked", ""),
+    ("touch", "touch", ""),
+])
+def test_generic_writes_preserve_other_objects_and_ignore_missing_arguments(aliases, added, removed):
+    from ..utils.state_effects import state_effect_program
+    program = state_effect_program(include_legacy=False)
+    keep = {("unrelated", "item"), *((key, "other") for key in removed.split())}
+    source = keep | {(key, "item") for key in removed.split()}
+    expected = keep | {(key, "item") for key in added.split()}
+    for action in aliases.split():
+        for args, result in [(("item",), expected), ((), source)]:
+            assert apply_event_effects(_ActionEvent(action, args), source, {"left": None, "right": None},
+                                       program=program) == result
+
+
+@pytest.mark.parametrize("action,posture", [("sit", "sitting"), ("lie", "lying")])
+def test_posture_has_separate_character_and_target_bindings(action, posture):
+    source = {("open", "door")}
+    held = {"left": None, "right": None}
+    assert apply_event_effects(_ActionEvent(action, ("bed",)), source, held) == source | {
+        (posture, "character"), ("ontop", "character", "bed")}
+    assert apply_event_effects(_ActionEvent(action, ()), source, held) == source
+
+
+def test_generic_precondition_guards_cover_exactly_the_original_actions():
+    """Contradict each obligation in isolation, including actions outside its group."""
+    from domiknows.generation.dfa.predicate_monitor import PredicateConstraintProgram, PredicateEvent
+    from ..utils.constraint_compiler import compile_world_constraints
+
+    world = build_eai_world_graph("guard_membership", include_default_constraints=True)
+    rules = {rule.name: PredicateConstraintProgram((rule,)) for rule in compile_world_constraints(world).rules}
+    places = {f"{hand}_place_{rel}" for hand in ("left", "right")
+              for rel in ("inside", "nextto", "nextto_ontop", "on_top", "ontop", "under")}
+    cases = {
+        "argument_available_in_task": (
+            places | {"clean", "close", "cook", "freeze", "open", "slice", "soak", "unfreeze",
+                      "switch_off", "switch_on", "toggle_off", "toggle_on", "turn_off", "turn_on"},
+            {"task_entities_supplied"}),
+        "placement_source_ready": (
+            places | {"put", "putback", "putin", "puton", "right_transfer_contents_inside"},
+            {"source_state_known"}),
+        "release_source_ready": (
+            {"drop", "left_release", "putobjback", "right_realease", "right_release"},
+            {"source_state_known"}),
+        "pour_source_ready": ({"pour"}, {"source_state_known"}),
+        "destination_open_if_known": (
+            {"left_place_inside", "put", "putin", "right_place_inside", "right_transfer_contents_inside"},
+            {"destination_supplied", "destination_observed_closed"}),
+    }
+    for kind, (members, facts) in cases.items():
+        program = rules["action_precondition__" + kind]
+        assert members <= world.actions.keys()
+        for action in world.actions:
+            values = {"action:" + name: name == action for name in world.actions}
+            values.update({"fact:" + key: key in facts for key in world.facts})
+            assert program.check(PredicateEvent("operation", values)) == (action not in members), (kind, action)

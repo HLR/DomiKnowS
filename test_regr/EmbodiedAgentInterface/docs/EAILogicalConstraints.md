@@ -6,25 +6,25 @@ Inventory checked on **2026-10-22**, following [VLABenchLogicaConstraints.md](..
 
 One logical constraint is one complete formula. `ifL(A, andL(B, C))` counts as **one**; nested operators are not additional constraints. Concepts, relations, observations, DFA states and evaluations are not declarations. A grounded instance applies one existing formula to a token pair, action or requirement. Instance counts depend on the example.
 
-The enabled default world graph has **62 constraints: 54 action preconditions + 8 grounded families**, over **67 action types and 37 state predicates**. `build_eai_world_graph()` alone defaults to zero constraints; pass `include_default_constraints=True`, as the ordinary program does unless custom builders are supplied.
+The enabled default world graph has **13 constraints: 5 action preconditions + 8 grounded families**, over **67 action types and 37 state predicates**. `build_eai_world_graph()` alone defaults to zero constraints; pass `include_default_constraints=True`, as the ordinary program does unless custom builders are supplied.
 
-For a concrete configured generation baseline, use vocabulary `(<eos>, open, close, clean, sleep, cup, door)`, objects `(cup, door)`, actions `(open, close, clean, sleep)`, and compatibility pairs `open→door`, `close→door`, `clean→cup`. With the default sequence options and no required/forbidden entries, this declares **6 constraints**, giving **68 generation/world constraints** together. The bare `create_generation_graph()` without action/object arguments declares just its two boundary/length rules.
+For a concrete configured generation baseline, use vocabulary `(<eos>, open, close, clean, sleep, cup, door)`, objects `(cup, door)`, actions `(open, close, clean, sleep)`, and compatibility pairs `open→door`, `close→door`, `clean→cup`. With the default sequence options and no required/forbidden entries, this declares **6 constraints**, giving **19 generation/world constraints** together. The bare `create_generation_graph()` without action/object arguments declares just its two boundary/length rules.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 27%;"><col style="width: 18%;"><col style="width: 55%;"></colgroup>
 <thead><tr><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Declaration group</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Count per build</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Operators and use</th></tr></thead>
 <tbody>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Configured generation</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">6 + R + F</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Four ifL, one andL, one atMostAL. R/F count in-vocabulary required/forbidden entries; they add atLeastAL/atMostAL rules.</td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">World preconditions</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">54</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">ifL, expanded over applicable action concepts.</td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">World preconditions</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">5</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">ifL, one implication per action group.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Grounded world requirements</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">8</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">ifL, one per family; each required fact is a separate observation node.</td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Abstract effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">26</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">ifL in a separate transition graph used for simulation; these do not add world-score penalties.</td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Abstract effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">15</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">ifL in a separate transition graph used for simulation; these do not add world-score penalties.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Cleaning evidence</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">equivalenceL in a separate task-feature graph.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">SimpleTL operator</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1 per (kind, arity, count)</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">equivalenceL in separately cached goal graphs; actual shapes depend on parsed goals/entity domains.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Legacy scalar projection</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">5 copied templates</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Compatibility copies of the same five precondition formulas; no distinct knowledge or additional active world rules.</td></tr>
 </tbody>
 </table>
 
-Effects, task features and goal templates are separate computational graphs, so their counts are not added to the 68 generation/world total. There is no fixed process-wide count: optional rules, custom builders and requested goal templates vary. Vocabulary labels, serialization and checkpoint parameter shapes are preserved.
+The review inventory contains **44 rules** across configurations. It counts eight generation templates (including one required and one forbidden label example), five preconditions, eight grounded requirements, fifteen effects, one cleaning permission and seven SimpleTL operators. The 19 configured generation/world rules above exclude optional label counts. Goal templates are instantiated by operator, arity and count.
 
 ## Reading the formulas
 
@@ -90,38 +90,38 @@ ifL(ctx.is_before_rel(&quot;task_entity_edge&quot;),
 The contextual concepts alias `eai_task_entity_available` and `eai_task_action_permitted`. Their ordinary solver activation is false because no ordinary sensor fills them; the task-bound DFA enforces these same formulas from context. Markers select observation bindings. The baseline does not add an unconditional “an end label occurs” rule; termination/acceptance are runtime behavior. A verified explicitly complete planning goal can permit an empty continuation in the grounded adapter.
 
 ## World preconditions
-
+The 54 action memberships remain in [the action groups](../world_graph.py#L98). Each group uses one implication. In the formulas, `group(kind)` denotes the disjunction of the group's action concepts for this operation. The pour group has a single member. A placement inside a container can activate several groups at once.
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 23%;"><col style="width: 8%;"><col style="width: 47%;"><col style="width: 22%;"></colgroup>
 <thead><tr><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Family</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Count</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Activation and example</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Defined at</th></tr></thead>
 <tbody>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Arguments belong to task entities</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">26</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. clean(bathtub_35) fails against only book/door types. Arg2 is checked if supplied. The action schema permits at most two arguments.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L162"><code>world_graph.py:162</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(world.actions[&quot;clean&quot;](&quot;operation&quot;), observed(&quot;task_entities_supplied&quot;)),
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Arguments belong to task entities</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. clean(bathtub_35) fails against only book/door types. Arg2 is checked if supplied. The action schema permits at most two arguments.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L121"><code>world_graph.py:121</code></a></td></tr>
+<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(group(&quot;argument_available_in_task&quot;), observed(&quot;task_entities_supplied&quot;)),
     andL(
                 observed(&quot;first_argument_supplied&quot;),
                 observed(&quot;first_argument_in_task&quot;),
                 ifL(observed(&quot;second_argument_supplied&quot;), observed(&quot;second_argument_in_task&quot;)),
             ),
-    name=&quot;action_precondition__clean__argument_available&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Placement source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">17</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Known right-hand state must hold a source, or a matching placement must already exist at the destination (idempotence).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L170"><code>world_graph.py:170</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(world.actions[&quot;right_place_inside&quot;](&quot;operation&quot;), observed(&quot;source_state_known&quot;)),
+    name=&quot;action_precondition__argument_available_in_task&quot;)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Placement source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Known right-hand state must hold a source, or a matching placement must already exist at the destination (idempotence).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L121"><code>world_graph.py:121</code></a></td></tr>
+<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(group(&quot;placement_source_ready&quot;), observed(&quot;source_state_known&quot;)),
     orL(
                 observed(&quot;selected_hand_occupied&quot;), observed(&quot;matching_placement_exists&quot;)
             ),
-    name=&quot;action_precondition__right_place_inside__source_holding&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Release source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">5</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Require a held source or an existing placement relation for this object.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L176"><code>world_graph.py:176</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(world.actions[&quot;right_release&quot;](&quot;operation&quot;), observed(&quot;source_state_known&quot;)),
+    name=&quot;action_precondition__placement_source_ready&quot;)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Release source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Require a held source or an existing placement relation for this object.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L121"><code>world_graph.py:121</code></a></td></tr>
+<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(group(&quot;release_source_ready&quot;), observed(&quot;source_state_known&quot;)),
     orL(
                 observed(&quot;selected_hand_occupied&quot;), observed(&quot;matching_release_relation_exists&quot;)
             ),
-    name=&quot;action_precondition__right_release__source_holding&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Pour source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. A known source state with both hands empty cannot pour.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L182"><code>world_graph.py:182</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(world.actions[&quot;pour&quot;](&quot;operation&quot;), observed(&quot;source_state_known&quot;)),
+    name=&quot;action_precondition__release_source_ready&quot;)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Pour source</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. A known source state with both hands empty cannot pour.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L121"><code>world_graph.py:121</code></a></td></tr>
+<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(group(&quot;pour_source_ready&quot;), observed(&quot;source_state_known&quot;)),
     orL(observed(&quot;left_hand_occupied&quot;), observed(&quot;right_hand_occupied&quot;)),
-    name=&quot;action_precondition__pour__source_holding&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Container access</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">5</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Open/not-closed permits insertion; closed/not-open blocks it, including contradictory observations. Unknown access is inapplicable.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L185"><code>world_graph.py:185</code></a></td></tr>
+    name=&quot;action_precondition__pour_source_ready&quot;)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Container access</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Defaults enabled. Open/not-closed permits insertion; closed/not-open blocks it, including contradictory observations. Unknown access is inapplicable.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../world_graph.py#L121"><code>world_graph.py:121</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(
-                world.actions[&quot;right_place_inside&quot;](&quot;operation&quot;),
+                group(&quot;destination_open_if_known&quot;),
                 observed(&quot;destination_supplied&quot;),
                 orL(
                     observed(&quot;destination_observed_open&quot;),
@@ -138,11 +138,11 @@ The contextual concepts alias `eai_task_entity_available` and `eai_task_action_p
                 notL(observed(&quot;destination_observed_closed&quot;)),
                 notL(observed(&quot;destination_observed_not_open&quot;)),
             ),
-    name=&quot;action_precondition__right_place_inside__destination_open_if_known&quot;)</code></pre></td></tr>
+    name=&quot;action_precondition__destination_open_if_known&quot;)</code></pre></td></tr>
 </tbody>
 </table>
 
-Expansion over action concepts is defined at <a href="../world_graph.py#L98"><code>world_graph.py:98</code></a>. Both fast evaluation and DataNode verification compile actual formulas and read their implication guards for applicability. Compatibility scalar fields are projections of copies of these same declarations, and do not decide default enforcement.
+Membership of each action group is defined at <a href="../world_graph.py#L98"><code>world_graph.py:98</code></a>. Both fast evaluation and DataNode verification compile actual formulas and read their implication guards for applicability. Compatibility scalar fields are projections of copies of these same declarations, and do not decide default enforcement.
 
 With no planning_facts, legacy timeline snapshots are authoritative source states: no hold tuple means an empty hand. With explicit planning facts, source_state_known instead records whether the selected hand was observed; an unobserved hand is not fabricated as empty. Signed destination access remains guarded in both paths.
 
@@ -192,13 +192,13 @@ The formulas are shared with VLABench in `domiknows/generation/grounded.py`. `gr
 
 ## Abstract action effects
 
-These **26 constraints** describe the established abstract simulator, including its legacy conventions. They compute state transitions rather than add 26 penalties to world compliance. They run whenever simulation runs, independently of --no-world-constraints. In the formulas below, `input_fact(name) = effects.inputs[name]("transition")` and `result_fact(name) = effects.results[name]("transition")`. Positive result literals establish bound facts; negative literals remove them. Unmentioned facts persist. Previous-content/location bindings exclude the newly established tuple, so an idempotent update does not assert and negate the same fact. Conflicting declared writes fail explicitly.
+These **15 constraints** describe the established abstract simulator, including its legacy conventions. They compute state transitions rather than add 15 penalties to world compliance. They run whenever simulation runs, independently of --no-world-constraints. In the formulas below, `input_fact(name) = effects.inputs[name]("transition")` and `result_fact(name) = effects.results[name]("transition")`. Positive result literals establish bound facts; negative literals remove them. Unmentioned facts persist. Previous-content/location bindings exclude the newly established tuple, so an idempotent update does not assert and negate the same fact. Conflicting declared writes fail explicitly.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 25%;"><col style="width: 7%;"><col style="width: 46%;"><col style="width: 22%;"></colgroup>
 <thead><tr><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Rule family</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Count</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Knowledge/example</th><th style="text-align: left; padding: 0.5em; overflow-wrap: anywhere;">Defined at</th></tr></thead>
 <tbody>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">grasp_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Grasp apple: replace selected-hand contents and record matching requested negative spatial relations.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L123"><code>state_effects.py:123</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">grasp_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Grasp apple: replace selected-hand contents and record matching requested negative spatial relations.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L108"><code>state_effects.py:108</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;grasp_action&quot;), input_fact(&quot;argument_supplied&quot;)),
             andL(
@@ -209,7 +209,7 @@ These **26 constraints** describe the established abstract simulator, including 
             ),
             name=&quot;grasp_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish the placement relation, clear its negation and release the source hold.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L133"><code>state_effects.py:133</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish the placement relation, clear its negation and release the source hold.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L119"><code>state_effects.py:119</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;placement_action&quot;), input_fact(&quot;argument_supplied&quot;), input_fact(&quot;source_exists&quot;)),
             andL(
@@ -219,25 +219,25 @@ These **26 constraints** describe the established abstract simulator, including 
             ),
             name=&quot;placement_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_replaces_location</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">A non-nextto placement replaces previous spatial locations of this source.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L138"><code>state_effects.py:138</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_replaces_location</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">A non-nextto placement replaces previous spatial locations of this source.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L128"><code>state_effects.py:128</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(andL(input_fact(&quot;placement_action&quot;), input_fact(&quot;argument_supplied&quot;), input_fact(&quot;source_exists&quot;)), notL(input_fact(&quot;placement_nextto&quot;))),
             notL(result_fact(&quot;previous_placement&quot;)),
             name=&quot;placement_replaces_location&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_on_top_touches</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">On-top placement also establishes touching. A room_floor destination normalizes to onfloor.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L143"><code>state_effects.py:143</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">placement_on_top_touches</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">On-top placement also establishes touching. A room_floor destination normalizes to onfloor.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L133"><code>state_effects.py:133</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(andL(input_fact(&quot;placement_action&quot;), input_fact(&quot;argument_supplied&quot;), input_fact(&quot;source_exists&quot;)), input_fact(&quot;placement_ontop&quot;)),
             result_fact(&quot;touching&quot;),
             name=&quot;placement_on_top_touches&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">compound_placement_nextto</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">The compound nextto_ontop action also establishes nextto.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L148"><code>state_effects.py:148</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">compound_placement_nextto</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">The compound nextto_ontop action also establishes nextto.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L138"><code>state_effects.py:138</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(andL(input_fact(&quot;placement_action&quot;), input_fact(&quot;argument_supplied&quot;), input_fact(&quot;source_exists&quot;)), input_fact(&quot;compound_nextto&quot;)),
             result_fact(&quot;nextto&quot;),
             name=&quot;compound_placement_nextto&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">legacy_unbound_placement</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Legacy only. Reward simulation may create relation(object,destination) with no known source. Both observed DFA programs omit this rule.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L158"><code>state_effects.py:158</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">legacy_unbound_placement</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Legacy only. Reward simulation may create relation(object,destination) with no known source. Both observed DFA programs omit this rule.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L145"><code>state_effects.py:145</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(
                 input_fact(&quot;placement_action&quot;),
@@ -247,13 +247,13 @@ These **26 constraints** describe the established abstract simulator, including 
             result_fact(&quot;placement&quot;),
             name=&quot;legacy_unbound_placement&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">release_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish released and matching legacy onfloor goals; clear holds of the released source.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L163"><code>state_effects.py:163</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">release_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish released and matching legacy onfloor goals; clear holds of the released source.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L154"><code>state_effects.py:154</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;release_action&quot;), input_fact(&quot;source_exists&quot;)),
             andL(result_fact(&quot;released&quot;), result_fact(&quot;floor_goal&quot;), notL(result_fact(&quot;source_hand_contents&quot;))),
             name=&quot;release_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">cleaning_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish clean/not_dusty/not_stained; remove dusty/stained.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L176"><code>state_effects.py:176</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">cleaning_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish clean/not_dusty/not_stained; remove dusty/stained.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L161"><code>state_effects.py:161</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;clean_action&quot;), input_fact(&quot;argument_supplied&quot;)),
             andL(
@@ -265,71 +265,24 @@ These **26 constraints** describe the established abstract simulator, including 
             ),
             name=&quot;cleaning_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">washing_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Wash/rinse also establish washed and rinsed.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L181"><code>state_effects.py:181</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">washing_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Wash/rinse also establish washed and rinsed.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L172"><code>state_effects.py:172</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;wash_action&quot;), input_fact(&quot;argument_supplied&quot;)),
             andL(result_fact(&quot;washed&quot;), result_fact(&quot;rinsed&quot;)),
             name=&quot;washing_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">opening_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish open/not_closed; remove closed/not_open.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L188"><code>state_effects.py:188</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;open_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(
-                result_fact(&quot;open&quot;), result_fact(&quot;not_closed&quot;), notL(result_fact(&quot;closed&quot;)), notL(result_fact(&quot;not_open&quot;))
-            ),
-            name=&quot;opening_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">closing_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish closed/not_open; remove open/not_closed.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L195"><code>state_effects.py:195</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;close_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(
-                result_fact(&quot;closed&quot;), result_fact(&quot;not_open&quot;), notL(result_fact(&quot;open&quot;)), notL(result_fact(&quot;not_closed&quot;))
-            ),
-            name=&quot;closing_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">switch_on_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish on; remove off/not_on.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L200"><code>state_effects.py:200</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;turn_on_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;on&quot;), notL(result_fact(&quot;off&quot;)), notL(result_fact(&quot;not_on&quot;))),
-            name=&quot;switch_on_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">switch_off_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish off/not_on; remove on.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L205"><code>state_effects.py:205</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;turn_off_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;off&quot;), result_fact(&quot;not_on&quot;), notL(result_fact(&quot;on&quot;))),
-            name=&quot;switch_off_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">freezing_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish frozen; remove not_frozen.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L222"><code>state_effects.py:222</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;freeze_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;frozen&quot;), notL(result_fact(&quot;not_frozen&quot;))),
-            name=&quot;freezing_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">unfreezing_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish not_frozen; remove frozen.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L227"><code>state_effects.py:227</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;unfreeze_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;not_frozen&quot;), notL(result_fact(&quot;frozen&quot;))),
-            name=&quot;unfreezing_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">plugging_in_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish plugged_in; remove not_plugged_in.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L232"><code>state_effects.py:232</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;plugin_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;plugged_in&quot;), notL(result_fact(&quot;not_plugged_in&quot;))),
-            name=&quot;plugging_in_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">unplugging_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish not_plugged_in; remove plugged_in.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L237"><code>state_effects.py:237</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;plugout_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;not_plugged_in&quot;), notL(result_fact(&quot;plugged_in&quot;))),
-            name=&quot;unplugging_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">pouring_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish inside(source,destination), retaining the hold.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L242"><code>state_effects.py:242</code></a></td></tr>
+<tr><td>effect__reversible_transition</td><td>1</td><td>Establish the requested state and remove its incompatible facts.</td><td><a href="../utils/state_effects.py#L177">state_effects.py:177</a></td></tr>
+<tr><td colspan="4"><pre><code>ifL(andL(input_fact(&quot;reversible_action&quot;), input_fact(&quot;argument_supplied&quot;)),
+    andL(result_fact(&quot;established_effects&quot;), notL(result_fact(&quot;incompatible_effects&quot;))),
+    name=&quot;effect__reversible_transition&quot;
+)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">pouring_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish inside(source,destination), retaining the hold.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L187"><code>state_effects.py:187</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;pour_action&quot;), input_fact(&quot;argument_supplied&quot;), input_fact(&quot;source_exists&quot;)),
             result_fact(&quot;poured_inside&quot;),
             name=&quot;pouring_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">navigation_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Walk/run establish near and character inside/nextto facts in this abstract model.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L252"><code>state_effects.py:252</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">navigation_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Walk/run establish near and character inside/nextto facts in this abstract model.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L192"><code>state_effects.py:192</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;walk_action&quot;), input_fact(&quot;argument_supplied&quot;)),
             andL(
@@ -340,36 +293,26 @@ These **26 constraints** describe the established abstract simulator, including 
             ),
             name=&quot;navigation_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">looking_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Turnto/lookat/watch establish facing(character,argument).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L257"><code>state_effects.py:257</code></a></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">looking_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Turnto/lookat/watch establish facing(character,argument).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L202"><code>state_effects.py:202</code></a></td></tr>
 <tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
             andL(input_fact(&quot;look_action&quot;), input_fact(&quot;argument_supplied&quot;)),
             result_fact(&quot;facing&quot;),
             name=&quot;looking_effects&quot;,
         )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">sitting_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish sitting(character) and ontop(character,argument).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L262"><code>state_effects.py:262</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;sit_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;sitting&quot;), result_fact(&quot;character_ontop&quot;)),
-            name=&quot;sitting_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">lying_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish lying(character) and ontop(character,argument).</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L267"><code>state_effects.py:267</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-            andL(input_fact(&quot;lie_action&quot;), input_fact(&quot;argument_supplied&quot;)),
-            andL(result_fact(&quot;lying&quot;), result_fact(&quot;character_ontop&quot;)),
-            name=&quot;lying_effects&quot;,
-        )</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">slice_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish slice result on the argument.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L208"><code>state_effects.py:208</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(input_fact(&quot;slice_action&quot;), input_fact(&quot;argument_supplied&quot;)), result_fact(&quot;sliced&quot;), name=&quot;slice_effects&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">soak_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish soak result on the argument.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L208"><code>state_effects.py:208</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(input_fact(&quot;soak_action&quot;), input_fact(&quot;argument_supplied&quot;)), result_fact(&quot;soaked&quot;), name=&quot;soak_effects&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">cook_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish cook result on the argument.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L208"><code>state_effects.py:208</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(input_fact(&quot;cook_action&quot;), input_fact(&quot;argument_supplied&quot;)), result_fact(&quot;cooked&quot;), name=&quot;cook_effects&quot;)</code></pre></td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">touch_effects</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Establish touch result on the argument.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;"><a href="../utils/state_effects.py#L208"><code>state_effects.py:208</code></a></td></tr>
-<tr><td colspan="4"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(input_fact(&quot;touch_action&quot;), input_fact(&quot;argument_supplied&quot;)), result_fact(&quot;touch&quot;), name=&quot;touch_effects&quot;)</code></pre></td></tr>
+<tr><td>effect__posture</td><td>1</td><td>Establish the requested character posture and its support relation.</td><td><a href="../utils/state_effects.py#L207">state_effects.py:207</a></td></tr>
+<tr><td colspan="4"><pre><code>ifL(andL(input_fact(&quot;posture_action&quot;), input_fact(&quot;argument_supplied&quot;)),
+    andL(result_fact(&quot;requested_posture&quot;), result_fact(&quot;character_ontop&quot;)),
+    name=&quot;effect__posture&quot;
+)</code></pre></td></tr>
+<tr><td>effect__single_state</td><td>1</td><td>Slice, soak, cook and touch establish sliced, soaked, cooked and touch respectively.</td><td><a href="../utils/state_effects.py#L182">state_effects.py:182</a></td></tr>
+<tr><td colspan="4"><pre><code>ifL(andL(input_fact(&quot;single_state_action&quot;), input_fact(&quot;argument_supplied&quot;)),
+    result_fact(&quot;declared_state_effect&quot;),
+    name=&quot;effect__single_state&quot;
+)</code></pre></td></tr>
 </tbody>
 </table>
 
-For example, result_fact("open") binds the tuple `("open", argument)`; result_fact("source_hand_contents") binds all matching source hold tuples. Action groups are ontology classifications: clean/wipe/scrub/wash/rinse, on/off aliases, navigation, and grasp/release/placement names. <a href="../utils/effect_runtime.py#L11"><code>effect_runtime.py:11</code></a> resolves entity identities and matching tuples. <a href="../utils/effect_runtime.py#L198"><code>effect_runtime.py:198</code></a> executes the compiled implications without using rule names to select effects.
+The [effect tables](../utils/state_effects.py) identify the fact sets. For example, opening a door binds `open` and `not_closed` to the established set, and `closed` and `not_open` to the incompatible set. The reversible formula assigns their signs. The same formula handles closing, switching, freezing, unfreezing, plugging in and unplugging. Posture binds sitting or lying to the character and the support relation to the character and object. [The runtime](../utils/effect_runtime.py) applies only the consequences of active formulas.
 
 ## Task relevance
 
@@ -435,7 +378,7 @@ Empty conjunctions/universal domains use true_observation; empty disjunctions/ex
 Standalone and joint EAI call `compile_eai_policy` and `bind_eai_policy` in
 [`utils/constraint_compiler.py`](../utils/constraint_compiler.py). The shared template contains
 the token grammar and the configured world predicate program. Each request binds its own
-observations and goal. The default world program has 62 rules. SimpleTL uses the separate
+observations and goal. The default world program has 13 rules. SimpleTL uses the separate
 operator templates above and adds no world declarations. Both policies evaluate
 negation and temporal witness admissibility through the declared DomiKnowS
 equations in [goal_constraints.py](../utils/goal_constraints.py).
@@ -444,8 +387,8 @@ Constraints 3 and 4 are optional. For example, use
 `--require-token open=2 --forbid-token clean` in standalone EAI or
 `--eai-require-token open=2 --eai-forbid-token clean` in joint training and planning.
 Repeat each option for different vocabulary tokens. A minimum count still applies
-when the initial observation satisfies the goal. Constraint 76 is legacy-only.
-Observed decoding uses the other 25 state effects.
+when the initial observation satisfies the goal. The unbound placement rule (formerly 76) is legacy-only.
+Observed decoding uses the other 14 state effects.
 
 At EOS the adapter first completes any pending action. It checks the resulting timeline
 with the same [observed goal evaluator](../observed_reward.py) used for joint scoring.
@@ -560,7 +503,7 @@ python -m test_regr.EmbodiedAgentInterface.utils.audit_reference_plans --behavio
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=always</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone and joint EAI use the same world-aware DFA when constrained decoding is enabled.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Both decoders reject observed world violations and require a supplied SimpleTL goal to hold at acceptance.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=eval</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone constrained generation applies the same policy only at evaluation.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Training can sample an invalid sequence that constrained evaluation rejects.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">generation_constraints=off</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Standalone generation enforcement is bypassed; world reward evaluation is independently configured.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Invalid syntax can still receive a low semantic reward.</td></tr>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Default world rules enabled</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">54 preconditions plus 8 grounded families.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Known closed destination or wrong held source violates the applicable formula.</td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Default world rules enabled</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">5 preconditions plus 8 grounded families.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Known closed destination or wrong held source violates the applicable formula.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">--no-world-constraints / empty custom builders</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Default world rules are omitted. Effect and goal evaluation still run.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">World reward discount disappears; opening still changes abstract state.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Custom builders supplied</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Caller constraints replace defaults unless the graph builder explicitly enables both.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">A caller may declare a state mutex using ordinary DomiKnowS syntax.</td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">New explicit planning facts</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Same family rules; changed known/truth values and new requirement nodes.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Adding openable=False turns unknown affordance into a known violation.</td></tr>

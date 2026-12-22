@@ -61,7 +61,10 @@ def test_excluded_tasks_have_no_concepts_or_constraints():
     assert "cook_dishes" not in world.task_concepts.tasks and "select_fruit" in world.task_concepts.tasks
     names = {lc.name for lc in world.graph.logicalConstrains.values() if getattr(lc, "name", None)}
     assert not any(n.startswith(("task__cook_dishes", "task__select_book")) for n in names)
-    assert any(n.startswith("task__select_fruit") for n in names)
+    assert "task__default__skill_sequence" in names
+    assert "cook_dishes" not in world.task_concepts.schemas
+    assert {t for t, _ in world.task_concepts.sequences} >= {"select_fruit"}
+    assert all(t != "select_book" for t, _ in world.task_concepts.sequences)
     assert task_requirements({"task": "cook_dishes"}, world, ("apple", "bowl")).expected_skills is None
 
 

@@ -41,7 +41,7 @@ def test_world_constraints_and_rebinding(policies):
     old = bound(policies, row)
     row["planning_facts"]["destinations"]["apple"] = "bowl"
     for before, after in zip(old, bound(policies, row)):
-        assert len(before.rules) == 62
+        assert len(before.rules) == 13
         assert not accepts(before, "left_place_inside", "bowl")
         assert accepts(after, "left_place_inside", "bowl")
 
@@ -117,7 +117,7 @@ def test_evaluation_distinguishes_failure_from_empty_success(policies, monkeypat
     assert score["decode_failures"] == 2
     assert score["search_limit_failures"] == 1
     assert score["dfa_valid"] == score["exact_sequence"] == score["gt_state_success"] == 0
-    assert score["world_constraint_declared"] == 62
+    assert score["world_constraint_declared"] == 13
 
 
 @pytest.mark.parametrize("goal,initial,good,bad", [
@@ -269,7 +269,7 @@ def test_legacy_placeholder_is_absent_from_observed_program():
     legacy = {r.name for r in state_effect_program(include_legacy=True).rules}
     observed = {r.name for r in state_effect_program(include_legacy=False).rules}
     assert legacy - observed == {"legacy_unbound_placement"}
-    assert len(observed) == 25
+    assert len(observed) == 14
     event = _ActionEvent("left_place_inside", ("cup",))
     assert ("inside", "object", "cup") in _simulate_events([event])[0][-1]
     assert ("inside", "object", "cup") not in apply_observed_action(event, set())

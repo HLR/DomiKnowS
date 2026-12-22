@@ -15,12 +15,18 @@ def step(skill):
 
 
 def lc_satisfaction(world, plan, task, interface, prefixes):
-    """Satisfaction of the task LCs named ``task__<task>__<kind>*`` for ``plan`` (None when none applies)."""
+    """Evaluate the generic rules for this task and interface."""
     root = materialize_plan(plan, ENTITIES, world, task_context={"task": task, "planning_interface": interface})
     result = verify_plan_constraints(root, world)
     rows = [value for name, value in result.results.items()
-            if any(name.startswith(f"task__{task}__{prefix}") for prefix in prefixes)]
-    return all(row.get("satisfied", 100.0 if row.get("verifyList") == [] else 0.0) == 100.0 for row in rows)
+            if name in prefixes]
+    assert len(rows) == len(prefixes)
+    if not plan:
+        # Without a final operation these implications have no groundings.
+        # The separate episode-level rules still decide empty-plan acceptance.
+        assert all(row["verifyList"] == [] for row in rows)
+        return True
+    return all(row["satisfied"] == 100.0 for row in rows)
 
 
 @pytest.fixture(scope="module")
@@ -48,7 +54,7 @@ def test_task_lcs_accept_exactly_the_declared_sequence(world, task):
                    and all(reference.skill_allowed(i, skill) for i, skill in enumerate(sequence))
                    and reference.sequence_complete(len(sequence)))
             new = lc_satisfaction(world, [step(skill) for skill in sequence], task, shown,
-                                  ("skill_sequence", "completion"))
+                                  ("task__default__skill_sequence", "task__default__completion"))
             assert new == old, (task, shown, sequence, expected)
 
 
@@ -56,9 +62,9 @@ def test_complex_obligations_reject_short_or_incomplete_plans(world):
     for task, schema in DEFAULT_TASK_KNOWLEDGE.complex.items():
         full = [step(skill) for skill in schema.required_skills] * 2
         enough = full[:max(schema.min_operations, len(schema.required_skills))]
-        assert lc_satisfaction(world, enough, task, "full", ("obligations",)) == (
+        assert lc_satisfaction(world, enough, task, "full", ("task__minimum_length", "task__required_skills")) == (
             len(enough) >= schema.min_operations and {s["name"] for s in enough} >= set(schema.required_skills))
-        assert not lc_satisfaction(world, [step("pick")], task, "full", ("obligations",)) or schema.min_operations <= 1 \
+        assert not lc_satisfaction(world, [step("pick")], task, "full", ("task__minimum_length", "task__required_skills")) or schema.min_operations <= 1 \
             and set(schema.required_skills) <= {"pick"}
 
 
@@ -121,7 +127,7 @@ def test_task_rules_are_inactive_below_learned_and_follow_set_knowledge_level():
 
     assert not any(name.startswith("task__") for name in names())
     set_knowledge_level(world, "task")
-    assert any(name.startswith("task__select_fruit") for name in names())
+    assert "task__default__skill_sequence" in names()
     set_knowledge_level(world, "generic")
     assert not any(name.startswith("task__") for name in names())
 

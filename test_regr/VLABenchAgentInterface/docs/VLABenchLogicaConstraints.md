@@ -4,7 +4,7 @@
 formulas over the same `plan_progress` positions: `plan_progress_positions`, `plan_operation_arguments`,
 `plan_pattern_steps` and `plan_only_completed_subtasks_end`. Each can be deactivated alone and together they
 accept the same language. The grammar has eight formulas (one `atLeastAL`, four `ifL`, two `atMostAL`, one
-`andL`); the counts in this document include them (grammar + world 97, and the official causal setting
+`andL`); the counts in this document include them (grammar + world 43, and the official causal setting
 enables 8 + 3). See [Grammar rule families](#grammar-rule-families-eight-logical-constraints).
 
 **2026-11-07 update:** the official constraints name no kind of object or benchmark topic. `named_card_face` is now
@@ -16,21 +16,18 @@ unchanged.
 
 **2026-10-30 update:** the [official protocol with image perception](IMAGE_PERCEPTION.md#official-protocol)
 adds `official/selection_graph.py`: nine formulas (`ordinal_rank_1` .. `ordinal_rank_8`, `chosen_has_requested_property`)
-grounded by perceived boxes and readings, giving 296 formulas across paths. See
+grounded by perceived boxes and readings. See
 [Official selection knowledge](#official-selection-knowledge-9-logical-constraints).
 
 **2026-10-29 update:** [Syntax and visibility](SYNTAX_AND_VISIBILITY.md) strengthens
 the existing schema formula and adds `observation_supported_references` to the
-world scene group and the native decoding graph. These add two `ifL` declarations
-to the snapshot below: scene=7, decoding=6, and 271 declarations across paths.
-The detailed counts and historical ablation figures below retain their stated
-2026-10-27 baseline; the new visibility rule requires explicit observation support.
+world scene group and the native decoding graph. The visibility rule requires explicit observation support.
 
-Inventory of the current local declarations, checked on **2026-10-27**. This document covers both meanings of a constraint class: the DomiKnowS operator class and the named knowledge/rule family built from those operators. It complements [KNOWLEDGE_ABLATION.md](KNOWLEDGE_ABLATION.md); its counts describe declarations, not new ablation scores.
+The current implementation uses **134 declarations across profiles**. The five shared rule families replace 151 declarations with 22. This document covers both meanings of a constraint class: the DomiKnowS operator class and the named knowledge/rule family built from those operators. It complements [KNOWLEDGE_ABLATION.md](KNOWLEDGE_ABLATION.md); its counts describe declarations, not new ablation scores.
 
 ## Scope and counting
 
-The baseline is one standalone `build_vlabench_world_graph(knowledge_level="task")` and one `create_planner_generation_graph(world)` with the default task tables, no excluded tasks or custom constraint builders, 64 entity pointers, `max_operations=12`, and no request-specific language override. Grammar/world counts refer to that build. The official-protocol causal graph is counted separately: one default `build_causal_graph()` declares three additional formulas one default `build_decoding_graph()` five more, one default `build_physics_knowledge()` 82, and one default `build_complex_knowledge()` 85. Together they contain 269 declarations, while the enabled count depends on the selected protocol and level.
+The baseline is one standalone `build_vlabench_world_graph(knowledge_level="task")` and one `create_planner_generation_graph(world)` with the default task tables, no excluded tasks or custom constraint builders, 64 entity pointers, `max_operations=12`, and no request-specific language override. Grammar/world counts refer to that build. The detailed tables cover 92 rules, including the five original episode rules. The full inventory of **134 declarations** also counts the episode visibility check, two official world rules, nine selection rules, four articulation rules, eleven poker rules and fifteen research rules.
 
 A **logical constraint** is one complete declared formula enforced as a rule. For example, `ifL(A, andL(B, C))` counts as **one logical constraint**. Operators within that formula are not counted separately. Concept calls, relation declarations, DFA states, auxiliary progress concepts, input facts, and decoder transitions do not add logical constraints.
 
@@ -62,12 +59,12 @@ A **grounded instance** evaluates a logical constraint for a token, operation, t
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Complex task knowledge (cook, books, chemistry, hammer)</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">85 (separate complex graph, relayed into the grounded families)</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">26 (separate complex graph, relayed into the grounded families)</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code>, with the task group</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Physics knowledge (QA answer selection)</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">82 (separate physics graph, relayed into <code style="white-space: normal; overflow-wrap: anywhere;">grounded__affordance</code>)</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">15 (separate physics graph, relayed into <code style="white-space: normal; overflow-wrap: anywhere;">grounded__affordance</code>)</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code>, with the task group</td>
     </tr>
     <tr>
@@ -82,34 +79,34 @@ A **grounded instance** evaluates a logical constraint for a token, operation, t
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Generic world knowledge</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">24</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">9</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">generic</code></td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Scene world knowledge</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">7</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">scene</code></td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task world knowledge</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">56</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">16</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code></td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>World subtotal</strong></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>89</strong></td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>35</strong></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">All groups at <code style="white-space: normal; overflow-wrap: anywhere;">task</code></td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>Grammar + world total</strong></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>97</strong></td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>43</strong></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">All groups at <code style="white-space: normal; overflow-wrap: anywhere;">task</code></td>
     </tr>
-  <tr><td style="padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>Inventory across both paths</strong></td><td style="padding: 0.55em 0.65em;"><strong>272</strong></td><td style="padding: 0.55em 0.65em; overflow-wrap: anywhere;">97 grammar/world + 82 physics + 85 complex + 3 official causal + 5 episode decoding declarations; not one active setting</td></tr>
+  <tr><td style="padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>Inventory across both paths</strong></td><td style="padding: 0.55em 0.65em;"><strong>92</strong></td><td style="padding: 0.55em 0.65em; overflow-wrap: anywhere;">43 grammar/world + 15 physics + 26 complex + 3 official causal + 5 episode decoding declarations; not one active setting</td></tr>
 </tbody>
 </table>
 
-The task subtotal is **4 request constraints + 36 sequence/completion constraints + 8 complex-task obligation constraints + 8 grounded-family constraints = 56**. The separate `causal` level declares **3 id-only logical constraints**, compiled into `CausalPlanDFA` and described below. The world graph also declares the same three rules as its `causal` group, for the graph DFA of the Joint and internal planners; the VLABench grammar/world baseline is therefore 97 declarations, all enabled at `task`, and the inventory across that baseline, the physics graph (82 formulas, below), the complex-task graph (85 formulas, below), the separate causal graph and the separate decoding graph (5 formulas, below) contains **272 declarations**. These are counts of declarations, so the causal and generic anti-self-placement formulas count separately even though their rule names overlap. All 89 world constraints use `ifL` as their outermost operator. The eight grammar constraints use one `atLeastAL`, four `ifL`, two `atMostAL`, and one `andL`.
+The task subtotal is **4 request constraints + 2 default sequence/completion constraints + 2 complex-task obligation constraints + 8 grounded-family constraints = 16**. All 35 world constraints active at the task level use `ifL` as the outermost operator.
 
 ## Ablation levels
 
@@ -164,35 +161,35 @@ The grammar/world levels are cumulative. The official-protocol `causal` row is a
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">generic</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar + causal + generic</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">35</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable 24 additional schema and domain constraints, including explicit subtask-start and completion checks.</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">20</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable 9 additional schema and domain constraints, including explicit subtask-start and completion checks.</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A required subject must be supplied to <code style="white-space: normal; overflow-wrap: anywhere;">pick</code>; placing an object into itself violates <code style="white-space: normal; overflow-wrap: anywhere;">anti_self_placement</code>.</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">scene</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar + causal + generic + scene</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">41</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable six additional constraints using scene observations.</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">27</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable seven additional constraints using scene observations.</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">If a target is classified as a static fixture, the existing <code style="white-space: normal; overflow-wrap: anywhere;">pick_excludes_static_fixtures</code> formula rejects picking it.</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code>, <code style="white-space: normal; overflow-wrap: anywhere;">--task-identity predicted</code> (alias <code style="white-space: normal; overflow-wrap: anywhere;">learned</code>)</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar + all world groups + physics + complex</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">264</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable 56 additional task/grounded constraints. A classifier&#x27;s predicted task sets task-concept values; supplied requirements provide further facts. The formulas are predefined, not learned by this classifier.</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">84</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Enable 16 additional task/grounded constraints. A classifier&#x27;s predicted task sets task-concept values; supplied requirements provide further facts. The formulas are predefined, not learned by this classifier.</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Predicting <code style="white-space: normal; overflow-wrap: anywhere;">select_fruit</code> makes its task concept true. Its sequence constraint requires <code style="white-space: normal; overflow-wrap: anywhere;">place</code> at operation index 1, and its completion constraint prevents stopping after index 0.</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code>, <code style="white-space: normal; overflow-wrap: anywhere;">--task-identity oracle</code> (default)</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar + all world groups + physics + complex</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">264</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">84</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">No additional constraints. Use the episode task identity instead of the predicted identity; this can change which task-guarded formulas apply.</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">If the classifier predicted <code style="white-space: normal; overflow-wrap: anywhere;">select_chemistry_tube</code> but the episode task is <code style="white-space: normal; overflow-wrap: anywhere;">select_fruit</code>, the applicable sequence changes from <code style="white-space: normal; overflow-wrap: anywhere;">pick, lift</code> to <code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code>. If the prediction was correct, this identity change has no effect.</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task</code>, oracle, <code style="white-space: normal; overflow-wrap: anywhere;">--observation-mode metadata-assisted</code> (alias <code style="white-space: normal; overflow-wrap: anywhere;">metadata</code>)</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar + all world groups + physics + complex</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">264</td>
+      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">84</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">No additional constraints. Supply metadata-assisted property observations to the existing formulas.</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">For a requested highest-density choice, supplied density comparisons can make candidate A satisfy the selection requirement and candidate B fail it. The existing <code style="white-space: normal; overflow-wrap: anywhere;">grounded__affordance</code> constraint then rejects B.</td>
     </tr>
@@ -203,9 +200,9 @@ The levels are cumulative: `causal` adds the three id-level causal formulas to t
 
 The distinction is between **enabling a logical constraint** and **changing the facts evaluated by that constraint**. Moving from `scene` to `task` enables more constraints. Changing `--task-identity` (predicted or oracle) or `--observation-mode` retains the same formulas but can change their applicable cases and accepted plans through different concept values. More supplied knowledge therefore need not increase the constraint count.
 
-For example, the declared sequence formula includes `task_select_fruit(x) AND choosing_skill(x) AND position_1(x) -> place(x)` (with the interface and explicit-request guards described below). The predicted or episode task identity supplies `task_select_fruit(x)`; it does not rewrite the implication. Task identity selection is defined in [task_policy.py:59](../task_policy.py#L59), task-concept values in [knowledge/task_lcs.py:160](../knowledge/task_lcs.py#L160), and the sequence formulas in [knowledge/task_lcs.py:89](../knowledge/task_lcs.py#L89).
+For example, the task table binds the second skill of `select_fruit` to `place`. The shared sequence rule checks that choice and the completion rule requires the second operation to be the last. An explicit sequence overrides both defaults.
 
-Activation is defined at [test_regr/VLABenchAgentInterface/knowledge/__init__.py:29](../knowledge/__init__.py#L29) and [test_regr/VLABenchAgentInterface/knowledge/__init__.py:48](../knowledge/__init__.py#L48). World logical constraint activation can be changed at [test_regr/VLABenchAgentInterface/world_graph.py:341](../world_graph.py#L341); recompile after changing it.
+Activation is defined at [test_regr/VLABenchAgentInterface/knowledge/__init__.py:29](../knowledge/__init__.py#L29) and [test_regr/VLABenchAgentInterface/knowledge/__init__.py:48](../knowledge/__init__.py#L48). World logical constraint activation can be changed at [test_regr/VLABenchAgentInterface/world_graph.py:454](../world_graph.py#L454); recompile after changing it.
 
 ## DomiKnowS operator classes
 
@@ -215,15 +212,15 @@ Four operator classes are used as the outermost operator of complete logical con
 <colgroup><col style="width: 12%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 13%;"><col style="width: 7%;"><col style="width: 7%;"><col style="width: 19%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Class</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Generic</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Scene</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Causal</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Episode</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Physics</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Complex</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Inventory total</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Class definition</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>ifL</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">4</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">24</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">56</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">5</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">82</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">85</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">268</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/graph/logicalConstrain.py#L1331">logicalConstrain.py:1331</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>ifL</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">4</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">9</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">7</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">16</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">5</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">15</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">26</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">88</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/graph/logicalConstrain.py#L1331">logicalConstrain.py:1331</a></td></tr>
 <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>andL</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/graph/logicalConstrain.py#L1307">logicalConstrain.py:1307</a></td></tr>
 <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>atLeastAL</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/graph/logicalConstrain.py#L1528">logicalConstrain.py:1528</a></td></tr>
 <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>atMostAL</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">0</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/graph/logicalConstrain.py#L1527">logicalConstrain.py:1527</a></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>Total</strong></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">8</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">24</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">56</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">5</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">82</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">85</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>272</strong></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Across both decoding paths; not simultaneously enabled.</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>Total</strong></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">8</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">9</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">7</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">16</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">5</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">15</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">26</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>92</strong></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Across both decoding paths; not simultaneously enabled.</td></tr>
 </tbody>
 </table>
 
-The grammar/world subtotal is **93 ifL + 1 andL + 1 atLeastAL + 2 atMostAL = 97** (3 of the ifL are the world causal group). The physics graph adds **82 ifL**, the complex-task graph **85 ifL**, the official causal graph **3 ifL** and the decoding graph **5 ifL**, giving **268 ifL + 1 andL + 1 atLeastAL + 2 atMostAL = 272**. Nested `orL` and `notL` do not add declarations.
+The grammar/world subtotal is **39 ifL + 1 andL + 1 atLeastAL + 2 atMostAL = 43** (3 of the ifL are the world causal group). The physics graph adds **15 ifL**, the complex-task graph **26 ifL**, the official causal graph **3 ifL** and the decoding graph **5 ifL**, giving **88 ifL + 1 andL + 1 atLeastAL + 2 atMostAL = 92**. Nested `orL` and `notL` do not add declarations.
 
 `orL`, `notL`, and `exactL` are also used to express parts of these formulas. They do not create separately counted logical constraints in this inventory. The examples below explain all seven operators used in the formulas.
 
@@ -248,7 +245,7 @@ Examples below use the descriptive aliases explained under “Reading the formul
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">ifL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Implication: <code style="white-space: normal; overflow-wrap: anywhere;">ifL(pick(&#x27;x&#x27;), notL(entity_is_static_fixture(&#x27;x&#x27;)))</code>. A pick may not target a static fixture.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L170">test_regr/VLABenchAgentInterface/world_graph.py:170</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L236">test_regr/VLABenchAgentInterface/world_graph.py:236</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
@@ -260,19 +257,19 @@ Examples below use the descriptive aliases explained under “Reading the formul
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">orL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At least one term holds: <code style="white-space: normal; overflow-wrap: anywhere;">orL(entity_is_button(&#x27;x&#x27;), container_is_button(&#x27;x&#x27;))</code> recognizes a button in either role.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L167">test_regr/VLABenchAgentInterface/world_graph.py:167</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L233">test_regr/VLABenchAgentInterface/world_graph.py:233</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">notL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Negation: <code style="white-space: normal; overflow-wrap: anywhere;">notL(target_previously_picked(&#x27;t&#x27;))</code> allows a new object in the repeated-pick formula.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L145">test_regr/VLABenchAgentInterface/world_graph.py:145</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L159">test_regr/VLABenchAgentInterface/world_graph.py:159</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">exactL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Local exact count: <code style="white-space: normal; overflow-wrap: anywhere;">exactL(*(skill_concept(&#x27;x&#x27;) for skill_concept in skill_concepts.values()), 1)</code> requires exactly one skill on this operation. The grammar also requires exactly one progress state per token.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L129">test_regr/VLABenchAgentInterface/world_graph.py:129</a>; <a href="../graph.py#L94">test_regr/VLABenchAgentInterface/graph.py:94</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L143">test_regr/VLABenchAgentInterface/world_graph.py:143</a>; <a href="../graph.py#L94">test_regr/VLABenchAgentInterface/graph.py:94</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic</td>
     </tr>
     <tr>
@@ -290,7 +287,7 @@ Examples below use the descriptive aliases explained under “Reading the formul
   </tbody>
 </table>
 
-The separate `causal` graph uses three `ifL` formulas, with nested `orL` and `notL`; the decoding graph uses five, with nested `andL`. `exactL` counts the alternatives at a bound position/operation; the `AL` operators accumulate across token positions. The grammar/world subtotal is 97, the physics graph contributes 82, the complex-task graph 85, the separate causal graph 3 and the decoding graph 5, giving an inventory of 272 declarations. Operators inside a formula do not increase its count.
+The separate `causal` graph uses three `ifL` formulas, with nested `orL` and `notL`; the decoding graph uses five, with nested `andL`. `exactL` counts the alternatives at a bound position/operation; the `AL` operators accumulate across token positions.
 
 ### Reading the formula examples
 
@@ -327,7 +324,7 @@ The aliases correspond to source concepts as follows:
 </tbody>
 </table>
 
-The examples expand the skill-schema and exact-position helpers so their conditions are visible. The grammar examples spell out disjunctions with `orL`; a disjunction containing one alternative has that alternative's meaning. Names such as `required_skills_supported` and `entity_value_usable` remain observed concepts, with their grounding described in the source map. The examples cover **94 grammar/world constraints and 3 separate causal constraints**, or **97 declarations** across the two paths.
+The examples show how the compiler uses skill schemas and position facts. The grammar examples spell out disjunctions with `orL`; a disjunction containing one alternative has that alternative's meaning. Names such as `required_skills_supported` and `entity_value_usable` remain observed concepts, with their grounding described in the source map.
 
 ## Grammar rule families: eight logical constraints
 
@@ -583,7 +580,7 @@ Ids are pruned as soon as no grammatical operation satisfies the compiled formul
 
 The official protocol still does not enforce scene-based pointer classification or the generic repeated-pick rule. Repeated picks of a non-destination stay permitted, including chemistry-experiment patterns. Pointer bounds remain the grammar vocabulary's ids below the configured `entity_count` (64 in the official setup) unless `--scene-ids` is set; then the `scene_ids_bound_targets` formula below bounds them. The three declarations are independent of the generic/scene/task world groups; their counts are not cumulative with those groups.
 
-The world graph declares the same three rules as its `causal` group (`_declare_causal_rules`, [world_graph.py:158](../world_graph.py#L158)), so `--knowledge causal` also constrains the Joint and internal graph decoders. They read the world facts `subject_equals_destination`, `destination_used_in_subtask` and `target_was_destination`, which `semantics.py` grounds from the prefix (`PlanSemanticState.subtask_destinations` and `former_destinations`); the graph DFA and DataNode verification agree on them in the bounded-equivalence test.
+The world graph declares the same three rules as its `causal` group (`_declare_causal_rules`, [world_graph.py:179](../world_graph.py#L179)), so `--knowledge causal` also constrains the Joint and internal graph decoders. They read the world facts `subject_equals_destination`, `destination_used_in_subtask` and `target_was_destination`, which `semantics.py` grounds from the prefix (`PlanSemanticState.subtask_destinations` and `former_destinations`); the graph DFA and DataNode verification agree on them in the bounded-equivalence test.
 
 ```text
 ifL(operation('op'), notL(andL(has_target_container('op'), orL(place('op'), insert('op'), pour('op'), push('op')),
@@ -664,1750 +661,90 @@ Ordinal and named-card instructions under `--protocol official` with image perce
 </tbody>
 </table>
 
-## Complex task knowledge: 85 logical constraints
+## Complex task knowledge: 26 logical constraints
 
 The four bindable complex tasks are declared in `knowledge/complex_lcs.py`, generated from `knowledge/tables.py` (`RECIPES`, `COMPLEX_ROLE_FRAGMENTS`, `COMPLEX_TASK_ROLES`, `HAMMER_CHAIN`). The rules are active with the task group (`task`) and are relayed by `ComplexMonitor` (through `domiknows/generation/lc_relay.py`) into the `affordance`, `destination`, `milestone_order` and `goal_completion` families, so the graph DFA and the DataNode verifier enforce them through the existing `grounded__*` constraints. Variables: `q` the request, `x` the operation's subject, `y` its destination, `e`/`c`/`v`/`w` the role-bearing entities of the scene.
 
-Observations, produced by `complex_grounding.py` and `complex_event` without any rule: the task, the recipe(s) named in the instruction, which scene entities uniquely bind each role (plate, shelf, flask, table, hammer, nail, counter, the painting the instruction names, the books with their century keys, the reagents the instruction names as solutions), which foods are present, the books' years and whether the instruction asks for the reverse order, the operation, the operations performed so far (`GroundedState.performed`, recorded only for monitors that read history) and, at the end, the final `at`, `pushed_to` and `poured_into` facts with whether each is known. Each rule's antecedent repeats the binding condition of the former template (for example, exactly one recipe named, its ingredients present, a unique plate), so an unbound episode gets no rule, as before. The skill sequences, the chemistry skill cycle and reusable formulae, and the book task's `pull` release stay planning facts generated from `COMPLEX_SKILL_TEMPLATES` and `COMPLEX_EFFECTS`: the first two are enforced by the task-sequence constraints, reuse by `no_redundant_repeated_picks`, and the release is transition dynamics checked by the holding constraints. `texas_holdem` has no rule (its winning hand cannot be inferred from inputs).
+Observations, produced by `complex_grounding.py` and `complex_event` without any rule: the task, the recipe(s) named in the instruction, which scene entities uniquely bind each role (plate, shelf, flask, table, hammer, nail, counter, the painting the instruction names, the books with their century keys, the reagents the instruction names as solutions), which foods are present, the books' years and whether the instruction asks for the reverse order, the operation, the operations performed so far (`GroundedState.performed`, recorded only for monitors that read history) and, at the end, the final `at`, `pushed_to` and `poured_into` facts with whether each is known. Cooking requires a unique plate and a complete set of ingredients in the scene. The skill sequences, the chemistry skill cycle and reusable formulae, and the book task's `pull` release stay planning facts generated from `COMPLEX_SKILL_TEMPLATES` and `COMPLEX_EFFECTS`: the first two are enforced by the task-sequence constraints, reuse by `no_redundant_repeated_picks`, and the release is transition dynamics checked by the holding constraints. `texas_holdem` has no rule (its winning hand cannot be inferred from inputs).
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 30%;"><col style="width: 9%;"><col style="width: 14%;"><col style="width: 47%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Requirement family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Meaning</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">18</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes only an object the task binds: an ingredient of the named recipe, a book, a named reagent, the hammer or the painting (15 recipes, one rule each).</td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__…destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">21</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A recipe ingredient goes to the plate, a book to the shelf, a reagent is poured into the flask and placed on the table, the hammer pushes the nail and returns to the counter, the painting goes to the nail.</td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order, …__shelve_after_pick, complex__chemistry__return_after_pour, complex__hammer__step&lt;k&gt;_after_step&lt;k−1&gt;</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">7</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Read from the operations already performed: a book is picked only after every earlier book (in the requested direction) is shelved and pushed only after it is picked; a reagent returns to the table only after it was poured; each hammer step follows the previous one. A decoder is stopped at the first operation that breaks the order.</td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__placed|shelved|poured|placed|steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">21</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end of the plan every required step is done (hard).</td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__at|pushed_to|poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">18</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end of the plan each goal fact holds when it is known (open-world: an unknown fact is not enforced).</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">4</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes only an object the task binds: an ingredient of the named recipe, a book, a named reagent, the hammer or the painting.</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__…destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">7</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A recipe ingredient goes to the plate, a book to the shelf, a reagent is poured into the flask and placed on the table, the hammer pushes the nail and returns to the counter, the painting goes to the nail.</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order, …__shelve_after_pick, complex__chemistry__return_after_pour, complex__hammer__predecessor</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">4</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Read from the operations already performed: a book is picked only after every earlier book (in the requested direction) is shelved and pushed only after it is picked; a reagent returns to the table only after it was poured; each hammer step follows the previous one. A decoder is stopped at the first operation that breaks the order.</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__placed|shelved|poured|placed|steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">5</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end of the plan every required step is done (hard).</td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__&lt;task&gt;__at|pushed_to|poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">6</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end of the plan each goal fact holds when it is known (open-world: an unknown fact is not enforced).</td></tr>
 </tbody>
 </table>
 
+### Cooking requests
+
+Both planners use the same four cooking formulas. The command supplies explicit ingredients.
+For a named dish, the recipe table supplies any implicit ingredients. For example,
+the steak and potato skillet also requires onion. Repeated mentions count once.
+The loader matches multiword ingredients first, so sweet potato alone never requires a second potato.
+A request can also list ingredients directly without naming a dish.
+
+The full inventory now contains **134 declarations** across profiles. The narrower tables
+in this document count 92. The remaining 42 comprise two official world rules,
+one official episode rule, nine selection rules, four articulation rules, eleven poker
+rules and fifteen research rules.
+
 ### Every complex-task rule
 
-Each of the 85 rules with its formula, printed from the declared constraint. `q` is the request, `x` the operation's subject, `y` its destination, `e`, `c`, `v`, `w` scene entities; `existsL` binds its variable locally.
+Each of the 26 rules with its formula, with step variables `i` and `j` for the painting chain. `q` is the request, `x` the operation's subject, `y` its destination, `e`, `c`, `v`, `w` scene entities; `existsL` binds its variable locally.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 27%;"><col style="width: 12%;"><col style="width: 38%;"><col style="width: 23%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Requirement family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_egg_stir_fry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_egg_stir_fry</code>: A pick takes an ingredient of the named recipe (tomato, egg).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__tomato(&#x27;x&#x27;), food__egg(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__tomato_and_egg_stir_fry__pick&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick must select a required ingredient.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L80">knowledge/complex_lcs.py:80</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
+         role_bound__plate(&#x27;q&#x27;),
+         role_bound__ingredient(&#x27;q&#x27;),
+         op__pick(&#x27;q&#x27;)),
+    role__ingredient(&#x27;x&#x27;),
+    name=&#x27;complex__cook__pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_egg_stir_fry__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_egg_stir_fry</code>: An ingredient (tomato, egg) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        orL(food__tomato(&#x27;x&#x27;), food__egg(&#x27;x&#x27;)),
-    ),
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A required ingredient must go to the requested plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L82">knowledge/complex_lcs.py:82</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
+         role_bound__plate(&#x27;q&#x27;),
+         role_bound__ingredient(&#x27;q&#x27;),
+         role__ingredient(&#x27;x&#x27;)),
     role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__tomato_and_egg_stir_fry__destination&#x27;,
+    name=&#x27;complex__cook__destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_egg_stir_fry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_egg_stir_fry</code>: At the end every ingredient (tomato, egg) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__tomato(&#x27;e&#x27;), food__egg(&#x27;e&#x27;)),
-    ),
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Before the plan ends, every required ingredient must have been placed on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L84">knowledge/complex_lcs.py:84</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
+         role_bound__plate(&#x27;q&#x27;),
+         role_bound__ingredient(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;e&#x27;)),
     existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__tomato_and_egg_stir_fry__placed&#x27;,
+    name=&#x27;complex__cook__placed&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_egg_stir_fry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_egg_stir_fry</code>: At the end every ingredient (tomato, egg) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__tomato(&#x27;e&#x27;), food__egg(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When its final location is known, each required ingredient must still be on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L87">knowledge/complex_lcs.py:87</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
+         role_bound__plate(&#x27;q&#x27;),
+         role_bound__ingredient(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;e&#x27;), role__plate(&#x27;c&#x27;)),
     orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__tomato_and_egg_stir_fry__at&#x27;,
+    name=&#x27;complex__cook__at&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__garlic_steak_with_mushroom__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>garlic_steak_with_mushroom</code>: A pick takes an ingredient of the named recipe (steak, garlic, mushroom).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__garlic_steak_with_mushroom(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__steak(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;), food__mushroom(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__garlic_steak_with_mushroom__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__garlic_steak_with_mushroom__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>garlic_steak_with_mushroom</code>: An ingredient (steak, garlic, mushroom) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__garlic_steak_with_mushroom(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        orL(food__steak(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;), food__mushroom(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__garlic_steak_with_mushroom__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__garlic_steak_with_mushroom__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>garlic_steak_with_mushroom</code>: At the end every ingredient (steak, garlic, mushroom) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__garlic_steak_with_mushroom(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__steak(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;), food__mushroom(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__garlic_steak_with_mushroom__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__garlic_steak_with_mushroom__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>garlic_steak_with_mushroom</code>: At the end every ingredient (steak, garlic, mushroom) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__garlic_steak_with_mushroom(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__steak(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;), food__mushroom(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__garlic_steak_with_mushroom__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__broccoli_and_cheese_bake__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>broccoli_and_cheese_bake</code>: A pick takes an ingredient of the named recipe (broccoli, cheese).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__broccoli_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__broccoli(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__broccoli_and_cheese_bake__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__broccoli_and_cheese_bake__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>broccoli_and_cheese_bake</code>: An ingredient (broccoli, cheese) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__broccoli_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        orL(food__broccoli(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__broccoli_and_cheese_bake__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__broccoli_and_cheese_bake__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>broccoli_and_cheese_bake</code>: At the end every ingredient (broccoli, cheese) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__broccoli_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__broccoli(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__broccoli_and_cheese_bake__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__broccoli_and_cheese_bake__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>broccoli_and_cheese_bake</code>: At the end every ingredient (broccoli, cheese) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__broccoli_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__broccoli(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__broccoli_and_cheese_bake__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_corn_salad__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_corn_salad</code>: A pick takes an ingredient of the named recipe (carrot, corn).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_corn_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__carrot(&#x27;x&#x27;), food__corn(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__carrot_and_corn_salad__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_corn_salad__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_corn_salad</code>: An ingredient (carrot, corn) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_corn_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        orL(food__carrot(&#x27;x&#x27;), food__corn(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__carrot_and_corn_salad__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_corn_salad__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_corn_salad</code>: At the end every ingredient (carrot, corn) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_corn_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__carrot(&#x27;e&#x27;), food__corn(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__carrot_and_corn_salad__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_corn_salad__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_corn_salad</code>: At the end every ingredient (carrot, corn) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_corn_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__carrot(&#x27;e&#x27;), food__corn(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__carrot_and_corn_salad__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__bell_pepper_and_eggplant_stir_fry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>bell_pepper_and_eggplant_stir_fry</code>: A pick takes an ingredient of the named recipe (bell_pepper, eggplant, garlic).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__bell_pepper(&#x27;x&#x27;), food__eggplant(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__bell_pepper_and_eggplant_stir_fry__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__bell_pepper_and_eggplant_stir_fry__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>bell_pepper_and_eggplant_stir_fry</code>: An ingredient (bell_pepper, eggplant, garlic) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        orL(food__bell_pepper(&#x27;x&#x27;), food__eggplant(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__bell_pepper_and_eggplant_stir_fry__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__bell_pepper_and_eggplant_stir_fry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>bell_pepper_and_eggplant_stir_fry</code>: At the end every ingredient (bell_pepper, eggplant, garlic) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__bell_pepper(&#x27;e&#x27;), food__eggplant(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__bell_pepper_and_eggplant_stir_fry__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__bell_pepper_and_eggplant_stir_fry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>bell_pepper_and_eggplant_stir_fry</code>: At the end every ingredient (bell_pepper, eggplant, garlic) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__bell_pepper(&#x27;e&#x27;), food__eggplant(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__bell_pepper_and_eggplant_stir_fry__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_with_garlic_and_onion__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_with_garlic_and_onion</code>: A pick takes an ingredient of the named recipe (fish, garlic, onion).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_with_garlic_and_onion(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__fish(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__fish_with_garlic_and_onion__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_with_garlic_and_onion__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_with_garlic_and_onion</code>: An ingredient (fish, garlic, onion) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_with_garlic_and_onion(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        orL(food__fish(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__fish_with_garlic_and_onion__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_with_garlic_and_onion__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_with_garlic_and_onion</code>: At the end every ingredient (fish, garlic, onion) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_with_garlic_and_onion(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__fish(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__fish_with_garlic_and_onion__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_with_garlic_and_onion__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_with_garlic_and_onion</code>: At the end every ingredient (fish, garlic, onion) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_with_garlic_and_onion(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__fish(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__fish_with_garlic_and_onion__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__sweet_potato_and_cheese_bake__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>sweet_potato_and_cheese_bake</code>: A pick takes an ingredient of the named recipe (sweet_potato, cheese).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__sweet_potato(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__sweet_potato_and_cheese_bake__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__sweet_potato_and_cheese_bake__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>sweet_potato_and_cheese_bake</code>: An ingredient (sweet_potato, cheese) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        orL(food__sweet_potato(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__sweet_potato_and_cheese_bake__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__sweet_potato_and_cheese_bake__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>sweet_potato_and_cheese_bake</code>: At the end every ingredient (sweet_potato, cheese) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__sweet_potato(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__sweet_potato_and_cheese_bake__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__sweet_potato_and_cheese_bake__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>sweet_potato_and_cheese_bake</code>: At the end every ingredient (sweet_potato, cheese) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__sweet_potato(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__sweet_potato_and_cheese_bake__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__steak_and_potato_skillet__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>steak_and_potato_skillet</code>: A pick takes an ingredient of the named recipe (steak, potato, onion).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__steak_and_potato_skillet(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__potato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__steak(&#x27;x&#x27;), food__potato(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__steak_and_potato_skillet__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__steak_and_potato_skillet__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>steak_and_potato_skillet</code>: An ingredient (steak, potato, onion) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__steak_and_potato_skillet(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__potato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        orL(food__steak(&#x27;x&#x27;), food__potato(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__steak_and_potato_skillet__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__steak_and_potato_skillet__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>steak_and_potato_skillet</code>: At the end every ingredient (steak, potato, onion) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__steak_and_potato_skillet(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__potato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__steak(&#x27;e&#x27;), food__potato(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__steak_and_potato_skillet__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__steak_and_potato_skillet__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>steak_and_potato_skillet</code>: At the end every ingredient (steak, potato, onion) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__steak_and_potato_skillet(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__steak(&#x27;v&#x27;)),
-        existsL(food__potato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__steak(&#x27;e&#x27;), food__potato(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__steak_and_potato_skillet__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_tomato_stew__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_tomato_stew</code>: A pick takes an ingredient of the named recipe (eggplant, tomato, garlic).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_tomato_stew(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__eggplant(&#x27;x&#x27;), food__tomato(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__eggplant_and_tomato_stew__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_tomato_stew__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_tomato_stew</code>: An ingredient (eggplant, tomato, garlic) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_tomato_stew(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        orL(food__eggplant(&#x27;x&#x27;), food__tomato(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__eggplant_and_tomato_stew__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_tomato_stew__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_tomato_stew</code>: At the end every ingredient (eggplant, tomato, garlic) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_tomato_stew(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__eggplant(&#x27;e&#x27;), food__tomato(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__eggplant_and_tomato_stew__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_tomato_stew__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_tomato_stew</code>: At the end every ingredient (eggplant, tomato, garlic) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_tomato_stew(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__eggplant(&#x27;e&#x27;), food__tomato(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__eggplant_and_tomato_stew__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__mushroom_and_broccoli_stir_fry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>mushroom_and_broccoli_stir_fry</code>: A pick takes an ingredient of the named recipe (mushroom, broccoli, garlic).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__mushroom(&#x27;x&#x27;), food__broccoli(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__mushroom_and_broccoli_stir_fry__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__mushroom_and_broccoli_stir_fry__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>mushroom_and_broccoli_stir_fry</code>: An ingredient (mushroom, broccoli, garlic) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        orL(food__mushroom(&#x27;x&#x27;), food__broccoli(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__mushroom_and_broccoli_stir_fry__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__mushroom_and_broccoli_stir_fry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>mushroom_and_broccoli_stir_fry</code>: At the end every ingredient (mushroom, broccoli, garlic) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__mushroom(&#x27;e&#x27;), food__broccoli(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__mushroom_and_broccoli_stir_fry__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__mushroom_and_broccoli_stir_fry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>mushroom_and_broccoli_stir_fry</code>: At the end every ingredient (mushroom, broccoli, garlic) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__broccoli(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__mushroom(&#x27;e&#x27;), food__broccoli(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__mushroom_and_broccoli_stir_fry__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_sweet_potato_roast__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_sweet_potato_roast</code>: A pick takes an ingredient of the named recipe (carrot, sweet_potato, garlic).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__carrot(&#x27;x&#x27;), food__sweet_potato(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__carrot_and_sweet_potato_roast__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_sweet_potato_roast__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_sweet_potato_roast</code>: An ingredient (carrot, sweet_potato, garlic) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        orL(food__carrot(&#x27;x&#x27;), food__sweet_potato(&#x27;x&#x27;), food__garlic(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__carrot_and_sweet_potato_roast__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_sweet_potato_roast__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_sweet_potato_roast</code>: At the end every ingredient (carrot, sweet_potato, garlic) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__carrot(&#x27;e&#x27;), food__sweet_potato(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__carrot_and_sweet_potato_roast__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__carrot_and_sweet_potato_roast__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>carrot_and_sweet_potato_roast</code>: At the end every ingredient (carrot, sweet_potato, garlic) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__carrot(&#x27;v&#x27;)),
-        existsL(food__sweet_potato(&#x27;v&#x27;)),
-        existsL(food__garlic(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__carrot(&#x27;e&#x27;), food__sweet_potato(&#x27;e&#x27;), food__garlic(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__carrot_and_sweet_potato_roast__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_and_bell_pepper_sauté__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_and_bell_pepper_sauté</code>: A pick takes an ingredient of the named recipe (fish, bell_pepper, onion).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__fish(&#x27;x&#x27;), food__bell_pepper(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__fish_and_bell_pepper_sauté__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_and_bell_pepper_sauté__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_and_bell_pepper_sauté</code>: An ingredient (fish, bell_pepper, onion) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        orL(food__fish(&#x27;x&#x27;), food__bell_pepper(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__fish_and_bell_pepper_sauté__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_and_bell_pepper_sauté__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_and_bell_pepper_sauté</code>: At the end every ingredient (fish, bell_pepper, onion) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__fish(&#x27;e&#x27;), food__bell_pepper(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__fish_and_bell_pepper_sauté__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__fish_and_bell_pepper_sauté__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>fish_and_bell_pepper_sauté</code>: At the end every ingredient (fish, bell_pepper, onion) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__fish(&#x27;v&#x27;)),
-        existsL(food__bell_pepper(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__fish(&#x27;e&#x27;), food__bell_pepper(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__fish_and_bell_pepper_sauté__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__corn_and_cheese_omelette__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>corn_and_cheese_omelette</code>: A pick takes an ingredient of the named recipe (corn, egg, cheese).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__corn_and_cheese_omelette(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__corn(&#x27;x&#x27;), food__egg(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__corn_and_cheese_omelette__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__corn_and_cheese_omelette__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>corn_and_cheese_omelette</code>: An ingredient (corn, egg, cheese) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__corn_and_cheese_omelette(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        orL(food__corn(&#x27;x&#x27;), food__egg(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__corn_and_cheese_omelette__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__corn_and_cheese_omelette__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>corn_and_cheese_omelette</code>: At the end every ingredient (corn, egg, cheese) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__corn_and_cheese_omelette(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__corn(&#x27;e&#x27;), food__egg(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__corn_and_cheese_omelette__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__corn_and_cheese_omelette__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>corn_and_cheese_omelette</code>: At the end every ingredient (corn, egg, cheese) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__corn_and_cheese_omelette(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__corn(&#x27;v&#x27;)),
-        existsL(food__egg(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__corn(&#x27;e&#x27;), food__egg(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__corn_and_cheese_omelette__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_onion_salad__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_onion_salad</code>: A pick takes an ingredient of the named recipe (tomato, onion).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_onion_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__tomato(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__tomato_and_onion_salad__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_onion_salad__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_onion_salad</code>: An ingredient (tomato, onion) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_onion_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        orL(food__tomato(&#x27;x&#x27;), food__onion(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__tomato_and_onion_salad__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_onion_salad__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_onion_salad</code>: At the end every ingredient (tomato, onion) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_onion_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__tomato(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__tomato_and_onion_salad__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__tomato_and_onion_salad__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>tomato_and_onion_salad</code>: At the end every ingredient (tomato, onion) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__tomato_and_onion_salad(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;)),
-        existsL(food__tomato(&#x27;v&#x27;)),
-        existsL(food__onion(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__tomato(&#x27;e&#x27;), food__onion(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__tomato_and_onion_salad__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_mushroom_gratin__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_mushroom_gratin</code>: A pick takes an ingredient of the named recipe (eggplant, mushroom, cheese).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L93">knowledge/complex_lcs.py:93</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(food__eggplant(&#x27;x&#x27;), food__mushroom(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    name=&#x27;complex__cook__eggplant_and_mushroom_gratin__pick&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_mushroom_gratin__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_mushroom_gratin</code>: An ingredient (eggplant, mushroom, cheese) goes to the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        orL(food__eggplant(&#x27;x&#x27;), food__mushroom(&#x27;x&#x27;), food__cheese(&#x27;x&#x27;)),
-    ),
-    role__plate(&#x27;y&#x27;),
-    name=&#x27;complex__cook__eggplant_and_mushroom_gratin__destination&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_mushroom_gratin__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_mushroom_gratin</code>: At the end every ingredient (eggplant, mushroom, cheese) has been placed on the plate (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__eggplant(&#x27;e&#x27;), food__mushroom(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-    ),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__cook__eggplant_and_mushroom_gratin__placed&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__eggplant_and_mushroom_gratin__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>eggplant_and_mushroom_gratin</code>: At the end every ingredient (eggplant, mushroom, cheese) is on the plate when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L100">knowledge/complex_lcs.py:100</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__cook_dishes(&#x27;q&#x27;),
-        role_bound__plate(&#x27;q&#x27;),
-        recipe__eggplant_and_mushroom_gratin(&#x27;q&#x27;),
-        notL(recipe__tomato_and_egg_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__garlic_steak_with_mushroom(&#x27;q&#x27;)),
-        notL(recipe__broccoli_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_corn_salad(&#x27;q&#x27;)),
-        notL(recipe__bell_pepper_and_eggplant_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__fish_with_garlic_and_onion(&#x27;q&#x27;)),
-        notL(recipe__sweet_potato_and_cheese_bake(&#x27;q&#x27;)),
-        notL(recipe__steak_and_potato_skillet(&#x27;q&#x27;)),
-        notL(recipe__eggplant_and_tomato_stew(&#x27;q&#x27;)),
-        notL(recipe__mushroom_and_broccoli_stir_fry(&#x27;q&#x27;)),
-        notL(recipe__carrot_and_sweet_potato_roast(&#x27;q&#x27;)),
-        notL(recipe__fish_and_bell_pepper_sauté(&#x27;q&#x27;)),
-        notL(recipe__corn_and_cheese_omelette(&#x27;q&#x27;)),
-        notL(recipe__tomato_and_onion_salad(&#x27;q&#x27;)),
-        existsL(food__eggplant(&#x27;v&#x27;)),
-        existsL(food__mushroom(&#x27;v&#x27;)),
-        existsL(food__cheese(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        orL(food__eggplant(&#x27;e&#x27;), food__mushroom(&#x27;e&#x27;), food__cheese(&#x27;e&#x27;)),
-        role__plate(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__cook__eggplant_and_mushroom_gratin__at&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a book.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L108">knowledge/complex_lcs.py:108</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a book.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(task__book_rearrange(&#x27;q&#x27;), role_bound__shelf(&#x27;q&#x27;), books_keyed(&#x27;q&#x27;), op__pick(&#x27;q&#x27;)),
     role__book(&#x27;x&#x27;),
     name=&#x27;complex__book__pick&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book goes to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L109">knowledge/complex_lcs.py:109</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book goes to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L96">knowledge/complex_lcs.py:96</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(task__book_rearrange(&#x27;q&#x27;), role_bound__shelf(&#x27;q&#x27;), books_keyed(&#x27;q&#x27;), role__book(&#x27;x&#x27;)),
     role__shelf(&#x27;y&#x27;),
     name=&#x27;complex__book__destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is picked only after every book before it, in the requested direction, was pushed to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L111">knowledge/complex_lcs.py:111</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is picked only after every book before it, in the requested direction, was pushed to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L98">knowledge/complex_lcs.py:98</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__book_rearrange(&#x27;q&#x27;),
@@ -2425,7 +762,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     existsL(andL(role__shelf(&#x27;v&#x27;), done__push(&#x27;c&#x27;, &#x27;v&#x27;))),
     name=&#x27;complex__book__order&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelve_after_pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is pushed to the shelf only after it was picked.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L115">knowledge/complex_lcs.py:115</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelve_after_pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is pushed to the shelf only after it was picked.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L102">knowledge/complex_lcs.py:102</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__book_rearrange(&#x27;q&#x27;),
@@ -2439,7 +776,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     done__pick(&#x27;x&#x27;),
     name=&#x27;complex__book__shelve_after_pick&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelved</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book was picked and pushed to the shelf (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L119">knowledge/complex_lcs.py:119</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelved</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book was picked and pushed to the shelf (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L106">knowledge/complex_lcs.py:106</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__book_rearrange(&#x27;q&#x27;),
@@ -2451,7 +788,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     andL(done__pick(&#x27;e&#x27;), existsL(andL(role__shelf(&#x27;c&#x27;), done__push(&#x27;e&#x27;, &#x27;c&#x27;)))),
     name=&#x27;complex__book__shelved&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pushed_to</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book is pushed to the shelf when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L122">knowledge/complex_lcs.py:122</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pushed_to</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book is pushed to the shelf when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L109">knowledge/complex_lcs.py:109</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__book_rearrange(&#x27;q&#x27;),
@@ -2464,7 +801,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     orL(notL(known__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)), final__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)),
     name=&#x27;complex__book__pushed_to&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a reagent the instruction names as a solution.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L127">knowledge/complex_lcs.py:127</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a reagent the instruction names as a solution.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L114">knowledge/complex_lcs.py:114</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2476,7 +813,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__reagent(&#x27;x&#x27;),
     name=&#x27;complex__chemistry__pick&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pour_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L130">knowledge/complex_lcs.py:130</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pour_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L117">knowledge/complex_lcs.py:117</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2489,7 +826,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__flask(&#x27;y&#x27;),
     name=&#x27;complex__chemistry__pour_destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was poured into the flask (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L133">knowledge/complex_lcs.py:133</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was poured into the flask (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L120">knowledge/complex_lcs.py:120</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2502,7 +839,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     existsL(andL(role__flask(&#x27;c&#x27;), done__pour(&#x27;e&#x27;, &#x27;c&#x27;))),
     name=&#x27;complex__chemistry__poured&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__place_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is placed on the table.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L130">knowledge/complex_lcs.py:130</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__place_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is placed on the table.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L117">knowledge/complex_lcs.py:117</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2515,7 +852,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__table(&#x27;y&#x27;),
     name=&#x27;complex__chemistry__place_destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was placed on the table (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L133">knowledge/complex_lcs.py:133</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was placed on the table (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L120">knowledge/complex_lcs.py:120</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2528,7 +865,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     existsL(andL(role__table(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
     name=&#x27;complex__chemistry__placed&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__return_after_pour</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent returns to the table only after it was poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L136">knowledge/complex_lcs.py:136</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__return_after_pour</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent returns to the table only after it was poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L123">knowledge/complex_lcs.py:123</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2543,7 +880,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     existsL(andL(role__flask(&#x27;v&#x27;), done__pour(&#x27;x&#x27;, &#x27;v&#x27;))),
     name=&#x27;complex__chemistry__return_after_pour&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is in the flask when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L140">knowledge/complex_lcs.py:140</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is in the flask when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L127">knowledge/complex_lcs.py:127</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2557,7 +894,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     orL(notL(known__poured_into(&#x27;e&#x27;, &#x27;c&#x27;)), final__poured_into(&#x27;e&#x27;, &#x27;c&#x27;)),
     name=&#x27;complex__chemistry__poured_into&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is on the table when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L141">knowledge/complex_lcs.py:141</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is on the table when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L128">knowledge/complex_lcs.py:128</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__take_chemistry_experiment(&#x27;q&#x27;),
@@ -2571,7 +908,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
     name=&#x27;complex__chemistry__at&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes the hammer or the painting.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L152">knowledge/complex_lcs.py:152</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes the hammer or the painting.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L139">knowledge/complex_lcs.py:139</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2584,7 +921,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     orL(role__hammer(&#x27;x&#x27;), role__painting(&#x27;x&#x27;)),
     name=&#x27;complex__hammer__pick&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer pushes the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L155">knowledge/complex_lcs.py:155</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer pushes the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2598,7 +935,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__nail(&#x27;y&#x27;),
     name=&#x27;complex__hammer__push_hammer_destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__place_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer is placed on the counter.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L155">knowledge/complex_lcs.py:155</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__place_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer is placed on the counter.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2612,7 +949,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__counter(&#x27;y&#x27;),
     name=&#x27;complex__hammer__place_hammer_destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_painting_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The painting is pushed to the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L155">knowledge/complex_lcs.py:155</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_painting_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The painting is pushed to the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2626,71 +963,16 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     role__nail(&#x27;y&#x27;),
     name=&#x27;complex__hammer__push_painting_destination&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__step2_after_step1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Step 2 (push hammer to the nail) only after step 1 (pick hammer).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L165">knowledge/complex_lcs.py:165</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__push(&#x27;q&#x27;),
-        role__hammer(&#x27;x&#x27;),
-        role__nail(&#x27;y&#x27;),
-        notL(done__push(&#x27;x&#x27;, &#x27;y&#x27;)),
-    ),
-    existsL(andL(role__hammer(&#x27;v&#x27;), done__pick(&#x27;v&#x27;))),
-    name=&#x27;complex__hammer__step2_after_step1&#x27;,
+<tr><td><code>complex__hammer__predecessor</code></td><td>milestone_order</td><td>Before performing a new step in the painting chain, complete its predecessor.</td><td><a href="../knowledge/complex_lcs.py#L151">knowledge/complex_lcs.py:151</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4"><strong>DomiKnowS formula</strong><pre><code>ifL(andL(task__hammer_nail_and_hang_picture('q'),
+         role_bound__hammer('q'), role_bound__nail('q'),
+         role_bound__counter('q'), role_bound__painting('q'),
+         matches_operation('i'), notL(same_operation_done('i')),
+         requires_predecessor('i', 'j')),
+    step_completed('j'),
+    name='complex__hammer__predecessor'
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__step3_after_step2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Step 3 (place hammer to the counter) only after step 2 (push hammer to the nail).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L165">knowledge/complex_lcs.py:165</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__place(&#x27;q&#x27;),
-        role__hammer(&#x27;x&#x27;),
-        role__counter(&#x27;y&#x27;),
-        notL(done__place(&#x27;x&#x27;, &#x27;y&#x27;)),
-    ),
-    existsL(andL(role__hammer(&#x27;v&#x27;), existsL(andL(role__nail(&#x27;w&#x27;), done__push(&#x27;v&#x27;, &#x27;w&#x27;))))),
-    name=&#x27;complex__hammer__step3_after_step2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__step4_after_step3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Step 4 (pick painting) only after step 3 (place hammer to the counter).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L165">knowledge/complex_lcs.py:165</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__pick(&#x27;q&#x27;),
-        role__painting(&#x27;x&#x27;),
-        role__painting(&#x27;x&#x27;),
-        notL(done__pick(&#x27;x&#x27;)),
-    ),
-    existsL(andL(role__hammer(&#x27;v&#x27;), existsL(andL(role__counter(&#x27;w&#x27;), done__place(&#x27;v&#x27;, &#x27;w&#x27;))))),
-    name=&#x27;complex__hammer__step4_after_step3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__step5_after_step4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Step 5 (push painting to the nail) only after step 4 (pick painting).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L165">knowledge/complex_lcs.py:165</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__push(&#x27;q&#x27;),
-        role__painting(&#x27;x&#x27;),
-        role__nail(&#x27;y&#x27;),
-        notL(done__push(&#x27;x&#x27;, &#x27;y&#x27;)),
-    ),
-    existsL(andL(role__painting(&#x27;v&#x27;), done__pick(&#x27;v&#x27;))),
-    name=&#x27;complex__hammer__step5_after_step4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end all five steps of the chain are done (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L168">knowledge/complex_lcs.py:168</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end all five steps of the chain are done (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L154">knowledge/complex_lcs.py:154</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2709,7 +991,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     ),
     name=&#x27;complex__hammer__steps_done&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__at_counter</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the hammer is on the counter when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L171">knowledge/complex_lcs.py:171</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__at_counter</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the hammer is on the counter when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L157">knowledge/complex_lcs.py:157</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2724,7 +1006,7 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
     orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
     name=&#x27;complex__hammer__at_counter&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pushed_to_nail</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the painting is pushed to the nail when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L172">knowledge/complex_lcs.py:172</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pushed_to_nail</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the painting is pushed to the nail when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L159">knowledge/complex_lcs.py:159</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(
         task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
@@ -2744,3142 +1026,41 @@ Each of the 85 rules with its formula, printed from the declared constraint. `q`
 
 Compared with the former templates on every plan prefix the old model admitted (book, reversed book, cook, chemistry, hammer and an unbound episode; up to 6,000 prefixes each), both reject exactly the same operations and the same plan endings. The old pick `selection` diagnostic rows are gone from coverage reports; pick subjects are now an `affordance` rule.
 
-## Physics knowledge: 82 logical constraints
+## Physics knowledge: 15 logical constraints
 
-The qualitative physics of the six QA tasks is declared in `knowledge/physics_lcs.py`, generated from the tables in `knowledge/tables.py` (`PHYSICS_PROPERTIES`: an ascending order of tiers per property; `PHYSICS_PHRASES` and `PHYSICS_TASK_PHRASES`: the instruction phrases and the order in which they are read). The rules are active with the task group (`task`). `RelayedKnowledge` (`domiknows/generation/lc_relay.py`) compiles them with `compile_predicate_constraints` over the variables `q` (the request), `s` (the pressed option) and `o` (every candidate option), and `PhysicsMonitor` relays each firing rule into the `affordance` requirement family on every press, so the graph DFA and the DataNode verifier enforce them through `grounded__affordance`.
+All six QA tasks share the [physics formulas](../knowledge/physics_lcs.py). The instruction supplies the comparison or rank. The [property tables](../knowledge/tables.py) and measured reflectance supply a strict ordering over options. Friction uses reversed slide cost so a faster object ranks higher. Equal values share a rank. The evidence includes every option, independent of which button the planner presses.
 
-Observations, produced by `physics_grounding.py` and `physics_event` without any rule: the task, which phrases occur in the instruction, the option count, each option's `material__*` and `shape__*` (from the object bound to the button) or reflectance measurement (`measured`, `measured_greater`), and which option is pressed. An option whose attribute is unknown or whose binding is ambiguous has no attribute atom, so it never causes a violation and is not counted; the relay reports such a verdict as unknown. Each rule therefore keeps the former open-world behaviour: known losers are rejected, unknown winners are not asserted.
+| Rule | Count | Requirement |
+|---|---:|---|
+| `physics__press_option_membership` | 1 | The selected button belongs to the candidate set. |
+| `physics__property__max` | 1 | No candidate has a higher value than the selection. |
+| `physics__property__min` | 1 | No candidate has a lower value than the selection. |
+| `physics__threshold__below` | 1 | A known value must be below the threshold, such as the density of water for floating. |
+| `physics__second__n{k}` | 7 | With 2 to 8 options, select the second fastest. |
+| `physics__medium__n{k}` | 4 | With 1, 3, 5 or 7 options, select the middle rank. |
 
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-<colgroup><col style="width: 25%;"><col style="width: 9%;"><col style="width: 39%;"><col style="width: 27%;"></colgroup>
-<thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Example and meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
-<tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__press_option_membership</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The pressed entity is one of the answer buttons.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py">knowledge/physics_lcs.py</a></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__&lt;task&gt;__&lt;phrase&gt;__max|min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">14</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">&quot;largest&quot;, &quot;magnetic&quot; and similar phrases: no known candidate is strictly above (max) or below (min) the pressed one on the task&#x27;s scale. On the friction (slide cost) scale &quot;fastest&quot; is the minimum.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py">knowledge/physics_lcs.py</a></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__float__below</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">&quot;float in the water&quot;: the pressed object&#x27;s material is below water in density.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py">knowledge/physics_lcs.py</a></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__&lt;task&gt;__&lt;phrase&gt;__n&lt;k&gt;</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">66</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">&quot;second fastest&quot; and &quot;medium&quot; with k options (k = 1..8): at most r known candidates lie below the pressed one and at most k&#x2212;r&#x2212;1 above it, r the requested rank. An even k has no middle.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py">knowledge/physics_lcs.py</a></td></tr>
-</tbody>
-</table>
+The maximum rule compares the selection `s` with every candidate `o`. The minimum rule reverses the arguments of `greater`.
 
-### Every physics rule
+```python
+ifL(andL(wants_max('q'), selected('s'), candidate('o')),
+    notL(greater('o', 's')),
+    name='physics__property__max'
+)
+```
 
-Each of the 82 rules with its formula, printed from the declared constraint. `q` is the request, `s` the pressed option, `o` every candidate option; inside `atMostL` the candidate variable `o` is local. A phrase read earlier in the task&#x27;s order excludes the later ones, which is why later antecedents contain `notL(...)` terms.
+For zero-based ascending rank `r` among `n` options, at most `r` candidates may be strictly lower and at most `n - r - 1` strictly higher. Fixed limits require one formula per applicable option count. For example, the median of three allows at most one on either side.
 
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-<colgroup><col style="width: 27%;"><col style="width: 12%;"><col style="width: 38%;"><col style="width: 23%;"></colgroup>
-<thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Requirement family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
-<tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__press_option_membership</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The pressed entity is one of the answer buttons.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L112">knowledge/physics_lcs.py:112</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(selected(&#x27;s&#x27;), candidate(&#x27;s&#x27;), name=&#x27;physics__press_option_membership&#x27;)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__float__below</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;float in the water&quot;: the pressed object&#x27;s material is below water in density.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L129">knowledge/physics_lcs.py:129</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__density_qa(&#x27;q&#x27;), phrase__float(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    orL(
-        notL(
-            orL(
-                material__wood(&#x27;s&#x27;),
-                material__rubber(&#x27;s&#x27;),
-                material__water(&#x27;s&#x27;),
-                material__glass(&#x27;s&#x27;),
-                material__stone(&#x27;s&#x27;),
-                material__metal(&#x27;s&#x27;),
-            ),
-        ),
-        orL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;s&#x27;)),
-    ),
-    name=&#x27;physics__density_qa__float__below&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__2(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__4(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 4 (at most 4 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__6(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=4,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 5 (at most 5 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=5,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 6 (at most 6 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__8(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=6,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__density_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__density_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__density_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__density_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__small__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__water(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__density_qa__small__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__density_qa__large__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">density_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__density_qa(&#x27;q&#x27;),
-        notL(phrase__float(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__water(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__density_qa__large__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__2(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__3(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__4(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__5(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 4 (at most 4 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__6(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=4,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 5 (at most 5 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__7(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=5,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 6 (at most 6 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__speed_of_sound_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__8(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=6,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__small__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__water(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__wood(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__wood(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__glass(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__rubber(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__water(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__small__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__speed_of_sound_qa__large__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">speed_of_sound_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__speed_of_sound_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__water(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__wood(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__wood(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__glass(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__rubber(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__water(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__speed_of_sound_qa__large__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__2(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__3(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__4(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__5(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 4 (at most 4 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__6(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=4,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 5 (at most 5 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__7(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=5,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 6 (at most 6 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__thermal_expansion_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__8(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=6,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-                    andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-                    andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__small__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__wood(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__stone(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__metal(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-            andL(material__rubber(&#x27;s&#x27;), material__glass(&#x27;o&#x27;)),
-            andL(material__rubber(&#x27;s&#x27;), material__wood(&#x27;o&#x27;)),
-            andL(material__rubber(&#x27;s&#x27;), material__stone(&#x27;o&#x27;)),
-            andL(material__rubber(&#x27;s&#x27;), material__metal(&#x27;o&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__small__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__thermal_expansion_qa__large__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">thermal_expansion_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__thermal_expansion_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(material__wood(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__stone(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__metal(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-            andL(material__rubber(&#x27;o&#x27;), material__glass(&#x27;s&#x27;)),
-            andL(material__rubber(&#x27;o&#x27;), material__wood(&#x27;s&#x27;)),
-            andL(material__rubber(&#x27;o&#x27;), material__stone(&#x27;s&#x27;)),
-            andL(material__rubber(&#x27;o&#x27;), material__metal(&#x27;s&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__thermal_expansion_qa__large__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__non_magnetic__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;non-magnetic&quot;: no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__magnetism_qa(&#x27;q&#x27;), phrase__non_magnetic(&#x27;q&#x27;), selected(&#x27;s&#x27;), candidate(&#x27;o&#x27;)),
-    notL(
-        andL(
-            material__metal(&#x27;s&#x27;),
-            orL(
-                material__wood(&#x27;o&#x27;),
-                material__rubber(&#x27;o&#x27;),
-                material__water(&#x27;o&#x27;),
-                material__glass(&#x27;o&#x27;),
-                material__stone(&#x27;o&#x27;),
-            ),
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__non_magnetic__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__magnetic__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;magnetic&quot;: no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        phrase__magnetic(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        andL(
-            material__metal(&#x27;o&#x27;),
-            orL(
-                material__wood(&#x27;s&#x27;),
-                material__rubber(&#x27;s&#x27;),
-                material__water(&#x27;s&#x27;),
-                material__glass(&#x27;s&#x27;),
-                material__stone(&#x27;s&#x27;),
-            ),
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__magnetic__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__2(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__4(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 4 (at most 4 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__6(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=4,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 5 (at most 5 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=5,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 6 (at most 6 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        phrase__second_fastest(&#x27;q&#x27;),
-        option_count__8(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=6,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;s&#x27;),
-                    orL(
-                        material__wood(&#x27;o&#x27;),
-                        material__rubber(&#x27;o&#x27;),
-                        material__water(&#x27;o&#x27;),
-                        material__glass(&#x27;o&#x27;),
-                        material__stone(&#x27;o&#x27;),
-                    ),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                andL(
-                    material__metal(&#x27;o&#x27;),
-                    orL(
-                        material__wood(&#x27;s&#x27;),
-                        material__rubber(&#x27;s&#x27;),
-                        material__water(&#x27;s&#x27;),
-                        material__glass(&#x27;s&#x27;),
-                        material__stone(&#x27;s&#x27;),
-                    ),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__small__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        andL(
-            material__metal(&#x27;s&#x27;),
-            orL(
-                material__wood(&#x27;o&#x27;),
-                material__rubber(&#x27;o&#x27;),
-                material__water(&#x27;o&#x27;),
-                material__glass(&#x27;o&#x27;),
-                material__stone(&#x27;o&#x27;),
-            ),
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__small__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__magnetism_qa__large__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">magnetism_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__magnetism_qa(&#x27;q&#x27;),
-        notL(phrase__non_magnetic(&#x27;q&#x27;)),
-        notL(phrase__magnetic(&#x27;q&#x27;)),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        andL(
-            material__metal(&#x27;o&#x27;),
-            orL(
-                material__wood(&#x27;s&#x27;),
-                material__rubber(&#x27;s&#x27;),
-                material__water(&#x27;s&#x27;),
-                material__glass(&#x27;s&#x27;),
-                material__stone(&#x27;s&#x27;),
-            ),
-        ),
-    ),
-    name=&#x27;physics__magnetism_qa__large__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__2(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__3(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__4(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__5(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 4 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__6(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=4,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 5 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__7(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=5,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 6 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__friction_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__8(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=6,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=0,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=1,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=2,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-                    andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-        atMostL(
-            andL(
-                candidate(&#x27;o&#x27;),
-                orL(
-                    andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-                    andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-                ),
-            ),
-            limit=3,
-        ),
-    ),
-    name=&#x27;physics__friction_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__small__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly above the pressed one (slide-cost scale: the fastest is the minimum).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(shape__cylinder(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-            andL(shape__box(&#x27;o&#x27;), shape__sphere(&#x27;s&#x27;)),
-            andL(shape__box(&#x27;o&#x27;), shape__cylinder(&#x27;s&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__friction_qa__small__max&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__friction_qa__large__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">friction_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly below the pressed one (slide-cost scale: the fastest is the minimum).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__friction_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(
-        orL(
-            andL(shape__cylinder(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-            andL(shape__box(&#x27;s&#x27;), shape__sphere(&#x27;o&#x27;)),
-            andL(shape__box(&#x27;s&#x27;), shape__cylinder(&#x27;o&#x27;)),
-        ),
-    ),
-    name=&#x27;physics__friction_qa__large__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n2</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 2 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__2(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=0),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n2&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__3(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=1),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n4</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 4 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__4(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=2),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n4&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 5 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__5(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=3),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n6</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 6 options: the pressed one has ascending rank 4 (at most 4 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__6(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=4),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n6&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 7 options: the pressed one has ascending rank 5 (at most 5 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__7(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=5),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__second_fastest__n8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;second fastest&quot;, 8 options: the pressed one has ascending rank 6 (at most 6 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__reflection_qa(&#x27;q&#x27;), phrase__second_fastest(&#x27;q&#x27;), option_count__8(&#x27;q&#x27;), selected(&#x27;s&#x27;)),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=6),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__second_fastest__n8&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__medium__n1</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;medium&quot;/&quot;moderately&quot;, 1 options: the pressed one has ascending rank 0 (at most 0 known candidates below, at most 0 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__1(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=0),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=0),
-    ),
-    name=&#x27;physics__reflection_qa__medium__n1&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__medium__n3</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;medium&quot;/&quot;moderately&quot;, 3 options: the pressed one has ascending rank 1 (at most 1 known candidates below, at most 1 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__3(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=1),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=1),
-    ),
-    name=&#x27;physics__reflection_qa__medium__n3&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__medium__n5</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;medium&quot;/&quot;moderately&quot;, 5 options: the pressed one has ascending rank 2 (at most 2 known candidates below, at most 2 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__5(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=2),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=2),
-    ),
-    name=&#x27;physics__reflection_qa__medium__n5&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__medium__n7</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;medium&quot;/&quot;moderately&quot;, 7 options: the pressed one has ascending rank 3 (at most 3 known candidates below, at most 3 above).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L141">knowledge/physics_lcs.py:141</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        phrase__medium(&#x27;q&#x27;),
-        option_count__7(&#x27;q&#x27;),
-        selected(&#x27;s&#x27;),
-    ),
-    andL(
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)), limit=3),
-        atMostL(andL(candidate(&#x27;o&#x27;), measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)), limit=3),
-    ),
-    name=&#x27;physics__reflection_qa__medium__n7&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__small__min</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;smallest&quot;/&quot;least&quot;/&quot;slowest&quot; (and no large word): no known candidate is strictly below the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        phrase__small(&#x27;q&#x27;),
-        notL(phrase__large(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(measured_greater(&#x27;s&#x27;, &#x27;o&#x27;)),
-    name=&#x27;physics__reflection_qa__small__min&#x27;,
-)</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>physics__reflection_qa__large__max</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">reflection_qa, &quot;largest&quot;/&quot;most&quot;/&quot;fastest&quot; (and no small word): no known candidate is strictly above the pressed one.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/physics_lcs.py#L121">knowledge/physics_lcs.py:121</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__reflection_qa(&#x27;q&#x27;),
-        notL(andL(phrase__second_fastest(&#x27;q&#x27;), notL(option_count__1(&#x27;q&#x27;)))),
-        notL(phrase__medium(&#x27;q&#x27;)),
-        notL(andL(phrase__small(&#x27;q&#x27;), notL(phrase__large(&#x27;q&#x27;)))),
-        phrase__large(&#x27;q&#x27;),
-        notL(phrase__small(&#x27;q&#x27;)),
-        selected(&#x27;s&#x27;),
-        candidate(&#x27;o&#x27;),
-    ),
-    notL(measured_greater(&#x27;o&#x27;, &#x27;s&#x27;)),
-    name=&#x27;physics__reflection_qa__large__max&#x27;,
-)</code></pre></td></tr>
-</tbody>
-</table>
+```python
+ifL(andL(wants_medium('q'), option_count__3('q'), selected('s')),
+    andL(atMostL(andL(candidate('o'), greater('s', 'o')), limit=1),
+         atMostL(andL(candidate('o'), greater('o', 's')), limit=1)),
+    name='physics__medium__n3'
+)
+```
 
-The selection policy that the generic `SelectionRequirement` computes in Python (minimum, maximum, rank, threshold) remains for selections supplied explicitly in planning facts and for the visual-profile placeholder; for the physics QA tasks it is replaced by these rules.
+An unknown comparison alone cannot disprove a choice. The strict view additionally requires known values to certify a choice. Metadata-assisted reflection requires a decidable answer.
 
-## Generic world families: 24 logical constraints
+## Generic world families: 9 logical constraints
 
 Every rule here first becomes active at `generic` and stays active at `scene` and `task`. Each rule is one logical constraint using `ifL` as its outermost operator.
 
@@ -5903,7 +1084,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_exactly_one_skill</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation labeled both <code style="white-space: normal; overflow-wrap: anywhere;">pick</code> and <code style="white-space: normal; overflow-wrap: anywhere;">press</code> fails; exactly one of the nine skill concepts must hold.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L129">test_regr/VLABenchAgentInterface/world_graph.py:129</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L143">test_regr/VLABenchAgentInterface/world_graph.py:143</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -5916,7 +1097,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_schema_is_valid</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick</code> needs a usable subject and forbids a destination. A present role must have a usable value. This already includes scene membership of supplied references.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L130">test_regr/VLABenchAgentInterface/world_graph.py:130</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L144">test_regr/VLABenchAgentInterface/world_graph.py:144</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -5992,7 +1173,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">transition_matches_subtask_pattern</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Each pair extends the prefix state projected from the declared grammar. In pick, place, pick, press, the first two transitions remain valid and only the last fails. A missing argument does not change these pattern observations.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L133">test_regr/VLABenchAgentInterface/world_graph.py:133</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L148">test_regr/VLABenchAgentInterface/world_graph.py:148</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6005,7 +1186,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">anti_self_placement</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A subject and destination cannot be the same entity when a destination is present and the action is place/pour/insert/push or has a subject role.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L141">test_regr/VLABenchAgentInterface/world_graph.py:141</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L155">test_regr/VLABenchAgentInterface/world_graph.py:155</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6030,7 +1211,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">no_redundant_repeated_picks</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Picking the same entity again fails unless that entity is explicitly reusable.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L144">test_regr/VLABenchAgentInterface/world_graph.py:144</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L159">test_regr/VLABenchAgentInterface/world_graph.py:159</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6039,26 +1220,15 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
     name=&#x27;no_redundant_repeated_picks&#x27;,
 )</code></pre></td>
     </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">skill_argument__&lt;skill&gt;__&lt;role&gt;</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">17</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Each required role must be present; each nonoptional forbidden role must be absent. Expanded below.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L154">test_regr/VLABenchAgentInterface/world_graph.py:154</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pick(&#x27;x&#x27;),
-    has_target_entity(&#x27;x&#x27;),
-    name=&#x27;skill_argument__pick__target_entity_name&#x27;,
-)</code></pre></td>
-    </tr>
-  <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>operation_starts_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The first operation must begin a declared subtask or an explicitly permitted continuation. For example, a bare lift cannot start the default language.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L135">world_graph.py:135</a></td></tr>
+    <tr><td><code>skill_argument__required</code></td><td>1</td><td>Supply each argument required by the selected skill.</td><td><a href="../world_graph.py">world_graph.py</a></td></tr>
+    <tr><td><code>skill_argument__forbidden</code></td><td>1</td><td>Omit each argument forbidden by the selected skill.</td><td><a href="../world_graph.py">world_graph.py</a></td></tr>
+  <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>operation_starts_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The first operation must begin a declared subtask or an explicitly permitted continuation. For example, a bare lift cannot start the default language.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L149">world_graph.py:149</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
     andL(operation(&#x27;x&#x27;), first_operation(&#x27;x&#x27;)),
     pattern_start_allowed(&#x27;x&#x27;),
     name=&#x27;operation_starts_subtask_pattern&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_completes_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The final progress state must permit EOS. A lone pick is incomplete; an empty plan is accepted only when the context explicitly permits it.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L136">world_graph.py:136</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_completes_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The final progress state must permit EOS. A lone pick is incomplete; an empty plan is accepted only when the context explicitly permits it.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L151">world_graph.py:151</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
     plan(&#x27;episode&#x27;),
     pattern_complete(&#x27;episode&#x27;),
@@ -6067,199 +1237,24 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
 </tbody>
 </table>
 
-The following table enumerates all 17 role logical constraints. Each listed role expands to the exact name `skill_argument__<skill>__<role>`. Each row also gives a concrete accepted role shape. “No role” means omit that key entirely.
+The [skill schema](../world_graph.py#L163) groups skills by the roles they require or forbid. Optional roles belong to neither group. For each mode the graph builds one formula from the two role groups. Each skill group below stands for a disjunction of skill predicates expanded at graph construction.
 
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-  <colgroup>
-    <col style="width: 11%;">
-    <col style="width: 19%;">
-    <col style="width: 19%;">
-    <col style="width: 18%;">
-    <col style="width: 8%;">
-    <col style="width: 25%;">
-  </colgroup>
-  <thead>
-    <tr>
-      <th scope="col" width="11%" style="width: 11%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Skill</th>
-      <th scope="col" width="19%" style="width: 19%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Required roles (one logical constraint each)</th>
-      <th scope="col" width="19%" style="width: 19%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Forbidden roles (one logical constraint each)</th>
-      <th scope="col" width="18%" style="width: 18%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Optional role (no individual role logical constraint)</th>
-      <th scope="col" width="8%" style="width: 8%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th>
-      <th scope="col" width="25%" style="width: 25%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Example role shape</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_entity_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pick(&#x27;x&#x27;),
-    has_target_entity(&#x27;x&#x27;),
-    name=&#x27;skill_argument__pick__target_entity_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pick(&#x27;x&#x27;),
-    notL(has_target_container(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__pick__target_container_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">place</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_container_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    place(&#x27;x&#x27;),
-    has_target_container(&#x27;x&#x27;),
-    name=&#x27;skill_argument__place__target_container_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    place(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__place__target_entity_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">insert</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_container_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    insert(&#x27;x&#x27;),
-    has_target_container(&#x27;x&#x27;),
-    name=&#x27;skill_argument__insert__target_container_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    insert(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__insert__target_entity_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pour</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_container_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pour(&#x27;x&#x27;),
-    has_target_container(&#x27;x&#x27;),
-    name=&#x27;skill_argument__pour__target_container_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pour(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__pour__target_entity_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">push</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">No role; optionally target_container_name=obj:1</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    push(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__push__target_entity_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pull</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code>, <code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">No role</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pull(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__pull__target_entity_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    pull(&#x27;x&#x27;),
-    notL(has_target_container(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__pull__target_container_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">lift</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code>, <code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">No role</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    lift(&#x27;x&#x27;),
-    notL(has_target_entity(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__lift__target_entity_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    lift(&#x27;x&#x27;),
-    notL(has_target_container(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__lift__target_container_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">open_door</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_entity_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    open_door(&#x27;x&#x27;),
-    has_target_entity(&#x27;x&#x27;),
-    name=&#x27;skill_argument__open_door__target_entity_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    open_door(&#x27;x&#x27;),
-    notL(has_target_container(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__open_door__target_container_name&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_entity_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">target_container_name</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">None</td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">target_entity_name=obj:0</td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="6" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    press(&#x27;x&#x27;),
-    has_target_entity(&#x27;x&#x27;),
-    name=&#x27;skill_argument__press__target_entity_name&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    press(&#x27;x&#x27;),
-    notL(has_target_container(&#x27;x&#x27;)),
-    name=&#x27;skill_argument__press__target_container_name&#x27;,
-)</code></pre></td>
-    </tr>
-  </tbody>
-</table>
+```python
+ifL(operation('op'),
+    notL(orL(andL(requires_entity('op'), notL(has_target_entity('op'))),
+             andL(requires_container('op'), notL(has_target_container('op'))))),
+    name='skill_argument__required'
+)
 
-In particular, `place`, `insert`, and `pour` refer to the destination; their manipulated subject is carried by state. `push` has an optional destination and no explicit subject role. Optional does not mean arbitrary: a supplied value must still be usable. The composite schema formula is at [test_regr/VLABenchAgentInterface/world_graph.py:104](../world_graph.py#L104).
+ifL(operation('op'),
+    notL(orL(andL(forbids_entity('op'), has_target_entity('op')),
+             andL(forbids_container('op'), has_target_container('op')))),
+    name='skill_argument__forbidden'
+)
+```
+
+
+In particular, `place`, `insert`, and `pour` refer to the destination; their manipulated subject is carried by state. `push` has an optional destination and no explicit subject role. Optional does not mean arbitrary: a supplied value must still be usable. The composite schema formula is at [test_regr/VLABenchAgentInterface/world_graph.py:118](../world_graph.py#L118).
 
 ### How transition observations are obtained
 
@@ -6269,11 +1264,11 @@ In particular, `place`, `insert`, and `pour` refer to the destination; their man
 
 Both DataNode verification and decoding consume these progress observations. Decoding no longer supplies an unconditional true flag. Start and completion constraints cover invalid first operations, incomplete final subtasks, single-operation plans, and empty plans. The completion observation is independent of argument-pointer validity; schema and scene constraints diagnose those errors separately. After an invalid prefix, later transitions remain unreachable rather than silently restarting a subtask.
 
-This change adds **two generic logical constraints**. The current totals are **3 causal, 24 generic, 6 scene, and 56 task constraints: 89 world constraints and 94 including grammar** (the causal group was added later and is active from `causal` upwards). Historical checkpoint ablation scores have not been rerun. Partial diagnostic scores for invalid plans can change because a pointer error no longer marks every transition invalid; the hard validity gate still requires every active constraint to be fully satisfied.
+The grammar and the active world groups contain 43 declarations at the task level. Grouping skill checks changes partial diagnostic scores for invalid plans. Hard acceptance still requires every applicable rule to hold.
 
-## Scene world families: six logical constraints
+## Scene world families: seven logical constraints
 
-Each rule is one logical constraint using `ifL` as its outermost operator, first active at `scene`; all six remain active at higher levels.
+Each rule is one logical constraint using `ifL` as its outermost operator, first active at `scene`; all seven remain active at higher levels.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
   <colgroup>
@@ -6295,7 +1290,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_pointer_is_valid</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A supplied <code style="white-space: normal; overflow-wrap: anywhere;">obj:7</code> must resolve in the entity table, even if that label is in the generation vocabulary.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L163">test_regr/VLABenchAgentInterface/world_graph.py:163</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L229">test_regr/VLABenchAgentInterface/world_graph.py:229</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6311,7 +1306,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">button_entity_requires_press_skill</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation targeting an entity classified as a button must use <code style="white-space: normal; overflow-wrap: anywhere;">press</code>.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L168">test_regr/VLABenchAgentInterface/world_graph.py:168</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L234">test_regr/VLABenchAgentInterface/world_graph.py:234</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6324,7 +1319,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press_requires_button_target</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code> directed at an ordinary nonbutton object fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L169">test_regr/VLABenchAgentInterface/world_graph.py:169</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L235">test_regr/VLABenchAgentInterface/world_graph.py:235</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6337,7 +1332,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick_excludes_static_fixtures</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Picking a static fixture fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L170">test_regr/VLABenchAgentInterface/world_graph.py:170</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L236">test_regr/VLABenchAgentInterface/world_graph.py:236</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6350,7 +1345,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">container_destination_consistency</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">If the required destination is container A, placing into B fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L171">test_regr/VLABenchAgentInterface/world_graph.py:171</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L237">test_regr/VLABenchAgentInterface/world_graph.py:237</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6363,7 +1358,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">open_before_enclosed_placement</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A known closed enclosed destination must have been opened before placement. With no explicit planning facts the legacy closed-world fallback applies; unknown open/closed status with explicit facts does not become known closed.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L176">test_regr/VLABenchAgentInterface/world_graph.py:176</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L244">test_regr/VLABenchAgentInterface/world_graph.py:244</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6382,10 +1377,11 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
     name=&#x27;open_before_enclosed_placement&#x27;,
 )</code></pre></td>
     </tr>
+    <tr><td><code>observation_supported_references</code></td><td>1</td><td>When a complete visibility list is available, both supplied references must have been visible initially.</td><td><a href="../world_graph.py#L225">world_graph.py</a></td></tr>
   </tbody>
 </table>
 
-## Task world families: 56 logical constraints
+## Task world families: 16 logical constraints
 
 All families in this section first become active at **`task`**, whatever the task identity or observation mode. Each named rule is one logical constraint using `ifL` as its outermost operator. Task identity comes from the selected ablation level, not from the rule's name.
 
@@ -6413,7 +1409,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_skill_sequence</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">For requested sequence <code style="white-space: normal; overflow-wrap: anywhere;">[pick, place]</code>, <code style="white-space: normal; overflow-wrap: anywhere;">pour</code> at index 1 fails. If a cycle is also supplied, both sequence and cycle must permit the chosen skill.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L73">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:73</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L78">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:78</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6435,7 +1431,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_initial_target</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When a request specifies entity A as the initial target, starting on entity B fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L77">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:77</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L82">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:82</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6452,7 +1448,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_sequence_completion</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">EOS before the requested sequence or cycle is complete fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L79">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:79</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L84">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:84</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6465,7 +1461,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">composite_subgoal_completion</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A request for at least three operations including <code style="white-space: normal; overflow-wrap: anywhere;">push</code> cannot finish after two operations or without <code style="white-space: normal; overflow-wrap: anywhere;">push</code>. Unsupported required skills also fail.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L86">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:86</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L91">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:91</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -6487,763 +1483,18 @@ These rules combine explicitly supplied request facts. When a request omits a re
   </tbody>
 </table>
 
-### Declared task sequences: 36 logical constraints
+### Task defaults and obligations: four logical constraints
 
-Each of the following **18 task/interface variants creates two logical constraints**: one sequence rule and one completion rule. The sequence rule requires the expected skill at each zero-based operation index; the completion rule requires the final index to equal the last declared index. For example, `select_fruit` requires `pick` at index 0, `place` at index 1, and cannot finish at index 0 or index 2. An explicit sequence request disables the default sequence via its guard; the separate request rules still enforce the request.
+[TaskConcepts](../knowledge/task_lcs.py) binds the task and interface to the [task tables](../knowledge/tables.py) selected for the graph. The standalone and joint planners use the same bindings during decoding and verification. Excluded tasks contribute no default facts.
 
-Sequence template: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:103](../knowledge/task_lcs.py#L103). Completion template: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:106](../knowledge/task_lcs.py#L106). Exact-position helper: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:58](../knowledge/task_lcs.py#L58). Each row below links the declaration data as well as naming both instantiated rules.
+| Rule | Requirement |
+|---|---|
+| `task__default__skill_sequence` | When a default sequence applies, the chosen skill must match the entry at this position. No skill is permitted beyond the last entry. |
+| `task__default__completion` | A plan with a default sequence must end exactly at its last position. |
+| `task__minimum_length` | At completion, the operation count must meet the minimum in the complex task schema. |
+| `task__required_skills` | At completion, the history must contain every skill required by the complex task schema. |
 
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-  <colgroup>
-    <col style="width: 16%;">
-    <col style="width: 20%;">
-    <col style="width: 32%;">
-    <col style="width: 8%;">
-    <col style="width: 24%;">
-  </colgroup>
-  <thead>
-    <tr>
-      <th scope="col" width="16%" style="width: 16%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task / interface</th>
-      <th scope="col" width="20%" style="width: 20%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Required skill sequence (example)</th>
-      <th scope="col" width="32%" style="width: 32%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Exact rule names</th>
-      <th scope="col" width="8%" style="width: 8%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th>
-      <th scope="col" width="24%" style="width: 24%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Data definition</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">add_condiment</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, pour</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__add_condiment__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__add_condiment__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L14">test_regr/VLABenchAgentInterface/knowledge/tables.py:14</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_add_condiment(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            pour(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__add_condiment__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_add_condiment(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__add_condiment__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">density_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__density_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__density_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L34">test_regr/VLABenchAgentInterface/knowledge/tables.py:34</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_density_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__density_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_density_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__density_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">friction_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__friction_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__friction_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L35">test_regr/VLABenchAgentInterface/knowledge/tables.py:35</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_friction_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__friction_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_friction_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__friction_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">insert_flower</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, insert</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__insert_flower__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__insert_flower__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L15">test_regr/VLABenchAgentInterface/knowledge/tables.py:15</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_insert_flower(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            insert(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__insert_flower__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_insert_flower(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__insert_flower__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">magnetism_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__magnetism_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__magnetism_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L36">test_regr/VLABenchAgentInterface/knowledge/tables.py:36</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_magnetism_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__magnetism_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_magnetism_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__magnetism_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">reflection_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__reflection_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__reflection_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L37">test_regr/VLABenchAgentInterface/knowledge/tables.py:37</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_reflection_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__reflection_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_reflection_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__reflection_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_book</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, pull</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_book__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_book__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L17">test_regr/VLABenchAgentInterface/knowledge/tables.py:17</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_book(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            pull(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_book__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_book(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_book__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_chemistry_tube</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, lift</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_chemistry_tube__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_chemistry_tube__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L18">test_regr/VLABenchAgentInterface/knowledge/tables.py:18</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_chemistry_tube(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            lift(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_chemistry_tube__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_chemistry_tube(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_chemistry_tube__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_drink</code> / compact</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, pull</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_drink__skill_sequence__compact</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_drink__completion__compact</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L45">test_regr/VLABenchAgentInterface/knowledge/tables.py:45</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_drink(&#x27;x&#x27;),
-        interface_compact(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            pull(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_drink__skill_sequence__compact&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_drink(&#x27;x&#x27;),
-        interface_compact(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_drink__completion__compact&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_drink</code> / full</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, lift, pull</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_drink__skill_sequence__full</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_drink__completion__full</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L20">test_regr/VLABenchAgentInterface/knowledge/tables.py:20</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_drink(&#x27;x&#x27;),
-        interface_full(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            lift(&#x27;x&#x27;),
-        ),
-        andL(
-            andL(position_at_least_2(&#x27;x&#x27;), notL(position_at_least_3(&#x27;x&#x27;))),
-            pull(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_drink__skill_sequence__full&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_drink(&#x27;x&#x27;),
-        interface_full(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_2(&#x27;x&#x27;), notL(position_at_least_3(&#x27;x&#x27;))),
-    name=&#x27;task__select_drink__completion__full&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_fruit</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_fruit__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_fruit__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L21">test_regr/VLABenchAgentInterface/knowledge/tables.py:21</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_fruit(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            place(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_fruit__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_fruit(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_fruit__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_mahjong</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_mahjong__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_mahjong__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L22">test_regr/VLABenchAgentInterface/knowledge/tables.py:22</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_mahjong(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            place(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_mahjong__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_mahjong(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_mahjong__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_painting</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_painting__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_painting__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L25">test_regr/VLABenchAgentInterface/knowledge/tables.py:25</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_painting(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__select_painting__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_painting(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__select_painting__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_poker</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, lift</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_poker__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_poker__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L26">test_regr/VLABenchAgentInterface/knowledge/tables.py:26</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_poker(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            lift(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_poker__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_poker(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_poker__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_toy</code> / compact</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_toy__skill_sequence__compact</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_toy__completion__compact</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L46">test_regr/VLABenchAgentInterface/knowledge/tables.py:46</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_toy(&#x27;x&#x27;),
-        interface_compact(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            place(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_toy__skill_sequence__compact&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_toy(&#x27;x&#x27;),
-        interface_compact(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-    name=&#x27;task__select_toy__completion__compact&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">select_toy</code> / full</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, lift, place</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__select_toy__skill_sequence__full</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__select_toy__completion__full</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L28">test_regr/VLABenchAgentInterface/knowledge/tables.py:28</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_toy(&#x27;x&#x27;),
-        interface_full(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    orL(
-        andL(notL(position_at_least_1(&#x27;x&#x27;)), pick(&#x27;x&#x27;)),
-        andL(
-            andL(position_at_least_1(&#x27;x&#x27;), notL(position_at_least_2(&#x27;x&#x27;))),
-            lift(&#x27;x&#x27;),
-        ),
-        andL(
-            andL(position_at_least_2(&#x27;x&#x27;), notL(position_at_least_3(&#x27;x&#x27;))),
-            place(&#x27;x&#x27;),
-        ),
-    ),
-    name=&#x27;task__select_toy__skill_sequence__full&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_select_toy(&#x27;x&#x27;),
-        interface_full(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    andL(position_at_least_2(&#x27;x&#x27;), notL(position_at_least_3(&#x27;x&#x27;))),
-    name=&#x27;task__select_toy__completion__full&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">speed_of_sound_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__speed_of_sound_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__speed_of_sound_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L38">test_regr/VLABenchAgentInterface/knowledge/tables.py:38</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_speed_of_sound_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__speed_of_sound_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_speed_of_sound_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__speed_of_sound_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">thermal_expansion_qa</code> / both</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__thermal_expansion_qa__skill_sequence</code>; <code style="white-space: normal; overflow-wrap: anywhere;">task__thermal_expansion_qa__completion</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L39">test_regr/VLABenchAgentInterface/knowledge/tables.py:39</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formulas</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_thermal_expansion_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        choosing_skill(&#x27;x&#x27;),
-    ),
-    andL(notL(position_at_least_1(&#x27;x&#x27;)), press(&#x27;x&#x27;)),
-    name=&#x27;task__thermal_expansion_qa__skill_sequence&#x27;,
-)</code></pre><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(
-        task_thermal_expansion_qa(&#x27;x&#x27;),
-        notL(explicit_sequence_supplied(&#x27;x&#x27;)),
-        final_operation(&#x27;x&#x27;),
-    ),
-    notL(position_at_least_1(&#x27;x&#x27;)),
-    name=&#x27;task__thermal_expansion_qa__completion&#x27;,
-)</code></pre></td>
-    </tr>
-  </tbody>
-</table>
-
-“Both” shares one pair of rules across compact and full interfaces. `select_drink` and `select_toy` each need separate compact/full pairs. Thus 16 tasks with sequence defaults produce 18 variants, rather than 32 interface-specific variants.
-
-### Complex-task obligations: eight logical constraints
-
-For `cool_drink`, `manage_study_table` and `texas_holdem`, an empty continuation
-is allowed when the observed state already proves completion, all required
-observations are available and no requested sequence steps remain. The rules
-below still apply to every nonempty plan, including when scene facts are missing.
-
-These require a minimum total operation count and the presence of every listed skill somewhere in the completed history. They do not impose a complete order; grammar, supplied milestone requirements, and other active rules further restrict possible orders. The example in each row is its explicit minimum/history obligation, not a claim that any ordering of those skills is an accepted full plan.
-
-Formula template: [test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:123](../knowledge/task_lcs.py#L123).
-
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
-  <colgroup>
-    <col style="width: 28%;">
-    <col style="width: 9%;">
-    <col style="width: 29%;">
-    <col style="width: 9%;">
-    <col style="width: 25%;">
-  </colgroup>
-  <thead>
-    <tr>
-      <th scope="col" width="28%" style="width: 28%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Exact rule name</th>
-      <th scope="col" width="9%" style="width: 9%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Minimum operations</th>
-      <th scope="col" width="29%" style="width: 29%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Required history skills (example obligation)</th>
-      <th scope="col" width="9%" style="width: 9%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th>
-      <th scope="col" width="25%" style="width: 25%; text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Data definition</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__book_rearrange__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">3</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, push, pull</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L67">test_regr/VLABenchAgentInterface/knowledge/tables.py:67</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_book_rearrange(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_2(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_push(&#x27;x&#x27;),
-        history_includes_pull(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__book_rearrange__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__cook_dishes__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">4</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L60">test_regr/VLABenchAgentInterface/knowledge/tables.py:60</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_cook_dishes(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_3(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__cook_dishes__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__cool_drink__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L61">test_regr/VLABenchAgentInterface/knowledge/tables.py:61</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_cool_drink(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_1(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__cool_drink__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__hammer_nail_and_hang_picture__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">3</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place, push</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L63">test_regr/VLABenchAgentInterface/knowledge/tables.py:63</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_hammer_nail_and_hang_picture(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_2(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-        history_includes_push(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__hammer_nail_and_hang_picture__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__make_juice__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L62">test_regr/VLABenchAgentInterface/knowledge/tables.py:62</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_make_juice(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_1(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__make_juice__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__manage_study_table__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">3</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L70">test_regr/VLABenchAgentInterface/knowledge/tables.py:70</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_manage_study_table(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_2(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__manage_study_table__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__take_chemistry_experiment__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">3</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place, pour</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L65">test_regr/VLABenchAgentInterface/knowledge/tables.py:65</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_take_chemistry_experiment(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_2(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-        history_includes_pour(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__take_chemistry_experiment__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-    <tr>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task__texas_holdem__obligations</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">2</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code></td>
-      <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L69">test_regr/VLABenchAgentInterface/knowledge/tables.py:69</a></td>
-    </tr>
-    <tr data-constraint-example="true">
-      <td colspan="5" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
-    andL(task_texas_holdem(&#x27;x&#x27;), final_operation(&#x27;x&#x27;)),
-    andL(
-        position_at_least_1(&#x27;x&#x27;),
-        history_includes_pick(&#x27;x&#x27;),
-        history_includes_place(&#x27;x&#x27;),
-    ),
-    name=&#x27;task__texas_holdem__obligations&#x27;,
-)</code></pre></td>
-    </tr>
-  </tbody>
-</table>
+An explicit sequence overrides the first two rules. The two obligations still apply independently. For example, a cooking plan must contain at least four operations and include both pick and place. A longer plan with no placement still fails the required-skills rule. The four caller/request rules above check any additional requirements supplied for the episode.
 
 ### Grounded requirement families: eight logical constraints
 
@@ -7450,7 +1701,7 @@ The following modules supply data, compile formulas, or evaluate them; their hel
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task sequence and obligation data</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/tables.py#L13">test_regr/VLABenchAgentInterface/knowledge/tables.py:13</a></td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Data expanded into the 36 sequence/completion and eight obligation logical constraints.</td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Facts for two sequence and two obligation constraints.</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">World observation bindings</td>
@@ -7459,7 +1710,7 @@ The following modules supply data, compile formulas, or evaluate them; their hel
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task identity/position/request observations</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L160">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:160</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L172">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:172</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Groundings for declared task concepts; no extra logical constraints.</td>
     </tr>
     <tr>
@@ -7508,9 +1759,20 @@ The following modules supply data, compile formulas, or evaluate them; their hel
 
 The generation graph provides syntax and finite language membership. World verification checks operation/transition/requirement facts; it is not a direct token-stream EOS or argument-serialization verifier. The decoder combines both layers. Plain parsing checks, maximum decode-step policies, primitive numeric comparisons, and simulator execution are not counted as DomiKnowS logical constraints.
 
+## Reference replay after generalization
+
+Both planners used the default corrected density labels. Each replay passed the encoded reference through the contextual DFA, including the end token.
+
+| Observation mode | Standalone accepted | Joint accepted |
+|---|---:|---:|
+| Visual (default) | 4,500 / 4,500 | 4,500 / 4,500 |
+| Metadata-assisted | 4,400 / 4,500 | 4,400 / 4,500 |
+
+Visual mode leaves the physical property choice to the vision model. The replay verifies that the DFA permits the reference plan. It does not measure the model's answer accuracy. In metadata-assisted mode both planners rejected exactly the 100 reflection episodes. Their saved mirror components lack reflectance values and button bindings, and no input measurement files are present. The earlier 82-rule physics implementation rejected the same 100 episodes in both planners.
+
 ## Checking and interpreting counts
 
-The inventory was checked against the complete declared formulas in the current graph build: **8 grammar logical constraints and 89 world logical constraints**, with world groups **causal=3, generic=24, scene=6, task=56**. The separate official-protocol `causal` graph declares three additional `ifL` formulas; its grammar is the eight `graph.py` grammar formulas compiled for the benchmark profile vocabulary, so it enables 8 + 3. The separate decoding graph declares five more `ifL` formulas, the physics graph 82 and the complex-task graph 85. Across the paths there are **272 declarations**, classified by their outermost operator in the operator-class table; no current level enables all 272 together.
+The baseline has **8 grammar and 35 world constraints**. The world groups comprise 3 causal, 9 generic, 7 scene and 16 task rules. Adding the 3 separate official causal, 5 episode decoding, 15 physics and 26 complex rules gives **92 declarations** in the detailed inventory. The full inventory across profiles contains **134 declarations**.
 
 Counts can change with custom task knowledge/excluded tasks, custom constraint builders, disabling default constraints, or changes that add or remove complete declared formulas. Changing entity vocabulary size, `max_operations`, or continuation data can change a formula's alternatives and limits without adding a logical constraint. Actual active groundings also depend on plan length, task guards, and supplied requirements. Source lines are the local snapshot cited here and can move after code edits.
 

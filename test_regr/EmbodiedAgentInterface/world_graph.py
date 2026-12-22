@@ -96,57 +96,26 @@ class EAIWorldGraphBundle:
 
 
 def _default_preconditions(actions):
-    """Expand action declarations into named rule instances for diagnostics."""
-    placement_actions = tuple(
-        name for name in actions if _placement_relation_name(name) is not None
+    """Bind each shared implication to the action concepts in its schema."""
+    placements = tuple(name for name in actions if _placement_relation_name(name) is not None)
+    groups = {
+        "argument_available_in_task": tuple(
+            name for name, spec in ACTION_SPECS.items() if spec.min_args > 0 and spec.requires_task_entity
+        ),
+        "placement_source_ready": placements,
+        "release_source_ready": tuple(
+            name for name in actions
+            if name in {"drop", "putobjback"} or "release" in name or "realease" in name
+        ),
+        "pour_source_ready": ("pour",),
+        "destination_open_if_known": tuple(
+            name for name in placements if _placement_relation_name(name) == "inside"
+        ),
+    }
+    return tuple(
+        ActionPreconditionSpec(f"action_precondition__{kind}", members, kind)
+        for kind, members in groups.items()
     )
-    release_actions = tuple(
-        name
-        for name in actions
-        if name == "drop" or "release" in name or "realease" in name or name == "putobjback"
-    )
-    specifications = [
-        *(
-            ActionPreconditionSpec(
-                name=f"action_precondition__{name}__argument_available",
-                action=name,
-                kind="argument_available_in_task",
-            )
-            for name, spec in ACTION_SPECS.items()
-            if spec.min_args > 0 and spec.requires_task_entity
-        ),
-        *(
-            ActionPreconditionSpec(
-                name=f"action_precondition__{name}__source_holding",
-                action=name,
-                kind="placement_source_ready",
-            )
-            for name in placement_actions
-        ),
-        *(
-            ActionPreconditionSpec(
-                name=f"action_precondition__{name}__source_holding",
-                action=name,
-                kind="release_source_ready",
-            )
-            for name in release_actions
-        ),
-        ActionPreconditionSpec(
-            name="action_precondition__pour__source_holding",
-            action="pour",
-            kind="pour_source_ready",
-        ),
-        *(
-            ActionPreconditionSpec(
-                name=f"action_precondition__{name}__destination_open_if_known",
-                action=name,
-                kind="destination_open_if_known",
-            )
-            for name in placement_actions
-            if _placement_relation_name(name) == "inside"
-        ),
-    ]
-    return tuple(specifications)
 
 
 def _declare_precondition_constraints(actions, facts, specifications):
@@ -157,7 +126,8 @@ def _declare_precondition_constraints(actions, facts, specifications):
         return facts[name]("operation")
 
     for specification in specifications:
-        action = actions[specification.action]("operation")
+        members = [actions[name]("operation") for name in specification.actions]
+        action = members[0] if len(members) == 1 else orL(*members)
         kind = specification.kind
         if kind == "argument_available_in_task":
             # Every supplied argument must belong to the task's entity types.

@@ -121,3 +121,25 @@ def test_bounded_plans_agree_with_independent_world_verification():
             encoded = [vocab.label_for_token(token) for token in plan_to_tokens(plan, ("apple", "cooler"), world=world)]
             verified = verify_plan_constraints(materialize_plan(plan, ("apple", "cooler"), world), world)
             assert dfa.accepts(encoded) == (verified.score == 1.0), plan
+
+
+def test_generic_argument_formulas_match_the_schema_independently_of_grammar():
+    from itertools import product
+    from domiknows.generation.dfa.predicate_monitor import PredicateConstraintProgram, PredicateEvent
+    from ..constraint_compiler import compile_world_constraints
+
+    world = build_vlabench_world_graph("argument_schema_projection", knowledge_level="generic")
+    rules = {rule.name: PredicateConstraintProgram((rule,)) for rule in compile_world_constraints(world).rules
+             if rule.name.startswith("skill_argument__")}
+    assert set(rules) == {"skill_argument__required", "skill_argument__forbidden"}
+    for skill, required in world.skill_arguments.items():
+        allowed = set(required) | set(world.optional_skill_arguments.get(skill, ()))
+        for entity, container in product((False, True), repeat=2):
+            supplied = {key for key, present in (("target_entity_name", entity),
+                                                 ("target_container_name", container)) if present}
+            event = PredicateEvent("operation", {
+                "operation": True, "has_target_entity": entity, "has_target_container": container,
+                **{"skill:" + name: name == skill for name in world.skills},
+            })
+            assert rules["skill_argument__required"].check(event) == (set(required) <= supplied)
+            assert rules["skill_argument__forbidden"].check(event) == (supplied <= allowed)

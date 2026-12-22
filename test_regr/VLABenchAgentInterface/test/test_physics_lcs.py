@@ -84,10 +84,9 @@ def test_compiled_physics_rules_reproduce_the_former_verdicts(knowledge, task):
 
 def test_rules_are_generated_from_the_tables(knowledge):
     names = set(knowledge.enforce_constraints)
-    assert MEMBERSHIP in names
-    assert {"physics__density_qa__float__below", "physics__magnetism_qa__non_magnetic__min",
-            "physics__friction_qa__small__max", "physics__density_qa__medium__n3"} <= names
-    assert not any(name.endswith("__n2") and "__medium__" in name for name in names)  # no middle of two
+    assert names == {MEMBERSHIP, "physics__threshold__below", "physics__property__min",
+                     "physics__property__max", *(f"physics__second__n{k}" for k in range(2, 9)),
+                     *(f"physics__medium__n{k}" for k in (1, 3, 5, 7))}
     assert all(knowledge.families[name] == "affordance" for name in names)
 
 
@@ -106,7 +105,7 @@ def test_deactivating_a_physics_rule_relaxes_decoding_and_verification(runtime):
     knowledge = runtime.world_bundle.physics_knowledge.get()
     policy, entities = medium_density_policy(runtime)
     assert presses(runtime, policy, entities) == {1}  # stone is button0, obj:1
-    knowledge.set_active(False, names={"physics__density_qa__medium__n3"})
+    knowledge.set_active(False, names={"physics__medium__n3"})
     try:
         relaxed, _ = medium_density_policy(runtime)
         assert presses(runtime, relaxed, entities) == {0, 1, 2}

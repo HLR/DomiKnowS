@@ -59,7 +59,7 @@ TASK_RULES = (
                ("task_initial_target",)),
     PromptRule("When the facts list required skills and a minimum number of operations, the plan uses every required "
                "skill and has at least that many operations.",
-               ("composite_subgoal_completion", "task__*__obligations")),
+               ("composite_subgoal_completion", "task__minimum_length", "task__required_skills")),
     PromptRule("Pick or press only an object that meets the requirements of the task, and send each object to the "
                "destination the task requires for it.",
                ("grounded__affordance", "grounded__destination", "grounded__compatibility")),
@@ -79,9 +79,9 @@ TASK_RULES = (
                "options are above it as below it. To float in water, its material is below water in the density "
                "order. For magnetic, choose a magnetic option; for non-magnetic, a non-magnetic one. For a sliding "
                "question the order is the cost of sliding, so the fastest option has the lowest cost.",
-               ("physics__*__max", "physics__*__min", "physics__*__n[0-9]*", "physics__density_qa__float__below")),
-    PromptRule("To cook the recipe named in the instruction, pick only its ingredients and place each one on the "
-               "plate. The plan ends when every ingredient in the scene is on the plate.",
+               ("physics__*__max", "physics__*__min", "physics__*__n[0-9]*", "physics__threshold__below")),
+    PromptRule("Pick only ingredients requested by the instruction or required by the recipe. Place each one on the "
+               "plate. The plan ends when every required ingredient is on the plate.",
                ("complex__cook__*",)),
     PromptRule("To rearrange books, pick each book and push it to the shelf before you pick the next one, in the "
                "order of their years given in the facts (the reverse order when the instruction asks for it). Every "

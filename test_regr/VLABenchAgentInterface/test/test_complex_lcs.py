@@ -90,14 +90,17 @@ def test_compiled_complex_rules_reject_what_the_templates_rejected(knowledge, na
 
 def test_rules_are_generated_from_the_tables(knowledge):
     names = set(knowledge.enforce_constraints)
-    assert len([n for n in names if n.startswith("complex__cook__")]) == 15 * 4
+    assert len(names) == 26
+    assert {n for n in names if n.startswith("complex__cook__")} == {
+        "complex__cook__pick", "complex__cook__destination", "complex__cook__placed", "complex__cook__at",
+    }
     assert {"complex__book__order", "complex__chemistry__return_after_pour",
-            "complex__hammer__step5_after_step4", "complex__hammer__steps_done"} <= names
+            "complex__hammer__predecessor", "complex__hammer__steps_done"} <= names
 
 
 @pytest.mark.parametrize("rule,name,prefix,step", [
     ("complex__book__order", "book", (), ("pick", {"target_entity_name": "century19_second_book"})),
-    ("complex__hammer__step4_after_step3", "hammer", (), ("pick", {"target_entity_name": "the night_painting"})),
+    ("complex__hammer__predecessor", "hammer", (), ("pick", {"target_entity_name": "the night_painting"})),
     ("complex__chemistry__return_after_pour", "chemistry",
      (("pick", {"target_entity_name": "HCl"}),), ("place", {"target_container_name": "table"})),
 ])
@@ -127,3 +130,38 @@ def test_knowledge_level_switches_the_complex_rules(runtime):
         assert all(lc.active for lc in world.complex_knowledge.get().enforce_constraints.values())
     finally:
         set_knowledge_level(world, previous)
+
+
+def test_ingredients_are_bound_once_per_command():
+    from ..complex_grounding import cooking_request
+    from ..knowledge.tables import RECIPES
+
+    for recipe, ingredients in RECIPES.items():
+        names, foods = cooking_request(f"Please prepare {recipe}.")
+        assert names == [recipe]
+        assert set(foods) == set(ingredients)
+    assert cooking_request("Plate sweet-potatoes and eggplant, then eggplant.")[1] == [
+        "sweet_potato", "eggplant"]
+    assert cooking_request("Prepare steak_and_potato_skillet with eggs.")[1] == [
+        "steak", "potato", "egg", "onion"]
+    assert cooking_request("Cook eggplant_and_tomato_stew.")[1] == ["eggplant", "tomato", "garlic"]
+    assert cooking_request("Cook tomato_and_egg_stir_fry or tomato_and_onion_salad.")[1] == []
+
+
+def test_generic_cooking_completion_checks_history_and_location(knowledge):
+    from domiknows.generation.grounded_facts import FactState, GroundedState
+
+    entities = ("plate", "tomato", "eggplant", "garlic", "egg")
+    raw = complex_planning_facts("cook_dishes", "Prepare eggplant_and_tomato_stew", entities)
+    assert raw["required_skill_sequence"] == ["pick", "place"] * 3
+    monitor = ComplexMonitor(knowledge, "cook_dishes", raw["complex_request"])
+    required = ("tomato", "eggplant", "garlic")
+
+    def violations(placed, absent=()):
+        state = replace(GroundedState(), performed=frozenset(("place", name, "plate") for name in placed),
+                        facts=FactState(negative=frozenset(("at", name, "plate") for name in absent)))
+        return {r.name for check in monitor.completion(state) for r in check.requirements if r.truth is False}
+
+    assert violations(required) == set()
+    assert violations(required[:2]) == {"complex__cook__placed"}
+    assert violations(required, ["garlic"]) == {"complex__cook__at"}
