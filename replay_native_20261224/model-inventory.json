@@ -1,0 +1,360 @@
+{
+  "models": {
+    "obj/meshes/condiment/bbq_sauce/bbq_sauce0/bbq_sauce.xml": {
+      "instances": {
+        "subject": 60
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "46eaa23c5dace58bd91e8656ad1f72d2ea9763189dc5055b3220dc04f761c362"
+    },
+    "obj/meshes/condiment/bbq_sauce/bbq_sauce1/model.xml": {
+      "instances": {
+        "subject": 64
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "8e497d8cabd43fdafd65f87ccfa4c18e22175ad725df540307051a6a3589c44c"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_0/model.xml": {
+      "instances": {
+        "subject": 8
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "a656c4678796325f5b8a53f735db2fe17e6c340463d4fbc7f18e9cd187500842"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_1/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "ffbd7112e638f6553473ce9dd9dc06fb655b99a9dae7b846561d5171aa6342ab"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_10/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "772dd5813e0bf7dead4e25cc33c771630cac25d246719b82854987917f59429e"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_11/model.xml": {
+      "instances": {
+        "subject": 20
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "06c3ea9cbbb56696981df7e9c195703a6befa9dd2ae37b2f8573651fe65f1480"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_2/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "d6681e4d8636d42df01143c8f47564ce5f7c60268436cfc95b5841b3241bbb76"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_3/model.xml": {
+      "instances": {
+        "subject": 16
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "b8f10aa61a7aad4418463e9ed73fdb05375e9859f1eab628d0fe5bb75afdbd1f"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_4/model.xml": {
+      "instances": {
+        "subject": 24
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "ad9e0a32eb1d75fa2cd7aa8b94b8e31ef456e3c7e2f27977ef1536dcf1c6178a"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_7/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "0fab34311665c135b895b7290e46551e58eccd5ce6a1092d06494ed4c8d79892"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_8/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "03b7e1d7eedb0056840c3917025106160ce693e8df761ed58c6e30024f784504"
+    },
+    "obj/meshes/condiment/ketchup/ketchup_9/model.xml": {
+      "instances": {
+        "subject": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "81506904d7c994b2394b05c7021ded79e125a56d4211c90ea8b9ea4ca032ed59"
+    },
+    "obj/meshes/condiment/shaker/shaker_0/model.xml": {
+      "instances": {
+        "subject": 36
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "efc1682bf09d032107e0ae6ca759881d615552b4f2219b22640f72c7dea65331"
+    },
+    "obj/meshes/condiment/shaker/shaker_1/model.xml": {
+      "instances": {
+        "subject": 44
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "af45567dd59a8d174032459711e8b604f9ced0be4613c13542d26c6d56b8fe7f"
+    },
+    "obj/meshes/condiment/shaker/shaker_2/model.xml": {
+      "instances": {
+        "subject": 28
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "b2f92bedc6abd8495f9fb39b80fb73ee971f9bdf475e3224652f778960ac0074"
+    },
+    "obj/meshes/condiment/shaker/shaker_3/model.xml": {
+      "instances": {
+        "subject": 28
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "e355f77d4462e0d3f3aaa017f531b8ed2fc31677f7cfaa19b09ceee2c03dbf42"
+    },
+    "obj/meshes/tablewares/pans/pan_0/model.xml": {
+      "instances": {
+        "destination": 40
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "9101266a4277767275d76cc74787f4fcdc8170c3c9cbe0ebaffa0ea7942b9474"
+    },
+    "obj/meshes/tablewares/pans/pan_1/model.xml": {
+      "instances": {
+        "destination": 40
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "edf9907541fe33d077bdcea629c82696dbbc6c398103fb383c822cab52ebec66"
+    },
+    "obj/meshes/tablewares/pans/pan_10/model.xml": {
+      "instances": {
+        "destination": 40
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "1c09700c31b1e6d68215b5deba59f17ab6f8e2cfc32676dbe23f694821a8231e"
+    },
+    "obj/meshes/tablewares/pans/pan_11/model.xml": {
+      "instances": {
+        "destination": 44
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "7017b83ecaaefd51045d050eca3baa08cccd3dbef6b60ad6dfec9d7002ce5c8c"
+    },
+    "obj/meshes/tablewares/pans/pan_15/model.xml": {
+      "instances": {
+        "destination": 48
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "2561c981238cefdcbb9205c6ffa9b38437b4a5210c9d5121047b8e2d2b65b718"
+    },
+    "obj/meshes/tablewares/pans/pan_17/model.xml": {
+      "instances": {
+        "destination": 40
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "7c8749a61190115506b95db1562a4d86c8cec1c095e63f8d105bb034a0f5d048"
+    },
+    "obj/meshes/tablewares/pans/pan_20/model.xml": {
+      "instances": {
+        "destination": 32
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "668441e8519d139945c259b4a40393d7aa2a735e154bbe346463706dc66203d1"
+    },
+    "obj/meshes/tablewares/pans/pan_22/model.xml": {
+      "instances": {
+        "destination": 32
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "a3a67aa166733d25f8d980aaaf1eebd02a281e701b705c6a945ac597055331b7"
+    },
+    "obj/meshes/tablewares/pans/pan_24/model.xml": {
+      "instances": {
+        "destination": 32
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "91fb49f44df2eff41ed4c78524b007f4548c33476590330dea408cd6dfc631c4"
+    },
+    "obj/meshes/tablewares/pans/pan_7/model.xml": {
+      "instances": {
+        "destination": 12
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "e0a8c8b0f58732daf4ec020183d52bc1c51c86f4e659f8111c92b6a533762c17"
+    },
+    "obj/meshes/tablewares/pans/pan_8/model.xml": {
+      "instances": {
+        "destination": 40
+      },
+      "sensors": [],
+      "sites": [
+        "bottom_site",
+        "top_site",
+        "horizontal_radius_site"
+      ],
+      "xml_sha256": "b0ceeb6e82f895a3eccd4ed366b3d48f275e629f4d6ea492a22052de0cf49f30"
+    },
+    "obj/meshes/tube/flask/flask.xml": {
+      "instances": {
+        "destination": 300
+      },
+      "sensors": [],
+      "sites": [
+        "",
+        "",
+        ""
+      ],
+      "xml_sha256": "7b36cccba72b7478223417596cb4f9823f11fc8fc356e2706309fd170f781128"
+    },
+    "obj/meshes/tube/tube/tube.xml": {
+      "instances": {
+        "subject": 300
+      },
+      "sensors": [],
+      "sites": [
+        "",
+        "top_site",
+        "bottom_site"
+      ],
+      "xml_sha256": "c70f87a32cdeed6a60d17e0d9ea7bf6d80d0e52c76c5eaa8b93920422104402e"
+    }
+  },
+  "mujoco": "3.2.2",
+  "operations": {
+    "explicit_mirror_map": 0,
+    "mirror_components": 100,
+    "pour": 700,
+    "press": 100
+  },
+  "scenes": 600
+}

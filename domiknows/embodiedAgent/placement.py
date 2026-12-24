@@ -30,6 +30,7 @@ class Body:
     position: np.ndarray
     axes: np.ndarray
     corners: np.ndarray
+    path: str = None
 
 
 def bind_scene(metadata, classes, catalog):
@@ -56,7 +57,7 @@ def bind_scene(metadata, classes, catalog):
             travel = np.abs(asset["slide"])
             low, high = low-travel, high+travel
         corners = ((low+high)/2 + CORNERS*(high-low)/2) @ axes.T + position
-        scene[name] = Body(kind, asset, np.asarray(position), axes, corners)
+        scene[name] = Body(kind, asset, np.asarray(position), axes, corners, path)
     # The loader also indexes the room label as an entity. It has no
     # component pose or asset. Other unbound entities invalidate the scene.
     expected = set(classes)

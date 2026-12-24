@@ -58,6 +58,7 @@ class PlanningEvidence:
     uncertain_actions: dict = field(default_factory=dict)
     assisted_grasp: dict = field(default_factory=dict)
     placement: object = None
+    hull_path: object = None
     pours: dict = field(default_factory=dict)
 
     def pour_reading(self, index, prefix, source, destination):

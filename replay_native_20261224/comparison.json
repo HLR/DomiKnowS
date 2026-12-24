@@ -1,0 +1,183 @@
+{
+  "joint": {
+    "after": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    },
+    "before": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 33,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3867,
+      "pending": 633,
+      "violations": 0
+    },
+    "changed_admission": [],
+    "changed_policy": 0,
+    "cohort": {
+      "add_condiment": {
+        "pending": 400
+      },
+      "cook_dishes": {
+        "passed": 3
+      },
+      "hammer_nail_and_hang_picture": {
+        "passed": 1
+      },
+      "insert_bloom_flower": {
+        "passed": 6
+      },
+      "insert_flower": {
+        "passed": 1,
+        "pending": 1
+      },
+      "reflection_qa": {
+        "pending": 100
+      },
+      "select_fruit": {
+        "passed": 5,
+        "pending": 1
+      },
+      "select_toy": {
+        "passed": 7,
+        "pending": 8
+      },
+      "take_chemistry_experiment": {
+        "pending": 100
+      }
+    },
+    "first_search": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    },
+    "lost_passes": [],
+    "newly_missing": [],
+    "second_search": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    }
+  },
+  "mode_differences": [],
+  "standalone": {
+    "after": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    },
+    "before": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 33,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3867,
+      "pending": 633,
+      "violations": 0
+    },
+    "changed_admission": [],
+    "changed_policy": 0,
+    "cohort": {
+      "add_condiment": {
+        "pending": 400
+      },
+      "cook_dishes": {
+        "passed": 3
+      },
+      "hammer_nail_and_hang_picture": {
+        "passed": 1
+      },
+      "insert_bloom_flower": {
+        "passed": 6
+      },
+      "insert_flower": {
+        "passed": 1,
+        "pending": 1
+      },
+      "reflection_qa": {
+        "pending": 100
+      },
+      "select_fruit": {
+        "passed": 5,
+        "pending": 1
+      },
+      "select_toy": {
+        "passed": 7,
+        "pending": 8
+      },
+      "take_chemistry_experiment": {
+        "pending": 100
+      }
+    },
+    "first_search": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    },
+    "lost_passes": [],
+    "newly_missing": [],
+    "second_search": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 10,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3890,
+      "pending": 610,
+      "violations": 0
+    }
+  }
+}

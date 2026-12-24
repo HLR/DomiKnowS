@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_native_fit_20261224\sweep.py", line 18, in <module>
+    if "flower" in i:print(i,axial_slot(scene,cs[p[0]['params']['target_entity_name']]['name'],cs[1]['name'],hulls))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\domiknows\embodiedAgent\insertion.py", line 86, in axial_slot
+    top = max(rim, max(x[-1] for x in blocks))
+              ^^^
+NameError: name 'rim' is not defined

@@ -1,0 +1,95 @@
+{
+  "standalone": {
+    "before": {
+      "total": 4500,
+      "admitted": 4500,
+      "violations": 0,
+      "missing": {
+        "receiver_has_room": 500,
+        "stream_path_clear": 500,
+        "pair_fit": 33,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      },
+      "pending": 633,
+      "passed": 3867
+    },
+    "after": {
+      "total": 4500,
+      "admitted": 4500,
+      "violations": 0,
+      "missing": {
+        "receiver_has_room": 500,
+        "stream_path_clear": 500,
+        "pair_fit": 10,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      },
+      "pending": 610,
+      "passed": 3890
+    },
+    "transitions": {
+      "pending -> pending": 610,
+      "passed -> passed": 3867,
+      "pending -> passed": 23
+    },
+    "changes": {
+      "reason": 0,
+      "index": 0,
+      "rule": 0,
+      "selected": 0,
+      "policy": 0,
+      "violations": 0
+    },
+    "regressions": [],
+    "changed_outside_placement": [],
+    "diagnostic_mismatch": []
+  },
+  "joint": {
+    "before": {
+      "total": 4500,
+      "admitted": 4500,
+      "violations": 0,
+      "missing": {
+        "receiver_has_room": 500,
+        "stream_path_clear": 500,
+        "pair_fit": 33,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      },
+      "pending": 633,
+      "passed": 3867
+    },
+    "after": {
+      "total": 4500,
+      "admitted": 4500,
+      "violations": 0,
+      "missing": {
+        "receiver_has_room": 500,
+        "stream_path_clear": 500,
+        "pair_fit": 10,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      },
+      "pending": 610,
+      "passed": 3890
+    },
+    "transitions": {
+      "pending -> pending": 610,
+      "passed -> passed": 3867,
+      "pending -> passed": 23
+    },
+    "changes": {
+      "reason": 0,
+      "index": 0,
+      "rule": 0,
+      "selected": 0,
+      "policy": 0,
+      "violations": 0
+    },
+    "regressions": [],
+    "changed_outside_placement": [],
+    "diagnostic_mismatch": []
+  },
+  "mode_differences": []
+}

@@ -992,9 +992,16 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
             initial_pair = (planning_geometry and index == 1 and plan[0]["name"] == "pick" and held == subject
                             and action in ("place", "insert"))
             witness = None
+            native_fit = False
             if placement is not None and action in ("place", "insert"):
                 if held_known and held == subject:
                     witness = placement.witness(subject, destination, action, reserved)
+                    if (witness is None and evidence.planning.hull_path and subject in placement.bodies
+                            and destination in placement.bodies and evidence.planning.hull_path.is_file()):
+                        from domiknows.embodiedAgent.native_clearance import load_hulls, native_slot
+                        witness = native_slot(placement, subject, destination, action, reserved,
+                                              load_hulls(evidence.planning.hull_path))
+                        native_fit = witness is not None
                 if witness is None:
                     # The next operation has no reliable occupancy map.
                     placement = None
@@ -1007,6 +1014,8 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
                           if initial_pair and evidence.planning else None)
             if witness is not None:
                 fit_source = "MuJoCo collision bounds and prefix occupancy (planning only)"
+            if native_fit:
+                fit_source = "Native MuJoCo collision hull separation (planning only)"
             reading = (evidence.planning.pour_reading(index, prefix, subject, destination)
                        if action == "pour" and planning_geometry and held_target is True else None)
             if reading is not None:

@@ -146,6 +146,7 @@ def _visual(context, info, instruments=None):
     from domiknows.embodiedAgent.placement import bind_scene
     if context.get("simulator_snapshot") is None:
         info.placement = bind_scene(meta, types, table(dict, "placement_catalog"))
+        info.hull_path = Path(__file__).with_name("native_hulls.npz")
     for target, native in types.items():
         contains = ontology.can_contain(target, native)
         if contains is not None:

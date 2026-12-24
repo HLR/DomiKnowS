@@ -128,7 +128,7 @@ def flower_sections(pieces, stem):
     return result
 
 
-def measure(path):
+def collision_pieces(path):
     import mujoco as mj
     model = mj.MjModel.from_xml_path(str(path))
     data = mj.MjData(model)
@@ -161,6 +161,28 @@ def measure(path):
         geom = ET.parse(path).find(".//default[@class='collision']/geom")
         assert geom.get("type") == "box"
         pieces = [corners*np.fromstring(geom.get("size"), sep=" ")]
+    return model, data, pieces
+
+
+def export_hulls(root, paths, output):
+    """Keep the convex vertices of each native collision geom, in metres."""
+    import mujoco as mj
+    arrays = {"mujoco": np.asarray(mj.__version__)}
+    for key in sorted(set(paths)):
+        path = (root/key).resolve()
+        if not path.is_relative_to(root.resolve()) or path.suffix != ".xml":
+            raise ValueError(key)
+        _, _, pieces = collision_pieces(path)
+        hulls = [p[ConvexHull(p).vertices] for p in pieces]
+        arrays[key] = np.vstack(hulls)
+        arrays[key+":sizes"] = np.array(list(map(len, hulls)))
+        arrays[key+":digest"] = np.asarray(hashlib.sha256(path.read_bytes()).hexdigest())
+    np.savez_compressed(output, **arrays)
+
+
+def measure(path):
+    import mujoco as mj
+    model, data, pieces = collision_pieces(path)
     points = np.vstack(pieces)
     result = dict(bounds=[points.min(axis=0).tolist(), points.max(axis=0).tolist()],
                   xml_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
@@ -238,6 +260,9 @@ def generate(root, keys):
 
 if __name__ == "__main__":
     manifest = json.loads(Path(sys.argv[2]).read_text())
+    if len(sys.argv) == 4:
+        export_hulls(Path(sys.argv[1]), manifest, sys.argv[3])
+        sys.exit(0)
     if "assets" in manifest:
         manifest = {path: asset["kind"] for path, asset in manifest["assets"].items()}
     generate(Path(sys.argv[1]), manifest)

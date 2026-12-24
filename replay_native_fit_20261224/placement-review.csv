@@ -1,0 +1,34 @@
+episode_id,operation,source,receiver,reset_tilt_degrees,original_finding,standalone,joint,diagnostic_only_tilt_after_1s,diagnostic_only_displacement_m
+CommenSence/select_toy_common_sense/example34,1,jessie,giftbox_seen,109.66,receiver opening faces down,pending,pending,89.9997010365488,0.16114757344871156
+CommenSence/select_toy_common_sense/example88,1,pluto,giftbox_seen,98.08,receiver opening faces down,pending,pending,77.43792282262305,2.1348173201020626
+Complex/cook_dishes/example7,5,onion,plate_seen,0.0,previously reserved space prevents placement,passed,passed,,
+Complex/cook_dishes/example71,1,carrot,plate_seen,10.09,no qualifying orientation even with surrounding obstacles removed,passed,passed,,
+Complex/cook_dishes/example80,5,garlic,plate_seen,0.0,previously reserved space prevents placement,passed,passed,,
+Complex/hammer_nail_and_hang_picture/example94,2,hammer,counter,1.25,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+M&T/insert_flower/example68,1,chrysanthemum,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,pending,pending,,
+M&T/select_toy/example34,1,jessie,giftbox_seen,37.15,no qualifying orientation even with surrounding obstacles removed,passed,passed,0.10202381983605904,0.1319487808810103
+M&T/select_toy/example88,1,pluto,giftbox_seen,50.98,no qualifying orientation even with surrounding obstacles removed,passed,passed,89.99970122295029,0.23813443550338298
+Semantic/insert_flower_semantic/example68,1,chrysanthemum,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Semantic/select_toy_semantic/example18,1,pluto,giftbox_seen,82.21,no qualifying orientation even with surrounding obstacles removed,pending,pending,89.99970105021144,0.0841868897273947
+Semantic/select_toy_semantic/example41,1,buzz_lightyear,giftbox_seen,51.44,no qualifying orientation even with surrounding obstacles removed,pending,pending,0.10202479727309745,0.07912860626475803
+Semantic/select_toy_semantic/example68,1,luffy,giftbox_seen,55.92,no qualifying orientation even with surrounding obstacles removed,passed,passed,89.99970137670208,0.05434788103722517
+Semantic/select_toy_semantic/example88,1,pluto,giftbox_seen,107.03,receiver opening faces down,pending,pending,0.10220368281963749,0.4488271832915816
+Spatial/insert_bloom_flower/example26,1,chrysanthemum,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/insert_bloom_flower/example3,1,tulip,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/insert_bloom_flower/example48,1,chrysanthemum,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/insert_bloom_flower/example6,1,rose,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/insert_bloom_flower/example61,1,chrysanthemum,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/insert_bloom_flower/example74,1,rose,vase_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_fruit_spatial/example3,1,orange,plate_seen,0.01,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_fruit_spatial/example54,1,mango_inside,plate_seen,0.0,fit only demonstrated after removing surrounding obstacles,pending,pending,,
+Spatial/select_fruit_spatial/example56,1,peach_inside,plate_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_fruit_spatial/example57,1,mango,plate_seen,0.25,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_fruit_spatial/example82,1,pear,plate_seen,0.23,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_fruit_spatial/example88,1,pear_inside,plate_seen,0.0,fit only demonstrated after removing surrounding obstacles,passed,passed,,
+Spatial/select_toy_spatial/example42,1,spiderman,target_giftbox_seen,0.1,fit only demonstrated after removing surrounding obstacles,passed,passed,0.10202438459106468,1.956698948985055e-06
+Spatial/select_toy_spatial/example53,1,buzz_lightyear,target_giftbox_seen,49.06,no qualifying orientation even with surrounding obstacles removed,pending,pending,0.10202413348443726,0.10318161002152858
+Spatial/select_toy_spatial/example57,1,buzz_lightyear,target_giftbox_seen,20.0,fit only demonstrated after removing surrounding obstacles,passed,passed,0.1020242966473725,0.031721776830980396
+Spatial/select_toy_spatial/example60,1,nami,target_giftbox_seen,89.18,no qualifying orientation even with surrounding obstacles removed,pending,pending,89.9997012327501,0.043098810098664585
+Spatial/select_toy_spatial/example72,1,ace,target_giftbox_seen,31.15,no qualifying orientation even with surrounding obstacles removed,passed,passed,0.10202460940120402,0.2201851101534909
+Spatial/select_toy_spatial/example8,1,donald,target_giftbox_seen,0.1,fit only demonstrated after removing surrounding obstacles,passed,passed,0.10202492454395388,1.881331211030582e-06
+Spatial/select_toy_spatial/example96,1,jessie,target_giftbox_seen,83.46,no qualifying orientation even with surrounding obstacles removed,pending,pending,89.99970050237967,0.06312103802440412
