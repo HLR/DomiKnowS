@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
 import json
 import math
 import random
@@ -106,6 +107,41 @@ except ImportError:
     from world_graph import PRIMITIVE_TASK_PATTERNS, condition_index_for_pattern, controller_plan_context, materialize_plan, split_subtasks, task_contract_for, validate_plan, verify_plan_constraints
 
 
+@dataclass(frozen=True)
+class CandidateAssessment:
+    plan: tuple
+    reason: str | None
+    dfa_valid: bool
+    score: float | None = None
+    grounding: Any = None
+    errors: tuple = ()
+
+
+def assess_candidate(runtime, policy, raw, entities, *, constrained=True):
+    """Use the same schema, bound DFA and materialized world for training and rollout."""
+    world = runtime.world_bundle
+    validation = validate_plan(raw, entity_table=entities, skill_arguments=world.skill_arguments, policy=policy)
+    plan = tuple(getattr(validation, "canonical_plan", raw))
+    if not validation.valid:
+        errors = tuple(validation.errors)
+        return CandidateAssessment(plan, "schema:" + (errors[0] if errors else "invalid"), False, errors=errors)
+    if not constrained:
+        agents.require_world("vlabench")
+    elif not dfa_accepts_plan(policy or runtime.dfa, runtime.generation_bundle, plan, entities, world=world):
+        return CandidateAssessment(plan, "dfa", False, errors=("symbolic plan is rejected by the DomiKnowS generation DFA",))
+    try:
+        root = materialize_plan(plan, entities, world, policy=policy)
+        result = verify_plan_constraints(root, world)
+        score = None if result is None else result.score
+        grounding = getattr(root, "attributes", {}).get("grounding_report")
+        if score is not None and not score >= 1.0:
+            return CandidateAssessment(plan, "semantic_constraint", True, score, grounding,
+                                       (f"DomiKnowS plan constraint score={score:.6f}",))
+        return CandidateAssessment(plan, None, True, score, grounding)
+    except Exception as exc:
+        return CandidateAssessment(plan, f"constraint_error:{type(exc).__name__}", True, 0., errors=(str(exc),))
+
+
 class EOSMaskedCrossEntropyLoss(torch.nn.Module):
     """Cross entropy through the first EOS, excluding EOS padding afterward."""
 
@@ -164,7 +200,12 @@ def build_stage1_program(runtime, planner, *, device="cpu"):
     from domiknows.program.metric import MacroAverageTracker
 
     poi = attach_planner_sensors(runtime, planner, device=device)
-    program = SolverPOIProgram(
+    class PlannerProgram(SolverPOIProgram):
+        @agents.native_stage("supervised", "vlabench")
+        def train(self, *args, **kwargs):
+            return super().train(*args, **kwargs)
+
+    program = PlannerProgram(
         runtime.generation_graph,
         poi=poi,
         inferTypes=["local/argmax"],
@@ -1423,23 +1464,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         return ProductiveDFA(policy)
 
     def _plan_rejection_reason(self, plan, entities, *, dfa=None) -> str | None:
-        validation = validate_plan(plan, entity_table=entities, skill_arguments=self.runtime.world_bundle.skill_arguments, policy=dfa)
-        if not validation.valid:
-            return "schema:" + (validation.errors[0] if validation.errors else "invalid")
-        if getattr(self, "planner_dfa_enabled", True) and not dfa_accepts_plan(
-            dfa or self.runtime.dfa,
-            self.runtime.generation_bundle,
-            plan,
-            entities,
-            world=self.runtime.world_bundle,
-        ):
-            return "dfa"
-        try:
-            root = materialize_plan(plan, entities, self.runtime.world_bundle, policy=dfa)
-            result = verify_plan_constraints(root, self.runtime.world_bundle)
-            return None if result is None or result.score >= 1.0 else "semantic_constraint"
-        except Exception as exc:
-            return f"constraint_error:{type(exc).__name__}"
+        return assess_candidate(self.runtime, dfa, plan, entities,
+                                constrained=getattr(self, "planner_dfa_enabled", True)).reason
 
     def _valid_plan(self, plan, entities, *, dfa=None) -> bool:
         return self._plan_rejection_reason(plan, entities, dfa=dfa) is None
@@ -1456,7 +1482,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         revision_dispatch = descriptor.get("rule_revision") is not None and not measured_execution
         dispatched_operation = None
         research_decisions=[]
-        planning_refresh_steps=set()
+        dispatch, recovery = agents.rollout_guard("vlabench")
         research_started=time.monotonic()
         phase_timings = Counter()
         base_assistance_enabled = (
@@ -1719,7 +1745,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         "images": views,
                         "entity_table": entities,
                     }
-                    from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context as bind_context
+                    from test_regr.embodied_runtime import planner_context as bind_context
                     planner_context=bind_context("vlabench",research_context,context=planner_context)
                     if diagnostic is not None and diagnostic.planner == "expert":
                         selected_plan = diagnostic.plan(env, entities)
@@ -1734,7 +1760,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         encoded_context = encode_context(planner_context)
                     for _ in range(self.num_samples if selected_plan is None else 0):
                         try:
-                            sampled = self._sample_planner_candidate(
+                            sampled = agents.propose(sampling_dfa, self._sample_planner_candidate,
                                 replay_available=prepared_context is not None,
                                 instruction=instruction,
                                 images=views,
@@ -1794,14 +1820,30 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         from ..research.runtime import blocked_admission
                         blocked=blocked_admission(research_context,self.runtime.world_bundle)
                         research_decisions.append(blocked.as_dict());termination_reason=blocked.status
-                        if blocked.status in ("needs_observation","needs_clarification") and steps not in planning_refresh_steps:
-                            planning_refresh_steps.add(steps)
+                        if blocked.status in ("needs_observation","needs_clarification") and recovery.take(
+                                "refresh_attempts", agents.Verdict(False, blocked.status)):
                             if hasattr(env,"get_observation"):observation=env.get_observation(require_pcd=False)
                             research_context=reconcile(env,research_context,step=steps,observation=observation)
                             research_decisions.append({"status":"refresh_requested","refreshed":True})
                             valid=True;termination_reason="max_steps";continue
                     break
                 plan = selected_plan
+                if dispatch.integrated:
+                    verdict = agents.authorize_rollout(sampling_dfa, plan, entities, env, dispatch)
+                    if not verdict.accepted:
+                        research_decisions.append({"status": "blocked", "reason": verdict.reason,
+                                                   "checks": verdict.checks})
+                        if hasattr(env, "get_observation") and recovery.take("refresh_attempts", verdict):
+                            observation = env.get_observation(require_pcd=False)
+                            research_context = reconcile(env, research_context, step=steps, observation=observation)
+                            continue
+                        if recovery.take("replans", verdict):
+                            continue
+                        valid = False
+                        termination_reason = "escalated:" + verdict.reason
+                        break
+                    if diagnostic is not None and diagnostic.controller == "expert":
+                        raise ValueError("Integrated rollouts require the monitored controller")
                 if diagnostic is not None:
                     diagnostic.record_plan(plan)
                     if diagnostic.controller == "expert":
@@ -3185,7 +3227,13 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         if not path_check.accepted:
                             research_decisions.append(path_check.as_dict());valid=False;termination_reason=path_check.status;break
                     phase_started = time.perf_counter()
-                    timestep = env.step(command)
+                    verdict, timestep = dispatch.step(env, command, steps, operation=operation_cursor)
+                    if not verdict.accepted:
+                        research_decisions.append({"status": "blocked", "reason": verdict.reason,
+                                                   "checks": verdict.checks})
+                        valid = False
+                        termination_reason = "escalated:" + verdict.reason
+                        break
                     phase_timings["simulator_step_seconds"] += time.perf_counter() - phase_started
                     _refresh_kinematics(env)
                     previous_finger_positions = finger_positions
@@ -4268,6 +4316,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         self._report_progress("VLABench controller PPO update complete")
         return total / max(1, completed_epochs)
 
+    @agents.native_stage("reinforcement", "vlabench")
     def train_joint_epoch(self, descriptors: Sequence[Mapping[str, Any]], *, rollouts_per_update: int = 8):
         if not descriptors:
             raise ValueError("joint training requires at least one simulator descriptor")
@@ -4373,6 +4422,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         }
 
     @torch.no_grad()
+    @agents.native_stage("evaluation", "vlabench", models=lambda program, _: (
+        program.controller, program.planner_head))
     def evaluate_rollouts(
         self,
         descriptors: Sequence[Mapping[str, Any]],
@@ -4398,12 +4449,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         numpy_state = np.random.get_state()
         torch_state = torch.get_rng_state()
         cuda_state = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
-        controller_training = self.controller.training
-        planner_training = self.planner_head.training
         prior_assistance_override = self._execution_assistance_override
         prior_components_override = self._assist_components_override
-        self.controller.eval()
-        self.planner_head.eval()
         # Evaluation measures the learned controller. Deterministic expert
         # motion and object-attachment helpers are training scaffolding and
         # must not contribute to held-out success.
@@ -4450,8 +4497,6 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
             if cuda_state is not None:
                 for device, state in enumerate(cuda_state[: torch.cuda.device_count()]):
                     torch.cuda.set_rng_state(state, device=device)
-            self.controller.train(controller_training)
-            self.planner_head.train(planner_training)
             self._execution_assistance_override = prior_assistance_override
             self._assist_components_override = prior_components_override
 

@@ -420,7 +420,7 @@ def observed_goal_outcomes(goal, states, events, world_bundle):
         timeline = []
         for facts, event in zip(states, events):
             if event.name == "pour" and len(event.args) == 1:
-                source = pour_source(facts)
+                source = pour_source(facts, event.args[0])
                 if source:
                     event = _ActionEvent("pour", (source, *event.args))
             timeline.append(event)

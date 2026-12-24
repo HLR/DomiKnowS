@@ -5,6 +5,7 @@ import random
 import sys
 import tempfile
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 _default_hf_home = "/egr/research-hlr2/premsrit/transformer_cache"
@@ -18,6 +19,10 @@ import numpy as np
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.append(str(SCRIPT_DIR))
 sys.path.append(str(SCRIPT_DIR.parents[1]))
+
+from test_regr import embodied_runtime as agents
+from domiknows.embodiedAgent import lifecycle
+
 
 from test_regr.common_backbone import COMMON_VLM_MODEL_ID
 
@@ -72,6 +77,11 @@ class EAIProgramBundle:
     def __getattr__(self, name):
         return getattr(self.generation, name)
 
+    @cached_property
+    def embodied_agents(self):
+        return {"eai": agents.runtime_agent("eai", (self.policy_dfa, self.vocabulary))}
+
+    @agents.runtime_policy
     def policy_for(self, context):
         """Bind graph-declared contextual policies to one task example."""
         from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy
@@ -147,6 +157,8 @@ def build_program(
         raise ValueError("rl_constraint_weight must be between 0 and 1")
     if rl_constraint_aggregate not in {"mean", "min", "prod"}:
         raise ValueError(f"Unsupported rl_constraint_aggregate={rl_constraint_aggregate!r}")
+    if generation_constraints != "always":
+        agents.require_world("eai")
     if generation_constraints not in {"always", "eval", "off"}:
         raise ValueError(f"Unsupported generation_constraints={generation_constraints!r}")
 
@@ -357,6 +369,7 @@ def build_program(
             device=device,
         )
     program.autoregressive_head = autoregressive_head
+    program.embodied_agent = bundle.embodied_agents["eai"]
     return program, bundle
 
 
@@ -592,7 +605,7 @@ def dfa_constrained_sequence(program, bundle, sample, max_steps):
     from domiknows.generation import constrained_label_greedy_decode
 
     dfa = bundle.policy_for(sample)
-    result = constrained_label_greedy_decode(
+    result = agents.propose(dfa, constrained_label_greedy_decode,
         program.autoregressive_head,
         [bundle.vocabulary.eos_label],
         bundle.vocabulary,
@@ -638,6 +651,7 @@ def labels_through_first_eos(labels, eos_label):
     return effective
 
 
+@agents.native_stage("evaluation", "eai", models=lambda program, _: getattr(program, "autoregressive_head", None))
 def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=False, limit=None, show=False):
     from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
 
@@ -684,16 +698,9 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
     nonempty_plan_total = 0
     predicted_length_total = 0
     positive_reward_total = 0
-    autoregressive_head = getattr(program, "autoregressive_head", None)
-    head_was_training = (
-        autoregressive_head.training if autoregressive_head is not None else None
-    )
-    if autoregressive_head is not None:
-        autoregressive_head.eval()
-
     for idx, sample in enumerate(eval_examples):
         program.populate_one(sample, device=device)
-        decode = dfa_constrained_sequence if use_dfa else greedy_sequence
+        decode = dfa_constrained_sequence if dfa is not None else greedy_sequence
         try:
             labels = decode(program, bundle, sample, max_steps)
         except (SemanticSearchLimitExceeded, ValueError) as exc:
@@ -703,6 +710,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
             # A failed search is not an empty plan. Count it as a failure even
             # when the reference is EOS-only, and retain the full denominator.
             decode_failures += 1
+            lifecycle.report_prediction("eai", identifier=sample.get("task_id",idx),
+                                        accepted=False, generation_error=str(exc))
             search_limit_failures += int(exhausted)
             world_constraint_declared_total += sum(
                 bool(getattr(rule, "headLC", True))
@@ -726,10 +735,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
         effective_gold = labels_through_first_eos(gold, bundle.vocabulary.eos_label)
         token_correct += sum(int(p == g) for p, g in zip(pred_padded, effective_gold))
         token_total += len(effective_gold)
-        if dfa is not None:
-            dfa_valid += int(bundle.policy_for(sample).accepts(pred_padded))
-        else:
-            dfa_valid += 1
+        accepted = agents.accepts(bundle.policy_for(sample), pred_padded) if dfa is not None else None
+        dfa_valid += int(accepted) if accepted is not None else 1
 
         eval_res = evaluate_goal_satisfaction(
             pred_padded,
@@ -740,6 +747,9 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
             constraint_weight=getattr(bundle, "constraint_weight", 0.25),
             constraint_aggregate=getattr(bundle, "constraint_aggregate", "mean"),
         )
+        lifecycle.report_prediction("eai", identifier=sample.get("task_id",idx),
+                                    plan=effective_pred, accepted=accepted, exact_plan_match=effective_pred == effective_gold,
+                                    task_success=bool(eval_res["is_success"]), recall=eval_res["recall"])
         gt_state_success += int(eval_res["is_success"] == 1.0)
         gt_state_recall_total += eval_res["recall"]
         temporal_progress_total += eval_res.get("temporal_progress", 1.0)
@@ -765,8 +775,6 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
                 f"temporal_progress={eval_res.get('temporal_progress', 1.0):.2f})"
             )
 
-    if autoregressive_head is not None:
-        autoregressive_head.train(head_was_training)
     return {
         "examples": len(eval_examples),
         "exact_sequence": exact / len(eval_examples),
@@ -826,7 +834,7 @@ def _checkpoint_metadata(args, bundle, stage, epoch):
 
 def save_eai_checkpoint(program, bundle, args, path, stage, epoch):
     metadata = _checkpoint_metadata(args, bundle, stage, epoch)
-    torch.save(
+    lifecycle.save_checkpoint(
         {
             "eai_checkpoint_version": 1,
             "metadata": metadata,
@@ -837,7 +845,7 @@ def save_eai_checkpoint(program, bundle, args, path, stage, epoch):
 
 
 def load_eai_checkpoint(program, bundle, args, path, map_location=None):
-    checkpoint = torch.load(path, map_location=map_location, weights_only=True)
+    checkpoint = lifecycle.load_checkpoint(path, map_location=map_location, weights_only=True)
     if not (isinstance(checkpoint, dict) and checkpoint.get("eai_checkpoint_version") == 1):
         if (
             getattr(args, "baseline_model", "tiny-transformer") == "causal-lm"
@@ -995,6 +1003,7 @@ def build_stage2_program(args, solver_program, bundle, examples, device):
         device=device,
     )
     program.autoregressive_head = solver_program.autoregressive_head
+    program.embodied_agent = bundle.embodied_agents["eai"]
     for example in examples:
         example["reward_function"] = make_eai_reward_function(
             example,
@@ -1112,14 +1121,15 @@ def report_epoch_accuracy(args, program, bundle, train, dev, device, epoch):
 def train_program(args, train, dev, examples, device):
     program, bundle = build_trainable_program(args, examples, device)
     _maybe_train_vlabench_auxiliary(args, program, bundle, device)
+    stage = "reinforcement" if args.program == "reinforcement" else "supervised"
     print(f"Starting training and will save at {args.model}")
     if args.eval_every_epoch:
         for epoch in range(1, args.epochs + 1):
             print(f"Training epoch {epoch}/{args.epochs}")
-            program.train(train, valid_set=dev, test_set=None, **_train_kwargs(args, train, device, 1))
+            agents.train_program_stage(stage, "eai", program, train, valid_set=dev, test_set=None, **_train_kwargs(args, train, device, 1))
             report_epoch_accuracy(args, program, bundle, train, dev, device, epoch)
     else:
-        program.train(train, valid_set=dev, test_set=None, **_train_kwargs(args, train, device, args.epochs))
+        agents.train_program_stage(stage, "eai", program, train, valid_set=dev, test_set=None, **_train_kwargs(args, train, device, args.epochs))
 
     if args.model:
         model_path = Path(args.model)
@@ -1230,7 +1240,7 @@ def train_two_stage(args, train, dev, examples, device):
         solver_program.global_epoch = epoch
         stage_kwargs = _train_kwargs(args, train, device, 1)
         stage_kwargs["Optim"] = lambda _params, optimizer=stage1_optimizer: optimizer
-        solver_program.train(train, valid_set=dev, test_set=None, **stage_kwargs)
+        agents.train_program_stage("supervised", "eai", solver_program, train, valid_set=dev, test_set=None, **stage_kwargs)
         validation_loss = solver_program.model.loss.value() if solver_program.model.loss else None
         validation_loss = _mean_loss_value(validation_loss)
         score_stage1 = sequence_score(
@@ -1339,7 +1349,7 @@ def train_two_stage(args, train, dev, examples, device):
             "Optim": lambda _params, optimizer=stage2_optimizer: optimizer,
             "test_every_epoch": False,
         }
-        rl_program.train(train, valid_set=dev, test_set=None, **rl_kwargs)
+        agents.train_program_stage("reinforcement", "eai", rl_program, train, valid_set=dev, test_set=None, **rl_kwargs)
         epoch_score = sequence_score(
             rl_program,
             rl_bundle,
@@ -1441,6 +1451,11 @@ def load_trained_program(args, examples, device):
 def run_train_or_evaluate(args, examples, device):
     train, dev = split_train_dev(examples, args.dev_fraction)
     eval_examples = dev or train
+    if getattr(args, "eai_training_shard", None):
+        p, n = args.eai_training_shard
+        if not 0 <= p < n <= len(train):
+            raise ValueError("Invalid training shard")
+        eval_examples = train[p::n]
     program = bundle = None
     stage2_completed = True
     if args.two_stage:
@@ -1551,10 +1566,11 @@ def generate_llm_sequences(args, examples, device):
         print(sequence if sequence else "<no generated_token prediction found>")
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="DomiKnowS EAI action-sequence generation baseline."
     )
+    agents.agent_arguments(parser)
     parser.add_argument("--dataset", choices=["all", "behavior", "virtualhome"], default="all")
     parser.add_argument("--split", default=None, help="Optional HF split override.")
     parser.add_argument("--data-path", default=None, help="Local parquet/csv/json/jsonl copy of EAI.")
@@ -1607,6 +1623,8 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=42, help="Random seed for data loading, sampling, and optimization.")
     parser.add_argument("--train", action="store_true", help="Train the selected --program and save --model.")
     parser.add_argument("--evaluate", action="store_true", help="Evaluate the selected --program, loading --model unless training in the same run.")
+    parser.add_argument("--eai-training-shard", type=int, nargs=2, metavar=("INDEX", "COUNT"),
+                        help="Score this training partition separately from held-out evaluation.")
     parser.add_argument("--eval-every-epoch", action="store_true", help="Report train/dev sequence accuracy after each training epoch.")
     parser.add_argument("--epoch-eval-limit", type=int, default=0, help="Limit examples used for --eval-every-epoch scoring; 0 evaluates the full split.")
     parser.add_argument("--use-dfa", action="store_true", help="Use DFA-constrained decoding during evaluation/generation.")
@@ -1624,7 +1642,7 @@ def parse_args():
     parser.add_argument("--max-new-tokens", type=int, default=128, help="Maximum generated plan tokens for --use-llm.")
     parser.add_argument("--num-generations", type=int, default=300, help="Number of examples to decode/show.")
     parser.add_argument("--single-run", action="store_true", help="Train only --program on --dataset instead of the BEHAVIOR/VirtualHome normal+PMD suite.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if (args.two_stage or args.program == "reinforcement") and args.rl_num_samples < 4:
         parser.error(
             "--rl-num-samples must be at least 4 for Stage 2; two samples do "
@@ -1656,8 +1674,13 @@ def parse_args():
     return args
 
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    return agents.command(('eai',), argv, _main)
+
+
+def _main(argv):
+    args = parse_args(argv)
+    agents.configure(args, argv)
     random.seed(args.seed)
     np.random.seed(args.seed % (2**32 - 1))
     torch.manual_seed(args.seed)

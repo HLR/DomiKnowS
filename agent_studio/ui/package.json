@@ -1,0 +1,30 @@
+{
+  "name": "embodied-agent-studio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-strip-types --test logic.test.mjs",
+    "build": "esbuild app.tsx --bundle --minify --outfile=dist/app.js && node -e \"for(const f of ['index.html','app.css'])require('fs').copyFileSync(f,'dist/'+f)\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@uiw/react-codemirror": "^4.25.15",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": "true"
+}

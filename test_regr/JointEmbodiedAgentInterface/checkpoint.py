@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from domiknows.embodiedAgent import lifecycle
 import os
 import random
 from collections import deque
@@ -356,7 +357,6 @@ def save_joint_checkpoint(
     """Save backbone/LoRA once, both heads, PPO state, optimizers, and RNG."""
     target = Path(path).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_suffix(target.suffix + ".tmp")
     compatibility = _compatibility(runtime, planner, controller)
     from test_regr.VLABenchAgentInterface.prompt_protocol import planner_input_protocol, prompt_knowledge_record
     payload = {
@@ -406,8 +406,7 @@ def save_joint_checkpoint(
                 if target.name != "joint_initialization.pt" and (target.parent / "joint_initialization.pt").exists()
                 else None,
         }
-    torch.save(payload, temporary)
-    os.replace(temporary, target)
+    lifecycle.save_checkpoint(payload, target)
     return target
 
 
@@ -493,7 +492,7 @@ def load_joint_checkpoint(
     allow_failed_retention_evaluation: bool = False,
 ) -> Mapping[str, Any]:
     """Restore an exact joint run, rejecting any schema/model drift."""
-    payload = torch.load(
+    payload = lifecycle.load_checkpoint(
         Path(path),
         map_location=_checkpoint_staging_location(map_location),
         weights_only=False,

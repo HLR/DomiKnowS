@@ -224,6 +224,18 @@ the query's expansion cap; exhaustion never returns an approximate answer.
         known = self._known(state, budget)
         if known is not None:
             return known
+        proposal = getattr(self, "witness_proposal", None)
+        if proposal is not None:
+            path = proposal(state, budget)
+            if path is not None and len(path) <= budget:
+                current = state
+                for token in path:
+                    current = self.step(current, token)
+                    if current is None:
+                        break
+                if current is not None and self.is_accepting(current):
+                    self._witness_lengths[state] = len(path)
+                    return True
         probed = self._probe(state, budget, work)
         if probed is not None:
             self._reachable[state, budget] = probed

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
+from domiknows.embodiedAgent import lifecycle
 import os
+from functools import cached_property
 import json
 import sys
 import random
@@ -49,6 +52,11 @@ class PlannerConstraintRuntime:
     max_tokens: int
     rule_revision: Any = None
 
+    @cached_property
+    def embodied_agents(self):
+        return {"vlabench": agents.runtime_agent("vlabench", self)}
+
+    @agents.runtime_policy
     def dfa_for(self, domain: str, context=None):
         if domain != "vlabench":
             raise ValueError(f"unsupported planner domain {domain!r}")
@@ -215,7 +223,7 @@ def build_constraint_runtime(
         max_operations=max_operations,
         graph_name=f"{name_prefix}_generation",
     )
-    return PlannerConstraintRuntime(
+    runtime = PlannerConstraintRuntime(
         vocabulary=vocabulary,
         generation_graph=graph,
         generation_bundle=bundle,
@@ -228,6 +236,9 @@ def build_constraint_runtime(
         max_tokens=max_operations * 5 + 1,
         rule_revision=rule_revision,
     )
+    if lifecycle.current() is not None:
+        runtime.embodied_agents  # retain the creating command's configuration
+    return runtime
 
 
 def prepare_planner_program_examples(examples: Iterable[Any], runtime: PlannerConstraintRuntime) -> list[dict[str, Any]]:
@@ -259,7 +270,7 @@ def prepare_planner_program_examples(examples: Iterable[Any], runtime: PlannerCo
         }
         # Exactly the same observation context is consumed by training masks, replay and evaluation.
         # Do not copy operation_sequence/target labels into the model's observation context.
-        from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context
+        from test_regr.embodied_runtime import planner_context
         item["planner_context"] = planner_context("vlabench",example,context=item["planner_context"])
         if getattr(getattr(runtime.world_bundle,"research_config",None),"enabled",False):
             item["planner_context"].setdefault("research_config",runtime.world_bundle.research_config.as_dict())
@@ -323,6 +334,7 @@ def _transfer_controller_batch(batch, transfer):
     return inputs, target
 
 
+@agents.native_stage("controller", "vlabench")
 def train_controller_epoch(
     model: torch.nn.Module,
     loader: Iterable[Mapping[str, torch.Tensor]],
@@ -363,6 +375,7 @@ def train_controller_epoch(
     return {key: value / max(1, steps) for key, value in totals.items()}
 
 
+@agents.native_stage("controller", "vlabench")
 def train_controller_steps(
     model: torch.nn.Module,
     loader: Iterable[Mapping[str, torch.Tensor]],
@@ -427,6 +440,7 @@ def train_controller_steps(
 
 
 @torch.no_grad()
+@agents.native_stage("evaluation", "vlabench")
 def evaluate_controller(
     model: torch.nn.Module,
     loader: Iterable[Mapping[str, torch.Tensor]],
@@ -435,18 +449,13 @@ def evaluate_controller(
     max_batches: int | None = None,
 ) -> dict[str, Any]:
     transfer = BatchTransfer(device)
-    was_training = model.training
     metrics = ControllerMetrics(getattr(model, "pose_step_scale", None))
-    model.eval()
-    try:
-        for batch_index, batch in enumerate(loader):
-            if max_batches is not None and batch_index >= int(max_batches):
-                break
-            inputs, target = _transfer_controller_batch(batch, transfer)
-            prediction = model(*inputs)
-            metrics.update(prediction, target, inputs[1], inputs[0])
-    finally:
-        model.train(was_training)
+    for batch_index, batch in enumerate(loader):
+        if max_batches is not None and batch_index >= int(max_batches):
+            break
+        inputs, target = _transfer_controller_batch(batch, transfer)
+        prediction = model(*inputs)
+        metrics.update(prediction, target, inputs[1], inputs[0])
     return metrics.result()
 
 
@@ -461,6 +470,7 @@ def _planner_images(example: Any) -> list[Image.Image]:
     return [Image.open(path).convert("RGB") for path in paths]
 
 
+@agents.native_stage("supervised", "vlabench")
 def train_planner_sft_epoch(
     planner: torch.nn.Module,
     examples: Iterable[Any],
@@ -498,6 +508,7 @@ def train_planner_sft_epoch(
     return {"loss": total / max(1, count), "examples": count}
 
 
+@agents.native_stage("reinforcement", "vlabench")
 def train_planner_reinforcement_epoch(
     planner: torch.nn.Module,
     examples: Iterable[Any],
@@ -530,11 +541,12 @@ def train_planner_reinforcement_epoch(
             logprobs = []
             rewards = []
             for _ in range(num_samples):
-                output, logprob = planner.sample_with_logprob(
+                policy = runtime.dfa_for("vlabench", example)
+                output, logprob = agents.propose(policy, planner.sample_with_logprob,
                     instruction=_example_value(example, "instruction", ""),
                     images=images,
                     entity_table=_example_value(example, "entities", ()),
-                    dfa=runtime.dfa_for("vlabench", example),
+                    dfa=policy,
                     world=runtime.world_bundle,
                     max_steps=runtime.max_tokens,
                 )
@@ -564,6 +576,8 @@ def train_planner_reinforcement_epoch(
 
 
 @torch.no_grad()
+@agents.native_stage("evaluation", "vlabench", models=lambda planner, options:
+                     planner.model if options.get("generation_mode") == "frozen-vlm" else planner)
 def evaluate_planner(planner, examples: Iterable[Any], runtime: PlannerConstraintRuntime | None = None,
                      *, generation_mode: str = "graph", max_new_tokens: int = 768, decision_trace=None,
                      prediction_observer=None, prompt_constraints=None) -> dict[str, Any]:
@@ -574,15 +588,14 @@ def evaluate_planner(planner, examples: Iterable[Any], runtime: PlannerConstrain
     if generation_mode not in {"graph", "frozen-vlm"}:
         raise ValueError(f"unknown planner generation mode {generation_mode!r}")
     native = generation_mode == "frozen-vlm"
+    if native:
+        agents.require_world("vlabench")
     if prompt_constraints is not None and not native:
         raise ValueError("prompt constraints are a frozen-vlm baseline; graph generation uses its DFA")
     if not native and runtime is None:
         raise ValueError("graph evaluation requires a constraint runtime")
     if max_new_tokens <= 0:
         raise ValueError("max_new_tokens must be positive")
-    module = planner.model if native else planner
-    was_training = module.training
-    module.eval()
     totals = {
         "reward": 0.0,
         "skill_match": 0.0,
@@ -634,13 +647,13 @@ def evaluate_planner(planner, examples: Iterable[Any], runtime: PlannerConstrain
             else:
                 images = _planner_images(example)
                 try:
-                    dfa = (
-                        runtime.dfa_for("vlabench", example)
-                        if hasattr(runtime, "dfa_for")
-                        else runtime.dfa
-                    )
+                    if hasattr(runtime, "dfa_for"):
+                        dfa = runtime.dfa_for("vlabench", example)
+                    else:
+                        agents.require_world("vlabench")
+                        dfa = runtime.dfa
                     try:
-                        output = planner.generate_plan(
+                        output = agents.propose(dfa, planner.generate_plan,
                             instruction=_example_value(example, "instruction", ""),
                             images=images,
                             entity_table=_example_value(example, "entities", ()),
@@ -695,13 +708,21 @@ def evaluate_planner(planner, examples: Iterable[Any], runtime: PlannerConstrain
             )
             totals["reward"] += result.total
             from .research.evaluation import static_record
-            from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context
+            from test_regr.embodied_runtime import planner_context
             research_records.append(None if native else static_record(planner_context("vlabench",example),runtime.world_bundle,output,
                 valid=result.valid,generation_error=next((e["error_type"] for e in reversed(generation_errors) if e["example"]==count),None)))
             for check in (getattr(result, "grounding_report", None) or {}).get("checks", ()):
                 statuses = grounding_coverage.setdefault(check["family"], {})
                 statuses[check["status"]] = statuses.get(check["status"], 0) + 1
             totals["valid"] += float(result.valid)
+            lifecycle.report_prediction(
+                "vlabench", identifier=_example_value(example, "episode_id", ""),
+                plan=output, valid=bool(result.valid), strict_plan_match=float(strict),
+                task=_example_value(example, "task") or inferred_task, dimension=dimension,
+                skill_match=float(result.skill_match), entity_match=float(result.entity_match),
+                graph_pm=float(scores["PM"]) / 100.0,
+                generation_error=next((e for e in reversed(generation_errors) if e["example"] == count), None),
+            )
             if prediction_observer is not None:
                 error = next((e for e in reversed(generation_errors) if e["example"] == count), None)
                 prediction_observer(example, output, generation_error=error)
@@ -710,7 +731,6 @@ def evaluate_planner(planner, examples: Iterable[Any], runtime: PlannerConstrain
     finally:
         if decision_trace is not None:
             observer_owner.decision_observer = previous_observer
-        module.train(was_training)
     return {key: value / max(1, count) for key, value in totals.items()} | {
         "examples": count, "planning_metrics": planning_metrics.result(),
         "generation_failures": len(generation_errors),
@@ -747,7 +767,6 @@ def save_checkpoint(
 ) -> Path:
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
     payload = {
         "epoch": int(epoch),
         "model": model.state_dict(),
@@ -760,8 +779,7 @@ def save_checkpoint(
     }
     if hasattr(model, "compute_parameter_ownership_checksum"):
         payload["parameter_ownership_checksum"] = model.compute_parameter_ownership_checksum()
-    torch.save(payload, temporary)
-    os.replace(temporary, path)
+    lifecycle.save_checkpoint(payload, path)
     return path
 
 
@@ -794,7 +812,7 @@ def load_checkpoint(
     optimizer: torch.optim.Optimizer | None = None,
     map_location: str | torch.device = "cpu",
 ) -> dict[str, Any]:
-    payload = torch.load(Path(path), map_location=map_location, weights_only=False)
+    payload = lifecycle.load_checkpoint(Path(path), map_location=map_location, weights_only=False)
     if "parameter_ownership_checksum" in payload:
         if not hasattr(model, "compute_parameter_ownership_checksum"):
             raise ValueError(
@@ -812,9 +830,10 @@ def load_checkpoint(
         optimizer.load_state_dict(payload["optimizer"])
     random.setstate(payload["python_rng"])
     np.random.set_state(payload["numpy_rng"])
-    torch.set_rng_state(payload["torch_rng"])
+    torch.set_rng_state(_cpu_rng_state(payload["torch_rng"]))
     if torch.cuda.is_available() and payload.get("cuda_rng") is not None:
-        torch.cuda.set_rng_state_all(payload["cuda_rng"])
+        for index, state in enumerate(payload["cuda_rng"][:torch.cuda.device_count()]):
+            torch.cuda.set_rng_state(_cpu_rng_state(state), device=index)
     return payload
 
 
@@ -834,7 +853,6 @@ def save_joint_checkpoint(
     """Atomically save the complete hierarchical training state."""
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
     payload = {
         "standalone_checkpoint_version": STANDALONE_CHECKPOINT_VERSION,
         "stage": str(stage),
@@ -864,8 +882,7 @@ def save_joint_checkpoint(
         payload["next_round"] = int(next_round)
     from .research.checkpoint import checkpoint_metadata
     payload.update(checkpoint_metadata(runtime.world_bundle,planner))
-    torch.save(payload, temporary)
-    os.replace(temporary, path)
+    lifecycle.save_checkpoint(payload, path)
     return path
 
 
@@ -879,7 +896,7 @@ def load_joint_checkpoint(
     controller_optimizer: torch.optim.Optimizer | None = None,
     map_location: str | torch.device = "cpu",
 ) -> dict[str, Any]:
-    payload = torch.load(
+    payload = lifecycle.load_checkpoint(
         Path(path),
         map_location=_checkpoint_map_location(map_location),
         weights_only=False,

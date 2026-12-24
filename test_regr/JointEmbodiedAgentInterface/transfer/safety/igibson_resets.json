@@ -1,0 +1,736 @@
+{
+  "resets": {
+    "bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "fridge_97": {
+          "joints": 1,
+          "opened": false
+        },
+        "jar_0": {
+          "joints": 1,
+          "opened": false
+        },
+        "jar_1": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "3c1d920df7c46e0c09bf89b6465bbde292695be2b8ead7817aa4483ec57cc49c"
+    },
+    "boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47": {
+      "instances": {
+        "carton_66": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "7a3569191af33498caac6e7e5913c9c72cb6c2a7328989cb1945871031367632"
+    },
+    "chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16": {
+      "instances": {
+        "fridge_40": {
+          "joints": 2,
+          "opened": false
+        },
+        "top_cabinet_50": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "864eac22549ebe324aa58c841b94515073f0e778a1d03590219e7f8686eff2e5"
+    },
+    "cleaning_a_car_0_Ihlen_0_int_0_2021-09-11_16-37-11": {
+      "instances": {
+        "car_0": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "fba9e4339a3f70549a31f1eae7fbd44421f86f31ee169140c3ff066519c6b5b4"
+    },
+    "cleaning_carpets_0_Wainscott_1_int_0_2021-09-11_01-12-41": {
+      "instances": {
+        "door_80": {
+          "joints": 1,
+          "opened": false
+        },
+        "dryer_48": {
+          "joints": 1,
+          "opened": false
+        },
+        "top_cabinet_50": {
+          "joints": 1,
+          "opened": false
+        },
+        "washer_49": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "332e7e704f644c15d5566a5284283bf13530c993979088ae0ecaeea78d51116a"
+    },
+    "cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32": {
+      "instances": {
+        "bottom_cabinet_1": {
+          "joints": 4,
+          "opened": false
+        },
+        "bottom_cabinet_30": {
+          "joints": 2,
+          "opened": false
+        },
+        "bottom_cabinet_44": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "219e8ff4ef17aa779ad1731ef46d4a17961acc018b3a231e1c0649aa1d674c0b"
+    },
+    "cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44": {
+      "instances": {
+        "bottom_cabinet_24": {
+          "joints": 4,
+          "opened": false
+        },
+        "bottom_cabinet_25": {
+          "joints": 4,
+          "opened": false
+        },
+        "bottom_cabinet_28": {
+          "joints": 6,
+          "opened": false
+        }
+      },
+      "reset_sha256": "5c12a98f8d0223340326689b4c9eb1801997e8187e65325efaa2bd722f1c6ccf"
+    },
+    "cleaning_floors_0_Merom_0_int_1_2021-06-23_16-12-28": {
+      "instances": {
+        "door_65": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "1c0e3af12ffe129f52dc31af89cc414d884424ca55e045d1e61aac2953a89e33"
+    },
+    "cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25": {
+      "instances": {
+        "door_70": {
+          "joints": 2,
+          "opened": false
+        },
+        "fridge_20": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "d63e83d8fa7a8a251489127ac2baceb29d39518f58361846f1f8f57542554fae"
+    },
+    "cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48": {
+      "instances": {
+        "bottom_cabinet_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "b609383536d936016a7439fb245d00df07af591922da777b34de27988be90564"
+    },
+    "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "b44238a99a77b7e5c66f6506db51927cd26cfe3de6e22bce3fff8749b96896b1"
+    },
+    "cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36": {
+      "instances": {
+        "top_cabinet_24": {
+          "joints": 1,
+          "opened": false
+        },
+        "top_cabinet_25": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "b9cca8170a709ff40c3c2714a5e58ae58f1d677501701425a6fd613ea1fa1d14"
+    },
+    "cleaning_microwave_oven_0_Benevolence_1_int_0_2021-09-11_01-27-10": {
+      "instances": {
+        "bottom_cabinet_no_top_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "microwave_36": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "76f1386427774ad2e27bb736ac39e698155564045ad58ccc8df9ad0d6eb8cf8d"
+    },
+    "cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27": {
+      "instances": {
+        "bottom_cabinet_no_top_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "bottom_cabinet_no_top_16": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "ff9c7d04c945a81355477c8eb2e52d3c54eec4d21151215a27f41b349c6b19d4"
+    },
+    "cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40": {
+      "instances": {
+        "bottom_cabinet_no_top_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "oven_24": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "457084a15d9781299713ddb13f1d3ca5910464dea04b5194e1df46c3e7191a66"
+    },
+    "cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "stove_88": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "471f9934e2f14224cedb55672224d3ff32b8084a3d23bd1b8fe8888fbc432c20"
+    },
+    "cleaning_table_after_clearing_0_Merom_1_int_0_2021-06-06_19-48-44": {
+      "instances": {
+        "bottom_cabinet_49": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "876a2b1d9f951a3e51db92c052842d46fc9e217899de1d3eab72408fc1e4f3d3"
+    },
+    "cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24": {
+      "instances": {
+        "dishwasher_83": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "ae2cb38014ed5957c146778ffacca3c804761a692311ec6647fdfe4104fc37a8"
+    },
+    "cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "fridge_97": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "a9847d689df9ce96f2dee285b23e4d53251016ffddad2dbbe0710ad9f538c790"
+    },
+    "cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16": {
+      "instances": {
+        "fridge_20": {
+          "joints": 2,
+          "opened": false
+        },
+        "top_cabinet_24": {
+          "joints": 1,
+          "opened": false
+        },
+        "top_cabinet_27": {
+          "joints": 2,
+          "opened": false
+        },
+        "window_68": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "da860ce9abf7112f9988bd5d63e686927e60ec75a9c74091cfe2938de46f1af1"
+    },
+    "cleaning_windows_0_Wainscott_0_int_0_2021-05-23_23-07-05": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "window_119": {
+          "joints": 2,
+          "opened": true
+        },
+        "window_133": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "d5eea55bc304308f178a40c21bcaa124de0b17f707fe639949b3fd569584b5ac"
+    },
+    "collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11": {
+      "instances": {
+        "bottom_cabinet_79": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "5931f63bbea06fb58bd7888a5e826f0d24cd2ac096c858bb73792de00ddcba51"
+    },
+    "defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43": {
+      "instances": {
+        "fridge_57": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "f9538437fe81c2f781feb2c31b3728d426c74df5e4cc15f44524f5134e0e985e"
+    },
+    "filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54": {
+      "instances": {
+        "bottom_cabinet_no_top_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "bottom_cabinet_no_top_16": {
+          "joints": 4,
+          "opened": false
+        },
+        "fridge_27": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "92d24aee18f36e4c181a505d6a19d885ab6824e1c92363fca3d683b707af6973"
+    },
+    "loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42": {
+      "instances": {
+        "dishwasher_20": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "6df3f54ccde7176c9000ad27568dca5b4db69e514c5fc0a08033b3d1f9c0a897"
+    },
+    "locking_every_door_0_Merom_1_int_0_2021-10-20_05-53-14": {
+      "instances": {
+        "door_85": {
+          "joints": 1,
+          "opened": true
+        },
+        "door_89": {
+          "joints": 1,
+          "opened": true
+        }
+      },
+      "reset_sha256": "581e0b65f66dc6216a73b34d56e82d9d228f8008df58b3169cc069ed916d46a1"
+    },
+    "locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10": {
+      "instances": {
+        "window_76": {
+          "joints": 2,
+          "opened": true
+        },
+        "window_79": {
+          "joints": 2,
+          "opened": true
+        },
+        "window_81": {
+          "joints": 2,
+          "opened": true
+        },
+        "window_82": {
+          "joints": 2,
+          "opened": true
+        }
+      },
+      "reset_sha256": "e83a2ba9ac051e4ba85b0b481c1322bcb943a957f32d0ef02fdb63389e2ccf57"
+    },
+    "moving_boxes_to_storage_0_Merom_0_int_0_2021-06-11_20-04-35": {
+      "instances": {
+        "carton_70": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_71": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "a7b4377213b958dcb56c69d98f228f761ab45210eed4b6d2230a44247dff152f"
+    },
+    "opening_packages_0_Benevolence_2_int_0_2021-10-25_21-06-42": {
+      "instances": {
+        "package_0": {
+          "joints": 4,
+          "opened": false
+        },
+        "package_1": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "6f40cf6c4cfdf5fc2f54d18cac4012c7175793a570d7fae26500e14d7210643e"
+    },
+    "opening_presents_0_Benevolence_2_int_0_2021-10-25_21-10-48": {
+      "instances": {
+        "package_0": {
+          "joints": 4,
+          "opened": false
+        },
+        "package_1": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "15bfd5a19c6f62925a46acbf5f6c97b936dcb37f8699070833cafd4bba2a51d2"
+    },
+    "organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54": {
+      "instances": {
+        "bottom_cabinet_15": {
+          "joints": 1,
+          "opened": false
+        },
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "94431f0dd249a26c3ff3f2f999c000f6a1677f409abfe895f103496d2632bf93"
+    },
+    "organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20": {
+      "instances": {
+        "bottom_cabinet_no_top_21": {
+          "joints": 2,
+          "opened": false
+        },
+        "folder_0": {
+          "joints": 2,
+          "opened": false
+        },
+        "folder_1": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "5450a269659ddee5f3236c6a454580314c1dc7c745c25c630eebc76e2e614c0f"
+    },
+    "packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15": {
+      "instances": {
+        "backpack_112": {
+          "joints": 1,
+          "opened": false
+        },
+        "door_99": {
+          "joints": 1,
+          "opened": true
+        }
+      },
+      "reset_sha256": "747ea4614eea066960d16de311e090d7b22559e89dd8cca1edbc7800a41fae3d"
+    },
+    "packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07": {
+      "instances": {
+        "backpack_97": {
+          "joints": 1,
+          "opened": false
+        },
+        "door_85": {
+          "joints": 1,
+          "opened": false
+        },
+        "window_79": {
+          "joints": 2,
+          "opened": true
+        }
+      },
+      "reset_sha256": "acd22a0c777f12e87cec4492343b0429446fe60e2357e72cebe2d7d375d66e27"
+    },
+    "packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "2228b6978e80da122d051745d1a50f04d43d1f2e5cf0e53cb0d5034d0b6068ec"
+    },
+    "packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23": {
+      "instances": {
+        "briefcase_51": {
+          "joints": 1,
+          "opened": true
+        },
+        "car_50": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "c502a5443bdce46508e746e34e9eafed453a90bd1f5129a4f12359008ea97b73"
+    },
+    "packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "door_91": {
+          "joints": 1,
+          "opened": false
+        },
+        "fridge_61": {
+          "joints": 2,
+          "opened": false
+        },
+        "top_cabinet_62": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "2a348522763c967fc8797477ae927b6a2db1b53cddf241577ebff4b0d886bbd8"
+    },
+    "packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14": {
+      "instances": {
+        "bottom_cabinet_no_top_54": {
+          "joints": 2,
+          "opened": false
+        },
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        },
+        "fridge_57": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "4cc45d2881de9896d4c77926f2f381b233f2c1d153f6884f44533792bda3999c"
+    },
+    "packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_2": {
+          "joints": 4,
+          "opened": true
+        },
+        "fridge_97": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "e835a928dfce31dbaeb31f2c2089495195c5446ac6cde2020381185c12df39be"
+    },
+    "picking_up_take-out_food_0_Ihlen_1_int_0_2021-06-10_22-09-43": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "1c7bb28d8944cff8744d8e684b7b41abff77e6d2afde780ce3170eda82a981b7"
+    },
+    "polishing_silver_0_Merom_1_int_0_2021-10-26_11-43-15": {
+      "instances": {
+        "bottom_cabinet_49": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "234ae2a77831508ffc89d144461afec271f09bec49924c4be1ed9fc57d1dd7e7"
+    },
+    "preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24": {
+      "instances": {
+        "fridge_20": {
+          "joints": 2,
+          "opened": false
+        },
+        "top_cabinet_27": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "28c617445eb4a3bab9746acd1f19a3b2812a34df563e26447a4e548c5c6d3cdd"
+    },
+    "preserving_food_0_Rs_int_0_2021-08-25_15-53-33": {
+      "instances": {
+        "bottom_cabinet_41": {
+          "joints": 4,
+          "opened": false
+        },
+        "fridge_40": {
+          "joints": 2,
+          "opened": false
+        },
+        "jar_64": {
+          "joints": 1,
+          "opened": true
+        }
+      },
+      "reset_sha256": "c2463a8277d1cbeeabc7f43881124e8c586e155ea6de19c8ab940e2d7e54c4ea"
+    },
+    "putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25": {
+      "instances": {
+        "bottom_cabinet_79": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "c28d0601c275f37b17b54ab68e290fd6aa17f882f3faa3d016bdd436a9eb82bb"
+    },
+    "putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17": {
+      "instances": {
+        "bottom_cabinet_13": {
+          "joints": 6,
+          "opened": false
+        }
+      },
+      "reset_sha256": "7ecd2e42a7f1ba38c81615fd5ce24dd6e9f4baf03445c41b12bef580a700af9e"
+    },
+    "putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "98e20645f24a8e83940ebbd5773047a00efd0a868bedc6bab5d171288a03f55e"
+    },
+    "putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09": {
+      "instances": {
+        "top_cabinet_62": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "f70b15f516a6da3258c75e4bf0e3767daf71b2dbdd80d8c6adf4427862741325"
+    },
+    "putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57": {
+      "instances": {
+        "fridge_61": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "71e398cad31d96e7be2a99eacca7506b117120534d2360dfc632fd44835356f7"
+    },
+    "putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09": {
+      "instances": {
+        "carton_122": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "b9941cf71a54b0353031408aadde9df495ef09cb966eedc1beb8cb68cf207f8e"
+    },
+    "serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22": {
+      "instances": {
+        "bottom_cabinet_no_top_80": {
+          "joints": 3,
+          "opened": false
+        },
+        "fridge_97": {
+          "joints": 1,
+          "opened": false
+        }
+      },
+      "reset_sha256": "ef249175d0e001decfbd70c4d8b8c21e29e45afa87f037975c337c11d411f26b"
+    },
+    "setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        },
+        "carton_1": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "ee9fedf8b95de7a116fde009c34bb7f27cbd1a125183651463e12cabfa6e0b3f"
+    },
+    "storing_food_0_Rs_int_0_2021-10-25_21-27-36": {
+      "instances": {
+        "bottom_cabinet_41": {
+          "joints": 4,
+          "opened": false
+        }
+      },
+      "reset_sha256": "17be4c1b9ebc59b6b0f5418f4b1e86d1bad3e8144d93fd4e4a21bd0521cc1b6f"
+    },
+    "unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34": {
+      "instances": {
+        "carton_0": {
+          "joints": 4,
+          "opened": true
+        }
+      },
+      "reset_sha256": "9b6ac1331a48de53ea0f84a8d59457e7d79fedd0af96221c688ac2cfeeea5cf3"
+    },
+    "washing_cars_or_other_vehicles_0_Ihlen_0_int_0_2021-10-25_22-38-10": {
+      "instances": {
+        "car_0": {
+          "joints": 3,
+          "opened": false
+        }
+      },
+      "reset_sha256": "4d0879ef977e02f3c0a9fc7b1baff88522a8b5afe4888343bb06c35f795affe9"
+    },
+    "washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44": {
+      "instances": {
+        "bottom_cabinet_no_top_32": {
+          "joints": 2,
+          "opened": false
+        },
+        "top_cabinet_27": {
+          "joints": 2,
+          "opened": false
+        }
+      },
+      "reset_sha256": "a0e5e47c48d9ada36578b6fec12899d3ff44e50dfdc5f4d41e0133fb4445a0d2"
+    }
+  },
+  "source": "iGibson a4f6021 / assets 2.0.6 / EAI 531c62f with behavior-physical.patch, before first action"
+}

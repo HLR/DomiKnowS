@@ -365,6 +365,10 @@ def bind_task_policy(policy, vocabulary, context):
         from task_policy import task_requirements
     from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
     bound = bind_vlabench_contextual_dfa(policy, vocabulary, context)
+    from domiknows.embodiedAgent.planning import SafetyDFA, episode_for
+    episode = episode_for(bound)
+    if isinstance(bound, SafetyDFA) and episode is not None:
+        bound = bound.base_dfa
     monitor = find_predicate_monitor(bound)
     if bound is not monitor:
         raise ValueError("bind task facts before adding outer runtime policies")
@@ -382,8 +386,13 @@ def bind_task_policy(policy, vocabulary, context):
         from .task_policy import request_sequences
         requirements = replace(requirements, allowed_sequences=request_sequences(
             world, monitor.base_dfa.max_operations, requirements))
-    return WorldConstraintDFA(
+    updated = WorldConstraintDFA(
         monitor.base_dfa, vocabulary, world, monitor.program, monitor.adapter.entities,
         requirements=requirements,
         rule_revision=context.get("rule_revision", monitor.adapter.semantics.rule_revision),
     )
+    if episode is None:
+        return updated
+    updated.research_context = {**episode.context, **context}
+    return episode.agent.episode(updated.research_context,
+        **{**episode.resources, "native_policy": updated}).policy

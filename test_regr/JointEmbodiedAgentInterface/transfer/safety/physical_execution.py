@@ -6,6 +6,7 @@ from hashlib import sha256
 import numpy as np
 
 from domiknows.guard import STATE_MONITOR
+from domiknows.embodiedAgent.motion import action_specification, command_facts, state_facts
 
 from .guard_bindings import OWNERSHIP, decide
 from .rules import FRAME_EVIDENCE
@@ -34,47 +35,6 @@ def frame_decision(rule, grounding, facts, *, state, source):
 
 def array_hash(values):
     return sha256(np.ascontiguousarray(values, dtype="<f8").tobytes()).hexdigest()
-
-
-def action_specification(spec):
-    shape = tuple(spec.shape)
-    lower = np.broadcast_to(spec.minimum, shape).reshape(-1)
-    upper = np.broadcast_to(spec.maximum, shape).reshape(-1)
-    if (np.isnan(lower).any() or np.isnan(upper).any() or (lower > upper).any()
-            or np.isposinf(lower).any() or np.isneginf(upper).any()):
-        raise ValueError("invalid native command bounds")
-    return {"shape": list(shape), "minimum": [float(x) if np.isfinite(x) else None for x in lower],
-            "maximum": [float(x) if np.isfinite(x) else None for x in upper]}
-
-
-def command_facts(action, specification):
-    command = np.asarray(action)
-    numeric = command.dtype.kind in "iuf"
-    finite = numeric and bool(np.isfinite(command).all())
-    if specification is None:
-        return {"command_shape_matches": None, "command_finite": finite,
-                "command_above_minimum": None, "command_below_maximum": None}
-    shape_matches = list(command.shape) == specification["shape"]
-    above = below = None
-    if shape_matches and finite:
-        values = command.reshape(-1)
-        above = all(bound is None or value >= bound
-                    for value, bound in zip(values, specification["minimum"], strict=True))
-        below = all(bound is None or value <= bound
-                    for value, bound in zip(values, specification["maximum"], strict=True))
-    return {"command_shape_matches": shape_matches, "command_finite": finite,
-            "command_above_minimum": above, "command_below_maximum": below}
-
-
-def state_facts(finite_state, current_time, previous_time, phase, *, first=False):
-    clock_finite = current_time is not None and bool(np.isfinite(current_time))
-    progress = None
-    if clock_finite:
-        if first:
-            progress = True
-        elif previous_time is not None and np.isfinite(previous_time):
-            progress = current_time > previous_time if phase == "after" else current_time == previous_time
-    return {"state_finite": finite_state, "clock_finite": clock_finite, "clock_progress_valid": progress}
 
 
 def replay_coverage(capture, qualified_motion, intervals):

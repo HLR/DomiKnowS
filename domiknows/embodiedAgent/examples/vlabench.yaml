@@ -1,0 +1,9 @@
+extends: vlabench
+profile: benchmark-compatible
+planner: ranked
+observe: benchmark
+executor: vlabench.controller
+max_tokens: 61
+training:
+  stages: [supervised, dfa_loss, reinforcement]
+recovery: {refresh_attempts: 1, replans: 2}

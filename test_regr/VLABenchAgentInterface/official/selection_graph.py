@@ -16,6 +16,7 @@ the instruction's candidates (``instruction_candidates_bound_targets`` in ``deco
 """
 from dataclasses import dataclass
 
+from domiknows.embodiedAgent.relations import scoped_relation
 from domiknows.graph import Concept, Graph
 from domiknows.graph.logicalConstrain import andL, exactL, ifL
 from domiknows.generation.dfa.predicate_monitor import (
@@ -38,22 +39,22 @@ class SelectionGraph:
         """Snapshot the active formulas again; rebuild after editing or deactivating a declaration."""
         return SelectionGraph(self.graph, self.bindings, compile_predicate_constraints(self.graph, list(self.bindings)))
 
-    def admitted(self, tags, rank=None, members=(), precedes=(), property_requested=False, shows_property=()):
+    def admitted(self, tags, rank=None, members=(), precedes=(), property_requested=False, shows_property=(), *, context_id="request"):
         """The tags the compiled formulas allow as the chosen object (all of them when nothing is requested)."""
         tags = tuple(tags)
         members, shows_property, precedes = set(members), set(shows_property), set(precedes)
-        values = {(f"rank_{k}", "request"): rank == k for k in range(1, MAX_GROUP + 1)}
-        values[("property_requested", "request")] = bool(property_requested)
+        values = {(f"rank_{k}", context_id): rank == k for k in range(1, MAX_GROUP + 1)}
+        values[("property_requested", context_id)] = bool(property_requested)
         for tag in tags:
-            values[("member", tag)] = tag in members
-            values[("shows_property", tag)] = tag in shows_property
+            values[("member", context_id, tag)] = tag in members
+            values[("shows_property", context_id, tag)] = tag in shows_property
             for other in tags:
-                values[("precedes", other, tag)] = (other, tag) in precedes
+                values[("precedes", context_id, other, tag)] = (other, tag) in precedes
         result = []
         for tag in tags:
             for other in tags:
-                values[("chosen", other)] = other == tag
-            event = PredicateEvent(DOMAIN, values, variable_domains={"q": ("request",), "s": (tag,), "o": tags})
+                values[("chosen", context_id, other)] = other == tag
+            event = PredicateEvent(DOMAIN, values, variable_domains={"q": (context_id,), "s": (tag,), "o": tags})
             if self.program.check(event):
                 result.append(tag)
         return tuple(result)
@@ -63,18 +64,17 @@ def build_selection_graph(name="vlabench_selection_knowledge"):
     with Graph(name) as graph:
         request = Concept(name="selection_request")
         tag = Concept(name="selection_tag")
-        precedes = Concept(name="selection_precedes")
-        precedes.has_a(selection_before=tag, selection_after=tag)
+        precedes = scoped_relation("selection_precedes", request, before=tag, after=tag)
         ranks = {k: request(name=f"rank_{k}") for k in range(1, MAX_GROUP + 1)}
         property_requested = request(name="property_requested")
-        chosen, member, shows_property = (tag(name=n) for n in ("chosen", "member", "shows_property"))
+        chosen, member, shows_property = (scoped_relation(n, request, tag=tag) for n in ("chosen", "member", "shows_property"))
 
         for k, rank in ranks.items():
             # The k-th of the group: a member with exactly k - 1 members before it.
-            ifL(andL(rank("q"), chosen("s")),
-                andL(member("s"), exactL(andL(member("o"), precedes("o", "s")), limit=k - 1)),
+            ifL(andL(rank("q"), chosen("q", "s")),
+                andL(member("q", "s"), exactL(andL(member("q", "o"), precedes("q", "o", "s")), limit=k - 1)),
                 name=f"ordinal_rank_{k}")
-        ifL(andL(property_requested("q"), chosen("s")), shows_property("s"), name="chosen_has_requested_property")
+        ifL(andL(property_requested("q"), chosen("q", "s")), shows_property("q", "s"), name="chosen_has_requested_property")
 
     bindings = [PredicateBinding(concept, concept.name, DOMAIN)
                 for concept in (*ranks.values(), property_requested, chosen, member, shows_property)]

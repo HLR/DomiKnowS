@@ -1,0 +1,254 @@
+// Legacy player only. All alternative approaches are diagnostic.
+using System;
+using System.IO;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using StoryGenerator.Utilities;
+using StoryGenerator.Recording;
+using StoryGenerator.CharInteraction;
+
+public sealed partial class Observer {
+ static string Vec27(Vector3 v){return v.ToString("F6");}
+ static string Quat27(Quaternion v){return v.ToString("F6");}
+ void Snapshot(string stage){
+  if(writer==null)return;
+  using(var writer=new StreamWriter(path+".state",true)){
+  try {
+   writer.WriteLine("checkpoint\t"+stage+"\t"+currentLine+"\t"+tick+"\t"+UnityEngine.Time.frameCount);
+   foreach(var a in UnityEngine.Object.FindObjectsOfType<NavMeshAgent>())
+    writer.WriteLine("navstate\t"+Vec27(a.transform.position)+"\t"+Quat27(a.transform.rotation)+"\t"+Vec27(a.velocity)+"\t"+a.isOnNavMesh);
+   foreach(var a in UnityEngine.Object.FindObjectsOfType<Animator>())if(a.isHuman){
+    for(int i=0;i<a.layerCount;i++){
+     var s=a.GetCurrentAnimatorStateInfo(i);
+     writer.WriteLine("animstate\t"+i+"\t"+s.fullPathHash+"\t"+s.normalizedTime+"\t"+a.IsInTransition(i));
+    }
+    for(int i=0;i<(int)HumanBodyBones.LastBone;i++){
+     var b=a.GetBoneTransform((HumanBodyBones)i);
+     if(b)writer.WriteLine("bonepose\t"+(HumanBodyBones)i+"\t"+Vec27(b.position)+"\t"+Quat27(b.rotation));
+    }
+   }
+   foreach(var b in UnityEngine.Object.FindObjectsOfType<Rigidbody>())writer.WriteLine("rigidstate\t"+Clean(b.name)+"\t"+b.isKinematic+"\t"+Vec27(b.velocity)+"\t"+Vec27(b.angularVelocity));
+   foreach(var n in nodes.Values) if(n!=null && n.transform && n.transform.gameObject.activeInHierarchy && n.id>=1000)
+    writer.WriteLine("instancepose\t"+n.id+"\t"+n.class_name+"\t"+Vec27(n.transform.position)+"\t"+Quat27(n.transform.rotation)+"\t"+(n.transform.parent?n.transform.parent.name:"-"));
+   writer.WriteLine("checkpointdone\t"+stage);
+  }catch(Exception e){writer.WriteLine("snapshoterror\t"+Clean(e.Message));}
+ }}
+    static bool Live { get {return Recovery && Environment.GetEnvironmentVariable("VH_LIVE")=="1";} }
+    static string[] commands;
+    static readonly HashSet<int> deferred=new HashSet<int>();
+    static string requestId;
+    static int candidateId=-1;
+    static string[] Plan() {
+        return File.Exists(path+".steps") ? File.ReadAllLines(path+".steps") : new string[0];
+    }
+    static EnvironmentObject Identify(Transform t) {
+        for(;t;t=t.parent) {
+            EnvironmentObject n;
+            if(nodes.TryGetValue(t.GetInstanceID(),out n) && n.transform==t)return n;
+        }
+        return null;
+    }
+    static Transform Instance(int id) {
+        Transform found=null;
+        foreach(var n in nodes.Values){
+            if(n==null || n.id!=id || !n.transform || !n.transform.gameObject.activeInHierarchy) continue;
+            if(found && found!=n.transform)return null;
+            found=n.transform;
+        }
+        return found;
+    }
+    public static GameObject WalkTarget(GameObject obj){
+        if(!Live)return obj;
+        var n=obj?Identify(obj.transform):null;
+        candidateId=n==null?-1:n.id;
+        commands=Plan();
+        if(commands.Length>0 && requestId!=commands[0].Split('\t')[4]){
+            requestId=commands[0].Split('\t')[4];
+            deferred.Clear();
+        }
+        return obj;
+    }
+    public static bool RoomMismatch(bool mismatch) {
+        if(!Live || !mismatch || candidateId<0 || commands==null)return mismatch;
+        int visits=0;
+        foreach(var step in commands) {
+            var a=step.Split('\t');
+            if(a[1]!=candidateId.ToString())continue;
+            if(a[2]=="conflict")return true;
+            if(a[2]=="agreed")visits++;
+        }
+        if(visits==0)return true;
+        Audit("room-confirmed\t"+candidateId);
+        return false;
+    }
+    static int OpenSwitch(HandInteraction hand){
+        var method=typeof(HandInteraction).GetMethod("SwitchIndex",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Public);
+        return method==null ? -1 : (int)method.Invoke(hand,new object[]{HandInteraction.ActivationAction.Open});
+    }
+    public static HandInteraction ResolveSwitch(GameObject target) {
+        var root=target.GetComponent<HandInteraction>();
+        if(!Live || (root && OpenSwitch(root)>=0))return root;
+        HandInteraction match=null;
+        var owner=Identify(target.transform);
+        foreach(var hand in target.GetComponentsInChildren<HandInteraction>()){
+            if(!hand.enabled || owner==null || Identify(hand.transform)!=owner ||
+                OpenSwitch(hand)<0)continue;
+            if(match){Audit("ambiguous-switch\t"+target.name);return root;}
+            match=hand;
+        }
+        Audit((match?"child-switch":"missing-switch")+"\t"+Clean(target.name));
+        return match?match:root;
+    }
+    static bool Visible(Transform target,Vector3 start,int allowed) {
+        foreach(var c in target.GetComponentsInChildren<Collider>()){
+            if(!c.enabled || c.isTrigger)continue;
+            var center=c.bounds.center;
+            var near=c.bounds.ClosestPoint(start);
+            foreach(var aim in new[]{center,Vector3.Lerp(near,center,.1f)}) {
+                var ray=aim-start;
+                if(ray.magnitude>1.3f || ray.magnitude<.001f)continue;
+                bool hit=false,blocked=false;
+                foreach(var h in Physics.RaycastAll(start,ray.normalized,ray.magnitude+.001f,~0,QueryTriggerInteraction.Ignore)){
+                    var n=Identify(h.transform);
+                    if(n!=null && n.id==allowed && allowed>=0)continue;
+                    if(h.collider==c || h.transform.IsChildOf(target)) hit=true;
+                    else blocked=true;
+                }
+                if(hit && !blocked)return true;
+            }
+        }
+        return false;
+    }
+    static void TryDeferred(List<Vector3> points,GameObject target,NavMeshAgent agent){
+        if(!Live || commands==null || points.Count!=0)return;
+        var obj=Identify(target.transform);
+        if(obj==null || obj.id!=candidateId)return;
+        int container=-1;
+        foreach(var step in commands){
+            var a=step.Split('\t');
+            if(a[1]==obj.id.ToString() && int.TryParse(a[3],out container) && container>=0)break;
+            container=-1;
+        }
+        if(container<0 || !Instance(container))return;
+        var center=target.transform.position;
+        foreach(var c in target.GetComponentsInChildren<Collider>())
+            if(c.enabled && !c.isTrigger){center=c.bounds.center;break;}
+        for(int j=0;j<24;j++)foreach(float radius in new[]{.55f,.75f,.95f}){
+            var point=center+Quaternion.Euler(0,15*j,0)*Vector3.forward*radius;
+            point.y=agent.nextPosition.y;
+            NavMeshHit hit;
+            if(!NavMesh.SamplePosition(point,out hit,.2f,agent.areaMask))continue;
+            var route=new NavMeshPath();
+            if(!agent.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
+            if(!Visible(target.transform,hit.position+Vector3.up*1.35f,container))continue;
+            points.Add(hit.position);
+            deferred.Add(obj.id);
+            Audit("planned-after-open\t"+obj.id+"\t"+container+"\t"+hit.position);
+            return;
+        }
+    }
+    static bool CheckSight(int line) {
+        if(commands==null || line<0 || line>=commands.Length)return false;
+        int id;
+        var a=commands[line].Split('\t');
+        if(!int.TryParse(a[1],out id))return false;
+        if(!deferred.Contains(id) || (a[0]!="GRAB" && a[0]!="FIND" && a[0]!="WALK"))return true;
+        Physics.SyncTransforms();
+        var target=Instance(id);
+        var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!target || !agent)return false;
+        bool clear=false;
+        foreach(float height in new[]{1.1f,1.35f,1.6f})
+            if(Visible(target,agent.transform.position+Vector3.up*height,-1))clear=true;
+        Audit("live-sight\t"+line+"\t"+id+"\t"+clear);
+        return clear;
+    }
+    // A separate diagnostic pass can route the same agent around a newly
+    // opened door. Never warp a transform or ignore the container in this pass.
+    static IEnumerator Reapproach(int line){
+        if(Environment.GetEnvironmentVariable("VH_REAPPROACH")!="1" ||
+           commands==null || line<0 || line>=commands.Length)return Empty();
+        var a=commands[line].Split('\t');
+        int id;
+        if((a[0]!="WALK" && a[0]!="FIND") || !int.TryParse(a[1],out id) ||
+           !deferred.Contains(id) || CheckSight(line))return Empty();
+        return RouteToVisible(id);
+    }
+    static IEnumerator Empty(){yield break;}
+    static IEnumerator RouteToVisible(int id){
+        var target=Instance(id);
+        var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!target || !agent || !agent.isOnNavMesh)yield break;
+        NavMeshPath best=null;
+        float cost=float.PositiveInfinity;
+        foreach(var c in target.GetComponentsInChildren<Collider>()){
+            if(!c.enabled || c.isTrigger)continue;
+            for(int j=0;j<36;j++)foreach(float radius in new[]{.5f,.7f,.9f,1.1f}){
+                var p=c.bounds.center+Quaternion.Euler(0,10*j,0)*Vector3.forward*radius;
+                p.y=agent.nextPosition.y;
+                NavMeshHit hit;
+                if(!NavMesh.SamplePosition(p,out hit,.15f,agent.areaMask))continue;
+                if(!Visible(target,hit.position+Vector3.up*1.35f,-1))continue;
+                var route=new NavMeshPath();
+                if(!agent.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
+                var pts=route.corners;
+                if(pts.Length<2 || Vector3.Distance(pts[pts.Length-1],hit.position)>.05f)continue;
+                float length=0;
+                for(int i=1;i<pts.Length;i++)length+=Vector3.Distance(pts[i-1],pts[i]);
+                if(length<cost){best=route;cost=length;}
+            }
+        }
+        Audit("reroute\t"+id+"\t"+(best==null?"blocked":cost.ToString()));
+        if(best==null || agent.hasPath || !agent.updatePosition)yield break;
+        bool stopped=agent.isStopped;
+        try{
+            if(!agent.SetPath(best))yield break;
+            agent.isStopped=false;
+            for(int i=0;i<180 && agent.isOnNavMesh && agent.hasPath;i++){
+                if(!agent.pathPending && agent.remainingDistance<=agent.stoppingDistance+.01f)break;
+                yield return null;
+            }
+        }finally{
+            if(agent && agent.isOnNavMesh){agent.ResetPath();agent.isStopped=stopped;}
+        }
+    }
+    // Yield to the same MonoBehaviour enumerator. No scene reload, cloned
+    // graph or replay of the preceding animation is used as a checkpoint.
+    public static IEnumerator Wrap(IEnumerator action,int line,Recorder recorder){
+        if(!Live || line<0)return action;
+        Audit("wrap\t"+line);
+        return Boundary(action,line,recorder);
+    }
+    static IEnumerator Boundary(IEnumerator action,int line,Recorder recorder){
+        if(line>=0 && commands!=null && line<commands.Length &&
+           commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
+            recorder.Error=new ExecutionError("No line of sight after opening");
+            yield break;
+        }
+        yield return action;
+        if(!active || active.writer==null || recorder.BreakExecution())yield break;
+        if(deferred.Count>0 && Environment.GetEnvironmentVariable("VH_REAPPROACH")=="1")
+            yield return Reapproach(line);
+        float speed=Time.timeScale;
+        int before=active.tick;
+        try{
+            Time.timeScale=0f;
+            Physics.SyncTransforms();
+            active.Snapshot("hold");
+            yield return null;
+            if(active.tick!=before) {
+                recorder.Error=new ExecutionError("Physics advanced during hold");
+                yield break;
+            }
+            if(deferred.Count>0 && (commands==null || line>=commands.Length || (!commands[line].StartsWith("GRAB\t") && !CheckSight(line)))){
+                recorder.Error=new ExecutionError("Post-action visibility unavailable");
+                yield break;
+            }
+            Audit("resume\t"+line+"\t"+before);
+        }finally{Time.timeScale=speed;}
+    }
+}

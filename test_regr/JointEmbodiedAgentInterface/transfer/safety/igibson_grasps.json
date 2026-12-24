@@ -1,0 +1,1192 @@
+{
+  "resets": {
+    "assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37": {
+      "assisted_grasp": {
+        "basket_0": true,
+        "basket_1": true,
+        "basket_2": true,
+        "basket_3": true,
+        "bow_0": true,
+        "bow_1": true,
+        "bow_2": true,
+        "bow_3": true,
+        "breakfast_table_13": false,
+        "candle_0": true,
+        "candle_1": true,
+        "candle_2": true,
+        "candle_3": true,
+        "cheese_0": true,
+        "cheese_1": true,
+        "cheese_2": true,
+        "cheese_3": true,
+        "coffee_table_12": false,
+        "cookie_0": true,
+        "cookie_1": true,
+        "cookie_2": true,
+        "cookie_3": true
+      },
+      "reset_sha256": "d06cfaa5911deefd9baa681c4774a8fb9285651a162f1c71a0009522b0e960b1"
+    },
+    "bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "carving_knife_0": true,
+        "countertop_84": false,
+        "fridge_97": true,
+        "jar_0": true,
+        "jar_1": true,
+        "peach_0": true,
+        "peach_0_part_0": true,
+        "peach_0_part_1": true,
+        "strawberry_0": true,
+        "strawberry_0_part_0": true,
+        "strawberry_0_part_1": true
+      },
+      "reset_sha256": "3c1d920df7c46e0c09bf89b6465bbde292695be2b8ead7817aa4483ec57cc49c"
+    },
+    "boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47": {
+      "assisted_grasp": {
+        "carton_66": true,
+        "hardback_64": true,
+        "hardback_65": true,
+        "notebook_59": true,
+        "notebook_60": true,
+        "notebook_61": true,
+        "notebook_62": true,
+        "notebook_63": true,
+        "shelf_0": false
+      },
+      "reset_sha256": "7a3569191af33498caac6e7e5913c9c72cb6c2a7328989cb1945871031367632"
+    },
+    "bringing_in_wood_0_Benevolence_1_int_0_2021-09-15_18-42-25": {
+      "assisted_grasp": {
+        "plywood_0": true,
+        "plywood_1": true,
+        "plywood_2": true
+      },
+      "reset_sha256": "12a13321214ea98bea03b4090df2d925599ac39ef74d16a2056870ebfacb1c43"
+    },
+    "brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56": {
+      "assisted_grasp": {
+        "bed_11": false,
+        "scrub_brush_40": true,
+        "sweater_36": true,
+        "sweater_37": true,
+        "sweater_38": true,
+        "sweater_39": true
+      },
+      "reset_sha256": "1bd0e7c6dd43ab55d2ded2cbd9fbdd1218a1e24dd3f7c79074cafddae5e59166"
+    },
+    "chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16": {
+      "assisted_grasp": {
+        "carving_knife_69": true,
+        "casserole_70": true,
+        "casserole_71": true,
+        "chestnut_65": true,
+        "chestnut_65_part_0": true,
+        "chestnut_65_part_1": true,
+        "chestnut_66": true,
+        "chestnut_66_part_0": true,
+        "chestnut_66_part_1": true,
+        "countertop_26": false,
+        "fridge_40": true,
+        "mushroom_63": true,
+        "mushroom_63_part_0": true,
+        "mushroom_63_part_1": true,
+        "mushroom_64": true,
+        "mushroom_64_part_0": true,
+        "mushroom_64_part_1": true,
+        "sink_42": false,
+        "tomato_61": true,
+        "tomato_61_part_0": true,
+        "tomato_61_part_1": true,
+        "tomato_62": true,
+        "tomato_62_part_0": true,
+        "tomato_62_part_1": true,
+        "top_cabinet_50": true,
+        "vidalia_onion_67": true,
+        "vidalia_onion_67_part_0": true,
+        "vidalia_onion_67_part_1": true,
+        "vidalia_onion_68": true,
+        "vidalia_onion_68_part_0": true,
+        "vidalia_onion_68_part_1": true
+      },
+      "reset_sha256": "864eac22549ebe324aa58c841b94515073f0e778a1d03590219e7f8686eff2e5"
+    },
+    "cleaning_a_car_0_Ihlen_0_int_0_2021-09-11_16-37-11": {
+      "assisted_grasp": {
+        "bucket_0": true,
+        "car_0": false,
+        "rag_0": true,
+        "shelf_16": false,
+        "sink_38": false,
+        "soap_0": true
+      },
+      "reset_sha256": "fba9e4339a3f70549a31f1eae7fbd44421f86f31ee169140c3ff066519c6b5b4"
+    },
+    "cleaning_barbecue_grill_0_Ihlen_0_int_0_2021-09-10_16-02-39": {
+      "assisted_grasp": {
+        "breakfast_table_14": false,
+        "bucket_52": true,
+        "grill_50": true,
+        "rag_51": true,
+        "sink_32": false
+      },
+      "reset_sha256": "9f9899aeff53440bd0b2f5a61eacc32009a5fc6b54a6489b2c76e7c8d0349454"
+    },
+    "cleaning_bathrooms_0_Benevolence_0_int_1_2021-06-12_19-33-28": {
+      "assisted_grasp": {
+        "bathtub_4": false,
+        "bucket_0": true,
+        "rag_0": true,
+        "sink_7": false,
+        "soap_0": true,
+        "toilet_6": false,
+        "toothbrush_0": true
+      },
+      "reset_sha256": "37586063c7b101b602893e4d213a77adbaf172bddf33bb936b1b623d9a2d8045"
+    },
+    "cleaning_bathtub_0_Pomaria_0_int_0_2021-09-10_16-22-10": {
+      "assisted_grasp": {
+        "bathtub_35": false,
+        "bucket_0": true,
+        "scrub_brush_0": true,
+        "sink_38": false,
+        "soap_0": true
+      },
+      "reset_sha256": "234109caa1a5324564f4ee4a8cfef031da7b49efbb06795ed0a82bb920278dc0"
+    },
+    "cleaning_carpets_0_Wainscott_1_int_0_2021-09-11_01-12-41": {
+      "assisted_grasp": {
+        "door_80": true,
+        "dryer_48": false,
+        "hand_towel_102": true,
+        "shampoo_103": true,
+        "sink_51": false,
+        "top_cabinet_50": true,
+        "washer_49": false
+      },
+      "reset_sha256": "332e7e704f644c15d5566a5284283bf13530c993979088ae0ecaeea78d51116a"
+    },
+    "cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32": {
+      "assisted_grasp": {
+        "bottom_cabinet_1": true,
+        "bottom_cabinet_30": true,
+        "bottom_cabinet_44": true,
+        "bracelet_0": true,
+        "hat_0": true,
+        "necklace_0": true,
+        "paper_towel_0": true,
+        "sandal_0": true,
+        "sandal_1": true,
+        "shelf_31": false,
+        "umbrella_0": true
+      },
+      "reset_sha256": "219e8ff4ef17aa779ad1731ef46d4a17961acc018b3a231e1c0649aa1d674c0b"
+    },
+    "cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44": {
+      "assisted_grasp": {
+        "bed_58": false,
+        "bottom_cabinet_24": true,
+        "bottom_cabinet_25": true,
+        "bottom_cabinet_28": true,
+        "bucket_113": true,
+        "detergent_111": true,
+        "hardback_103": true,
+        "hardback_104": true,
+        "highlighter_106": true,
+        "highlighter_107": true,
+        "notebook_102": true,
+        "pen_105": true,
+        "rag_110": true,
+        "screwdriver_108": true,
+        "scrub_brush_109": true,
+        "trash_can_112": true
+      },
+      "reset_sha256": "5c12a98f8d0223340326689b4c9eb1801997e8187e65325efaa2bd722f1c6ccf"
+    },
+    "cleaning_floors_0_Merom_0_int_1_2021-06-23_16-12-28": {
+      "assisted_grasp": {
+        "broom_0": true,
+        "door_65": true,
+        "dustpan_0": true,
+        "scrub_brush_0": true,
+        "sink_48": false,
+        "toothpaste_0": true
+      },
+      "reset_sha256": "1c0e3af12ffe129f52dc31af89cc414d884424ca55e045d1e61aac2953a89e33"
+    },
+    "cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25": {
+      "assisted_grasp": {
+        "breakfast_table_6": false,
+        "burner_64": false,
+        "countertop_31": false,
+        "door_70": true,
+        "fridge_20": true,
+        "hand_towel_0": true,
+        "pop_0": true,
+        "pop_1": true,
+        "pop_2": true,
+        "sink_37": false,
+        "straight_chair_7": false,
+        "toothpaste_0": true
+      },
+      "reset_sha256": "d63e83d8fa7a8a251489127ac2baceb29d39518f58361846f1f8f57542554fae"
+    },
+    "cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48": {
+      "assisted_grasp": {
+        "bottom_cabinet_15": true,
+        "breakfast_table_14": false,
+        "broom_0": true,
+        "carton_0": true,
+        "cruet_0": true,
+        "cruet_1": true,
+        "newspaper_0": true,
+        "newspaper_1": true,
+        "rag_0": true,
+        "shelf_23": false,
+        "sink_32": false,
+        "trash_can_0": true
+      },
+      "reset_sha256": "b609383536d936016a7439fb245d00df07af591922da777b34de27988be90564"
+    },
+    "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "highchair_0": false,
+        "paper_towel_0": true,
+        "sink_82": false
+      },
+      "reset_sha256": "b44238a99a77b7e5c66f6506db51927cd26cfe3de6e22bce3fff8749b96896b1"
+    },
+    "cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36": {
+      "assisted_grasp": {
+        "bowl_0": true,
+        "bowl_1": true,
+        "countertop_31": false,
+        "cup_0": true,
+        "cup_1": true,
+        "paper_towel_0": true,
+        "sink_37": false,
+        "soap_0": true,
+        "top_cabinet_24": true,
+        "top_cabinet_25": true
+      },
+      "reset_sha256": "b9cca8170a709ff40c3c2714a5e58ae58f1d677501701425a6fd613ea1fa1d14"
+    },
+    "cleaning_microwave_oven_0_Benevolence_1_int_0_2021-09-11_01-27-10": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_15": true,
+        "countertop_18": false,
+        "microwave_36": true,
+        "rag_0": true,
+        "sink_19": false,
+        "trash_can_0": true
+      },
+      "reset_sha256": "76f1386427774ad2e27bb736ac39e698155564045ad58ccc8df9ad0d6eb8cf8d"
+    },
+    "cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27": {
+      "assisted_grasp": {
+        "bath_towel_0": true,
+        "bottom_cabinet_no_top_15": true,
+        "bottom_cabinet_no_top_16": true,
+        "bowl_0": true,
+        "bowl_1": true,
+        "sink_19": false,
+        "spoon_0": true,
+        "spoon_1": true
+      },
+      "reset_sha256": "ff9c7d04c945a81355477c8eb2e52d3c54eec4d21151215a27f41b349c6b19d4"
+    },
+    "cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_15": true,
+        "dustpan_0": true,
+        "newspaper_0": true,
+        "oven_24": true,
+        "rag_0": true,
+        "rag_1": true,
+        "scrub_brush_0": true,
+        "sink_19": false,
+        "soap_0": true
+      },
+      "reset_sha256": "457084a15d9781299713ddb13f1d3ca5910464dea04b5194e1df46c3e7191a66"
+    },
+    "cleaning_shoes_0_Pomaria_2_int_0_2021-09-11_13-59-22": {
+      "assisted_grasp": {
+        "bed_11": false,
+        "paper_towel_38": true,
+        "rag_37": true,
+        "sandal_39": true,
+        "sandal_40": true,
+        "sandal_41": true,
+        "sink_18": false,
+        "soap_36": true,
+        "walker_42": true
+      },
+      "reset_sha256": "4eb0696fd35f74fd1bb5f0d61df7862fcf8c05f0447dc74f21b9526de4eaa760"
+    },
+    "cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "dishtowel_0": true,
+        "rag_0": true,
+        "sink_82": false,
+        "soap_0": true,
+        "stove_88": false
+      },
+      "reset_sha256": "471f9934e2f14224cedb55672224d3ff32b8084a3d23bd1b8fe8888fbc432c20"
+    },
+    "cleaning_table_after_clearing_0_Merom_1_int_0_2021-06-06_19-48-44": {
+      "assisted_grasp": {
+        "bottom_cabinet_49": true,
+        "breakfast_table_20": false,
+        "dishtowel_0": true,
+        "sink_53": false,
+        "soap_0": true
+      },
+      "reset_sha256": "876a2b1d9f951a3e51db92c052842d46fc9e217899de1d3eab72408fc1e4f3d3"
+    },
+    "cleaning_the_hot_tub_0_Ihlen_0_int_0_2021-08-24_22-19-07": {
+      "assisted_grasp": {
+        "pool_50": false,
+        "scrub_brush_51": true,
+        "sink_38": false
+      },
+      "reset_sha256": "66a3d5773d8d9cb166446f90a081fda399ab0982f500cc084071321483075262"
+    },
+    "cleaning_the_pool_0_Ihlen_0_int_0_2021-06-01_15-30-31": {
+      "assisted_grasp": {
+        "detergent_52": true,
+        "pool_50": false,
+        "scrub_brush_51": true,
+        "shelf_16": false,
+        "sink_32": false
+      },
+      "reset_sha256": "1d44e3cc546c9994a073ef0da99ee23c28719522869dad53653f5b2399a02d26"
+    },
+    "cleaning_toilet_0_Merom_0_int_1_2021-06-23_17-35-48": {
+      "assisted_grasp": {
+        "detergent_71": true,
+        "scrub_brush_70": true,
+        "sink_48": false,
+        "toilet_45": false
+      },
+      "reset_sha256": "3ae09a597f536eddb6e78d5d8d08de8fba73d790b26a0373d3d607c0a1c6c65f"
+    },
+    "cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24": {
+      "assisted_grasp": {
+        "bowl_143": true,
+        "bowl_144": true,
+        "breakfast_table_1": false,
+        "cup_150": true,
+        "cup_151": true,
+        "detergent_154": true,
+        "dishwasher_83": true,
+        "hamburger_152": true,
+        "hamburger_153": true,
+        "paper_bag_145": true,
+        "plate_146": true,
+        "plate_147": true,
+        "plate_148": true,
+        "plate_149": true,
+        "sink_82": false,
+        "straight_chair_2": false,
+        "straight_chair_3": false
+      },
+      "reset_sha256": "ae2cb38014ed5957c146778ffacca3c804761a692311ec6647fdfe4104fc37a8"
+    },
+    "cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "bowl_0": true,
+        "countertop_84": false,
+        "fridge_97": true,
+        "rag_0": true,
+        "rag_1": true,
+        "sink_82": false,
+        "soap_0": true,
+        "tray_0": true,
+        "tray_1": true
+      },
+      "reset_sha256": "a9847d689df9ce96f2dee285b23e4d53251016ffddad2dbbe0710ad9f538c790"
+    },
+    "cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16": {
+      "assisted_grasp": {
+        "blender_83": true,
+        "broom_82": true,
+        "casserole_84": true,
+        "countertop_31": false,
+        "dustpan_81": true,
+        "fridge_20": true,
+        "olive_oil_86": true,
+        "plate_85": true,
+        "rag_80": true,
+        "sink_37": false,
+        "soap_79": true,
+        "top_cabinet_24": true,
+        "top_cabinet_27": true,
+        "trash_can_78": true,
+        "window_68": false
+      },
+      "reset_sha256": "da860ce9abf7112f9988bd5d63e686927e60ec75a9c74091cfe2938de46f1af1"
+    },
+    "cleaning_windows_0_Wainscott_0_int_0_2021-05-23_23-07-05": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "coffee_table_33": false,
+        "dishtowel_0": true,
+        "dishtowel_1": true,
+        "rag_0": true,
+        "rag_1": true,
+        "sink_82": false,
+        "toothpaste_0": true,
+        "window_119": false,
+        "window_133": false
+      },
+      "reset_sha256": "d5eea55bc304308f178a40c21bcaa124de0b17f707fe639949b3fd569584b5ac"
+    },
+    "clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51": {
+      "assisted_grasp": {
+        "bowl_0": true,
+        "bowl_1": true,
+        "bowl_2": true,
+        "bowl_3": true,
+        "breakfast_table_2": false,
+        "bucket_0": true,
+        "bucket_1": true,
+        "catsup_0": true,
+        "cup_0": true,
+        "cup_1": true,
+        "pop_0": true,
+        "pop_1": true,
+        "straight_chair_3": false,
+        "straight_chair_4": false
+      },
+      "reset_sha256": "477681209d418a66159783721e705f6a748275128a2bd0705980300312b8bd44"
+    },
+    "collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11": {
+      "assisted_grasp": {
+        "bottom_cabinet_79": true,
+        "breakfast_table_1": false,
+        "coffee_table_33": false,
+        "gym_shoe_0": true,
+        "necklace_0": true,
+        "notebook_0": true,
+        "sock_0": true,
+        "sock_1": true,
+        "sofa_39": false
+      },
+      "reset_sha256": "5931f63bbea06fb58bd7888a5e826f0d24cd2ac096c858bb73792de00ddcba51"
+    },
+    "collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28": {
+      "assisted_grasp": {
+        "bed_33": false,
+        "bucket_118": true,
+        "pop_112": true,
+        "pop_113": true,
+        "pop_114": true,
+        "pop_115": true,
+        "pop_116": true,
+        "pop_117": true
+      },
+      "reset_sha256": "1d6ba5e96ec740afdc36d62d873547cc4e0bc7ad488a168acecf1128c1978c58"
+    },
+    "defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43": {
+      "assisted_grasp": {
+        "bucket_0": true,
+        "countertop_56": false,
+        "dustpan_0": true,
+        "fridge_57": true,
+        "paper_towel_0": true,
+        "pea_0": true,
+        "pear_0": true,
+        "pomelo_0": true,
+        "rag_0": true,
+        "scraper_0": true,
+        "sink_64": false
+      },
+      "reset_sha256": "f9538437fe81c2f781feb2c31b3728d426c74df5e4cc15f44524f5134e0e985e"
+    },
+    "filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54": {
+      "assisted_grasp": {
+        "ball_0": true,
+        "basket_0": true,
+        "basket_1": true,
+        "bottom_cabinet_no_top_15": true,
+        "bottom_cabinet_no_top_16": true,
+        "bow_0": true,
+        "bow_1": true,
+        "bracelet_0": true,
+        "countertop_18": false,
+        "egg_0": true,
+        "egg_1": true,
+        "fridge_27": true,
+        "lollipop_0": true,
+        "lollipop_1": true,
+        "notebook_0": true,
+        "notebook_1": true
+      },
+      "reset_sha256": "92d24aee18f36e4c181a505d6a19d885ab6824e1c92363fca3d683b707af6973"
+    },
+    "installing_a_fax_machine_0_Beechwood_0_int_0_2021-10-25_20-22-22": {
+      "assisted_grasp": {
+        "breakfast_table_37": false,
+        "facsimile_0": true
+      },
+      "reset_sha256": "4603f0790edcdb16806c2851fa0aa9194d22ce1ec6431eec28b8cc9a7ce7fc83"
+    },
+    "installing_a_modem_0_Beechwood_0_int_0_2021-10-25_20-28-55": {
+      "assisted_grasp": {
+        "breakfast_table_37": false,
+        "modem_0": true
+      },
+      "reset_sha256": "28ee21a1abdfa59525049cf5b0cbae5f6631adfcae18f99641bf4eae9f41e5cf"
+    },
+    "installing_a_printer_0_Pomaria_0_int_0_2021-06-08_18-33-07": {
+      "assisted_grasp": {
+        "breakfast_table_3": false,
+        "printer_0": true
+      },
+      "reset_sha256": "ccac5e7f261ab1a75965d3c3b59ed6fbaf4299cb924680226fefceb5c6dccd41"
+    },
+    "installing_a_scanner_0_Pomaria_0_int_0_2021-06-08_18-34-59": {
+      "assisted_grasp": {
+        "breakfast_table_3": false,
+        "scanner_0": true
+      },
+      "reset_sha256": "8804c4a16d308e3a0ef3a0355c308e50c3ef5e31a9b87260cc9dad9b65f00f6b"
+    },
+    "installing_alarms_0_Merom_1_int_0_2021-05-23_23-02-24": {
+      "assisted_grasp": {
+        "alarm_0": true,
+        "alarm_1": true,
+        "breakfast_table_20": false,
+        "coffee_table_27": false
+      },
+      "reset_sha256": "f9f4c8fb1d8386d8d2e77f6074705f5b18475c4b09179fc35258e30aebb7bc95"
+    },
+    "laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23": {
+      "assisted_grasp": {
+        "tile_0": true,
+        "tile_1": true,
+        "tile_2": true,
+        "tile_3": true
+      },
+      "reset_sha256": "891e42161194dbab28a451aa389311d8d1ca26a4631e654ddb64e333723e6a1f"
+    },
+    "loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42": {
+      "assisted_grasp": {
+        "bowl_63": true,
+        "bowl_64": true,
+        "countertop_18": false,
+        "dishwasher_20": true,
+        "mug_62": true,
+        "plate_59": true,
+        "plate_60": true,
+        "plate_61": true
+      },
+      "reset_sha256": "6df3f54ccde7176c9000ad27568dca5b4db69e514c5fc0a08033b3d1f9c0a897"
+    },
+    "locking_every_door_0_Merom_1_int_0_2021-10-20_05-53-14": {
+      "assisted_grasp": {
+        "bed_7": false,
+        "door_85": true,
+        "door_89": true
+      },
+      "reset_sha256": "581e0b65f66dc6216a73b34d56e82d9d228f8008df58b3169cc069ed916d46a1"
+    },
+    "locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10": {
+      "assisted_grasp": {
+        "bed_7": false,
+        "sofa_25": false,
+        "window_76": false,
+        "window_79": false,
+        "window_81": false,
+        "window_82": false
+      },
+      "reset_sha256": "e83a2ba9ac051e4ba85b0b481c1322bcb943a957f32d0ef02fdb63389e2ccf57"
+    },
+    "mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58": {
+      "assisted_grasp": {
+        "broom_0": true,
+        "bucket_0": true,
+        "dishtowel_0": true,
+        "sink_28": false,
+        "soap_0": true
+      },
+      "reset_sha256": "56661b8dd805523a2db2e9890a1ea9695d6976221caa71bf897f1d4ea72629af"
+    },
+    "moving_boxes_to_storage_0_Merom_0_int_0_2021-06-11_20-04-35": {
+      "assisted_grasp": {
+        "carton_70": true,
+        "carton_71": true,
+        "shelf_7": false
+      },
+      "reset_sha256": "a7b4377213b958dcb56c69d98f228f761ab45210eed4b6d2230a44247dff152f"
+    },
+    "opening_packages_0_Benevolence_2_int_0_2021-10-25_21-06-42": {
+      "assisted_grasp": {
+        "package_0": true,
+        "package_1": true
+      },
+      "reset_sha256": "6f40cf6c4cfdf5fc2f54d18cac4012c7175793a570d7fae26500e14d7210643e"
+    },
+    "opening_presents_0_Benevolence_2_int_0_2021-10-25_21-10-48": {
+      "assisted_grasp": {
+        "bed_10": false,
+        "package_0": true,
+        "package_1": true
+      },
+      "reset_sha256": "15bfd5a19c6f62925a46acbf5f6c97b936dcb37f8699070833cafd4bba2a51d2"
+    },
+    "organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54": {
+      "assisted_grasp": {
+        "ball_0": true,
+        "ball_1": true,
+        "bottom_cabinet_15": true,
+        "carton_0": true,
+        "carton_1": true,
+        "plate_0": true,
+        "plate_1": true,
+        "plate_2": true,
+        "saucepan_0": true,
+        "shelf_16": false
+      },
+      "reset_sha256": "94431f0dd249a26c3ff3f2f999c000f6a1677f409abfe895f103496d2632bf93"
+    },
+    "organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_21": true,
+        "breakfast_table_3": false,
+        "document_0": true,
+        "document_1": true,
+        "document_2": true,
+        "document_3": true,
+        "folder_0": true,
+        "folder_1": true,
+        "highlighter_0": true,
+        "swivel_chair_5": false
+      },
+      "reset_sha256": "5450a269659ddee5f3236c6a454580314c1dc7c745c25c630eebc76e2e614c0f"
+    },
+    "packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15": {
+      "assisted_grasp": {
+        "backpack_112": true,
+        "bed_33": false,
+        "bracelet_116": true,
+        "door_99": true,
+        "hanger_113": true,
+        "lipstick_114": true,
+        "lipstick_115": true,
+        "mouse_119": true,
+        "necklace_117": true,
+        "toothbrush_118": true
+      },
+      "reset_sha256": "747ea4614eea066960d16de311e090d7b22559e89dd8cca1edbc7800a41fae3d"
+    },
+    "packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07": {
+      "assisted_grasp": {
+        "backpack_97": true,
+        "bed_7": false,
+        "door_85": true,
+        "hardback_100": true,
+        "shampoo_99": true,
+        "toothbrush_98": true,
+        "toothpaste_103": true,
+        "underwear_101": true,
+        "underwear_102": true,
+        "window_79": false
+      },
+      "reset_sha256": "acd22a0c777f12e87cec4492343b0429446fe60e2357e72cebe2d7d375d66e27"
+    },
+    "packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19": {
+      "assisted_grasp": {
+        "carton_0": true,
+        "carton_1": true,
+        "coffee_table_26": false,
+        "dishtowel_0": true,
+        "hardback_0": true,
+        "notebook_0": true,
+        "plate_0": true,
+        "plate_1": true,
+        "plate_2": true,
+        "plate_3": true,
+        "sweater_0": true,
+        "t_shirt_0": true,
+        "t_shirt_1": true
+      },
+      "reset_sha256": "2228b6978e80da122d051745d1a50f04d43d1f2e5cf0e53cb0d5034d0b6068ec"
+    },
+    "packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23": {
+      "assisted_grasp": {
+        "breakfast_table_14": false,
+        "briefcase_51": true,
+        "car_50": false,
+        "duffel_bag_54": true,
+        "headset_53": true,
+        "pencil_box_52": true
+      },
+      "reset_sha256": "c502a5443bdce46508e746e34e9eafed453a90bd1f5129a4f12359008ea97b73"
+    },
+    "packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15": {
+      "assisted_grasp": {
+        "carton_0": true,
+        "countertop_81": false,
+        "door_91": true,
+        "fridge_61": true,
+        "hamburger_0": true,
+        "hamburger_1": true,
+        "juice_0": true,
+        "top_cabinet_62": true
+      },
+      "reset_sha256": "2a348522763c967fc8797477ae927b6a2db1b53cddf241577ebff4b0d886bbd8"
+    },
+    "packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14": {
+      "assisted_grasp": {
+        "banana_0": true,
+        "bottom_cabinet_no_top_54": true,
+        "breakfast_table_7": false,
+        "carton_0": true,
+        "carton_1": true,
+        "chip_0": true,
+        "chip_1": true,
+        "cookie_0": true,
+        "cookie_1": true,
+        "countertop_56": false,
+        "fridge_57": true,
+        "hamburger_0": true,
+        "juice_0": true,
+        "pop_0": true,
+        "salad_0": true
+      },
+      "reset_sha256": "4cc45d2881de9896d4c77926f2f381b233f2c1d153f6884f44533792bda3999c"
+    },
+    "packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29": {
+      "assisted_grasp": {
+        "beer_0": true,
+        "beer_1": true,
+        "bottom_cabinet_no_top_80": true,
+        "cantaloup_0": true,
+        "carton_0": true,
+        "carton_1": true,
+        "carton_2": true,
+        "chip_0": true,
+        "chip_1": true,
+        "countertop_84": false,
+        "fridge_97": true,
+        "grape_0": true,
+        "grape_1": true,
+        "grape_2": true,
+        "grape_3": true,
+        "hamburger_0": true,
+        "hamburger_1": true,
+        "hamburger_2": true,
+        "hamburger_3": true,
+        "pop_0": true,
+        "pop_1": true,
+        "sink_82": false,
+        "water_0": true,
+        "water_1": true,
+        "water_2": true,
+        "water_3": true
+      },
+      "reset_sha256": "e835a928dfce31dbaeb31f2c2089495195c5446ac6cde2020381185c12df39be"
+    },
+    "picking_up_take-out_food_0_Ihlen_1_int_0_2021-06-10_22-09-43": {
+      "assisted_grasp": {
+        "breakfast_table_19": false,
+        "carton_0": true,
+        "hamburger_0": true,
+        "sushi_0": true
+      },
+      "reset_sha256": "1c7bb28d8944cff8744d8e684b7b41abff77e6d2afde780ce3170eda82a981b7"
+    },
+    "picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49": {
+      "assisted_grasp": {
+        "pop_120": true,
+        "pop_121": true,
+        "sticky_note_117": true,
+        "sticky_note_118": true,
+        "sticky_note_119": true,
+        "trash_can_116": true
+      },
+      "reset_sha256": "4bd3d6c8e546ada4f2a072d8bfdc46c2b16293eabb6ca7c6ea61ce43936cb58c"
+    },
+    "polishing_furniture_0_Ihlen_0_int_0_2021-10-26_11-35-40": {
+      "assisted_grasp": {
+        "coffee_table_10": false,
+        "rag_0": true,
+        "shelf_11": false
+      },
+      "reset_sha256": "45b960e4b3b25ac3d69fe020c762e286dd689696fd9a223f79f42f6f90c41035"
+    },
+    "polishing_shoes_0_Wainscott_0_int_0_2021-06-10_21-28-31": {
+      "assisted_grasp": {
+        "rag_145": true,
+        "sandal_143": true,
+        "sink_67": false,
+        "walker_144": true
+      },
+      "reset_sha256": "a01e7b8db0f17efb887407c3407fe80a8e19a61e061721bd76878b057c01e6ae"
+    },
+    "polishing_silver_0_Merom_1_int_0_2021-10-26_11-43-15": {
+      "assisted_grasp": {
+        "bottom_cabinet_49": true,
+        "rag_101": true,
+        "spoon_100": true,
+        "spoon_97": true,
+        "spoon_98": true,
+        "spoon_99": true
+      },
+      "reset_sha256": "234ae2a77831508ffc89d144461afec271f09bec49924c4be1ed9fc57d1dd7e7"
+    },
+    "preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25": {
+      "assisted_grasp": {
+        "dishtowel_0": true,
+        "shampoo_0": true,
+        "shower_35": false,
+        "sink_38": false,
+        "soap_0": true
+      },
+      "reset_sha256": "ab3f4a7fd6ae0129025bfc457f2667472709ce82689100fcef738b9bb524bfa7"
+    },
+    "preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24": {
+      "assisted_grasp": {
+        "apple_80": true,
+        "apple_80_part_0": true,
+        "apple_80_part_1": true,
+        "apple_81": true,
+        "apple_81_part_0": true,
+        "apple_81_part_1": true,
+        "carving_knife_86": true,
+        "countertop_31": false,
+        "fridge_20": true,
+        "lettuce_78": true,
+        "lettuce_79": true,
+        "plate_87": true,
+        "plate_88": true,
+        "radish_84": true,
+        "radish_85": true,
+        "sink_37": false,
+        "tomato_82": true,
+        "tomato_82_part_0": true,
+        "tomato_82_part_1": true,
+        "tomato_83": true,
+        "tomato_83_part_0": true,
+        "tomato_83_part_1": true,
+        "top_cabinet_27": true
+      },
+      "reset_sha256": "28c617445eb4a3bab9746acd1f19a3b2812a34df563e26447a4e548c5c6d3cdd"
+    },
+    "preserving_food_0_Rs_int_0_2021-08-25_15-53-33": {
+      "assisted_grasp": {
+        "beef_63": true,
+        "bottom_cabinet_41": true,
+        "carving_knife_66": true,
+        "countertop_26": false,
+        "fridge_40": true,
+        "jar_64": true,
+        "saucepan_65": true
+      },
+      "reset_sha256": "c2463a8277d1cbeeabc7f43881124e8c586e155ea6de19c8ab940e2d7e54c4ea"
+    },
+    "putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25": {
+      "assisted_grasp": {
+        "bottom_cabinet_79": true,
+        "bow_0": true,
+        "bow_1": true,
+        "bow_2": true,
+        "ribbon_0": true,
+        "ribbon_1": true,
+        "ribbon_2": true,
+        "wreath_0": true,
+        "wreath_1": true
+      },
+      "reset_sha256": "c28d0601c275f37b17b54ab68e290fd6aa17f882f3faa3d016bdd436a9eb82bb"
+    },
+    "putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17": {
+      "assisted_grasp": {
+        "bottom_cabinet_13": true,
+        "candle_0": true,
+        "candle_1": true,
+        "candle_2": true,
+        "cauldron_0": true,
+        "coffee_table_5": false,
+        "pumpkin_0": true,
+        "pumpkin_1": true,
+        "sheet_0": true,
+        "sofa_2": false
+      },
+      "reset_sha256": "7ecd2e42a7f1ba38c81615fd5ce24dd6e9f4baf03445c41b12bef580a700af9e"
+    },
+    "putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44": {
+      "assisted_grasp": {
+        "breakfast_table_2": false,
+        "carton_0": true,
+        "carton_1": true,
+        "toy_0": true,
+        "toy_1": true,
+        "toy_2": true,
+        "toy_3": true,
+        "toy_4": true,
+        "toy_5": true,
+        "toy_6": true,
+        "toy_7": true
+      },
+      "reset_sha256": "98e20645f24a8e83940ebbd5773047a00efd0a868bedc6bab5d171288a03f55e"
+    },
+    "putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09": {
+      "assisted_grasp": {
+        "countertop_79": false,
+        "countertop_81": false,
+        "plate_0": true,
+        "plate_1": true,
+        "plate_2": true,
+        "plate_3": true,
+        "plate_4": true,
+        "plate_5": true,
+        "plate_6": true,
+        "plate_7": true,
+        "top_cabinet_62": true
+      },
+      "reset_sha256": "f70b15f516a6da3258c75e4bf0e3767daf71b2dbdd80d8c6adf4427862741325"
+    },
+    "putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57": {
+      "assisted_grasp": {
+        "countertop_79": false,
+        "fridge_61": true,
+        "mayonnaise_0": true,
+        "pasta_0": true,
+        "pasta_1": true,
+        "pasta_2": true,
+        "pasta_3": true,
+        "spaghetti_sauce_0": true,
+        "spaghetti_sauce_1": true,
+        "spaghetti_sauce_2": true
+      },
+      "reset_sha256": "71e398cad31d96e7be2a99eacca7506b117120534d2360dfc632fd44835356f7"
+    },
+    "putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09": {
+      "assisted_grasp": {
+        "bow_114": true,
+        "bow_115": true,
+        "bow_116": true,
+        "breakfast_table_19": false,
+        "candle_117": true,
+        "candle_118": true,
+        "carton_122": true,
+        "christmas_tree_decorated_112": true,
+        "sofa_25": false,
+        "wrapped_gift_119": true,
+        "wrapped_gift_120": true,
+        "wrapped_gift_121": true,
+        "wreath_113": true
+      },
+      "reset_sha256": "b9941cf71a54b0353031408aadde9df495ef09cb966eedc1beb8cb68cf207f8e"
+    },
+    "re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26": {
+      "assisted_grasp": {
+        "breakfast_table_9": false,
+        "hardback_0": true,
+        "hardback_1": true,
+        "hardback_2": true,
+        "hardback_3": true,
+        "notebook_0": true,
+        "notebook_1": true,
+        "notebook_2": true,
+        "notebook_3": true,
+        "shelf_19": false
+      },
+      "reset_sha256": "a419fb4ca3bdaeaedb78a2bc11d1f965eb5d8443221fc9b5a71287e936f3914f"
+    },
+    "serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_80": true,
+        "breakfast_table_1": false,
+        "cheese_156": true,
+        "cheese_157": true,
+        "cheese_158": true,
+        "cheese_159": true,
+        "fridge_97": true,
+        "parsley_148": true,
+        "parsley_149": true,
+        "parsley_150": true,
+        "parsley_151": true,
+        "pretzel_152": true,
+        "pretzel_153": true,
+        "pretzel_154": true,
+        "pretzel_155": true,
+        "salad_143": true,
+        "salad_144": true,
+        "salad_145": true,
+        "salad_146": true,
+        "tray_147": true
+      },
+      "reset_sha256": "ef249175d0e001decfbd70c4d8b8c21e29e45afa87f037975c337c11d411f26b"
+    },
+    "setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26": {
+      "assisted_grasp": {
+        "bed_43": false,
+        "mousetrap_100": true,
+        "mousetrap_101": true,
+        "mousetrap_102": true,
+        "mousetrap_103": true,
+        "sink_73": false,
+        "toilet_64": false
+      },
+      "reset_sha256": "4060a33a5731043d9b4e892a379baf5ea961795aa67c98a87295477aa1868377"
+    },
+    "setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51": {
+      "assisted_grasp": {
+        "breakfast_table_1": false,
+        "candle_0": true,
+        "candle_1": true,
+        "candle_2": true,
+        "candle_3": true,
+        "candle_4": true,
+        "candle_5": true,
+        "carton_0": true,
+        "carton_1": true,
+        "coffee_table_33": false
+      },
+      "reset_sha256": "ee9fedf8b95de7a116fde009c34bb7f27cbd1a125183651463e12cabfa6e0b3f"
+    },
+    "sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18": {
+      "assisted_grasp": {
+        "coffee_table_3": false,
+        "hardback_78": true,
+        "hardback_79": true,
+        "hardback_81": true,
+        "notebook_80": true,
+        "shelf_15": false
+      },
+      "reset_sha256": "761c6fa021b57f2ac71d8646013270c51d2efdbd95f48dddd8bfc8f97cb7e82d"
+    },
+    "sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16": {
+      "assisted_grasp": {
+        "envelope_143": true,
+        "envelope_144": true,
+        "envelope_145": true,
+        "envelope_146": true,
+        "newspaper_147": true,
+        "newspaper_148": true,
+        "newspaper_149": true,
+        "newspaper_150": true,
+        "sofa_39": false
+      },
+      "reset_sha256": "b3fdc3b1ae6b2b46b720370cfdd54149f7e67bb004d46845ae2432fcd4e5f298"
+    },
+    "storing_food_0_Rs_int_0_2021-10-25_21-27-36": {
+      "assisted_grasp": {
+        "bottom_cabinet_41": true,
+        "chip_0": true,
+        "chip_1": true,
+        "countertop_26": false,
+        "oatmeal_0": true,
+        "oatmeal_1": true,
+        "olive_oil_0": true,
+        "olive_oil_1": true,
+        "sugar_jar_0": true,
+        "sugar_jar_1": true
+      },
+      "reset_sha256": "17be4c1b9ebc59b6b0f5418f4b1e86d1bad3e8144d93fd4e4a21bd0521cc1b6f"
+    },
+    "throwing_away_leftovers_0_Ihlen_1_int_0_2021-06-04_19-52-40": {
+      "assisted_grasp": {
+        "countertop_79": false,
+        "hamburger_116": true,
+        "hamburger_117": true,
+        "hamburger_118": true,
+        "plate_112": true,
+        "plate_113": true,
+        "plate_114": true,
+        "plate_115": true,
+        "trash_can_119": true
+      },
+      "reset_sha256": "5f7582768c0996169580299f067a7bc46f920e7d332ea690ee6e45e8755ce8ab"
+    },
+    "unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34": {
+      "assisted_grasp": {
+        "carton_0": true,
+        "cologne_0": true,
+        "notebook_0": true,
+        "sock_0": true,
+        "sock_1": true,
+        "sofa_10": false,
+        "toothbrush_0": true
+      },
+      "reset_sha256": "9b6ac1331a48de53ea0f84a8d59457e7d79fedd0af96221c688ac2cfeeea5cf3"
+    },
+    "vacuuming_floors_0_Ihlen_1_int_0_2021-06-08_18-03-55": {
+      "assisted_grasp": {
+        "trash_can_0": true,
+        "vacuum_0": true
+      },
+      "reset_sha256": "35d4266deb29557fc0b849436a92f0f4ccb2c235603dc8fe63b7b0ba6c7d5c2e"
+    },
+    "washing_cars_or_other_vehicles_0_Ihlen_0_int_0_2021-10-25_22-38-10": {
+      "assisted_grasp": {
+        "bucket_0": true,
+        "car_0": false,
+        "rag_0": true,
+        "sink_32": false,
+        "soap_0": true
+      },
+      "reset_sha256": "4d0879ef977e02f3c0a9fc7b1baff88522a8b5afe4888343bb06c35f795affe9"
+    },
+    "washing_dishes_0_Benevolence_1_int_0_2021-06-08_18-07-48": {
+      "assisted_grasp": {
+        "bowl_62": true,
+        "countertop_18": false,
+        "cup_61": true,
+        "plate_59": true,
+        "plate_60": true,
+        "scrub_brush_63": true,
+        "sink_19": false
+      },
+      "reset_sha256": "f79d9f87fd47dc9959dcc3c5c792b73a530471727b6f155bb8cc2d3f5a6216ca"
+    },
+    "washing_floor_0_Ihlen_1_int_1_2021-10-26_14-53-28": {
+      "assisted_grasp": {
+        "bath_towel_0": true,
+        "bed_33": false,
+        "bucket_0": true,
+        "shower_32": false,
+        "sink_49": false,
+        "soap_0": true,
+        "toilet_47": false
+      },
+      "reset_sha256": "54af90b799a0737f796b31020fde09e5a7d61dc6b7e4a6dc89eb6ee7ca17a34a"
+    },
+    "washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44": {
+      "assisted_grasp": {
+        "bottom_cabinet_no_top_32": true,
+        "countertop_31": false,
+        "countertop_33": false,
+        "frying_pan_82": true,
+        "kettle_79": true,
+        "saucepan_80": true,
+        "saucepan_81": true,
+        "scrub_brush_83": true,
+        "sink_37": false,
+        "soap_84": true,
+        "teapot_78": true,
+        "top_cabinet_27": true
+      },
+      "reset_sha256": "a0e5e47c48d9ada36578b6fec12899d3ff44e50dfdc5f4d41e0133fb4445a0d2"
+    },
+    "watering_houseplants_0_Beechwood_0_int_0_2021-10-26_15-20-01": {
+      "assisted_grasp": {
+        "breakfast_table_16": false,
+        "countertop_56": false,
+        "pot_plant_0": true,
+        "pot_plant_1": true,
+        "pot_plant_2": true,
+        "sink_64": false
+      },
+      "reset_sha256": "93eb05cb0cc133d2b83948a70a2c37133d7f62c0d6834d895afa71ddf75add65"
+    }
+  },
+  "source": "iGibson a4f6021 / assets 2.0.6 / EAI 531c62f, can_assisted_grasp for bound bodies before first action"
+}

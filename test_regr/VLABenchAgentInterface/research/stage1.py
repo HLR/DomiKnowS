@@ -1,5 +1,7 @@
 """Standalone SolverPOI lifecycle with the same compiled loss components as joint training."""
 from pathlib import Path
+from domiknows.embodiedAgent import lifecycle
+from test_regr.embodied_runtime import native_stage
 import hashlib,json,random
 import torch
 from domiknows.program import SolverPOIProgram
@@ -44,6 +46,7 @@ class ResearchStage1Program(SolverPOIProgram):
                 max_steps=self.runtime.max_tokens,mass_weight=options.get("stage1_dfa_mass_weight",0.),pmd_weight=options.get("stage1_pmd_weight",1.))
         except SemanticSearchLimitExceeded:return None,{"admission":"budget_exhausted","blocked_samples":1}
 
+    @native_stage("dfa_loss", "vlabench")
     def train(self,train_set,valid_set=None,*,train_epoch_num=3,Optim=None,**kwargs):
         from ..training import _planner_trainable_state,_load_planner_trainable_state
         options=default_training_options()
@@ -61,7 +64,7 @@ class ResearchStage1Program(SolverPOIProgram):
         folder=Path(options["output"])/"research_stage1" if options.get("output") else None
         start=0
         if folder and (folder/"latest.pt").exists():
-            saved=torch.load(folder/"latest.pt",map_location=self.planner_head.device,weights_only=False)
+            saved=lifecycle.load_checkpoint(folder/"latest.pt",map_location=self.planner_head.device,weights_only=False)
             if saved["metadata"]!=metadata:raise ValueError("research Stage 1 resume changes data, loss or policy configuration")
             _load_planner_trainable_state(self.planner_head,saved["planner"])
             optimizer.load_state_dict(saved["optimizer"]);self.projector.load_state_dict(saved["projector"])
@@ -103,7 +106,7 @@ class ResearchStage1Program(SolverPOIProgram):
                     "dual_optimizer":self.projector.optimizer.state_dict(),"history":self.history,
                     "torch_rng":torch.get_rng_state(),"python_rng":random.getstate(),
                     "cuda_rng":torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None}
-                torch.save(payload,folder/f"epoch_{epoch:03d}.pt")
-                torch.save(payload,folder/"latest.tmp");(folder/"latest.tmp").replace(folder/"latest.pt")
+                lifecycle.save_checkpoint(payload,folder/f"epoch_{epoch:03d}.pt")
+                lifecycle.save_checkpoint(payload,folder/"latest.pt")
                 (folder/"configuration.json").write_text(json.dumps(metadata,indent=2)+"\n")
         return self.history

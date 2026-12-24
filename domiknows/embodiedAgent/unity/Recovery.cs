@@ -1,0 +1,163 @@
+using UnityEngine;
+using UnityEngine.AI;
+using StoryGenerator.Utilities;
+using System.IO;
+using System;
+
+public sealed partial class Observer {
+    static bool Recovery { get {return Environment.GetEnvironmentVariable("VH_RECOVER")=="1";} }
+    static void Audit(string text) {
+        if (Recovery) File.AppendAllText(path+".audit", text+"\n");
+    }
+    static string lastLayout;
+    static void Layout(){
+        if(Environment.GetEnvironmentVariable("VH_FIXTURES")!="1" || !File.Exists(path+".layout"))return;
+        var raw=File.ReadAllText(path+".layout");
+        if(raw.Length==0 || raw==lastLayout)return;
+        var parts=raw.Split(' ');
+        var root=Instance(int.Parse(parts[1]));
+        if(!root || !root.name.Contains("Dishwasher"))return;
+        var offset=new Vector3(.05f,0,.2f);
+        var q=Quaternion.Euler(0,180,0);
+        if(Vector3.Distance(root.position,new Vector3(-2.625078f,0f,-5.499998f))>.02f ||
+           Quaternion.Angle(root.rotation,Quaternion.identity)>1f){
+            Audit("layout-skipped");lastLayout=raw;return;
+        }
+        var p=root.position;
+        for(int i=2;i<parts.Length;i++){
+           var child=Instance(int.Parse(parts[i]));
+           if(!child){Audit("fixture-absent\t"+parts[i]);continue;}
+           if(!child.IsChildOf(root)){
+               child.position=p+offset+q*(child.position-p);
+               child.rotation=q*child.rotation;
+           }
+        }
+        root.position+=offset;
+        root.rotation=q*root.rotation;
+        Physics.SyncTransforms();
+        Audit("fixture-placement\t"+p+"\t"+root.position+"\t"+root.rotation);
+        lastLayout=raw;
+    }
+    public static bool Candidate(IObjectSelector selector, GameObject obj) {
+        Layout();
+        bool ok=selector.IsSelectable(obj);
+        if(Recovery && obj){
+            EnvironmentObject node;
+            if(nodes.TryGetValue(obj.transform.GetInstanceID(),out node) && node.transform==obj.transform &&
+                (ok || node.id>=1000))
+                Audit("selection\t"+node.id+"\t"+Clean(node.class_name)+"\t"+Clean(obj.name)+"\t"+
+                    obj.activeInHierarchy+"\t"+obj.GetComponentsInChildren<Collider>().Length+"\t"+ok);
+        }
+        return ok;
+    }
+    public static System.Collections.Generic.List<Vector3> ApproachPoints(
+            System.Collections.Generic.List<Vector3> original, GameObject target) {
+        if(!Recovery || !target || original==null) return original;
+        Audit("positions\t"+Clean(target.name)+"\t"+original.Count);
+        if(original.Count!=0) return original;
+        var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!agent || !agent.isOnNavMesh) return original;
+        foreach(var c in target.GetComponentsInChildren<Collider>()){
+            if(!c.enabled || c.isTrigger) continue;
+            for(int j=0;j<16;j++){
+                Vector3 side=Quaternion.Euler(0,22.5f*j,0)*Vector3.forward;
+                var point=c.bounds.ClosestPoint(c.bounds.center+side*2f)+side*.55f;
+                point.y=agent.nextPosition.y;
+                NavMeshHit hit;
+                if(!NavMesh.SamplePosition(point,out hit,.2f,agent.areaMask)) continue;
+                var pathCandidate=new NavMeshPath();
+                if(!agent.CalculatePath(hit.position,pathCandidate) ||
+                    pathCandidate.status!=NavMeshPathStatus.PathComplete) continue;
+                var arm=hit.position+Vector3.up*1.25f;
+                var delta=c.bounds.center-arm;
+                RaycastHit contact;
+                if(!Physics.Raycast(arm,delta.normalized,out contact,.95f,~0,
+                    QueryTriggerInteraction.Ignore) || contact.collider!=c) continue;
+                original.Add(hit.position);
+                Audit("approach\t"+Clean(target.name)+"\t"+hit.position);
+                return original;
+            }
+        }
+        TryDeferred(original,target,agent);
+        return original;
+    }
+    // Diagnostic-only fallback for an invalid authored appliance waypoint.
+    // Never choose among multiple instances, and never move the appliance.
+    static int currentLine = -1;
+    static int ApplianceId() {
+        var file=path+".appliances";
+        if(!File.Exists(file) || currentLine<0) return -1;
+        var ids=File.ReadAllLines(file);
+        int id;
+        return currentLine<ids.Length && int.TryParse(ids[currentLine],out id) ? id : -1;
+    }
+    static bool AppliancePath(NavMeshAgent agent,ref Vector3 goal,NavMeshPath result) {
+        int requested=ApplianceId();
+        if(requested<0) return false;
+        Transform appliance=null;
+        foreach(var n in nodes.Values) {
+            if(n==null || n.id!=requested || !n.transform || !n.transform.gameObject.activeInHierarchy ||
+               (n.class_name!="dishwasher" && !(requested==291 && n.class_name=="coffeepot" && Environment.GetEnvironmentVariable("VH_FIXTURES")=="1")) ||
+               Vector3.Distance(n.transform.position,goal)>1.8f) continue;
+            if(appliance && appliance!=n.transform) return false;
+            appliance=n.transform;
+        }
+        if(!appliance) return false;
+        int connected=0,visible=0;
+        var colliders=appliance.GetComponentsInChildren<Collider>();
+        foreach(var c in colliders) {
+            if(!c.enabled || c.isTrigger) continue;
+            Vector3 center=c.bounds.center;
+            for(int j=0;j<24;j++) {
+                var side=Quaternion.Euler(0,15*j,0)*Vector3.forward;
+                var point=c.bounds.ClosestPoint(center+side*2f)+side*.5f;
+                point.y=agent.nextPosition.y;
+                NavMeshHit hit;
+                if(!NavMesh.SamplePosition(point,out hit,.25f,agent.areaMask)) continue;
+                var trial=new NavMeshPath();
+                if(!agent.CalculatePath(hit.position,trial) || trial.status!=NavMeshPathStatus.PathComplete) continue;
+                var corners=trial.corners;
+                if(corners.Length==0 || Vector3.Distance(corners[corners.Length-1],hit.position)>.05f) continue;
+                connected++;
+                var shoulder=hit.position+Vector3.up*1.25f;
+                var delta=center-shoulder;
+                RaycastHit contact;
+                if(!Physics.Raycast(shoulder,delta.normalized,out contact,.95f,~0,
+                     QueryTriggerInteraction.Ignore) || contact.collider!=c) continue;
+                visible++;
+                if(!agent.CalculatePath(hit.position,result) || result.status!=NavMeshPathStatus.PathComplete) continue;
+                Audit("appliance-path\t"+goal+"\t"+hit.position+"\t"+contact.distance);
+                goal=hit.position;
+                return true;
+            }
+        }
+        Audit("appliance-blocked\t"+connected+"\t"+visible);
+        return false;
+    }
+    // Called with a reference to the coroutine destination. SetDestination
+    // and the subsequent arrival test must use the same validated approach.
+    public static bool Route(NavMeshAgent agent,ref Vector3 goal,NavMeshPath pathOut) {
+        bool ok=agent.CalculatePath(goal,pathOut);
+        if(!Recovery) return ok;
+        Audit("path\t"+agent.nextPosition+"\t"+goal+"\t"+agent.areaMask+"\t"+pathOut.status+"\t"+pathOut.corners.Length);
+        if((ok && pathOut.status==NavMeshPathStatus.PathComplete) || !agent.isOnNavMesh) return ok;
+        for(int r=1;r<=5;r++) for(int i=0;i<16;i++){
+            Vector3 p=goal+Quaternion.Euler(0,22.5f*i,0)*Vector3.forward*(r*.1f);
+            p.y=agent.nextPosition.y;
+            NavMeshHit hit;
+            if(!NavMesh.SamplePosition(p,out hit,.10f,agent.areaMask) ||
+                Vector3.Distance(hit.position,new Vector3(goal.x,p.y,goal.z))>.51f || Mathf.Abs(hit.position.y-goal.y)>1.1f) continue;
+            var trial=new NavMeshPath();
+            if(!agent.CalculatePath(hit.position,trial) || trial.status!=NavMeshPathStatus.PathComplete) continue;
+            var corners=trial.corners;
+            if(corners.Length==0 || Vector3.Distance(corners[corners.Length-1],hit.position)>.05f) continue;
+            if(!agent.CalculatePath(hit.position,pathOut) || pathOut.status!=NavMeshPathStatus.PathComplete) continue;
+            Audit("alternate\t"+goal+"\t"+hit.position+"\t"+corners.Length);
+            goal=hit.position;
+            return true;
+        }
+        if(AppliancePath(agent,ref goal,pathOut)) return true;
+        Audit("unreachable\t"+goal);
+        return agent.CalculatePath(goal,pathOut);
+    }
+}

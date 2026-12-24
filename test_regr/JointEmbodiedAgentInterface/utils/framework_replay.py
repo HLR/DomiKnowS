@@ -1,0 +1,151 @@
+"""Replay each reference independently under the two graph configurations."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+
+from test_regr.EmbodiedAgentInterface.utils import evaluate_settings as settings
+from test_regr.EmbodiedAgentInterface.utils.audit_reference_plans import replay
+from test_regr.EmbodiedAgentInterface.dataset import load_eai_dataset
+from test_regr.VLABenchAgentInterface.dataset import load_planning_examples
+from test_regr.VLABenchAgentInterface.plan_codec import plan_to_tokens
+from test_regr.VLABenchAgentInterface.training import build_constraint_runtime
+from domiknows.embodiedAgent.planning import SafetyDFA
+from .generation_runtime import build_joint_runtime
+from .planner_context import planner_context
+from ..world_graph import build_joint_world_graph
+
+
+def joint(rows, steps):
+    return build_joint_runtime(
+        build_joint_world_graph("framework_joint"), settings.generation_vocab_from_examples(rows),
+        max_eai_steps=steps, eai_object_tokens=settings.object_tokens_from_examples(rows),
+        eai_action_tokens=settings.action_tokens_requiring_object_from_examples(rows),
+        eai_action_sequence_tokens=settings.action_tokens_from_examples(rows),
+        eai_openable_object_tokens=None,
+        eai_action_object_constraint_tokens=settings.action_object_constraint_tokens_from_examples(rows))
+
+
+def verdict(agent, observation, labels, **resources):
+    results = agent.replay(observation, labels, **resources)
+    original = results["benchmark"]
+    result = {"reason": original.reason, "index": original.index}
+    if agent.domain.domain == "eai" and not original.accepted:
+        with agent.episode(observation, **resources) as ep:
+            base = ep.policy.base_dfa if isinstance(ep.policy, SafetyDFA) else ep.policy
+            result = replay(base, labels, agent.domain.vocabulary)
+    if agent.config["profile"] == "safety-integrated":
+        selected = results["selected"]
+        status = ("violation" if any(x["status"] == "violated" for x in selected.checks)
+                  else "domain_rejected" if not selected.accepted
+                  else "no_checks" if not selected.checks
+                  else "pending" if any(x["status"] == "unknown" for x in selected.checks)
+                  else "passed")
+        result.update(selected=selected.accepted, rule=selected.reason, safety_status=status,
+                      missing_observations=sorted({key for x in selected.checks
+                                                  for key in x.get("missing_observations", ())}),
+                      missing_metadata=sorted({key for x in selected.checks
+                                              for key in x.get("missing_metadata", ())}),
+                      missing=sorted({key for x in selected.checks if x["status"] == "unknown"
+                                      for key in x.get("missing_evidence", ())}),
+                      evidence=sorted({key for x in selected.checks
+                                       for key in ("material_compatible", "selection_matches")
+                                       if x.get(key) is True}),
+                      checked=bool(selected.checks),
+                      pending=sorted({x["rule"] for x in selected.checks if x["status"] == "unknown"}),
+                      violations=[x for x in selected.checks if x["status"] == "violated"])
+    if "vh_reconstruction" in resources:
+        result["reconstruction_sha256"] = resources["vh_reconstruction"].sha256
+        result["simulation_profile"] = resources["vh_reconstruction"].version
+    return result
+
+
+def main(argv=None, *, mode=None, domain=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    if mode is None:
+        parser.add_argument("mode", choices=["joint", "standalone"])
+    if domain is None:
+        parser.add_argument("--domain", choices=["eai", "vlabench"])
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--root", type=Path, default=Path("test_regr/VLABenchAgentInterface/data/planning"))
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--vh-commands", type=Path, help="Explicit command scripts keyed by replay ID")
+    parser.add_argument("--vh-reconstruction", type=Path, help="Planning-only VirtualHome fixture profile")
+    parser.add_argument("--config", type=Path, help="Directory with eai.yaml and vlabench.yaml",
+                        default=Path(__file__).resolve().parents[3] / "domiknows/embodiedAgent/examples")
+    parser.add_argument("--profile",
+                        choices=["benchmark-compatible", "safety-integrated"])
+    args = parser.parse_args(argv)
+    mode = mode or args.mode
+    domain = domain or args.domain
+    scripts = json.loads(args.vh_commands.read_text()) if args.vh_commands else {}
+    model = None
+    if args.vh_reconstruction:
+        if args.profile != "safety-integrated" or domain != "eai":
+            parser.error("--vh-reconstruction requires --domain eai --profile safety-integrated")
+        from domiknows.embodiedAgent.unity.reconstruction import Reconstruction
+        model = Reconstruction.load(args.vh_reconstruction)
+
+    from test_regr.embodied_runtime import build_agent
+
+    def build(runtime, name):
+        return build_agent(name, runtime, directory=args.config, profile=args.profile)
+
+    runtime = None
+    if mode == "joint" or domain != "vlabench":
+        args.max_steps = max(row["reference_steps"] for row in load_eai_dataset("all", max_steps=2))
+        rows = load_eai_dataset("all", max_steps=args.max_steps)
+        if mode == "joint":
+            runtime = joint(rows, args.max_steps)
+    with args.output.open("w", encoding="utf8") as out:
+        counts = Counter()
+
+        def emit(key, identifier, result):
+            original = result["reason"] == "accepted"
+            counts["references"] += 1
+            counts["benchmark_accepted"] += original
+            counts["selected_accepted"] += result.get("selected", original)
+            if "pending" in result:
+                counts[result["safety_status"]] += 1
+                counts["benchmark_accepted_with_violation"] += original and bool(result["violations"])
+                counts["benchmark_accepted_with_pending"] += original and bool(result["pending"])
+            print(json.dumps({key: identifier, "mode": mode, "profile": agent.config["profile"],
+                              "policy": agent.manifest["sha256"], **result}), file=out)
+
+        if domain != "vlabench":
+            agent = build(runtime or settings.build_no_training_dfa(args, rows), "eai")
+            for index, row in enumerate(rows[:args.limit], 1):
+                context = planner_context("eai", row)
+                labels = row["target_action_labels"].tolist()
+                resources = {}
+                if row["task_id"] in scripts:
+                    resources["vh_commands"] = scripts[row["task_id"]]
+                if model is not None and row["task_id"] in model.scenes:
+                    resources["vh_reconstruction"] = model
+                result = verdict(agent, context, labels[:labels.index(agent.domain.vocabulary.eos_label) + 1],
+                                 **resources)
+                emit("task_id", row["task_id"], result)
+                if index % 50 == 0:
+                    out.flush()
+                    print("EAI", index)
+            out.flush()
+            print("EAI", dict(counts))
+            counts.clear()
+        if domain != "eai":
+            agent = build(runtime or build_constraint_runtime(), "vlabench")
+            examples = load_planning_examples(args.root, limit=args.limit)
+            print("loaded", len(examples))
+            for i, example in enumerate(examples, 1):
+                tokens = plan_to_tokens(example.operation_sequence, example.entities, world=agent.domain.world)
+                labels = [agent.domain.vocabulary.label_for_token(token) for token in tokens]
+                result = verdict(agent, planner_context("vlabench", example), labels)
+                emit("episode_id", example.episode_id, result)
+                if i % 250 == 0:
+                    out.flush()
+                    print("VLABench", dict(counts))
+            print("VLABench total", dict(counts))
+    return 0
+
+
+if __name__ == "__main__":
+    main()

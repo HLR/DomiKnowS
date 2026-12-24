@@ -272,7 +272,7 @@ def test_documented_declaration_counts_match_the_configured_graphs():
     ("switchoff switch_off toggle_off turnoff turn_off", "off not_on", "on"),
     ("freeze", "frozen", "not_frozen"),
     ("unfreeze", "not_frozen", "frozen"),
-    ("plugin", "plugged_in", "not_plugged_in"),
+    ("plugin", "plugged_in", "not_plugged_in plugged_out"),
     ("plugout", "not_plugged_in", "plugged_in"),
     ("slice", "sliced", ""),
     ("soak", "soaked", ""),

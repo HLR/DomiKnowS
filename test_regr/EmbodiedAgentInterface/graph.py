@@ -17,51 +17,20 @@ def _disjunction(calls, orL):
 
 def _apply_default_constraints(bundle, max_steps, required_tokens, forbidden_tokens):
     """Sequence boundaries, length, required labels and forbidden labels."""
-    from domiknows.generation import mark_for_dfa
-    from domiknows.graph.logicalConstrain import atLeastAL, atMostAL, ifL, notL
+    from domiknows.embodiedAgent.sequence import occurrence, plan_frame
 
     ctx = bundle.context
-    eos_token = bundle.vocabulary.eos_token
-
-    # EOS-closure: once EOS appears at some position, every later position
-    # is EOS too.  Same shape as Tasks/hf_generation/graph.py.
-    mark_for_dfa(
-        ifL(
-            ctx.is_before_rel("before"),
-            ifL(
-                ctx.token_value(eos_token, "x", path=("before", ctx.first_token)),
-                ctx.token_value(eos_token, "y", path=("before", ctx.second_token)),
-            ),
-            name="end_labels_are_closed",
-        )
-    )
-
-    # ``max_non_eos_count = max_steps - 1`` translates to "at most N
-    # positions are not EOS".
-    max_non_eos = max(0, int(max_steps) - 1)
-    mark_for_dfa(
-        atMostAL(notL(ctx.token_value(eos_token, "position")), max_non_eos, name="plan_token_limit")
-    )
-
-    # Each required token must appear at least the requested number of
-    # times anywhere in the generated sequence.
+    plan_frame(ctx, bundle.vocabulary.eos_token, max(0, int(max_steps) - 1),
+               closure_name="end_labels_are_closed", budget_name="plan_token_limit")
     for token, count in (required_tokens or {}).items():
-        mark_for_dfa(
-            atLeastAL(
-                ctx.token_value(token, "position"), int(count), name="required_token__" + token
-            )
-        )
-
-    # Each forbidden token is barred entirely.
+        occurrence(ctx.token_value(token, "position"), count, "required_token__" + token, minimum=True)
     for token in forbidden_tokens or ():
-        mark_for_dfa(
-            atMostAL(ctx.token_value(token, "position"), 0, name="forbidden_token__" + token)
-        )
+        occurrence(ctx.token_value(token, "position"), 0, "forbidden_token__" + token)
 
 
 def _transition_constraint(ctx, triggers, allowed, variable):
     """Build one graph LC for an immediate-successor token-set rule."""
-    from domiknows.graph.logicalConstrain import ifL, orL
+    from domiknows.embodiedAgent.sequence import one_of, successors
 
     trigger_calls = [
         ctx.token_value(token, f"{variable}_trigger_{index}", path=(variable, ctx.first_token))
@@ -71,10 +40,7 @@ def _transition_constraint(ctx, triggers, allowed, variable):
         ctx.token_value(token, f"{variable}_allowed_{index}", path=(variable, ctx.second_token))
         for index, token in enumerate(allowed)
     ]
-    return ifL(
-        ctx.is_before_rel(variable),
-        ifL(_disjunction(trigger_calls, orL), _disjunction(allowed_calls, orL)),
-    )
+    return successors(ctx, variable, [(one_of(trigger_calls), one_of(allowed_calls))])
 
 
 def _add_action_sequence_constraints(
@@ -97,7 +63,11 @@ def _add_action_sequence_constraints(
         return
     ctx = bundle.context
     with graph:
-        start = ctx.starts_with(actions)
+        from domiknows.embodiedAgent.sequence import initial
+        start = initial(ctx, (
+            ctx.token_value(token, f"start_token_{i}", path=("start", ctx.sequence_start_token))
+            for i, token in enumerate(actions)
+        ))
         start.name = "plan_starts_with_action"
         mark_for_dfa(start)
         transitions = []
@@ -190,14 +160,12 @@ def _add_contextual_generation_constraints(
                 orL,
             )
 
+            from domiknows.embodiedAgent.world import argument_checks
             object_exists_lc = ifL(
                 ctx.is_before_rel(edge_variable),
                 ifL(
                     action_predicate,
-                    ifL(
-                        object_predicate,
-                        entity_available("task_entity_object"),
-                    ),
+                    argument_checks((object_predicate, entity_available("task_entity_object"))),
                 ),
                 active=False,
                 name="generated_object_exists_in_task_world",
@@ -219,7 +187,8 @@ def _add_contextual_generation_constraints(
             # Relevance is declared in utils/task_knowledge.py and grounded
             # from task text and goals, excluding the reference action plan.
             task_action_permitted = Concept(name="eai_task_action_permitted")
-            clean_relevant_lc = ifL(
+            from domiknows.embodiedAgent.world import requirement
+            clean_relevant_lc = requirement(
                 ctx.token_value("clean", "clean_action"),
                 task_action_permitted("clean_action"),
                 active=False,

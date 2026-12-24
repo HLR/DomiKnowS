@@ -58,7 +58,7 @@ def declare_predicates(operation, episode, *, active=True, constraints=None, det
     mode. ``constraints`` separates rule existence from tier activation.
     """
     from domiknows.graph import Concept
-    from domiknows.graph.logicalConstrain import andL, ifL, notL, orL
+    from domiknows.graph.logicalConstrain import andL, ifL
     if constraints is None:
         constraints = active  # preserve the older adapter API
     concepts = GroundedConcepts()
@@ -83,24 +83,8 @@ def declare_predicates(operation, episode, *, active=True, constraints=None, det
     if constraints:
         for family in FAMILIES:
             if detailed:
-                # Each capability, precondition, goal, invariant, etc. is a
-                # separate requirement. No aggregate satisfied flag is read.
-                fact = lambda name: concepts.inputs[name]("requirement")
-                known, conclusion = concepts.known("requirement"), concepts.holds("requirement")
-                if family == "holding":
-                    # Idempotent actions need no new grasp. Otherwise the hand
-                    # must hold an object matching the supplied subject.
-                    known = orL(fact("idempotent"), fact("hand_known"))
-                    conclusion = orL(fact("idempotent"), andL(
-                        fact("held_exists"), orL(fact("subject_unspecified"), fact("held_matches_subject"))))
-                elif family == "capacity":
-                    # A zero-capacity hand is unusable even if its contents are
-                    # unknown; otherwise known occupancy must fit this grasp.
-                    known = andL(fact("capacity_known"), orL(fact("capacity_zero"), fact("hand_known")))
-                    conflict = andL(fact("hand_known"), fact("held_exists"), notL(fact("held_matches_subject")))
-                    conclusion = andL(fact("capacity_positive"), notL(conflict))
-                rule = ifL(andL(concepts.families[family]("requirement"), known), conclusion,
-                           name="grounded__" + family, active=active)
+                from domiknows.embodiedAgent.world import grounded_requirement
+                rule = grounded_requirement(concepts, family, active=active)
             else:
                 parent = episode if family == "goal_completion" else operation
                 rule = ifL(

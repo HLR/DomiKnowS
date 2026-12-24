@@ -348,6 +348,7 @@ class PlanningExample:
     scene_bound: int | None = None
     chosen_patterns: tuple[tuple[str, ...], ...] = ()
     visibility_complete: bool = True
+    safety_metadata: Mapping[str, Any] | None = None
 
     def as_reward_item(self) -> dict[str, Any]:
         return {
@@ -359,6 +360,7 @@ class PlanningExample:
             "task": self.task,
             "dimension": self.dimension,
             "planning_facts": self.planning_facts,
+            "safety_metadata": self.safety_metadata,
             "task_target_container": self.task_target_container,
             "task_target_entity": self.task_target_entity,
             "task_skill_sequence": self.task_skill_sequence,
@@ -554,6 +556,31 @@ def _extract_entities(config: Any) -> tuple[str, ...]:
     return tuple(found)
 
 
+def _safety_metadata(task, instruction, components, *, room=None):
+    # No evaluator conditions, target annotations or output trajectories.
+    from domiknows.embodiedAgent.evidence import component_classes
+    from domiknows.embodiedAgent.native_assets import component_key
+    from test_regr.VLABenchAgentInterface.physics_grounding import physics_planning_facts
+    facts, _ = physics_planning_facts(task, instruction, components)
+    # Native variants which leave collision shapes unchanged. The pocket
+    # selector binds a receiver feature and must be retained separately.
+    variants = {"BilliardBall": {"value"}, "BilliardTable": {"target_hole"},
+                "NameTag": {"content"}, "Poker": {"value", "suite"}, "ChemistryTube": {"solution"}}
+    return {"classes": component_classes(components),
+            "room_name": room.get("name") if isinstance(room, Mapping) else None,
+            "pockets": {c["name"]: c.get("target_hole") for c in components
+                        if isinstance(c, dict) and c.get("class") == "BilliardTable" and "name" in c},
+            "panel": component_key(components) if task and task.endswith("_qa") else None,
+            "geometry": [(c.get("name"), c.get("class"), c.get("xml_path"),
+                          c.get("position"), c.get("orientation")) for c in components]
+                        if all(isinstance(c, dict) and not (set(c) - {
+                            "name", "class", "xml_path", "position", "orientation", "materials"}
+                            - variants.get(c.get("class"), set()))
+                               for c in components) else [],
+            "physics_selection": (facts or {}).get("physics_selection"),
+            "instruction": instruction, "task": task}
+
+
 def ground_planning_facts(task, instruction, config, entities, input_dir, *, observation_mode="visual",
                           ground_complex=True):
     """Input-only planning facts for ``task``: the physics (QA) and complex adapters, as ``(facts, profile)``.
@@ -693,6 +720,8 @@ def load_planning_examples(root: str | Path, *, limit: int | None = None,
             image_paths=image_paths,
             segmented_image_paths=segmented_paths,
             env_config_path=config_path,
+            safety_metadata=_safety_metadata(task, instruction, scene.get("components") or (),
+                                             room=scene.get("scene")),
             planning_facts=planning_facts,
             planning_observation_profile=observation_profile,
             task_target_container=None if visual_qa else config.get("task_target_container"),

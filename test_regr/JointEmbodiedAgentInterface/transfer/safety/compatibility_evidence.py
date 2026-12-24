@@ -160,8 +160,20 @@ def bind_measurements(row, allowed, *, power_on_actions=(), controls=None):
     derived = _predicate_measurements(data.get("predicates", {}), set(allowed) - specialized_fields)
     specialized = {}
     if typed:
-        if row.get("rule") == "pour_setup_ready":
+        if set(typed) == {"physical"}:
+            from domiknows.embodiedAgent.instruments import physical_facts
+            specialized = physical_facts(row, typed["physical"])
+        elif row.get("rule") == "pour_setup_ready":
+            if "rate_ml_s" in typed:
+                from domiknows.embodiedAgent.simulator import metered_pour
+                if not row.get("state_sha256"):
+                    raise ValueError("Metered flow requires a pre-operation state")
+                contents = typed.pop("contents_compatible", None)
+                typed = dict(metered_pour(**typed), contents_compatible=contents)
             specialized = _pour_measurements(row, typed)
+        elif row.get("rule") in {"power_connection_ready", "necessary_sweep_clear"}:
+            from domiknows.embodiedAgent.simulator import native_measurements
+            specialized = native_measurements(row, typed)
         elif row.get("rule") == "heating_ready":
             specialized = _heat_measurements(row, typed, power_on_actions, controls or {})
         elif row.get("rule") == "transfer_compatible":

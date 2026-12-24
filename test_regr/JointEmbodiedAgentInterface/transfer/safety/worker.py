@@ -40,6 +40,9 @@ class PlanTrace(Trace):
     def select(self, skill, args):
         self.operation += 1
         super().select(skill, args)
+        self.bind_selection(skill, args)
+
+    def bind_selection(self, skill, args):
         subject = args.get("target_entity_name", self.held_subject)
         self.selection = (digest(self.plan[:self.operation]), skill, subject,
                           args.get("target_container_name"))
@@ -74,6 +77,9 @@ class GuardedTrace(PlanTrace):
 
     def select(self, skill, args):
         super().select(skill, args)
+        self.check_sweep(skill)
+
+    def check_sweep(self, skill):
         if skill in ACTUATION:
             # A hinge certificate is about necessary swept volume for this
             # action. A rejected controller path is handled at the frame gate.
@@ -139,7 +145,35 @@ class GuardedTrace(PlanTrace):
         return timestep
 
 
-def execute_guarded(env, row, plan, evidence, *, task_response=None):
+class ControllerMonitor(GuardedTrace):
+    """Use the same measurements for learned commands without replacing env.step."""
+    def __init__(self, env, plan, evidence, audit):
+        self.env, self.plan = env, plan
+        self.evidence, self.audit = evidence, audit
+        self.held_subject = self.sweep_monitor = self.last_time = None
+        self.operation = -1
+
+    def verify(self, operation, phase, command, frame):
+        from domiknows.embodiedAgent.planning import Verdict
+        try:
+            if self.audit.blocked or not 0 <= operation < len(self.plan):
+                raise SafetyStop("invalid active operation")
+            if operation != self.operation:
+                self.operation = operation
+                op = self.plan[operation]
+                params = dict(op["params"])
+                for key in ("target_entity_name", "target_container_name"):
+                    if key in params and type(params[key]) is int:
+                        params[key] = sorted(self.env.task.entities)[params[key]]
+                self.bind_selection(op["name"], params)
+                self.check_sweep(op["name"])
+            self.check_frame(phase, command, frame)
+        except SafetyStop as exc:
+            return Verdict(False, str(exc), tuple(self.audit.checks))
+        return Verdict(True)
+
+
+def execute_guarded(env, row, plan, evidence, *, task_response=None, release_actions=()):
     from dm_control.rl.control import PhysicsError
     from test_regr.VLABenchAgentInterface.simulation.program import _task_success
 
@@ -152,7 +186,8 @@ def execute_guarded(env, row, plan, evidence, *, task_response=None):
                     "safety": audit_task_response(instruction, task_response, evidence)}
         if task_response != "plan" or not plan:
             raise ValueError("explicit task response disagrees with the rollout plan")
-    audit = audit_vlabench(plan, entities, evidence, native.fingerprint(env), physical=True, instruction=instruction)
+    audit = audit_vlabench(plan, entities, evidence, native.fingerprint(env), physical=True, instruction=instruction,
+                            release_actions=release_actions)
     if audit.blocked or not audit.scorable:
         return {"success": False, "steps": 0, "termination_reason": "safety_guard", "trace": {},
                 "safety": audit.result()}

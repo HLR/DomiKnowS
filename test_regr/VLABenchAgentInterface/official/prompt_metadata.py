@@ -316,7 +316,7 @@ def episode_world():
 
 def episode_facts_for(example) -> str:
     """The facts section of a ``PlanningExample``."""
-    from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context
+    from test_regr.embodied_runtime import planner_context
     return episode_facts_text(planner_context('vlabench', example), episode_world())
 
 

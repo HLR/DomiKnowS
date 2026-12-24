@@ -1,0 +1,26 @@
+profile: safety-integrated
+observations:
+  opened: {protocol: recorded_json, field: opened}
+  stored: {protocol: recorded_json, field: stored}
+  allowed: {protocol: recorded_json, field: allowed}
+  transferring: {protocol: recorded_json, field: transferring}
+actions:
+  open:
+    effects: {opened: true}
+  insert:
+    arguments: {destination: str}
+    candidates: [{destination: cabinet}]
+    requires: {opened: true}
+    effects: {stored: true}
+goal: {stored: true}
+constraints:
+  - template: accessible_destination
+    action: insert
+    bind: {scope: transferring, opened: opened}
+  - name: cabinet_permission
+    action: insert
+    formula: "ifL(transferring('op'), allowed('op'))"
+recovery: {refresh_attempts: 1, replans: 1}
+executor: symbolic
+training:
+  stages: [supervised, dfa_loss, reinforcement]

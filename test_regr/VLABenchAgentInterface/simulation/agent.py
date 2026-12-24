@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from test_regr import embodied_runtime as agents
 from typing import Any, Mapping, Sequence
 
 import numpy as np
@@ -11,17 +12,15 @@ from PIL import Image
 
 try:
     from .environment import ee_action_to_env_action, numbered_views_from_observation
-    from ..generation_runtime import dfa_accepts_plan
     from ..reward import RewardBreakdown
     from .rollout_reward import RolloutRewardAccumulator
     from ..training import PlannerConstraintRuntime
-    from ..world_graph import condition_index_for_pattern, controller_plan_context, materialize_plan, split_subtasks, validate_plan, verify_plan_constraints
+    from ..world_graph import condition_index_for_pattern, controller_plan_context, split_subtasks
 except ImportError:
     from environment import ee_action_to_env_action, numbered_views_from_observation
-    from generation_runtime import dfa_accepts_plan
     from reward import RewardBreakdown, RolloutRewardAccumulator
     from training import PlannerConstraintRuntime
-    from world_graph import condition_index_for_pattern, controller_plan_context, materialize_plan, split_subtasks, validate_plan, verify_plan_constraints
+    from world_graph import condition_index_for_pattern, controller_plan_context, split_subtasks
 
 
 @dataclass(frozen=True)
@@ -122,7 +121,7 @@ class HierarchicalVLABenchAgent:
         self.controller_task_instructions=controller_task_instructions
 
     def plan(self, instruction: str, images: Sequence[Image.Image], entity_table: Sequence[str],
-             *, task_context: Mapping[str, Any] | None = None) -> PlanDecision:
+             *, task_context: Mapping[str, Any] | None = None, authorize=None) -> PlanDecision:
         context = {**(task_context or {}), "instruction": instruction, "entity_table": entity_table, "entities": entity_table}
         from ..research.runtime import admission
         from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
@@ -134,7 +133,7 @@ class HierarchicalVLABenchAgent:
         except SemanticSearchLimitExceeded:
             return PlanDecision((),"",False,("budget_exhausted",),False,None,status="budget_exhausted")
         try:
-            raw = self.planner.generate_plan(instruction=instruction,images=images,entity_table=entity_table,
+            raw = agents.propose(policy, self.planner.generate_plan, instruction=instruction,images=images,entity_table=entity_table,
                 dfa=policy,world=self.runtime.world_bundle,max_steps=self.runtime.max_tokens)
         except SemanticSearchLimitExceeded:
             return PlanDecision((),"",False,("budget_exhausted",),False,None,status="budget_exhausted")
@@ -143,41 +142,19 @@ class HierarchicalVLABenchAgent:
             if not config_for(context,self.runtime.world_bundle).enabled:raise
             blocked=blocked_admission(context,self.runtime.world_bundle)
             return PlanDecision((),"",False,(str(error),),False,None,status=blocked.status,research_report=blocked.as_dict())
-        validation = validate_plan(
-            raw,
-            entity_table=entity_table,
-            skill_arguments=self.runtime.vocabulary.skill_argument_map,
-            policy=policy,
-        )
-        plan = list(validation.canonical_plan)
-        dfa_valid = validation.valid and dfa_accepts_plan(
-            policy,
-            self.runtime.generation_bundle,
-            plan,
-            entity_table,
-            world=self.runtime.world_bundle,
-        )
-        constraint_score = None
-        grounding = None
-        errors = list(validation.errors)
-        if validation.valid:
-            try:
-                root = materialize_plan(plan, entity_table, self.runtime.world_bundle, policy=policy)
-                evaluation = verify_plan_constraints(root, self.runtime.world_bundle)
-                constraint_score = None if evaluation is None else evaluation.score
-                grounding = root.attributes.get("grounding_report")
-                if constraint_score is not None and constraint_score < 1.0:
-                    errors.append(f"DomiKnowS plan constraint score={constraint_score:.6f}")
-            except Exception as exc:
-                constraint_score = 0.0
-                errors.append(str(exc))
-        if not dfa_valid:
-            errors.append("symbolic plan is rejected by the DomiKnowS generation DFA")
-        valid = validation.valid and dfa_valid and (constraint_score is None or constraint_score >= 1.0)
-        research=admission(context,self.runtime.world_bundle,operation=plan[0]) if plan else preflight
-        if not research.accepted:valid=False
-        return PlanDecision(tuple(plan), str(raw), valid, tuple(errors), dfa_valid, constraint_score, grounding,
-                            research.status if not research.accepted else "accepted" if valid else "infeasible",research.as_dict())
+        from .program import assess_candidate
+        result = assess_candidate(self.runtime, policy, raw, entity_table)
+        plan = result.plan
+        research = admission(context, self.runtime.world_bundle, operation=plan[0]) if plan else preflight
+        valid = result.reason is None and research.accepted
+        status = research.status if not research.accepted else "accepted" if valid else "infeasible"
+        errors = result.errors
+        if valid and authorize is not None and plan:
+            verdict = authorize(policy, plan)
+            if not verdict.accepted:
+                valid, status, errors = False, "blocked", (verdict.reason,)
+        return PlanDecision(plan, str(raw), valid, errors, result.dfa_valid, result.score,
+                            result.grounding, status, research.as_dict())
 
     def _controller_input(self, observation_history: Sequence[Mapping[str, Any]], task_index: int, plan_context=(0, 0, 0)):
         histories = list(observation_history)[-2:]
@@ -228,6 +205,7 @@ class HierarchicalVLABenchAgent:
         except (TypeError, ValueError, AttributeError):
             return np.zeros_like(value), False
 
+    @agents.native_stage("evaluation", "vlabench", models=lambda agent, _: (agent.planner, agent.controller))
     def rollout(self, env: Any, instruction: str, *, max_steps: int = 400,
                 task_context: Mapping[str, Any] | None = None) -> RolloutResult:
         timestep = env.reset()
@@ -245,7 +223,7 @@ class HierarchicalVLABenchAgent:
         if default_perception_options():research_context["research_matched"]=True
         attach_sensor_adapter(env,research_context)
         research_context=reconcile(env,research_context,step=0,changed=("reset",),observation=observation)
-        planning_refresh_steps=set()
+        dispatch, recovery = agents.rollout_guard("vlabench")
 
         while reward.steps < max_steps:
             research_context=reconcile(env,research_context,step=reward.steps,observation=observation)
@@ -255,16 +233,25 @@ class HierarchicalVLABenchAgent:
             fresh_context={**fresh_context,"entities":entities,"entity_table":entities}
             fresh_context,_=admit_with_refresh(env,fresh_context,self.runtime.world_bundle,step=reward.steps)
             research_context=fresh_context
-            decision = self.plan(instruction, numbered, entities, task_context=fresh_context)
-            plans.append(decision)
-            for image in numbered:
-                image.close()
+            options = {}
+            if dispatch.integrated:
+                options["authorize"] = lambda policy, plan: agents.authorize_rollout(
+                    policy, plan, entities, env, dispatch)
+            try:
+                decision = self.plan(instruction, numbered, entities, task_context=fresh_context, **options)
+                plans.append(decision)
+            finally:
+                for image in numbered:
+                    image.close()
             if not decision.valid:
-                if decision.status in ("needs_observation","needs_clarification") and reward.steps not in planning_refresh_steps:
-                    planning_refresh_steps.add(reward.steps)
+                reason = agents.Verdict(False, decision.status)
+                if decision.status in ("needs_observation", "needs_clarification", "blocked") and recovery.take(
+                        "refresh_attempts", reason):
                     if hasattr(env,"get_observation"):observation=env.get_observation(require_pcd=False)
                     research_context=reconcile(env,research_context,step=reward.steps,observation=observation)
                     history.append(observation)
+                    continue
+                if decision.status == "blocked" and recovery.take("replans", reason):
                     continue
                 valid = False
                 break
@@ -297,7 +284,10 @@ class HierarchicalVLABenchAgent:
                 fresh_context,geometry=geometry_admission(env,fresh_context,self.runtime.world_bundle,action)
                 if not geometry.accepted:
                     valid=False;break
-                timestep = env.step(action)
+                verdict, timestep = dispatch.step(env, action, reward.steps)
+                if not verdict.accepted:
+                    valid = False
+                    break
                 actions.append(action)
                 observation = env.get_observation(require_pcd=False) if hasattr(env, "get_observation") else timestep.observation
                 history.append(observation)

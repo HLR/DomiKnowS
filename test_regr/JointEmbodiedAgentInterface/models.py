@@ -620,7 +620,9 @@ class JointQwenVLPlanner(nn.Module):
         shifted = self.shift_right(domain, labels, device="cpu")
         logits = self.sequence_logits(domain, context, shifted)
         keep = ((labels == eos).cumsum(dim=-1) <= 1)
-        return F.cross_entropy(logits[keep.to(logits.device)], labels[keep].to(logits.device))
+        from domiknows.embodiedAgent.guidance import margin_loss
+        scores, targets = logits[keep.to(logits.device)], labels[keep].to(logits.device)
+        return F.cross_entropy(scores, targets) + margin_loss(scores, targets)
 
     def encode_context(self, domain: str, context: Mapping[str, Any]) -> EncodedContext:
         """Encode the initial prompt observation into an EncodedContext tensor."""
@@ -812,6 +814,9 @@ class JointQwenVLPlanner(nn.Module):
                 phase_timings["constraint_mask_seconds"] = (
                     phase_timings.get("constraint_mask_seconds", 0.0) + perf_counter() - constraint_started
                 )
+            if deterministic:
+                from domiknows.embodiedAgent.guidance import ranked_logits
+                masked = ranked_logits(dfa, state, masked, step, labels)
             distribution = torch.distributions.Categorical(logits=masked)
             label = torch.argmax(masked) if deterministic else distribution.sample()
             selected_logprob = distribution.log_prob(label)

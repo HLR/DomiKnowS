@@ -289,3 +289,18 @@ class TaxonomyFiller(TaxonomyReader):
     def unanswered(self):
         """What was asked about and came back unknown: the questions still open."""
         return tuple(sorted(identity for identity, kind in self.asked.items() if kind is None))
+
+
+def bound_evidence(occurrences, grounding, facts):
+    """Expand predicate observations to the keys of a single grounded rule."""
+    observed, missing = {}, []
+    for name, variables in occurrences:
+        key = (name, *(grounding[var] for var in variables))
+        value = facts.get(name)
+        if value is None:
+            missing.append(key)
+        elif type(value) is bool:
+            observed[key] = value
+        else:
+            raise ValueError(f"{name}: safety observations must be Boolean or null")
+    return observed, tuple(dict.fromkeys(missing))

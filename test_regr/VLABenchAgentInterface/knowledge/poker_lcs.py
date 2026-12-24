@@ -10,6 +10,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from itertools import combinations, count
 
+from domiknows.embodiedAgent.relations import scoped_relation
 from domiknows.generation.dfa.predicate_monitor import PredicateEvent
 from domiknows.generation.grounded_facts import Check
 from domiknows.generation.lc_relay import RelayedKnowledge
@@ -39,24 +40,21 @@ def category_expression(features, rank, x):
 def declare_poker(rules):
     from domiknows.graph import Concept
     from domiknows.graph.logicalConstrain import andL, existsL, notL, orL
-    serial = next(_IDS)
     request, candidate, card = (Concept(name=n) for n in ("poker_request", "poker_candidate", "poker_card"))
     known = request(name="observations_known")
     ending = request(name="at_completion")
-    features = {n: candidate(name=n) for n in FEATURES}
-    categories = {r: candidate(name=f"category_{r}") for r in range(1, 11)}
-    placed, location_known = (card(name=n) for n in ("at_destination", "location_known"))
+    hand_for = scoped_relation("hand_for", request, hand=candidate)
+    categories = {r: scoped_relation(f"category_{r}", request, hand=candidate) for r in range(1, 11)}
+    placed, location_known = (scoped_relation(n, request, card=card) for n in ("at_destination", "location_known"))
 
     def relation(name, left, right):
-        rel = Concept(name="poker_" + name)
-        rel.has_a(**{f"{name}_left_{serial}": left, f"{name}_right_{serial}": right})
-        return rel
+        return scoped_relation("poker_" + name, request, left=left, right=right)
 
     earlier = relation("earlier", candidate, candidate)
     members = {n: relation(n, candidate, card) for n in ("member", "count4", "count3", "count2", "largest")}
 
     def category(rank, x):
-        return categories[rank](x)
+        return categories[rank]("q", x)
 
     # Absent faces/order/destination are unknown evidence, not a guessed hand.
     rules.rule("poker__observations", "goal_completion", lambda: ending("q"),
@@ -64,18 +62,18 @@ def declare_poker(rules):
     for rank in range(1, 11):
         def winner(r=rank):
             superior = [category(k, "d") for k in range(r + 1, 11)]
-            superior.append(andL(category(r, "d"), earlier("d", "c")))
-            return andL(ending("q"), known("q"), candidate("c"), category(r, "c"),
-                        notL(existsL(andL(candidate("d"), orL(*superior)))))
+            superior.append(andL(category(r, "d"), earlier("q", "d", "c")))
+            return andL(ending("q"), known("q"), hand_for("q", "c"), category(r, "c"),
+                        notL(existsL(andL(hand_for("q", "d"), orL(*superior)))))
 
         member_kind = {8: "count4", 4: "count3", 3: "count2", 2: "count2", 1: "largest"}.get(rank, "member")
         rules.rule(f"poker__category_{rank}__required_cards", "goal_completion",
-                   lambda w=winner, m=member_kind: andL(w(), members[m]("c", "e")),
-                   lambda: orL(notL(location_known("e")), placed("e")),
-                   lambda: andL(location_known("e"), placed("e")))
-    rows = [(known, "observations_known"), (ending, "at_completion"), (candidate, "candidate"),
+                   lambda w=winner, m=member_kind: andL(w(), members[m]("q", "c", "e")),
+                   lambda: orL(notL(location_known("q", "e")), placed("q", "e")),
+                   lambda: andL(location_known("q", "e"), placed("q", "e")))
+    rows = [(known, "observations_known"), (ending, "at_completion"), (hand_for, "candidate"),
             (earlier, "earlier"), (placed, "at_destination"), (location_known, "location_known")]
-    rows += [(c, n) for n, c in (*features.items(), *members.items())]
+    rows += [(c, n) for n, c in members.items()]
     rows += [(c, f"category_{r}") for r, c in categories.items()]
     return [(c, n, "poker_selection", "completion") for c, n in rows]
 
@@ -105,13 +103,19 @@ class PokerKnowledge(RelayedKnowledge):
 
     def relay(self, event, names=None):
         values = dict(event.values)
-        for candidate in event.variable_domains["c"]:
-            key = tuple(values[(n, candidate)] for n in FEATURES)
-            if key not in self._classification_cache:
-                snapshot = PredicateEvent("poker_selection", values, "completion", variable_domains={"c": (candidate,)})
-                self._classification_cache[key] = {n: p.check(snapshot) for n, p in self.classifiers.items()}
-            values.update({(n, candidate): truth for n, truth in self._classification_cache[key].items()})
         domains = event.variable_domains
+        for q in domains["q"]:
+            for candidate in domains["c"]:
+                if not values["candidate", q, candidate]:
+                    values.update({(n, q, candidate): False for n in self.classifiers})
+                    continue
+                key = tuple(values[n, q, candidate] for n in FEATURES)
+                if key not in self._classification_cache:
+                    facts = {("candidate", candidate): True}
+                    facts.update({(n, candidate): v for n, v in zip(FEATURES, key)})
+                    snapshot = PredicateEvent("poker_selection", facts, "completion", variable_domains={"c": (candidate,)})
+                    self._classification_cache[key] = {n: p.check(snapshot) for n, p in self.classifiers.items()}
+                values.update({(n, q, candidate): truth for n, truth in self._classification_cache[key].items()})
         derived = PredicateEvent(event.domain, values, event.phase, variable_domains=domains)
         if names is None or "poker__observations" in names:
             yield from super().relay(derived, {"poker__observations"})
@@ -122,7 +126,7 @@ class PokerKnowledge(RelayedKnowledge):
             name = f"poker__{category}__required_cards"
             if names is not None and name not in names:
                 continue
-            candidates = tuple(c for c in domains["c"] if values[category, c])
+            candidates = tuple(c for c in domains["c"] if any(values[category, q, c] for q in domains["q"]))
             if candidates:
                 restricted = PredicateEvent(event.domain, values, event.phase,
                                             variable_domains={**domains, "c": candidates})
@@ -177,12 +181,12 @@ def parse_poker_selection(raw, resolve):
     return PokerSelection(tuple(cards), destination, known)
 
 
-def poker_event(selection, state):
+def poker_event(selection, state, *, context_id="request"):
     cards = selection.cards
     combos = tuple(combinations(range(len(cards)), 5)) if selection.known else ()
     candidates = tuple(f"hand_{i}" for i in range(len(combos)))
     entities = tuple(c[0] for c in cards)
-    values = {("observations_known", "request"): selection.known, ("at_completion", "request"): True}
+    values = {("observations_known", context_id): selection.known, ("at_completion", context_id): True}
     for i, combo in enumerate(combos):
         c = candidates[i]
         ranks = [cards[j][1] for j in combo]
@@ -194,21 +198,21 @@ def poker_event(selection, state):
                  "no_pairs": len(counts) == 5}
         facts.update({f"suit_equal_{j}": suits[j] == suits[j + 1] for j in range(4)})
         facts.update({f"rank_adjacent_{j}": ordered[j] + 1 == ordered[j + 1] for j in range(4)})
-        values[("candidate", c)] = True
-        values.update({(n, c): v for n, v in facts.items()})
+        values[("candidate", context_id, c)] = True
+        values.update({(n, context_id, c): v for n, v in facts.items()})
         for e, (name, rank, _suit) in enumerate(cards):
-            values[("member", c, name)] = e in combo
+            values[("member", context_id, c, name)] = e in combo
             for number in (2, 3, 4):
-                values[(f"count{number}", c, name)] = e in combo and counts.get(rank, 0) == number
-            values[("largest", c, name)] = e in combo and rank == max(ranks)
+                values[(f"count{number}", context_id, c, name)] = e in combo and counts.get(rank, 0) == number
+            values[("largest", context_id, c, name)] = e in combo and rank == max(ranks)
         for j, d in enumerate(candidates):
-            values[("earlier", c, d)] = i < j
+            values[("earlier", context_id, c, d)] = i < j
     for entity in entities:
         truth = state.facts.truth(("at", entity, selection.destination)) if selection.destination is not None else None
-        values[("location_known", entity)] = truth is not None
-        values[("at_destination", entity)] = truth is True
+        values[("location_known", context_id, entity)] = truth is not None
+        values[("at_destination", context_id, entity)] = truth is True
     return PredicateEvent("poker_selection", values, "completion",
-                          variable_domains={"q": ("request",), "c": candidates, "d": candidates, "e": entities})
+                          variable_domains={"q": (context_id,), "c": candidates, "d": candidates, "e": entities})
 
 
 @dataclass(eq=False)

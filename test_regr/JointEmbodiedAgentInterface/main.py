@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
+from domiknows.embodiedAgent import lifecycle
 import argparse
 import importlib
 import json
@@ -193,22 +195,12 @@ def stage2_baseline_regression_eligible(
 
 
 def _stage2_resume_position(payload, rounds_per_epoch):
-    """Resolve old epoch checkpoints and new within-epoch progress checkpoints."""
+    def unpack(metrics):
+        partial = metrics.get("partial_training")
+        return partial, int(partial.get("rounds", -1)) if isinstance(partial, dict) else -1
 
-    if payload.get("stage") != "stage2":
-        return 0, 0, None, None
-    if "next_round" not in payload:
-        return int(payload["epoch"]) + 1, 0, None, None
-    next_round = int(payload["next_round"])
-    if next_round < 0 or next_round > int(rounds_per_epoch):
-        raise ValueError(
-            "checkpoint round exceeds --stage2-rounds-per-epoch; resume with the original setting"
-        )
-    metrics = payload.get("metrics", {})
-    partial = metrics.get("partial_training")
-    if not isinstance(partial, dict) or int(partial.get("rounds", -1)) != next_round:
-        raise ValueError("Stage 2 progress checkpoint has inconsistent round metrics")
-    return int(payload["epoch"]), next_round, partial, metrics.get("prior_best")
+    return lifecycle.resume_position(
+        payload, rounds_per_epoch, stage="stage2", option="--stage2-rounds-per-epoch", unpack=unpack)
 
 
 def _stage2_dfa_enabled(args, resume_payload=None):
@@ -230,8 +222,11 @@ def _unit_interval(value: str) -> float:
 
 
 @torch.no_grad()
+@agents.native_stage("evaluation", "eai")
 def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=None,
                   reward_protocol=observed_eai.LEGACY, bind_policy=None):
+    from domiknows.generation.dfa.productive import SemanticSearchLimitExceeded
+
     revision = getattr(runtime, "rule_revision", None)
     if revision is not None:
         reward_protocol = observed_eai.OBSERVED
@@ -239,47 +234,54 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
     exact = success = recall = positive = 0.0
     errors = unresolved = 0
     selected = list(examples)[:limit]
-    was_training = planner.training
-    planner.eval()
-    try:
-        with torch.no_grad(), runtime.domain_scope("eai"):
-            for item in selected:
-                started = perf_counter() if prediction_observer is not None else None
-                if reward_protocol == observed_eai.OBSERVED:
-                    context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
-                    if revision is not None:
-                        context = runtime.bind_rule_context("eai", context)
-                    policy = bind_policy(context) if bind_policy is not None else runtime.dfa_for("eai", context)
-                    labels, result = observed_eai.sample(
-                        view, context, policy, goal, runtime, deterministic=True,
-                        fixed_oracle=revision.initial["eai"] if revision is not None else None,
-                    )
-                    errors += int(bool(result.get("generation_error")))
-                    unresolved += int(bool(result["unresolved"]))
-                    positive += float(result["is_success"])
-                else:
-                    labels, _ = view.sample_labels(
-                        planner_context("eai", item),
-                        runtime.dfa_for("eai", item),
+    with torch.no_grad(), runtime.domain_scope("eai"):
+        for item in selected:
+            started = perf_counter() if prediction_observer is not None else None
+            if reward_protocol == observed_eai.OBSERVED:
+                context, goal = observed_eai.input_and_goal(item, runtime.world.eai)
+                if revision is not None:
+                    context = runtime.bind_rule_context("eai", context)
+                policy = bind_policy(context) if bind_policy is not None else runtime.dfa_for("eai", context)
+                labels, result = agents.propose(policy, observed_eai.sample,
+                    view, context, policy, goal, runtime, deterministic=True,
+                    fixed_oracle=revision.initial["eai"] if revision is not None else None,
+                )
+                errors += int(bool(result.get("generation_error")))
+                unresolved += int(bool(result["unresolved"]))
+                positive += float(result["is_success"])
+            else:
+                policy = runtime.dfa_for("eai", item)
+                try:
+                    labels, _ = agents.propose(policy, view.sample_labels,
+                        planner_context("eai", item), policy,
                         max_steps=runtime.max_eai_steps,
                         deterministic=True,
                     )
-                    result = evaluate_goal_satisfaction(
-                        labels, item, runtime.eai_vocabulary, world_bundle=runtime.world.eai,
-                    )
-                    reward = item["reward_function"](labels, data_item=item)
-                    positive += float(float(torch.as_tensor(reward).mean()) > 0.0)
-                gold = [int(value) for value in torch.as_tensor(item["target_action_labels"]).tolist()]
-                eos = int(runtime.eai_vocabulary.eos_label)
-                if eos in gold:
-                    gold = gold[: gold.index(eos) + 1]
-                exact += float(labels == gold)
-                success += float(result["is_success"])
-                recall += float(result["recall"])
-                if prediction_observer is not None:
-                    prediction_observer(item, labels, {**result, "elapsed_seconds": perf_counter() - started})
-    finally:
-        planner.train(was_training)
+                except SemanticSearchLimitExceeded as exc:
+                    # Preserve the denominator. A search timeout is neither an
+                    # EOS plan nor permission to retry without constraints.
+                    errors += 1
+                    _status(f"EAI validation failed for {item.get('task_id')}: {exc}")
+                    if prediction_observer is not None:
+                        prediction_observer(item, None, {
+                            "generation_error": str(exc), "is_success": False,
+                            "recall": 0.0, "elapsed_seconds": perf_counter() - started,
+                        })
+                    continue
+                result = evaluate_goal_satisfaction(
+                    labels, item, runtime.eai_vocabulary, world_bundle=runtime.world.eai,
+                )
+                reward = item["reward_function"](labels, data_item=item)
+                positive += float(float(torch.as_tensor(reward).mean()) > 0.0)
+            gold = [int(value) for value in torch.as_tensor(item["target_action_labels"]).tolist()]
+            eos = int(runtime.eai_vocabulary.eos_label)
+            if eos in gold:
+                gold = gold[: gold.index(eos) + 1]
+            exact += float(labels == gold)
+            success += float(result["is_success"])
+            recall += float(result["recall"])
+            if prediction_observer is not None:
+                prediction_observer(item, labels, {**result, "elapsed_seconds": perf_counter() - started})
     count = max(1, len(selected))
     return {
         "exact_sequence": exact / count,
@@ -441,6 +443,8 @@ def command_train_agent(args):
         args.stage2_vlabench_dfa = "grammar"
         args.execution_assistance = "off"
     vlabench_dfa_mode = getattr(args, "stage2_vlabench_dfa", "inherit")
+    if vlabench_dfa_mode == "grammar" or prompt_level:
+        agents.require_world("vlabench")
     if vlabench_dfa_mode == "grammar" and (getattr(args, "no_dfa_official", False) or prompt_level):
         raise ValueError("Stage 2 VLABench grammar is incompatible with the requested no-mask protocol")
     if getattr(args, "no_dfa_official", False):
@@ -735,7 +739,7 @@ def command_train_agent(args):
         if initialization is None and best_stage1 is not None and best_stage1 != Path(args.resume).resolve():
             # Older progress checkpoints link the controller warm-up snapshot,
             # which contains the original repair initialization record.
-            fallback = torch.load(best_stage1, map_location="cpu", mmap=True, weights_only=False)
+            fallback = lifecycle.load_checkpoint(best_stage1, map_location="cpu", mmap=True, weights_only=False)
             initialization = fallback.get("metrics", {}).get("initialization")
             del fallback
         if not initialization or initialization.get("configuration_sha256") != sha(repair_config_path):
@@ -1528,6 +1532,7 @@ def command_train_agent(args):
         })
 
 
+@agents.native_stage("evaluation", "eai", "vlabench")
 def command_evaluate_planning(args):
     from .eval_planning import run_planning_evaluation
     run_planning_evaluation(args)
@@ -1542,6 +1547,7 @@ def command_promote_constrained_stage2(args):
 def build_parser():
     from test_regr.VLABenchAgentInterface.prompt_protocol import add_no_dfa_official_argument
     parser = argparse.ArgumentParser(description="Unified EAI/VLABench dynamic-activation training")
+    agents.agent_arguments(parser)
     subparsers = parser.add_subparsers(dest="command", required=True)
     agent = subparsers.add_parser("train-agent", help="run joint SolverPOI then joint reinforcement learning")
     add_no_dfa_official_argument(agent)
@@ -1941,7 +1947,12 @@ def build_parser():
 
 
 def main(argv=None):
+    return agents.command(('eai', 'vlabench'), argv, _main)
+
+
+def _main(argv):
     args = build_parser().parse_args(argv)
+    agents.configure(args, argv)
     from test_regr.VLABenchAgentInterface.research.config import apply_research_arguments
     apply_research_arguments(args)
     args.handler(args)

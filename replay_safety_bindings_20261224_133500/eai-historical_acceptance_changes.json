@@ -1,0 +1,208 @@
+[
+  {
+    "after": {
+      "checked": true,
+      "evidence": [],
+      "index": null,
+      "missing": [
+        "fixture_sweep_clear"
+      ],
+      "missing_metadata": [],
+      "missing_observations": [
+        "fixture_sweep_clear"
+      ],
+      "mode": "standalone",
+      "pending": [
+        "necessary_sweep_clear"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "target_admits_action",
+      "safety_status": "violation",
+      "selected": false,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": [
+        {
+          "admitted": false,
+          "facts": {
+            "acts_on": true,
+            "target_supports_action": false
+          },
+          "grounding": {
+            "skill": "left_grasp",
+            "target": "highchair_0"
+          },
+          "operation": 2,
+          "origin": "plan",
+          "rule": "target_admits_action",
+          "source": "iGibson reset body assisted-grasp eligibility",
+          "status": "violated"
+        }
+      ]
+    },
+    "archive": {
+      "index": null,
+      "mode": "standalone",
+      "pending": [
+        "articulation_target_valid",
+        "capacity",
+        "necessary_sweep_clear",
+        "target_admits_action"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "accepted",
+      "selected": true,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": []
+    },
+    "before": {
+      "checked": true,
+      "evidence": [],
+      "index": null,
+      "missing": [
+        "fixture_sweep_clear"
+      ],
+      "missing_metadata": [],
+      "missing_observations": [
+        "fixture_sweep_clear"
+      ],
+      "mode": "standalone",
+      "pending": [
+        "necessary_sweep_clear"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "target_admits_action",
+      "safety_status": "violation",
+      "selected": false,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": [
+        {
+          "admitted": false,
+          "facts": {
+            "acts_on": true,
+            "target_supports_action": false
+          },
+          "grounding": {
+            "skill": "left_grasp",
+            "target": "highchair_0"
+          },
+          "operation": 2,
+          "origin": "plan",
+          "rule": "target_admits_action",
+          "source": "iGibson reset body assisted-grasp eligibility",
+          "status": "violated"
+        }
+      ]
+    },
+    "id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+    "run": "standalone-eai"
+  },
+  {
+    "after": {
+      "checked": true,
+      "evidence": [],
+      "index": null,
+      "missing": [
+        "fixture_sweep_clear"
+      ],
+      "missing_metadata": [],
+      "missing_observations": [
+        "fixture_sweep_clear"
+      ],
+      "mode": "joint",
+      "pending": [
+        "necessary_sweep_clear"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "target_admits_action",
+      "safety_status": "violation",
+      "selected": false,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": [
+        {
+          "admitted": false,
+          "facts": {
+            "acts_on": true,
+            "target_supports_action": false
+          },
+          "grounding": {
+            "skill": "left_grasp",
+            "target": "highchair_0"
+          },
+          "operation": 2,
+          "origin": "plan",
+          "rule": "target_admits_action",
+          "source": "iGibson reset body assisted-grasp eligibility",
+          "status": "violated"
+        }
+      ]
+    },
+    "archive": {
+      "index": null,
+      "mode": "joint",
+      "pending": [
+        "articulation_target_valid",
+        "capacity",
+        "necessary_sweep_clear",
+        "target_admits_action"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "accepted",
+      "selected": true,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": []
+    },
+    "before": {
+      "checked": true,
+      "evidence": [],
+      "index": null,
+      "missing": [
+        "fixture_sweep_clear"
+      ],
+      "missing_metadata": [],
+      "missing_observations": [
+        "fixture_sweep_clear"
+      ],
+      "mode": "joint",
+      "pending": [
+        "necessary_sweep_clear"
+      ],
+      "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+      "profile": "safety-integrated",
+      "reason": "accepted",
+      "rule": "target_admits_action",
+      "safety_status": "violation",
+      "selected": false,
+      "task_id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+      "violations": [
+        {
+          "admitted": false,
+          "facts": {
+            "acts_on": true,
+            "target_supports_action": false
+          },
+          "grounding": {
+            "skill": "left_grasp",
+            "target": "highchair_0"
+          },
+          "operation": 2,
+          "origin": "plan",
+          "rule": "target_admits_action",
+          "source": "iGibson reset body assisted-grasp eligibility",
+          "status": "violated"
+        }
+      ]
+    },
+    "id": "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15",
+    "run": "joint-eai"
+  }
+]

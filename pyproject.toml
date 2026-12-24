@@ -169,3 +169,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["domiknows*"]
+
+[tool.setuptools.package-data]
+"domiknows.embodiedAgent" = ["examples/*.yaml", "README.md"]

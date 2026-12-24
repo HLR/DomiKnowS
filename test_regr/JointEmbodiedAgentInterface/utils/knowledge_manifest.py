@@ -40,7 +40,7 @@ def _source_definition(path):
     return _checksum(ast.dump(tree))
 
 
-def knowledge_manifest(runtime):
+def knowledge_manifest(runtime, *, safety_profile="benchmark-compatible"):
     """Read current declarations, without process IDs or repr-based hashes."""
     roots = {
         "joint": runtime.world.root,
@@ -184,6 +184,13 @@ def knowledge_manifest(runtime):
         "domiknows/generation/grounded.py",
         "domiknows/generation/grounded_facts.py",
         "test_regr/JointEmbodiedAgentInterface/utils/planner_context.py",
+        "test_regr/EmbodiedAgentInterface/utils/planner_context.py",
+        "test_regr/VLABenchAgentInterface/planner_context.py",
+        "domiknows/embodiedAgent/context.py",
+        "domiknows/embodiedAgent/planning.py",
+        "domiknows/embodiedAgent/safety.py",
+        "domiknows/embodiedAgent/bindings.py",
+        "domiknows/guard/guard.py",
     )
     paths = (
         *paths,
@@ -197,7 +204,7 @@ def knowledge_manifest(runtime):
     )
     sources = {path: _source_definition(repo / path) for path in paths}
     state = runtime.world.vlabench.knowledge_state
-    settings = {"vlabench_level": state.level, "vlabench_task_identity": state.task_identity}
+    settings = {"safety_profile": safety_profile, "vlabench_level": state.level, "vlabench_task_identity": state.task_identity}
     return {
         "version": MANIFEST_VERSION,
         "components": result,

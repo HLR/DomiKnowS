@@ -1021,6 +1021,9 @@ def constrained_label_greedy_decode(
             next_label_kwargs=next_label_kwargs,
         )
         masked = mask_label_logits_for_dfa(logits, allowed)
+        if hasattr(dfa, "decision_guide"):
+            from domiknows.embodiedAgent.guidance import ranked_logits
+            masked = ranked_logits(dfa, state, masked, step_idx, labels)
         log_probs = torch.log_softmax(masked, dim=-1)
         next_label = int(torch.argmax(masked).item())
         next_state = _advance_dfa(dfa, state, next_label)

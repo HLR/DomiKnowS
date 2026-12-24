@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
+from domiknows.embodiedAgent import lifecycle
 import argparse
 import importlib
 import json
@@ -214,23 +216,13 @@ def reinforcement_preflight_eligible(
 
 
 def _reinforcement_resume_position(payload, rounds_per_epoch):
-    """Return epoch, next round, and completed metrics for old/new checkpoints."""
-    if payload.get("stage") != "reinforcement":
-        return 0, 0, []
-    if "next_round" not in payload:
-        return int(payload["epoch"]) + 1, 0, []
-    next_round = int(payload["next_round"])
-    if next_round < 0 or next_round > int(rounds_per_epoch):
-        raise ValueError(
-            "checkpoint round exceeds --rl-rounds-per-epoch; resume with the original setting"
-        )
-    round_metrics = list(payload.get("metrics", {}).get("rounds", ()))
-    if len(round_metrics) != next_round:
-        raise ValueError("reinforcement progress checkpoint has inconsistent round metrics")
-    # next_round == rounds_per_epoch still needs to aggregate/evaluate and
-    # write the durable epoch checkpoint if interruption happened immediately
-    # after the final round checkpoint.
-    return int(payload["epoch"]), next_round, round_metrics
+    def unpack(metrics):
+        rounds = list(metrics.get("rounds", ()))
+        return rounds, len(rounds)
+
+    epoch, cursor, rounds, _ = lifecycle.resume_position(
+        payload, rounds_per_epoch, stage="reinforcement", option="--rl-rounds-per-epoch", unpack=unpack)
+    return epoch, cursor, rounds or []
 
 
 def _device(value: str | None) -> torch.device:
@@ -375,6 +367,9 @@ def _controller(args, device):
 
 
 def command_train_controller(args) -> None:
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
     device = _device(args.device)
     loaders = _control_loaders(args)
     model = _controller(args, device)
@@ -383,6 +378,17 @@ def command_train_controller(args) -> None:
     if args.resume:
         start_epoch = int(load_checkpoint(args.resume, model=model, optimizer=optimizer, map_location=device)["epoch"]) + 1
     output = Path(args.output).resolve()
+    if getattr(args, "controller_steps", None) is not None:
+        if args.controller_steps < 1:
+            raise ValueError("controller-steps must be positive")
+        metrics = train_controller_steps(
+            model, loaders["train"], optimizer, steps=args.controller_steps,
+            device=device, grad_accumulation=args.grad_accumulation,
+        )
+        checkpoint = output / "controller.pt"
+        save_checkpoint(checkpoint, model=model, optimizer=optimizer, epoch=start_epoch, metrics=metrics)
+        _json({"checkpoint": checkpoint, "train": metrics})
+        return
     for epoch in range(start_epoch, args.epochs):
         train_metrics = train_controller_epoch(
             model, loaders["train"], optimizer, device=device,
@@ -416,7 +422,7 @@ def _load_planner(args, vocabulary):
 def _save_planner_epoch(path: Path, planner, optimizer, epoch: int, metrics) -> None:
     path.mkdir(parents=True, exist_ok=True)
     planner.save_pretrained(str(path))
-    torch.save({"epoch": epoch, "optimizer": optimizer.state_dict(), "metrics": metrics}, path / "trainer_state.pt")
+    lifecycle.save_checkpoint({"epoch": epoch, "optimizer": optimizer.state_dict(), "metrics": metrics}, path / "trainer_state.pt")
 
 
 def command_train_planner(args) -> None:
@@ -435,7 +441,7 @@ def command_train_planner(args) -> None:
     program = create_stage1_program(runtime, planner, device=_device(args.device))
     train_items = prepare_planner_program_examples(splits["train"], runtime)
     valid_items = prepare_planner_program_examples(splits["validation"], runtime)
-    program.train(
+    agents.train_program_stage("supervised", "vlabench", program,
         train_items,
         valid_set=valid_items,
         test_set=None,
@@ -526,7 +532,7 @@ def command_train_agent(args) -> None:
 
     if resume_stage is None:
         stage1 = create_stage1_program(runtime, planner, device=device)
-        stage1.train(
+        agents.train_program_stage("supervised", "vlabench", stage1,
             prepare_planner_program_examples(splits["train"], runtime),
             valid_set=prepare_planner_program_examples(splits["validation"], runtime),
             test_set=None,
@@ -1063,7 +1069,7 @@ def official_metadata_policy(args, examples):
     Policy ids are the entity-table ids, assumed equal to the image tags.
     """
     from types import SimpleNamespace
-    from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context
+    from test_regr.VLABenchAgentInterface.planner_context import planner_context
     from test_regr.VLABenchAgentInterface.official.official_protocol import DFA_MAX_OPERATIONS
     apply_knowledge_argument(SimpleNamespace(knowledge="metadata", task_identity=None,
                                              observation_mode="metadata-assisted"))
@@ -1086,6 +1092,7 @@ def official_metadata_policy(args, examples):
     return policy
 
 
+@agents.native_stage("evaluation", "vlabench")
 def command_evaluate_official(args) -> None:
     """Standard VLABench VLM-planning protocol: every episode, official prompt and scoring."""
     prompt_level = prompt_constraints_level(args)
@@ -1352,7 +1359,7 @@ def command_diagnose_controller(args) -> None:
 
     device = _device(args.device)
     controller = _controller(args, device)
-    payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    payload = lifecycle.load_checkpoint(args.checkpoint, map_location="cpu", weights_only=False)
     configuration = payload.get("controller_configuration", {})
     if configuration and configuration.get("action_representation_version", 1) != controller.action_representation_version:
         raise ValueError("diagnostics requires a checkpoint with the current local-delta action representation")
@@ -1407,6 +1414,39 @@ def command_diagnose_controller(args) -> None:
     _json({"report": str(report_path), **result})
 
 
+def measure_rollouts(runtime, planner, controller, source, device, repeats, seed, *, start=0, stop=None):
+    """Evaluate the ten primitive families on matched scenes without assisted execution."""
+    from .simulation.environment import create_environment
+    if not source or repeats <= 0:
+        raise ValueError("Measured rollouts require the training control source and a positive repeat count")
+    tasks = list(PRIMITIVE_TASK_PATTERNS)
+    stop = len(tasks) if stop is None else stop
+    if not 0 <= start < stop <= len(tasks):
+        raise ValueError("Invalid rollout task range")
+    planner.eval()
+    controller.eval()
+    program = create_stage2_program(
+        runtime, planner, controller, planner_optimizer=None, controller_optimizer=None,
+        env_factory=create_environment, controller_task_instructions=load_control_task_instructions(source),
+        execute_horizon=4, max_steps=400, device=device, execution_assistance="off",
+    )
+
+    def observe(descriptor, scene_seed, outcome):
+        fields = dict(task=descriptor["task"], seed=scene_seed, success=bool(outcome.success),
+                      valid=bool(outcome.valid), steps=outcome.steps, reason=outcome.termination_reason,
+                      ik_failures=outcome.ik_failures, ik_recoveries=outcome.ik_recoveries,
+                      elapsed=outcome.elapsed_seconds)
+        lifecycle._notify("rollout", **fields)
+        _json(fields)
+
+    scores = program.evaluate_rollouts(
+        [{"task": task, "env_kwargs": {}} for task in tasks[start:stop]],
+        # Preserve the global task offsets used by evaluate_rollouts across workers.
+        rollouts_per_task=repeats, seed=seed + 1009 * start, assistance=False, episode_observer=observe,
+    )
+    _json(scores)
+
+
 def command_rollout(args) -> None:
     device = _device(args.device)
     vocabulary = PlanVocabulary.load(args.vocab)
@@ -1433,6 +1473,9 @@ def command_rollout(args) -> None:
         load_checkpoint(args.controller_checkpoint, model=controller, map_location=device)
     else:
         raise ValueError("rollout requires --agent-checkpoint or --controller-checkpoint")
+    if getattr(args, "simulator_rollouts", None) is not None:
+        measure_rollouts(runtime, planner, controller, args.control_source, device, args.simulator_rollouts, args.seed)
+        return
     if getattr(args,"research_rollout_manifest",None):
         from .research.experiments import rollout_descriptors,family_episodes
         if not args.control_source:raise ValueError("Manifest rollouts require the trained controller instruction vocabulary")
@@ -1462,6 +1505,7 @@ def command_rollout(args) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="DomiKnowS hierarchical VLABench agent")
+    agents.agent_arguments(parser)
     sub = parser.add_subparsers(dest="command", required=True)
 
     download = sub.add_parser("download", help="download processed planning and LeRobot datasets")
@@ -1513,6 +1557,7 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--resume")
 
     controller = sub.add_parser("train-controller")
+    controller.add_argument("--controller-steps", type=int, help="Run the native BC warm-up schedule in minibatches")
     control_options(controller)
     controller.set_defaults(handler=command_train_controller)
 
@@ -1529,6 +1574,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     planner = sub.add_parser("train-planner")
     planner_options(planner)
+    planner.add_argument("--seed", type=int, default=42)
     planner.add_argument("--output", required=True)
     planner.add_argument("--sft-epochs", type=int, default=3)
     planner.add_argument("--learning-rate", type=float, default=2e-4)
@@ -1794,9 +1840,10 @@ def build_parser() -> argparse.ArgumentParser:
     rollout.add_argument("--seed",type=int,default=42)
     rollout.add_argument("--execute-horizon",type=int,default=4)
     rollout.add_argument("--control-source",help="same instruction vocabulary used to train the controller")
-    rollout.add_argument("--env-factory", required=True)
+    rollout.add_argument("--env-factory", default="test_regr.VLABenchAgentInterface.simulation.environment:create_environment")
+    rollout.add_argument("--simulator-rollouts", type=int)
     rollout.add_argument("--env-kwargs", default="{}")
-    rollout.add_argument("--instruction", required=True)
+    rollout.add_argument("--instruction")
     rollout.add_argument("--vocab", required=True)
     rollout.add_argument("--controller-checkpoint")
     rollout.add_argument("--agent-checkpoint")
@@ -1848,8 +1895,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv=None) -> int:
+def main(argv=None):
+    return agents.command(('vlabench',), argv, _main)
+
+
+def _main(argv):
     args = build_parser().parse_args(argv)
+    if args.command == "rollout" and args.simulator_rollouts is None and not args.instruction:
+        raise ValueError("A single rollout requires --instruction")
+    agents.configure(args, argv)
     from .research.config import apply_research_arguments
     apply_research_arguments(args)
     args.handler(args)

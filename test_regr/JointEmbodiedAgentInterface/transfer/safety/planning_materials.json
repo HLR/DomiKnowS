@@ -1,0 +1,31 @@
+{
+  "version": "joint-transfer-material-v1",
+  "source": "Benchmark-only inert placement. Billiard balls on felt, toys in storage bins, food on serving plates, cards on mats and tools resting on counters. Excludes chemical solutions, pouring, impact, thermal and hygiene suitability.",
+  "pairs": [
+    {
+      "source_type": "BilliardBall",
+      "receiver_type": "BilliardTable",
+      "material_compatible": true
+    },
+    {
+      "source_type": "Toy",
+      "receiver_type": "CommonContainer",
+      "material_compatible": true
+    },
+    {
+      "source_type": "Ingredient",
+      "receiver_type": "Plate",
+      "material_compatible": true
+    },
+    {
+      "source_type": "Poker",
+      "receiver_type": "PlaceMat",
+      "material_compatible": true
+    },
+    {
+      "source_type": "Hammer",
+      "receiver_type": "Counter",
+      "material_compatible": true
+    }
+  ]
+}

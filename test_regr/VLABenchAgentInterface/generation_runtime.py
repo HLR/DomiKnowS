@@ -222,7 +222,8 @@ def dfa_accepts_plan(dfa, bundle, plan, entity_table=None, *, world=None) -> boo
         return False
     if entity_table is not None:
         dfa = bind_vlabench_contextual_dfa(dfa, bundle.vocabulary, {"entities": entity_table})
-    return bool(dfa.accepts(labels))
+    from domiknows.embodiedAgent.planning import accepts
+    return bool(accepts(dfa, labels))
 
 
 def _compiled_request_grammar(base_dfa, vocabulary, sequences):
@@ -255,7 +256,11 @@ def _compiled_request_grammar(base_dfa, vocabulary, sequences):
 
 def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
     """Bind explicit task and scene facts to compiled world constraints."""
+    from test_regr.embodied_runtime import bind_native, require_world, reuse_bound
     if isinstance(base_dfa, ObservationPlanGrammar):
+        if getattr(context, "get", lambda k: None)("safety_profile") == "safety-integrated":
+            raise ValueError("A grammar-only policy cannot enforce integrated safety")
+        require_world("vlabench")
         return base_dfa
     try:
         from .constraint_compiler import WorldConstraintDFA
@@ -265,8 +270,7 @@ def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
         from task_policy import task_requirements
     from domiknows.generation.dfa.predicate_monitor import find_predicate_monitor
     if find_predicate_monitor(base_dfa) is not None:
-        # Retain the exact bound policy for sampling and replay.
-        return base_dfa
+        return reuse_bound("vlabench", base_dfa, context)
     if not hasattr(base_dfa, "constraint_program"):
         raise TypeError("VLABench binding requires a compiled world constraint program")
     get = context.get if isinstance(context, Mapping) else lambda k, default=None: getattr(context, k, default)
@@ -283,10 +287,12 @@ def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
     grammar = _compiled_request_grammar(base_dfa, vocabulary, sequences)
     policy=WorldConstraintDFA(grammar, vocabulary, world, base_dfa.constraint_program, entities,
                               requirements=requirements, rule_revision=get("rule_revision"))
-    from test_regr.JointEmbodiedAgentInterface.utils.planner_context import planner_context
+    from test_regr.VLABenchAgentInterface.planner_context import planner_context
+    from domiknows.embodiedAgent.guidance import PointerGuide
+    policy.decision_guide = PointerGuide(vocabulary, requirements.instruction_hint)
     policy.research_context=planner_context("vlabench",context)
     if getattr(getattr(world,"research_config",None),"enabled",False):
         policy.research_context.setdefault("research_config",world.research_config.as_dict())
     from .research.config import observation_context
     policy.research_context=observation_context(policy.research_context,world.research_config)
-    return policy
+    return bind_native("vlabench", policy, vocabulary, world, context)

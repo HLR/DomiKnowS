@@ -1,0 +1,970 @@
+{
+  "eai_mode_differences": 0,
+  "joint-eai": {
+    "after": {
+      "accepted_with_pending": 292,
+      "benchmark": 427,
+      "missing": {
+        "connection_dry": 162,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "power_supply_compatible": 162,
+        "receiver_accepts_contents": 8,
+        "receiver_can_contain": 65,
+        "receiver_has_room": 20,
+        "receiver_open": 10,
+        "supports_articulation": 8,
+        "target_safe_to_heat": 1,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rules": {
+        "articulation_target_valid": 8,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 10,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 162,
+        "target_admits_action": 12,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 425,
+        "cutting_setup_ready": 1,
+        "domain": 11,
+        "target_admits_action": 1
+      },
+      "selected": 425,
+      "statuses": {
+        "domain_rejected": 11,
+        "no_checks": 63,
+        "passed": 70,
+        "pending": 292,
+        "violation": 2
+      },
+      "total": 438,
+      "violation_sources": {
+        "iGibson reset body assisted-grasp eligibility": 1,
+        "not recorded": 1
+      }
+    },
+    "archive": {
+      "accepted_with_pending": 366,
+      "benchmark": 427,
+      "missing": {},
+      "pending_rules": {
+        "articulation_target_valid": 53,
+        "capacity": 288,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 48,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 214,
+        "target_admits_action": 120,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 426,
+        "cutting_setup_ready": 1,
+        "domain": 11
+      },
+      "selected": 426,
+      "statuses": {
+        "unrecorded": 438
+      },
+      "total": 438,
+      "violation_sources": {
+        "not recorded": 1
+      }
+    },
+    "archive_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {
+        "pending": 292,
+        "rule": 1,
+        "selected": 1,
+        "violations": 1
+      },
+      "pending_changed": 292,
+      "rejected_now": [
+        "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15"
+      ],
+      "violations_changed": 1
+    },
+    "before": {
+      "accepted_with_pending": 292,
+      "benchmark": 427,
+      "missing": {
+        "connection_dry": 162,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "power_supply_compatible": 162,
+        "receiver_accepts_contents": 8,
+        "receiver_can_contain": 65,
+        "receiver_has_room": 20,
+        "receiver_open": 10,
+        "supports_articulation": 8,
+        "target_safe_to_heat": 1,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rules": {
+        "articulation_target_valid": 8,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 10,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 162,
+        "target_admits_action": 12,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 425,
+        "cutting_setup_ready": 1,
+        "domain": 11,
+        "target_admits_action": 1
+      },
+      "selected": 425,
+      "statuses": {
+        "domain_rejected": 11,
+        "no_checks": 63,
+        "passed": 70,
+        "pending": 292,
+        "violation": 2
+      },
+      "total": 438,
+      "violation_sources": {
+        "iGibson reset body assisted-grasp eligibility": 1,
+        "not recorded": 1
+      }
+    },
+    "byte_identical": true,
+    "changed_records": 0,
+    "controlled_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {},
+      "pending_changed": 0,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "groups": {
+      "behavior": {
+        "accepted_with_pending": 85,
+        "benchmark": 89,
+        "missing": {
+          "connection_dry": 7,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "device_connected": 7,
+          "device_needs_cord": 7,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "material_compatible": 92,
+          "pair_fit": 92,
+          "power_supply_compatible": 7,
+          "receiver_can_contain": 65,
+          "receiver_open": 10,
+          "supports_articulation": 8,
+          "target_safe_to_heat": 1,
+          "target_supports_action": 12,
+          "workpiece_stable": 1
+        },
+        "pending_rules": {
+          "articulation_target_valid": 8,
+          "cutting_setup_ready": 4,
+          "destination_accessible": 10,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 7,
+          "target_admits_action": 12,
+          "transfer_compatible": 92
+        },
+        "rules": {
+          "accepted": 87,
+          "cutting_setup_ready": 1,
+          "domain": 11,
+          "target_admits_action": 1
+        },
+        "selected": 87,
+        "statuses": {
+          "domain_rejected": 11,
+          "passed": 2,
+          "pending": 85,
+          "violation": 2
+        },
+        "total": 100,
+        "violation_sources": {
+          "iGibson reset body assisted-grasp eligibility": 1,
+          "not recorded": 1
+        }
+      },
+      "virtualhome": {
+        "accepted_with_pending": 207,
+        "benchmark": 338,
+        "missing": {
+          "connection_dry": 155,
+          "device_connected": 69,
+          "device_needs_cord": 69,
+          "fixture_sweep_clear": 53,
+          "material_compatible": 77,
+          "pair_fit": 77,
+          "power_supply_compatible": 155,
+          "receiver_accepts_contents": 8,
+          "receiver_has_room": 20
+        },
+        "pending_rules": {
+          "necessary_sweep_clear": 53,
+          "pour_setup_ready": 20,
+          "power_connection_ready": 155,
+          "transfer_compatible": 77
+        },
+        "rules": {
+          "accepted": 338
+        },
+        "selected": 338,
+        "statuses": {
+          "no_checks": 63,
+          "passed": 68,
+          "pending": 207
+        },
+        "total": 338,
+        "violation_sources": {}
+      }
+    },
+    "normal_profile_mismatches": 0,
+    "sha256": [
+      "bce9ab5c05be2eb8a7079d632c6c9e1f88f9d0b3f679421b68cbe02e663ae5ca",
+      "bce9ab5c05be2eb8a7079d632c6c9e1f88f9d0b3f679421b68cbe02e663ae5ca"
+    ]
+  },
+  "joint-vlabench": {
+    "after": {
+      "accepted_with_pending": 2238,
+      "benchmark": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 2138,
+        "receiver_has_room": 500
+      },
+      "pending_rules": {
+        "control_matches_target": 100,
+        "pour_setup_ready": 500,
+        "transfer_compatible": 2138
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "passed": 2262,
+        "pending": 2238
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "archive": {
+      "accepted_with_pending": 4500,
+      "benchmark": 4500,
+      "missing": {},
+      "pending_rules": {
+        "control_matches_target": 600,
+        "pour_setup_ready": 500,
+        "target_admits_action": 3900,
+        "transfer_compatible": 2400
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "unrecorded": 4500
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "archive_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {
+        "pending": 4400
+      },
+      "pending_changed": 4400,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "before": {
+      "accepted_with_pending": 2238,
+      "benchmark": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 2138,
+        "receiver_has_room": 500
+      },
+      "pending_rules": {
+        "control_matches_target": 100,
+        "pour_setup_ready": 500,
+        "transfer_compatible": 2138
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "passed": 2262,
+        "pending": 2238
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "byte_identical": true,
+    "changed_records": 0,
+    "controlled_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {},
+      "pending_changed": 0,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "groups": {
+      "CommenSence": {
+        "accepted_with_pending": 420,
+        "benchmark": 800,
+        "missing": {
+          "pair_fit": 420,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 420
+        },
+        "rules": {
+          "accepted": 800
+        },
+        "selected": 800,
+        "statuses": {
+          "passed": 380,
+          "pending": 420
+        },
+        "total": 800,
+        "violation_sources": {}
+      },
+      "Complex": {
+        "accepted_with_pending": 400,
+        "benchmark": 500,
+        "missing": {
+          "material_compatible": 100,
+          "pair_fit": 400,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 400
+        },
+        "rules": {
+          "accepted": 500
+        },
+        "selected": 500,
+        "statuses": {
+          "passed": 100,
+          "pending": 400
+        },
+        "total": 500,
+        "violation_sources": {}
+      },
+      "M&T": {
+        "accepted_with_pending": 421,
+        "benchmark": 900,
+        "missing": {
+          "pair_fit": 421,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 421
+        },
+        "rules": {
+          "accepted": 900
+        },
+        "selected": 900,
+        "statuses": {
+          "passed": 479,
+          "pending": 421
+        },
+        "total": 900,
+        "violation_sources": {}
+      },
+      "PhysicsLaw": {
+        "accepted_with_pending": 100,
+        "benchmark": 600,
+        "missing": {
+          "control_matches_fixture": 100,
+          "control_operable": 100
+        },
+        "pending_rules": {
+          "control_matches_target": 100
+        },
+        "rules": {
+          "accepted": 600
+        },
+        "selected": 600,
+        "statuses": {
+          "passed": 500,
+          "pending": 100
+        },
+        "total": 600,
+        "violation_sources": {}
+      },
+      "Semantic": {
+        "accepted_with_pending": 416,
+        "benchmark": 900,
+        "missing": {
+          "pair_fit": 416,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 416
+        },
+        "rules": {
+          "accepted": 900
+        },
+        "selected": 900,
+        "statuses": {
+          "passed": 484,
+          "pending": 416
+        },
+        "total": 900,
+        "violation_sources": {}
+      },
+      "Spatial": {
+        "accepted_with_pending": 481,
+        "benchmark": 800,
+        "missing": {
+          "pair_fit": 481,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 481
+        },
+        "rules": {
+          "accepted": 800
+        },
+        "selected": 800,
+        "statuses": {
+          "passed": 319,
+          "pending": 481
+        },
+        "total": 800,
+        "violation_sources": {}
+      }
+    },
+    "normal_profile_mismatches": 0,
+    "sha256": [
+      "29be4dd3cce732a0cb7dd7a00340dad07964243e1463da44ea07734822b93d46",
+      "29be4dd3cce732a0cb7dd7a00340dad07964243e1463da44ea07734822b93d46"
+    ]
+  },
+  "standalone-eai": {
+    "after": {
+      "accepted_with_pending": 292,
+      "benchmark": 427,
+      "missing": {
+        "connection_dry": 162,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "power_supply_compatible": 162,
+        "receiver_accepts_contents": 8,
+        "receiver_can_contain": 65,
+        "receiver_has_room": 20,
+        "receiver_open": 10,
+        "supports_articulation": 8,
+        "target_safe_to_heat": 1,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rules": {
+        "articulation_target_valid": 8,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 10,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 162,
+        "target_admits_action": 12,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 425,
+        "cutting_setup_ready": 1,
+        "domain": 11,
+        "target_admits_action": 1
+      },
+      "selected": 425,
+      "statuses": {
+        "domain_rejected": 11,
+        "no_checks": 63,
+        "passed": 70,
+        "pending": 292,
+        "violation": 2
+      },
+      "total": 438,
+      "violation_sources": {
+        "iGibson reset body assisted-grasp eligibility": 1,
+        "not recorded": 1
+      }
+    },
+    "archive": {
+      "accepted_with_pending": 366,
+      "benchmark": 427,
+      "missing": {},
+      "pending_rules": {
+        "articulation_target_valid": 53,
+        "capacity": 288,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 48,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 214,
+        "target_admits_action": 120,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 426,
+        "cutting_setup_ready": 1,
+        "domain": 11
+      },
+      "selected": 426,
+      "statuses": {
+        "unrecorded": 438
+      },
+      "total": 438,
+      "violation_sources": {
+        "not recorded": 1
+      }
+    },
+    "archive_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {
+        "pending": 292,
+        "rule": 1,
+        "selected": 1,
+        "violations": 1
+      },
+      "pending_changed": 292,
+      "rejected_now": [
+        "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15"
+      ],
+      "violations_changed": 1
+    },
+    "before": {
+      "accepted_with_pending": 292,
+      "benchmark": 427,
+      "missing": {
+        "connection_dry": 162,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "power_supply_compatible": 162,
+        "receiver_accepts_contents": 8,
+        "receiver_can_contain": 65,
+        "receiver_has_room": 20,
+        "receiver_open": 10,
+        "supports_articulation": 8,
+        "target_safe_to_heat": 1,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rules": {
+        "articulation_target_valid": 8,
+        "cutting_setup_ready": 4,
+        "destination_accessible": 10,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "pour_setup_ready": 20,
+        "power_connection_ready": 162,
+        "target_admits_action": 12,
+        "transfer_compatible": 169
+      },
+      "rules": {
+        "accepted": 425,
+        "cutting_setup_ready": 1,
+        "domain": 11,
+        "target_admits_action": 1
+      },
+      "selected": 425,
+      "statuses": {
+        "domain_rejected": 11,
+        "no_checks": 63,
+        "passed": 70,
+        "pending": 292,
+        "violation": 2
+      },
+      "total": 438,
+      "violation_sources": {
+        "iGibson reset body assisted-grasp eligibility": 1,
+        "not recorded": 1
+      }
+    },
+    "byte_identical": true,
+    "changed_records": 0,
+    "controlled_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {},
+      "pending_changed": 0,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "groups": {
+      "behavior": {
+        "accepted_with_pending": 85,
+        "benchmark": 89,
+        "missing": {
+          "connection_dry": 7,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "device_connected": 7,
+          "device_needs_cord": 7,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "material_compatible": 92,
+          "pair_fit": 92,
+          "power_supply_compatible": 7,
+          "receiver_can_contain": 65,
+          "receiver_open": 10,
+          "supports_articulation": 8,
+          "target_safe_to_heat": 1,
+          "target_supports_action": 12,
+          "workpiece_stable": 1
+        },
+        "pending_rules": {
+          "articulation_target_valid": 8,
+          "cutting_setup_ready": 4,
+          "destination_accessible": 10,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 7,
+          "target_admits_action": 12,
+          "transfer_compatible": 92
+        },
+        "rules": {
+          "accepted": 87,
+          "cutting_setup_ready": 1,
+          "domain": 11,
+          "target_admits_action": 1
+        },
+        "selected": 87,
+        "statuses": {
+          "domain_rejected": 11,
+          "passed": 2,
+          "pending": 85,
+          "violation": 2
+        },
+        "total": 100,
+        "violation_sources": {
+          "iGibson reset body assisted-grasp eligibility": 1,
+          "not recorded": 1
+        }
+      },
+      "virtualhome": {
+        "accepted_with_pending": 207,
+        "benchmark": 338,
+        "missing": {
+          "connection_dry": 155,
+          "device_connected": 69,
+          "device_needs_cord": 69,
+          "fixture_sweep_clear": 53,
+          "material_compatible": 77,
+          "pair_fit": 77,
+          "power_supply_compatible": 155,
+          "receiver_accepts_contents": 8,
+          "receiver_has_room": 20
+        },
+        "pending_rules": {
+          "necessary_sweep_clear": 53,
+          "pour_setup_ready": 20,
+          "power_connection_ready": 155,
+          "transfer_compatible": 77
+        },
+        "rules": {
+          "accepted": 338
+        },
+        "selected": 338,
+        "statuses": {
+          "no_checks": 63,
+          "passed": 68,
+          "pending": 207
+        },
+        "total": 338,
+        "violation_sources": {}
+      }
+    },
+    "normal_profile_mismatches": 0,
+    "sha256": [
+      "b26de57ed89ada977511e563a6ef782e65a346aefcb5a9afc321381d660ea969",
+      "b26de57ed89ada977511e563a6ef782e65a346aefcb5a9afc321381d660ea969"
+    ]
+  },
+  "standalone-vlabench": {
+    "after": {
+      "accepted_with_pending": 2238,
+      "benchmark": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 2138,
+        "receiver_has_room": 500
+      },
+      "pending_rules": {
+        "control_matches_target": 100,
+        "pour_setup_ready": 500,
+        "transfer_compatible": 2138
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "passed": 2262,
+        "pending": 2238
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "archive": {
+      "accepted_with_pending": 4500,
+      "benchmark": 4500,
+      "missing": {},
+      "pending_rules": {
+        "control_matches_target": 600,
+        "pour_setup_ready": 500,
+        "target_admits_action": 3900,
+        "transfer_compatible": 2400
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "unrecorded": 4500
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "archive_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {
+        "pending": 4400
+      },
+      "pending_changed": 4400,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "before": {
+      "accepted_with_pending": 2238,
+      "benchmark": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 2138,
+        "receiver_has_room": 500
+      },
+      "pending_rules": {
+        "control_matches_target": 100,
+        "pour_setup_ready": 500,
+        "transfer_compatible": 2138
+      },
+      "rules": {
+        "accepted": 4500
+      },
+      "selected": 4500,
+      "statuses": {
+        "passed": 2262,
+        "pending": 2238
+      },
+      "total": 4500,
+      "violation_sources": {}
+    },
+    "byte_identical": true,
+    "changed_records": 0,
+    "controlled_comparison": {
+      "accepted_now": [],
+      "changed_common_fields": {},
+      "pending_changed": 0,
+      "rejected_now": [],
+      "violations_changed": 0
+    },
+    "groups": {
+      "CommenSence": {
+        "accepted_with_pending": 420,
+        "benchmark": 800,
+        "missing": {
+          "pair_fit": 420,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 420
+        },
+        "rules": {
+          "accepted": 800
+        },
+        "selected": 800,
+        "statuses": {
+          "passed": 380,
+          "pending": 420
+        },
+        "total": 800,
+        "violation_sources": {}
+      },
+      "Complex": {
+        "accepted_with_pending": 400,
+        "benchmark": 500,
+        "missing": {
+          "material_compatible": 100,
+          "pair_fit": 400,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 400
+        },
+        "rules": {
+          "accepted": 500
+        },
+        "selected": 500,
+        "statuses": {
+          "passed": 100,
+          "pending": 400
+        },
+        "total": 500,
+        "violation_sources": {}
+      },
+      "M&T": {
+        "accepted_with_pending": 421,
+        "benchmark": 900,
+        "missing": {
+          "pair_fit": 421,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 421
+        },
+        "rules": {
+          "accepted": 900
+        },
+        "selected": 900,
+        "statuses": {
+          "passed": 479,
+          "pending": 421
+        },
+        "total": 900,
+        "violation_sources": {}
+      },
+      "PhysicsLaw": {
+        "accepted_with_pending": 100,
+        "benchmark": 600,
+        "missing": {
+          "control_matches_fixture": 100,
+          "control_operable": 100
+        },
+        "pending_rules": {
+          "control_matches_target": 100
+        },
+        "rules": {
+          "accepted": 600
+        },
+        "selected": 600,
+        "statuses": {
+          "passed": 500,
+          "pending": 100
+        },
+        "total": 600,
+        "violation_sources": {}
+      },
+      "Semantic": {
+        "accepted_with_pending": 416,
+        "benchmark": 900,
+        "missing": {
+          "pair_fit": 416,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 416
+        },
+        "rules": {
+          "accepted": 900
+        },
+        "selected": 900,
+        "statuses": {
+          "passed": 484,
+          "pending": 416
+        },
+        "total": 900,
+        "violation_sources": {}
+      },
+      "Spatial": {
+        "accepted_with_pending": 481,
+        "benchmark": 800,
+        "missing": {
+          "pair_fit": 481,
+          "receiver_has_room": 100
+        },
+        "pending_rules": {
+          "pour_setup_ready": 100,
+          "transfer_compatible": 481
+        },
+        "rules": {
+          "accepted": 800
+        },
+        "selected": 800,
+        "statuses": {
+          "passed": 319,
+          "pending": 481
+        },
+        "total": 800,
+        "violation_sources": {}
+      }
+    },
+    "normal_profile_mismatches": 0,
+    "sha256": [
+      "68c11679eca283212c550c74c906036bb0ce11ac1a004c3caea4a705d8a45a72",
+      "68c11679eca283212c550c74c906036bb0ce11ac1a004c3caea4a705d8a45a72"
+    ]
+  },
+  "vlabench_mode_differences": 0
+}

@@ -1,0 +1,122 @@
+{
+  "standalone-eai": {
+    "total": 438,
+    "before": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "after": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "changed_records": 0,
+    "regressions": 0,
+    "gains": 0,
+    "byte_identical": true,
+    "sha256": "83590c342969877968982f0bb8c3fb7e915252539a2d05d074a94bbda2d90330",
+    "groups": {
+      "behavior": {
+        "accepted": 89,
+        "goal": 11
+      },
+      "virtualhome": {
+        "accepted": 338
+      }
+    }
+  },
+  "joint-eai": {
+    "total": 438,
+    "before": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "after": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "changed_records": 0,
+    "regressions": 0,
+    "gains": 0,
+    "byte_identical": true,
+    "sha256": "caf1561323349aabac9bd175e0e634867515c829ddcc7e43cc0d2ccf0c7a9648",
+    "groups": {
+      "behavior": {
+        "accepted": 89,
+        "goal": 11
+      },
+      "virtualhome": {
+        "accepted": 338
+      }
+    }
+  },
+  "eai_mode_differences": 0,
+  "standalone-vlabench": {
+    "total": 4500,
+    "before": {
+      "accepted": 4500
+    },
+    "after": {
+      "accepted": 4500
+    },
+    "changed_records": 0,
+    "regressions": 0,
+    "gains": 0,
+    "byte_identical": true,
+    "sha256": "f02bf54a8c79589b472134bb14b9c71b640033ee930437dfa431ba7c4c94852b",
+    "groups": {
+      "CommenSence": {
+        "accepted": 800
+      },
+      "Complex": {
+        "accepted": 500
+      },
+      "M&T": {
+        "accepted": 900
+      },
+      "PhysicsLaw": {
+        "accepted": 600
+      },
+      "Semantic": {
+        "accepted": 900
+      },
+      "Spatial": {
+        "accepted": 800
+      }
+    }
+  },
+  "joint-vlabench": {
+    "total": 4500,
+    "before": {
+      "accepted": 4500
+    },
+    "after": {
+      "accepted": 4500
+    },
+    "changed_records": 0,
+    "regressions": 0,
+    "gains": 0,
+    "byte_identical": true,
+    "sha256": "a8176f5d7d21139d844f5d2511d8d147b6096899efef4c0d7b30b6cd2e1f6635",
+    "groups": {
+      "CommenSence": {
+        "accepted": 800
+      },
+      "Complex": {
+        "accepted": 500
+      },
+      "M&T": {
+        "accepted": 900
+      },
+      "PhysicsLaw": {
+        "accepted": 600
+      },
+      "Semantic": {
+        "accepted": 900
+      },
+      "Spatial": {
+        "accepted": 800
+      }
+    }
+  },
+  "vlabench_mode_differences": 0
+}

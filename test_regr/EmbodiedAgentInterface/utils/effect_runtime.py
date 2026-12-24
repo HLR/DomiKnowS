@@ -14,11 +14,28 @@ _SWITCH_ALIASES = {
 }
 
 
-def pour_source(facts):
+def placement_source(action, held, destination, side):
+    """The compact VirtualHome label retains the receiver, except PUTON names the garment."""
+    from ..reward import _entities_match
+    if side:
+        return held.get(side) or held.get("right") or held.get("left")
+    candidates = [held[h] for h in ("right", "left") if held.get(h)]
+    if action == "puton" and destination:
+        return next((x for x in candidates if _entities_match(x, destination)), next(iter(candidates), None))
+    if action in {"put", "putback", "putin", "putontop"}:
+        other = next((x for x in candidates if x != destination), None)
+        if other:
+            return other
+    return next(iter(candidates), None)
+
+
+def pour_source(facts, destination=None):
     """Recover the omitted source from held objects, preferring a known pourable."""
     hands = {fact[0]: fact[2] for fact in facts if len(fact) == 3 and fact[1] == "character"
              and fact[0] in {"holds_lh", "holds_rh"}}
     held = [hands[side] for side in ("holds_rh", "holds_lh") if side in hands]
+    # A vessel being filled may itself be pourable. Never prefer it to a distinct held source.
+    held = [obj for obj in held if obj != destination] or held
     return next((obj for obj in held if ("pourable", obj) in facts), held[0] if held else None)
 
 
@@ -34,17 +51,7 @@ def effect_observations(event, state, held, goal_facts):
     hand = side or ("right" if held["right"] is None else "left")
     source = None
     if relation:
-        source = next(
-            (
-                value
-                for value in held.values()
-                if value and action == "puton" and obj and _entities_match(value, obj)
-            ),
-            None,
-        )
-        source = (
-            source or (held.get(side) if side else None) or held.get("right") or held.get("left")
-        )
+        source = placement_source(action, held, obj, side)
     elif release:
         source = (
             (
@@ -72,7 +79,11 @@ def effect_observations(event, state, held, goal_facts):
             ),
             None,
         )
-        source = source or pour_source(state) or held.get("right") or held.get("left")
+        source = source or pour_source(state, obj) or held.get("right") or held.get("left")
+    if getattr(event.args, "source", None) is not None:
+        source = event.args.source
+        if source not in held.values():
+            raise ValueError("Command source is not held")
     destination = (
         "character"
         if action == "puton" and source and obj and _entities_match(source, obj)

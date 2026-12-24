@@ -1,0 +1,9 @@
+extends: eai
+profile: benchmark-compatible
+planner: ranked
+observe: benchmark
+executor: eai.symbolic
+max_tokens: 135
+training:
+  recipe: two-stage
+recovery: {refresh_attempts: 1, replans: 2}

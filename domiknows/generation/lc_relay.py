@@ -28,16 +28,17 @@ class _Declarations:
 
     def rule(self, name, family, antecedent, consequent, strict=None, *, active=True):
         """Declare one rule. ``antecedent``/``consequent``/``strict`` are callables building LC expressions."""
-        from domiknows.graph.logicalConstrain import ifL, notL
+        from domiknows.embodiedAgent.world import requirement
+        from domiknows.graph.logicalConstrain import notL
         if name in self.families:
             raise ValueError(f"duplicate relayed rule {name!r}")
         self.families[name] = family
         if self.mode == "enforce":
-            lc = ifL(antecedent(), consequent(), name=name, active=active)
+            lc = requirement(antecedent(), consequent(), name=name, active=active)
         elif self.mode == "applies":
             lc = notL(antecedent(), name=name)
         else:
-            lc = ifL(antecedent(), (strict or consequent)(), name=name)
+            lc = requirement(antecedent(), (strict or consequent)(), name=name)
         self.constraints[name] = lc
         return lc
 

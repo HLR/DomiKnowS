@@ -15,6 +15,9 @@ SCRIPT_DIR = Path(__file__).resolve().parents[1]
 sys.path.append(str(SCRIPT_DIR))
 sys.path.append(str(SCRIPT_DIR.parents[1]))
 
+from test_regr import embodied_runtime as agents
+
+
 from test_regr.EmbodiedAgentInterface.dataset import EOS_TOKEN, split_train_dev
 from test_regr.EmbodiedAgentInterface.graph import create_generation_graph
 from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import bind_eai_policy, compile_eai_policy
@@ -166,6 +169,7 @@ def token_sequence(labels, vocabulary):
     return labels_to_actions(labels, vocabulary)
 
 
+@agents.native_stage("evaluation", "eai")
 def score_predictions(name, predictions, examples, vocabulary, dfa=None, show=0, policy_for=None):
     """Score predictions; ``policy_for(sample)`` supplies the per-sample bound DFA used for decoding."""
     if not examples:
@@ -201,7 +205,7 @@ def score_predictions(name, predictions, examples, vocabulary, dfa=None, show=0,
         # contextual DFA that constrains decoding, not the unbound global DFA.
         sample_dfa = (policy_for(sample) if dfa is not None and policy_for is not None
                       else bind_eai_policy(dfa, vocabulary, sample))
-        dfa_valid += int(True if sample_dfa is None else sample_dfa.accepts(padded))
+        dfa_valid += int(True if sample_dfa is None else agents.accepts(sample_dfa, padded))
         goal_result = evaluate_goal_satisfaction(pred_trimmed, sample, vocabulary)
         predicted_state = goal_result["predicted_state"]
         gold_state = goal_result["gold_state"]
@@ -340,6 +344,7 @@ def raw_qwen_label_model(args):
     return tokenizer, model
 
 
+@agents.native_stage("evaluation", "eai")
 def qwen_dfa_predictions(args, examples, dfa, vocabulary, desc="Qwen+DFA"):
     tokenizer, model = raw_qwen_label_model(args)
     predictions = []
@@ -409,6 +414,7 @@ def build_no_training_dfa(args, examples, constraint_mode="specific"):
     return dfa, bundle.vocabulary, graph, bundle
 
 
+@agents.native_stage("evaluation", "eai")
 def program_predictions(program, bundle, examples, max_steps, device, use_dfa=False, desc="program"):
     predictions = []
     failures = 0
@@ -615,6 +621,7 @@ def _domiknows_hmm_dfa_predictions(args, dfa, bundle, generator, examples, desc=
 
 
 
+@agents.native_stage("evaluation", "eai")
 def hmm_dfa_predictions(args, program, bundle, examples):
     dfa = bundle.policy_dfa
     return _domiknows_hmm_dfa_predictions(

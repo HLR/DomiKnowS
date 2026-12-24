@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import gc
+from domiknows.embodiedAgent import lifecycle
+from test_regr import embodied_runtime as agents
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -54,7 +56,8 @@ def prepare_vlabench_text_examples(examples, runtime) -> list[dict[str, Any]]:
                 f"VLABench episode {episode_id} requires {len(labels)} labels, "
                 f"but the graph runtime permits {runtime.max_tokens}"
             )
-        if not runtime.dfa.accepts(labels):
+        context = agents.planner_context("vlabench", example)
+        if not agents.accepts(runtime.dfa_for("vlabench", context), labels):
             episode_id = _example_value(example, "episode_id", "<unknown>")
             raise ValueError(
                 f"VLABench reference plan {episode_id} is rejected by its graph DFA"
@@ -73,6 +76,7 @@ def prepare_vlabench_text_examples(examples, runtime) -> list[dict[str, Any]]:
                 "operation_sequence": operation_sequence,
                 "dependency": _example_value(example, "dependency", "Sequential"),
                 "instruction": instruction,
+                "planner_context": context,
                 "entities": entities,
             }
         )
@@ -160,12 +164,12 @@ def _build_auxiliary_head(
 
 
 @torch.no_grad()
+@agents.native_stage("evaluation", "vlabench")
 def _evaluate_auxiliary(auxiliary_head, examples, runtime, loss_function):
     from domiknows.generation import constrained_label_greedy_decode
     from test_regr.VLABenchAgentInterface.plan_codec import labels_to_plan
     from test_regr.VLABenchAgentInterface.reward import score_vlabench_plan
 
-    auxiliary_head.eval()
     totals = {
         "loss": 0.0,
         "reward": 0.0,
@@ -181,11 +185,12 @@ def _evaluate_auxiliary(auxiliary_head, examples, runtime, loss_function):
         targets = item["target_plan_labels"].to(auxiliary_head.output.weight.device)
         logits = auxiliary_head(None, prompt, targets)
         totals["loss"] += float(loss_function(logits, targets).detach())
-        decoded = constrained_label_greedy_decode(
+        policy = runtime.dfa_for("vlabench", item["planner_context"])
+        decoded = agents.propose(policy, constrained_label_greedy_decode,
             auxiliary_head,
             [runtime.vocabulary.eos_label],
             runtime.vocabulary,
-            runtime.dfa,
+            policy,
             max_new_tokens=runtime.max_tokens,
             eos_label=runtime.vocabulary.eos_label,
             next_label_kwargs={"text": prompt},
@@ -240,8 +245,7 @@ def _save_auxiliary_checkpoint(
 ) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    torch.save(
+    lifecycle.save_checkpoint(
         {
             "vlabench_aux_checkpoint_version": 1,
             "selected_epoch": int(selected_epoch),
@@ -251,15 +255,14 @@ def _save_auxiliary_checkpoint(
             "shared_trainable": dict(shared_snapshot),
             "auxiliary_output": auxiliary_head.output.state_dict(),
         },
-        temporary,
+        path,
     )
-    temporary.replace(path)
     return path
 
 
 def load_vlabench_auxiliary_checkpoint(path, eai_head, auxiliary_head, runtime):
     """Restore a compatible auxiliary checkpoint or fail with a clear cause."""
-    payload = torch.load(path, map_location="cpu", weights_only=True)
+    payload = lifecycle.load_checkpoint(path, map_location="cpu", weights_only=True)
     if payload.get("vlabench_aux_checkpoint_version") != 1:
         raise ValueError(f"unsupported VLABench auxiliary checkpoint: {path}")
     expected = {
@@ -277,6 +280,7 @@ def load_vlabench_auxiliary_checkpoint(path, eai_head, auxiliary_head, runtime):
     return payload
 
 
+@agents.native_stage("supervised", "vlabench")
 def train_vlabench_text_auxiliary(
     eai_head,
     examples,

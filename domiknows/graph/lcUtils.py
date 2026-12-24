@@ -891,7 +891,13 @@ def handleVarsPath(lc, varMaps):
                 usedVarMap = lc.e[i+1][1]
                 usedVarValues = [v for v in usedVarMap.values() if isinstance(v, V) and v.v is not None]
 
-                if len(usedVarValues) >= 2:
+                # Only a fully bound binary join can be represented by this
+                # path pair. A partial join still introduces a new role, and
+                # an n-ary join would lose all arguments after the second.
+                # Keep the direct V.relVarInfo mapping in both cases.
+                if (len(usedVarValues) == 2 and len(usedVarMap) == 2
+                        and isinstance(e, V) and all(isinstance(v.v, tuple) and len(v.v) >= 2
+                                                     and v.v[0] != e.name for v in usedVarValues)):
                     firstUsedV = usedVarValues[0].v
                     secondUsedV = usedVarValues[1].v
 

@@ -103,7 +103,9 @@ class EAIState:
     ended: bool = False
     # Only goals that inspect earlier snapshots need a trace in the DFA key.
     history: tuple = ()
+    command_index: int = 0
     extra_entities: frozenset = frozenset()
+    placed: tuple = ()
 
 
 def valid_placement_arguments(action, args, holdings):
@@ -204,10 +206,13 @@ class EAIExecutor:
         entity = args[0] if args else None
         holdings = dict(state.holdings)
         grasp = any(word in name for word in ("grasp", "grab", "pickup", "take"))
+        explicit = getattr(args, "source", None)
+        if explicit and explicit not in holdings.values():
+            raise ValueError("Command source is not held")
         if name == "pour":
             from .effect_runtime import pour_source
 
-            source = pour_source(state.facts.positive)
+            source = explicit or pour_source(state.facts.positive, entity)
             hand = "left" if source and holdings.get("left") == source else "right"
         if hand is None:
             hand = (
@@ -227,6 +232,14 @@ class EAIExecutor:
         if name.endswith("_nextto_ontop") and len(args) == 2:
             entity = args[1]
         destination = entity if relation or name == "pour" else None
+        if relation and name in {"put", "putback", "putin", "puton", "putontop"}:
+            from .effect_runtime import placement_source
+            selected = explicit or placement_source(name, holdings, entity, _side_for_action(name))
+            if selected:
+                hand = next(h for h, obj in holdings.items() if obj == selected)
+                from ..reward import _entities_match
+                if name == "puton" and entity and _entities_match(selected, entity):
+                    destination = "character"
         subject = holdings.get(hand) if destination is not None else entity
         water = name == "pour" and subject and subject.rsplit("_", 1)[0] == "water"
         release = bool(water or (relation and not transfer)) or any(
@@ -435,6 +448,12 @@ class EAIAdapter:
 
         self.vocabulary = vocabulary
         self.world = world
+        # Snapshot the declaration when binding. The release shortcut must
+        # respect explicit deactivation without changing already-bound DFAs.
+        self.check_release = all(
+            rule.active for rule in world.graph.logicalConstrains.values()
+            if rule.name == "grounded__holding"
+        )
         context, self.goal = _goal_context(world, context)
         entities = context.get("entities") or context.get("entity_table")
         if isinstance(entities, dict):
@@ -445,6 +464,7 @@ class EAIAdapter:
             entities.update(
                 x for x in vocabulary.tokens if x not in world.actions and x != vocabulary.eos_token
             )
+        self.commands = context.get("vh_sources")
         self.executor = EAIExecutor(world, context, entities)
         self.aliases = context.get("observation_entity_aliases") or {}
         self.observed_entities = frozenset(entities) if context.get("require_observed_entities") else None
@@ -485,7 +505,20 @@ class EAIAdapter:
             return None
         from domiknows.generation.grounded import requirement_events
 
-        successor, checks, values = self.executor.advance(state.grounded, state.pending, state.args)
+        from domiknows.embodiedAgent.unity.commands import bind
+        args = bind(self.commands, state.command_index, state.pending, state.args, state.grounded.holdings)
+        if args is None:
+            return None
+        from domiknows.embodiedAgent.guidance import physically_possible, placement_receipts
+        from ..reward import _side_for_action
+        if args and not physically_possible(
+                args[0], _side_for_action(state.pending), state.grounded, placed=state.placed,
+                release=self.check_release and state.pending.endswith(("_release", "_realease")),
+                contact=state.pending in {"switchon", "switchoff", "touch"}):
+            return None
+        successor, checks, values, operation = self.executor.advance(
+            state.grounded, state.pending, args, include_operation=True)
+        placed = placement_receipts(state.placed, state.grounded, successor, operation)
         history = state.history
         if self.trace_goal:
             from ..reward import _ActionEvent
@@ -495,7 +528,7 @@ class EAIAdapter:
         if self.goal is not None and (self.goal.indexed_categories or self.goal.landmarks):
             extra = extra.union(name for name in state.args if name not in self.goal.types)
         return SemanticTransition(
-            EAIState(successor, history=history, extra_entities=extra),
+            EAIState(successor, command_index=state.command_index+1 if self.commands else 0, history=history, extra_entities=extra, placed=placed),
             (
                 PredicateEvent("operation", values),
                 *requirement_events(self.world.grounded_constraints, checks),
@@ -524,6 +557,8 @@ class EAIAdapter:
             successor = replace(previous.state, pending=token)
             if ACTION_SPECS[token].max_args == 0:
                 result = self.finish(successor)
+                if result is None:
+                    return None
                 return SemanticTransition(result.state, previous.events + result.events)
             return SemanticTransition(successor, previous.events)
         if state.pending is None:
@@ -557,10 +592,35 @@ class EAIAdapter:
         )
 
 
+def _goal_literals(goal):
+    from ..reward import _And, _Atom, _Not, _Quantifier, _normalize_name
+    from ..observed_reward import _quantifier_domain
+
+    def visit(node, bindings):
+        if isinstance(node, _And):
+            for part in node.args:
+                yield from visit(part, bindings)
+        elif isinstance(node, _Quantifier) and node.kind == "forall":
+            domain, body = _quantifier_domain(node, goal)
+            for name in sorted(domain):
+                yield from visit(body, {**bindings, node.variable: name})
+        else:
+            atom = node.arg if isinstance(node, _Not) else node
+            if isinstance(atom, _Atom) and atom.args:
+                args = tuple(_normalize_name(bindings.get(arg, arg)) for arg in atom.args)
+                yield atom is node, _normalize_name(atom.name), args
+
+    return tuple(visit(goal.ast, {}))
+
+
 def bind_eai_policy(dfa, vocabulary, context):
+    from test_regr.embodied_runtime import bind_native, require_world, reuse_bound
     if find_predicate_monitor(dfa) is not None:
-        return dfa
+        return reuse_bound("eai", dfa, context)
     if not isinstance(dfa, CompiledEAIPlannerDFA):
+        if (context or {}).get("safety_profile") == "safety-integrated":
+            raise ValueError("Integrated safety requires a compiled EAI planner")
+        require_world("eai")
         return dfa
     from domiknows.generation import bind_contextual_dfa
 
@@ -581,4 +641,10 @@ def bind_eai_policy(dfa, vocabulary, context):
     # EOS-padded batches must recognize the same empty plan as a single EOS.
     grammar = with_initial_completion(dfa, eos, enabled=allow_noop and not dfa.requires_nonempty_plan, repeat=True)
     grammar = bind_contextual_dfa(grammar, dfa.generation_graph, context)
-    return PredicateMonitorDFA(grammar, dfa.constraint_program, adapter)
+    policy = PredicateMonitorDFA(grammar, dfa.constraint_program, adapter)
+    if adapter.goal is not None and not adapter.trace_goal and not adapter.goal.unresolved:
+        from domiknows.embodiedAgent.completion import CompletionGuide, ManipulationGoals
+        planner = ManipulationGoals(vocabulary, _goal_literals(adapter.goal))
+        policy.decision_guide = CompletionGuide(policy, vocabulary, lambda s: planner(policy, s))
+        policy._reachability.witness_proposal = policy.decision_guide.witness
+    return bind_native("eai", policy, vocabulary, dfa.world_constraint_bundle, context)

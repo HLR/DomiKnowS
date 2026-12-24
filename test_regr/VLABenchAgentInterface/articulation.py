@@ -45,14 +45,13 @@ def parse_targets(raw, resolve):
 
 def declare_articulation(rules):
     from domiknows.graph import Concept
-    from domiknows.graph.logicalConstrain import andL, notL, orL
+    from domiknows.embodiedAgent.milestones import completion
     requirement = Concept(name="articulation_requirement")
     kinds = {k: requirement(name=k) for k in KINDS}
     known, holds = (requirement(name=n) for n in ("known", "holds"))
     for kind in KINDS:
-        rules.rule("articulation__" + kind, "goal_completion", lambda k=kind: kinds[k]("r"),
-                   lambda: orL(notL(known("r")), holds("r")),
-                   lambda: andL(known("r"), holds("r")))
+        completion(rules, "articulation__" + kind, lambda k=kind: kinds[k]("r"),
+                   lambda: holds("r"), known=lambda: known("r"))
     return [(c, n, "articulation", "completion") for n, c in (*kinds.items(), ("known", known), ("holds", holds))]
 
 

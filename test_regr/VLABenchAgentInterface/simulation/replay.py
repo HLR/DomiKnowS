@@ -84,7 +84,11 @@ def replay_heldout_demo(controller, dataset, descriptor, *, env_factory, restore
     was_training = controller.training
     controller.eval()
     try:
+        from test_regr import embodied_runtime as agents
+        # Diagnostic action windows have no bound task plan or evidence.
+        agents.require_world("vlabench")
         for arm in ("demonstration", "controller"):
+            dispatch, _ = agents.rollout_guard("vlabench")
             env = env_factory(**dict(descriptor.get("env_kwargs", {})))
             trace, diagnostics = [], RolloutDiagnostics()
             try:
@@ -139,7 +143,10 @@ def replay_heldout_demo(controller, dataset, descriptor, *, env_factory, restore
                     except InverseKinematicsError:
                         arm_result["status"] = "ik_failure"
                         break
-                    timestep = env.step(command)
+                    verdict, timestep = dispatch.step(env, command, step)
+                    if not verdict.accepted:
+                        arm_result["status"] = verdict.reason
+                        break
                     observation = env.get_observation(require_pcd=False)
                     history = (history + [observation])[-2:]
                     observed = world_to_robot_ee_state(_observation_state(observation), frame)

@@ -120,7 +120,10 @@ def _default_preconditions(actions):
 
 def _declare_precondition_constraints(actions, facts, specifications):
     """Task arguments, occupied hands, idempotence and known container access."""
-    from domiknows.graph.logicalConstrain import andL, ifL, notL, orL
+    from domiknows.embodiedAgent.world import (
+        accessible_destination, argument_checks, required_argument, requirement, source_ready,
+    )
+    from domiknows.graph.logicalConstrain import andL, orL
 
     def observed(name):
         return facts[name]("operation")
@@ -133,48 +136,33 @@ def _declare_precondition_constraints(actions, facts, specifications):
             # Every supplied argument must belong to the task's entity types.
             antecedent = andL(action, observed("task_entities_supplied"))
             conclusion = andL(
-                observed("first_argument_supplied"),
-                observed("first_argument_in_task"),
-                ifL(observed("second_argument_supplied"), observed("second_argument_in_task")),
+                required_argument(observed("first_argument_supplied"), observed("first_argument_in_task")),
+                argument_checks((observed("second_argument_supplied"), observed("second_argument_in_task"))),
             )
         elif kind == "placement_source_ready":
             # A known source must be held, or already placed at this destination.
             antecedent = andL(action, observed("source_state_known"))
-            conclusion = orL(
-                observed("selected_hand_occupied"), observed("matching_placement_exists")
+            conclusion = source_ready(
+                observed("selected_hand_occupied"), already_done=observed("matching_placement_exists")
             )
         elif kind == "release_source_ready":
             # Releasing an already placed object is idempotent.
             antecedent = andL(action, observed("source_state_known"))
-            conclusion = orL(
-                observed("selected_hand_occupied"), observed("matching_release_relation_exists")
+            conclusion = source_ready(
+                observed("selected_hand_occupied"), already_done=observed("matching_release_relation_exists")
             )
         elif kind == "pour_source_ready":
             antecedent = andL(action, observed("source_state_known"))
             conclusion = orL(observed("left_hand_occupied"), observed("right_hand_occupied"))
         elif kind == "destination_open_if_known":
-            # Unknown access is not invented. Known contradictory access fails.
-            antecedent = andL(
-                action,
-                observed("destination_supplied"),
-                orL(
-                    observed("destination_observed_open"),
-                    observed("destination_observed_not_closed"),
-                    observed("destination_observed_closed"),
-                    observed("destination_observed_not_open"),
-                ),
-            )
-            conclusion = andL(
-                orL(
-                    observed("destination_observed_open"),
-                    observed("destination_observed_not_closed"),
-                ),
-                notL(observed("destination_observed_closed")),
-                notL(observed("destination_observed_not_open")),
+            antecedent, conclusion = accessible_destination(
+                (action,), observed("destination_supplied"),
+                opened=(observed("destination_observed_open"), observed("destination_observed_not_closed")),
+                closed=(observed("destination_observed_closed"), observed("destination_observed_not_open")),
             )
         else:
             raise ValueError(f"Unsupported declared precondition: {kind}")
-        ifL(antecedent, conclusion, name=specification.name)
+        requirement(antecedent, conclusion, name=specification.name)
 
 
 def build_eai_world_graph(

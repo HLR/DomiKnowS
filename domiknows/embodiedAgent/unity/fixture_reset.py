@@ -1,0 +1,224 @@
+"""Explicit counterfactual repairs for the pinned legacy kitchen, never certification."""
+
+import re
+from copy import deepcopy
+
+REF = re.compile(r"\((?:\d+\.)?(\d+)\)")
+
+
+def prepare(original, script):
+    scene = deepcopy(original)
+    nodes = {n["id"]: n["class_name"].replace("_", "").lower() for n in scene["nodes"]}
+    edges = {(e["from_id"], e["relation_type"], e["to_id"]) for e in scene["edges"]}
+    edits = []
+    coffee = False
+    for line in script:
+        ids = [int(x) for x in REF.findall(line)]
+        if (
+            line.startswith(("[OPEN]", "[CLOSE]"))
+            and ids == [290]
+            and nodes.get(290) in ("coffemaker", "coffeemaker")
+        ):
+            coffee = True
+        if not line.startswith(("[PUTBACK]", "[PUTIN]")) or len(ids) != 2:
+            continue
+        item, target = ids
+        inside = item, "INSIDE", target
+        if nodes.get(target) != "dishwasher" or inside not in edges:
+            continue
+        supports = [
+            b
+            for a, r, b in edges
+            if a == item and r == "ON" and nodes.get(b) in ("kitchencounter", "table")
+        ]
+        if len(supports) != 1 or not all(
+            (i, "INSIDE", 201) in edges for i in (target, item)
+        ):
+            continue
+        if not any(
+            s.startswith("[GRAB]") and [int(x) for x in REF.findall(s)] == [item]
+            for s in script[: script.index(line)]
+        ):
+            continue
+        scene["edges"] = [
+            e
+            for e in scene["edges"]
+            if (e["from_id"], e["relation_type"], e["to_id"]) != inside
+        ]
+        edges.remove(inside)
+        edits.append(list(inside))
+    fixtures = [
+        i
+        for i in nodes
+        if nodes[i] == "dishwasher"
+        and (i, "INSIDE", 201) in edges
+        and any(
+            s.startswith(("[OPEN]", "[CLOSE]")) and REF.findall(s) == [str(i)]
+            for s in script
+        )
+    ]
+    layout = []
+    if len(fixtures) == 1 and nodes.get(226) == "table":
+        dw = fixtures[0]
+        layout = [dw] + sorted(a for a, r, b in edges if r == "INSIDE" and b == dw)
+    return scene, {
+        "removed": edits,
+        "layout": layout,
+        "coffee": coffee,
+        "diagnostic_only": True,
+    }
+
+
+def restore_pot(scene, reset):
+    pots = [n for n in reset["nodes"] if n["id"] == 291]
+    if (
+        len(pots) != 1
+        or pots[0].get("prefab_name") != "MOD_PRO_Coffeemaker_01_Pot_01"
+        or "CAN_OPEN" not in pots[0]["properties"]
+    ):
+        return False
+    if not any(
+        n["id"] == 290 and n.get("prefab_name") == "PRE_APP_Coffeemaker_01"
+        for n in reset["nodes"]
+    ):
+        return False
+    existing = [n for n in scene["nodes"] if n["id"] == 291]
+    if existing:
+        return existing == pots
+    scene["nodes"].extend(deepcopy(pots))
+    scene["edges"].extend(
+        deepcopy(e)
+        for e in reset["edges"]
+        if e["from_id"] == 291 and e["relation_type"] in ("INSIDE", "ON")
+    )
+    return True
+
+
+def translate(script, coffee):
+    native, indices = [], []
+    for line in script:
+        if (
+            coffee
+            and line.startswith(("[OPEN]", "[CLOSE]"))
+            and REF.findall(line) == ["290"]
+        ):
+            native.append("[FIND] <coffeepot> (291)")
+            line = line.split()[0] + " <coffeepot> (291)"
+        indices.append(len(native))
+        native.append(line)
+    return native, indices
+
+
+def laundry_reset(scene, script, replacements, catalog):
+    """Last-resort placement for a failed washer expansion. No clothing certification."""
+    scene, replacements = deepcopy(scene), deepcopy(replacements)
+    nodes = {n["id"]: n for n in scene["nodes"]}
+    edits = []
+    for edge in list(scene["edges"]):
+        i, dest = edge["from_id"], edge["to_id"]
+        if (
+            edge["relation_type"] != "INSIDE"
+            or nodes.get(dest, {}).get("class_name", "").replace("_", "")
+            != "washingmachine"
+        ):
+            continue
+        if not replacements.get(i, {}).get("original", "").startswith("clothes_"):
+            continue
+        if not any(
+            s.startswith(("[PUTBACK]", "[PUTIN]"))
+            and REF.findall(s) == [str(i), str(dest)]
+            for s in script.splitlines()
+        ):
+            continue
+        if not all(
+            any(
+                e["from_id"] == obj
+                and e["relation_type"] == "INSIDE"
+                and e["to_id"] == 1
+                for e in scene["edges"]
+            )
+            for obj in (i, 41, dest)
+        ):
+            continue
+        scene["edges"].remove(edge)
+        scene["edges"].append({"from_id": i, "to_id": 41, "relation_type": "ON"})
+        edits.extend([["remove_inside", i, dest], ["add", i, 41]])
+    # The legacy player cannot place rigid proxy garments on an avatar.
+    # Stage them separately for diagnosis only. Preserve every displaced edge.
+    for e in list(scene["edges"]):
+        i = e["from_id"]
+        if (
+            e["relation_type"] != "ON"
+            or nodes.get(e["to_id"], {}).get("class_name") != "character"
+        ):
+            continue
+        if not replacements.get(i, {}).get("original", "").startswith("clothes_"):
+            continue
+        if not any(
+            s.startswith("[PUTOFF]") and REF.findall(s) == [str(i)]
+            for s in script.splitlines()
+        ):
+            continue
+        if nodes.get(105, {}).get("class_name") == "bed" and any(
+            a["from_id"] == i and a["relation_type"] == "INSIDE" and a["to_id"] == 67
+            for a in scene["edges"]
+        ):
+            edits.extend([["remove_on", i, e["to_id"]], ["add", i, 105]])
+            e["to_id"] = 105
+    if edits and "barsoap" in catalog:
+        for i, n in nodes.items():
+            if (
+                i >= 1000
+                and n["class_name"] == "soap"
+                and any(
+                    e["from_id"] == i
+                    and e["to_id"] == 1
+                    and e["relation_type"] == "INSIDE"
+                    for e in scene["edges"]
+                )
+            ):
+                n["class_name"] = "barsoap"
+                replacements[i] = {"original": "soap", "proxy": "barsoap"}
+                script = re.sub(
+                    r"<soap>(?=\s*\((?:\d+\.)?" + str(i) + r"\))", "<barsoap>", script
+                )
+                if not any(
+                    e["from_id"] == i and e["relation_type"] == "ON"
+                    for e in scene["edges"]
+                ):
+                    scene["edges"].append(
+                        {"from_id": i, "to_id": 4, "relation_type": "ON"}
+                    )
+                    edits.append(["add", i, 4])
+    return scene, script, replacements, edits
+
+
+def retain_contents(scene, script, details):
+    """Retry only failed cupboard expansions without discarding placeable objects."""
+    if not isinstance(details, dict) or not any(
+        line.strip().startswith("[OPEN] <cupboard>") for line in script.splitlines()
+    ):
+        return None
+    blocked = {
+        name.lower().replace("_", "")
+        for key in ("unplaced", "missing_prefabs")
+        for name in details.get(key, [])
+    }
+    referenced = {int(i) for i in REF.findall(script)}
+    removed = {
+        n["id"]
+        for n in scene["nodes"]
+        if n["id"] >= 2000
+        and n["id"] not in referenced
+        and n["class_name"].lower().replace("_", "") in blocked
+    }
+    if not removed:
+        return None
+    result = deepcopy(scene)
+    result["nodes"] = [n for n in result["nodes"] if n["id"] not in removed]
+    result["edges"] = [
+        e
+        for e in result["edges"]
+        if not removed.intersection((e["from_id"], e["to_id"]))
+    ]
+    return result, sorted(removed)

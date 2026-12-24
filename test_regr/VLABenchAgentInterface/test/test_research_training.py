@@ -53,7 +53,7 @@ def test_every_original_formula_changes_admitted_mass_and_gradient(formula):
     fields=("known","holds","freshness","observed","current","dependencies_valid","spatial","temporal","geometry","grounding","complete","robust","joint","abstain")
     values={(key,0):key in ("known","holds","observed","current","dependencies_valid","complete",kind) for key in fields}
     hypotheses=("h",)
-    values["hypothesis","h"]=True;values["alive","h"]=True;values["compatible","h"]=True;values["different","h","h"]=False
+    values["hypothesis",0,"h"]=True;values["alive",0,"h"]=True;values["compatible",0,"h"]=True;values["different",0,"h","h"]=False
     if kind=="freshness":
         key={"fresh_observed":"observed","fresh_current":"current","fresh_dependencies":"dependencies_valid"}[formula]
         values[key,0]=False
@@ -63,12 +63,12 @@ def test_every_original_formula_changes_admitted_mass_and_gradient(formula):
         policy="joint" if formula in ("grounding_joint","grounding_available") else "abstain" if formula in ("grounding_unique","grounding_abstain_match") else "robust"
         values[policy,0]=True
         if formula=="grounding_complete":values["complete",0]=False
-        elif formula in ("grounding_robust","grounding_joint","grounding_abstain_match"):values["compatible","h"]=False
+        elif formula in ("grounding_robust","grounding_joint","grounding_abstain_match"):values["compatible",0,"h"]=False
         elif formula=="grounding_available":values["known",0]=False
         else:
             hypotheses=("h","j")
-            values.update({("hypothesis","j"):True,("alive","j"):True,("compatible","j"):True,
-                ("different","h","j"):True,("different","j","h"):True,("different","j","j"):False})
+            values.update({("hypothesis",0,"j"):True,("alive",0,"j"):True,("compatible",0,"j"):True,
+                ("different",0,"h","j"):True,("different",0,"j","h"):True,("different",0,"j","j"):False})
     event=PredicateEvent("research",values,"immediate",variable_domains={"r":(0,),"h":hypotheses,"j":hypotheses})
     def admitted():return all(observation.truth is True for _,observation in knowledge.relay(event))
     assert [observation.name for _,observation in knowledge.relay(event) if observation.truth is False]==[name]

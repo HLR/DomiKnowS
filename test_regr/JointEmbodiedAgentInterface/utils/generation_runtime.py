@@ -6,6 +6,8 @@ module binds facts, builds activation profiles, and preserves runtime budgets.
 
 from __future__ import annotations
 import threading
+from functools import cached_property
+from test_regr import embodied_runtime as agents
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
@@ -95,10 +97,17 @@ class JointDomainRuntime:
         self._selected_domain = domain
         return active
 
+    @cached_property
+    def embodied_agents(self):
+        return {name: agents.runtime_agent(name, self) for name in ("eai", "vlabench")}
+
+    @agents.runtime_policy
     def dfa_for(self, domain: str, context: Mapping[str, Any] | None = None):
         """Return the immutable domain DFA, binding EAI and VLABench contextual facts."""
         if domain == "vlabench":
             if not context:
+                from test_regr.embodied_runtime import require_world
+                require_world("vlabench")
                 return self.vlabench_dfa
             context = self.bind_rule_context(domain, context)
             from test_regr.VLABenchAgentInterface.generation_runtime import (
@@ -247,4 +256,6 @@ def build_joint_runtime(
         runtime_checksum=runtime_checksum,
     )
     runtime.activate_domain(None)
+    if agents.lifecycle.current() is not None:
+        runtime.embodied_agents  # register both domain manifests before a checkpoint
     return runtime

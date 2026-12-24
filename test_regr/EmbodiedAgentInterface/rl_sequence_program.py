@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
 import torch
 from torch.nn import functional as F
 
@@ -76,6 +77,15 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
         return F.cross_entropy(logits[mask], labels[mask])
 
     def _sample_trajectories(self, text, policy_dfa=None, rescore=True):
+        if policy_dfa is None:
+            policy_dfa = getattr(self, "policy_dfa", None)
+        if agents.episode_for(policy_dfa) is None:
+            # A bare token DFA is supported for grammar experiments only.
+            agents.require_world("eai")
+        return agents.propose(policy_dfa,
+            AutoregressiveSequenceReinforcementProgram._sample_batch, self, text, policy_dfa, rescore)
+
+    def _sample_batch(self, text, policy_dfa, rescore):
         device = next(self.autoregressive_head.parameters()).device
         sample_count = int(self.num_samples)
         prefixes = torch.full(
@@ -87,8 +97,6 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
         finished = torch.zeros(sample_count, dtype=torch.bool, device=device)
         proposal_logprob = torch.zeros(sample_count, dtype=torch.float32, device=device)
         trajectories = [[] for _ in range(sample_count)]
-        if policy_dfa is None:
-            policy_dfa = getattr(self, "policy_dfa", None)
         dfa_states = (
             [policy_dfa.start_state for _ in range(sample_count)]
             if policy_dfa is not None
@@ -198,9 +206,11 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
 
         return trajectories, trajectory_logprob, proposal_logprob.detach()
 
-    def _trajectory_rewards(self, trajectories, reward_fn, data_item, datanode=None):
+    def _trajectory_rewards(self, trajectories, reward_fn, data_item, datanode=None, policy=None):
         values = []
         for trajectory in trajectories:
+            if policy is not None and agents.episode_for(policy) is not None:
+                agents.accepts(policy, trajectory)
             reward = call_reward_function(
                 reward_fn,
                 trajectory,
@@ -349,7 +359,7 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
             policy_dfa=policy_dfa,
         )
         reward_values = self._trajectory_rewards(
-            trajectories, reward_fn, data_item, datanode=datanode
+            trajectories, reward_fn, data_item, datanode=datanode, policy=policy_dfa
         )
         rewards = torch.tensor(reward_values, dtype=logprob.dtype, device=logprob.device)
 
@@ -365,6 +375,7 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
                 loss = loss + self.supervised_weight * anchor_loss
         return loss, rewards.mean().item()
 
+    @agents.native_stage("reinforcement", "eai")
     def train_epoch(self, dataset, **kwargs):
         """Train with one policy estimate but bounded rescore activation memory."""
         del kwargs
@@ -383,7 +394,7 @@ class AutoregressiveSequenceReinforcementProgram(ReinforcementProgram):
                 rescore=False,
             )
             reward_values = self._trajectory_rewards(
-                trajectories, reward_fn, data_item
+                trajectories, reward_fn, data_item, policy=policy_dfa
             )
             device = next(self.autoregressive_head.parameters()).device
             rewards = torch.tensor(

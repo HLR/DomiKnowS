@@ -137,3 +137,15 @@ class ObligationLedger:
         return {"incurred": len(self.entries), **counts,
                 "by_rule": {rule: len([d for d in self.entries if d.rule == rule])
                             for rule in sorted({d.rule for d in self.entries})}}
+
+
+class PendingChecks:
+    """Unresolved checks can precede a known trigger. They are not incurred duties."""
+    def __init__(self):
+        self.pending = {}
+
+    def update(self, operation, checks):
+        self.pending.pop(operation, None)
+        unknown = tuple(check for check in checks if check["status"] == "unknown")
+        if unknown:
+            self.pending[operation] = unknown

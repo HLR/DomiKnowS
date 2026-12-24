@@ -103,8 +103,8 @@ WORLD_FACT_DOMAINS = {
 
 
 def _record_rule(world, group, antecedent, consequent, name, level):
-    from domiknows.graph.logicalConstrain import ifL
-    rule = ifL(antecedent, consequent, name=name, active=group_active(level, group))
+    from domiknows.embodiedAgent.world import requirement
+    rule = requirement(antecedent, consequent, name=name, active=group_active(level, group))
     world.knowledge_groups[group].append(rule)
     return rule
 
@@ -117,7 +117,8 @@ def _any(calls):
 
 def _skill_schema(world, skill):
     """A skill has its required roles, no forbidden roles, and usable values."""
-    from domiknows.graph.logicalConstrain import andL, ifL, notL
+    from domiknows.embodiedAgent.world import argument_checks, required_argument
+    from domiknows.graph.logicalConstrain import andL, notL
     terms = [world.skills[skill]("op")]
     required = set(world.skill_arguments[skill])
     optional = set(world.optional_skill_arguments.get(skill, ()))
@@ -126,10 +127,11 @@ def _skill_schema(world, skill):
         ("target_container_name", world.has_target_container, world.facts["container_value_usable"]),
     ):
         if role in required:
-            terms.append(present("op"))
-        elif role not in optional:
-            terms.append(notL(present("op")))
-        terms.append(ifL(present("op"), usable("op")))
+            terms.append(required_argument(present("op"), usable("op")))
+        else:
+            if role not in optional:
+                terms.append(notL(present("op")))
+            terms.append(argument_checks((present("op"), usable("op"))))
     return andL(*terms)
 
 
@@ -202,33 +204,35 @@ def _declare_official_rules(world, level):
     largest tag is only a bound: correct targets can lack a visible tag, so an unseen id below it stays allowed.
     Without an observation (``visibility_supplied`` or ``*_candidates_known`` false) a rule does not restrict.
     """
-    from domiknows.graph.logicalConstrain import andL, ifL
+    from domiknows.graph.logicalConstrain import andL
+    from domiknows.embodiedAgent.world import argument_checks
     rule = lambda a, b, name: _record_rule(world, "official", a, b, name, level)
     op, facts = world.operation, world.facts
-    rule(andL(op("op"), facts["visibility_supplied"]("op")), andL(
-        ifL(world.has_target_entity("op"), facts["entity_within_seen_range"]("op")),
-        ifL(world.has_target_container("op"), facts["container_within_seen_range"]("op")),
+    rule(andL(op("op"), facts["visibility_supplied"]("op")), argument_checks(
+        (world.has_target_entity("op"), facts["entity_within_seen_range"]("op")),
+        (world.has_target_container("op"), facts["container_within_seen_range"]("op")),
     ), "official__scene_ids_bound_targets")
-    rule(op("op"), andL(
-        ifL(andL(world.has_target_entity("op"), facts["entity_candidates_known"]("op")),
+    rule(op("op"), argument_checks(
+        (andL(world.has_target_entity("op"), facts["entity_candidates_known"]("op")),
             facts["entity_is_instruction_candidate"]("op")),
-        ifL(andL(world.has_target_container("op"), facts["container_candidates_known"]("op")),
+        (andL(world.has_target_container("op"), facts["container_candidates_known"]("op")),
             facts["container_is_instruction_candidate"]("op")),
     ), "official__instruction_candidates_bound_targets")
 
 
 def _declare_scene_rules(world, level):
     """Scene observations constrain references, targets and container access."""
-    from domiknows.graph.logicalConstrain import andL, ifL, notL, orL
+    from domiknows.graph.logicalConstrain import andL, notL, orL
+    from domiknows.embodiedAgent.world import accessible_destination, argument_checks
     rule = lambda a, b, name: _record_rule(world, "scene", a, b, name, level)
     op, edge, facts = world.operation, world.transition, world.facts
-    rule(andL(op("op"), facts["visibility_supplied"]("op")), andL(
-        ifL(world.has_target_entity("op"), facts["entity_seen_initially"]("op")),
-        ifL(world.has_target_container("op"), facts["container_seen_initially"]("op")),
+    rule(andL(op("op"), facts["visibility_supplied"]("op")), argument_checks(
+        (world.has_target_entity("op"), facts["entity_seen_initially"]("op")),
+        (world.has_target_container("op"), facts["container_seen_initially"]("op")),
     ), "observation_supported_references")
-    rule(op("op"), andL(
-        ifL(world.has_target_entity("op"), facts["entity_resolves"]("op")),
-        ifL(world.has_target_container("op"), facts["container_resolves"]("op")),
+    rule(op("op"), argument_checks(
+        (world.has_target_entity("op"), facts["entity_resolves"]("op")),
+        (world.has_target_container("op"), facts["container_resolves"]("op")),
     ), "operation_pointer_is_valid")
     button_target = lambda: orL(facts["entity_is_button"]("op"), facts["container_is_button"]("op"))
     rule(button_target(), world.skills["press"]("op"), "button_entity_requires_press_skill")
@@ -241,9 +245,12 @@ def _declare_scene_rules(world, level):
     # facts are supplied. Without those facts, retain the legacy closed-world rule.
     access_is_known = orL(notL(facts["planning_facts_supplied"]("edge")),
                          facts["open_observed_false"]("edge"), facts["closed_observed_true"]("edge"))
-    rule(andL(edge("edge"), facts["next_is_placement"]("edge"), facts["next_has_destination"]("edge"),
-              facts["destination_is_enclosed"]("edge"), access_is_known),
-         facts["destination_was_opened"]("edge"), "open_before_enclosed_placement")
+    access = accessible_destination(
+        (edge("edge"), facts["next_is_placement"]("edge"), facts["destination_is_enclosed"]("edge")),
+        facts["next_has_destination"]("edge"), opened=(facts["destination_was_opened"]("edge"),),
+        evidence=access_is_known,
+    )
+    rule(*access, "open_before_enclosed_placement")
 
 
 def build_vlabench_world_graph(

@@ -26,7 +26,7 @@ REVERSIBLE_STATES = MappingProxyType({
     "turn_off": (("off", "not_on"), ("on",)),
     "freeze": (("frozen",), ("not_frozen",)),
     "unfreeze": (("not_frozen",), ("frozen",)),
-    "plugin": (("plugged_in",), ("not_plugged_in",)),
+    "plugin": (("plugged_in",), ("not_plugged_in", "plugged_out")),
     "plugout": (("not_plugged_in",), ("plugged_in",)),
 })
 POSTURES = MappingProxyType({"sit": "sitting", "lie": "lying"})

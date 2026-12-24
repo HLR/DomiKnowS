@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from domiknows.generation import GenerationEncoder, mark_for_dfa
 from domiknows.graph import EnumConcept
-from domiknows.graph.logicalConstrain import andL, atLeastAL, atMostAL, exactL, ifL, notL, orL
+from domiknows.graph.logicalConstrain import andL, exactL, ifL, notL, orL
 
 try:
     from .plan_codec import PlanVocabulary
@@ -101,7 +101,8 @@ def _declare_plan_grammar(bundle, vocabulary, language):
         # An empty language differs from a language containing an empty plan.
         first = state("finished", "first", start_path)
         allowed_starts = [andL(first, notL(first))]
-    rules.append(ifL(ctx.sequence_start("start"), _any(allowed_starts)))
+    from domiknows.embodiedAgent.sequence import initial, successors as successor_rule
+    rules.append(initial(ctx, allowed_starts))
     declared = [mark_for_dfa(andL(*rules, name="plan_progress_positions"))]
 
     # For these local generation rules the ordering relation binds immediate successors.
@@ -110,10 +111,10 @@ def _declare_plan_grammar(bundle, vocabulary, language):
 
     def successors(table, name):
         """Each listed position is followed only by its declared successors (none: a dead end)."""
-        rules = [ifL(current(source), following(targets) if targets else notL(current(source)))
-                 for source, targets in table.items()]
-        if rules:
-            declared.append(mark_for_dfa(ifL(ctx.is_before_rel("edge"), andL(*rules), name=name)))
+        if table:
+            transitions = [(current(source), following(targets) if targets else notL(current(source)))
+                           for source, targets in table.items()]
+            declared.append(mark_for_dfa(successor_rule(ctx, "edge", transitions, name=name)))
 
     successors(inside, "plan_operation_arguments")
     # An operation end continues with its optional roles or the pattern's next step, or leaves the subtask.
@@ -165,17 +166,13 @@ def create_plan_grammar_graph(
     ctx = bundle.context
     with graph:
         # EOS must occur; every position after the first EOS is also EOS. The plan frame: ending and budgets.
+        from domiknows.embodiedAgent.sequence import occurrence, plan_frame
         bundle.plan_frame_rules = [
-            mark_for_dfa(atLeastAL(ctx.token_value(vocabulary.eos_token, "position"), 1, name="plan_requires_eos")),
-            mark_for_dfa(ifL(ctx.is_before_rel("before"), ifL(
-                ctx.token_value(vocabulary.eos_token, "first", path=("before", ctx.first_token)),
-                ctx.token_value(vocabulary.eos_token, "next", path=("before", ctx.second_token)),
-            ), name="plan_eos_closure")),
-            mark_for_dfa(atMostAL(notL(ctx.token_value(vocabulary.eos_token, "position")), max_operations * 5,
-                                  name="plan_token_budget")),
-            mark_for_dfa(atMostAL(_any(
-                ctx.token_value(f"skill:{skill}", "position") for skill in vocabulary.skills
-            ), min(max_operations, language.maximum), name="plan_operation_budget")),
+            occurrence(ctx.token_value(vocabulary.eos_token, "position"), 1, "plan_requires_eos", minimum=True),
+            *plan_frame(ctx, vocabulary.eos_token, max_operations * 5,
+                        closure_name="plan_eos_closure", budget_name="plan_token_budget"),
+            occurrence(_any(ctx.token_value(f"skill:{skill}", "position") for skill in vocabulary.skills),
+                       min(max_operations, language.maximum), "plan_operation_budget"),
         ]
         # planner_grammar declares the positions; the other rules constrain how they follow each other.
         bundle.planner_grammar_rules = _declare_plan_grammar(bundle, vocabulary, language)

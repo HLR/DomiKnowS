@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -eu
+: "${R:?Set R to the VirtualHome replay root}"
+[[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+probe=0
+if [[ "${2:-}" == --v8 ]]; then probe=1;set -- "$1" --v7 "${3:-}"; fi
+repair=0
+if [[ "${2:-}" == --v7 ]]; then repair=1;set -- "$1" --v6 "${3:-}"; fi
+live=0
+if [[ "${2:-}" == --v6 ]]; then live=1;set -- "$1" --v5 "${3:-}"; fi
+out=instrumented12
+extra=
+stage="$R/vh12"
+mounts=()
+if [[ "${2:-}" == --prefix ]]; then out=prefix12; extra=--prefix; fi
+if [[ "${2:-}" == --checks ]]; then out=checks14; extra=--checks; fi
+if [[ "${2:-}" == --full ]]; then out=full14; extra=--full; fi
+if [[ "${2:-}" == --reconstruct ]]; then out=reconstructed16; extra=--reconstruct; fi
+if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --v5 ]]; then
+    out=reconstructed18
+    extra="--reconstruct --v2"
+    stage="$R/vh18"
+    code="$stage/source/domiknows/embodiedAgent/unity"
+    if [[ "$2" == --v3 ]]; then
+        out=reconstructed20
+        stage="$R/vh20"
+        code="$stage"
+        extra="--reconstruct --v2 --v3"
+    elif [[ "$2" == --v5 ]]; then
+        out=reconstructed24
+        stage="$R/vh24"
+        if [[ "$live" == 1 ]]; then stage="$R/vh28"; fi
+        if [[ "$repair" == 1 ]]; then stage="$R/vh30"; fi
+        if [[ "$probe" == 1 ]]; then stage="$R/vh32"; fi
+        code="$stage"
+        extra="--reconstruct --v2 --v3 --v4 --v5"
+    elif [[ "$2" == --v4 ]]; then
+        out=reconstructed22
+        stage="$R/vh22"
+        code="$stage"
+        extra="--reconstruct --v2 --v3 --v4"
+    fi
+    mounts=(-v "$code/validate.py":/app/virtualhome/validate12.py:ro
+            -v "$code/proxies.py":/app/virtualhome/proxies.py:ro
+            -v "$code/extensions.py":/app/virtualhome/extensions.py:ro)
+fi
+if [[ "${2:-}" == --short ]]; then out=short14; extra="--checks --short"; fi
+jobs="$R/pending294.json"
+workers=12
+if [[ "${2:-}" == --v5 ]]; then
+    mounts+=(-e VH_RECOVER=1)
+    if [[ "${3:-}" == --appliance ]]; then
+        jobs="$stage/appliance.json"
+        workers=6
+        out=appliance24
+        mounts+=(-e VH_APPLIANCE_PROBE=1)
+        extra="$extra --bounded --appliance"
+    elif [[ "${3:-}" == --isolated ]]; then
+        jobs="$stage/isolates.json"
+        workers=6
+        out=isolate24
+        extra="$extra --bounded --isolated"
+    elif [[ "${3:-}" == --bounded ]]; then
+        jobs="$stage/prefixjobs.json"
+        workers=6
+        out=bounded24
+        extra="$extra --bounded"
+    fi
+fi
+if [[ "${3:-}" == --bounded && ( "$2" == --v3 || "$2" == --v4 ) ]]; then
+    jobs="$stage/prefixjobs.json"
+    workers=6
+    out=bounded20
+    if [[ "$2" == --v4 ]]; then out=bounded22; fi
+    extra="$extra --bounded"
+fi
+if [[ "${3:-}" == --control && "$2" == --v4 ]]; then
+    jobs="$stage/trialjobs.json"
+    workers=1
+    out=control22
+    extra="$extra --control"
+    mounts+=(-e VH_CONTROL=1)
+fi
+if [[ "$live" == 1 ]]; then
+    out="${out/24/28}"
+    out="${out/isolate28/isolated28}"
+    mounts+=(-e VH_LIVE=1)
+    if [[ "$repair" == 1 ]]; then
+        touch "$R/virtualhome/fixture_reset.py"
+        out="${out/28/30}"
+        mounts+=(-e VH_FIXTURES=1 -v "$code/fixture_reset.py":/app/virtualhome/fixture_reset.py:ro)
+    fi
+    if [[ "${VH_REAPPROACH:-0}" == 1 ]]; then
+        out="reroute_$out"
+        mounts+=(-e VH_REAPPROACH=1)
+    fi
+fi
+output_root="$R/virtualhome"
+if [[ "$probe" == 1 ]]; then
+    output_root="$stage/batch/virtualhome"
+    mounts+=(-e VH_SWEEP_PROBE=1)
+fi
+mkdir -p "$output_root/$out"
+for i in 1 2 3;do
+docker run "${mounts[@]}" --network none --rm --pull=never --cpus=4 --memory=10g --user $(id -u):$(id -g) -e VH_TELEMETRY=/tmp/trace12.tsv -e HOME=/tmp -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -v "$R/virtualhome":/app/virtualhome:ro -v "$output_root/$out":/app/virtualhome/$out -v "$jobs":/app/pending294.json:ro -v "$stage/observation/Observer.dll":/app/virtualhome/legacy/exec_linux_07_01_Data/Managed/Observer.dll:ro -v "$stage/observation/Assembly-CSharp.dll":/app/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll:ro -w /app --entrypoint /bin/bash sha256:90c8c650ddb38a07fd71304f41fbdc12f0b2f8beeca9f7da04a5122afd3c67b0 -c "export PATH=/opt/dominows/venv/bin:\$PATH; virtualhome/legacy/exec_linux_07_01.x86_64 -batchmode -nographics -http-port=8080 -logFile /app/virtualhome/$out/worker$1.log >/dev/null 2>&1 & sleep 5; python -u -m virtualhome.validate12 $1 $workers $extra" && exit 0
+done
+exit 1

@@ -8,8 +8,8 @@ definitive verdict in the strict view of the same rules.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import count
 
+from domiknows.embodiedAgent.relations import scoped_relation
 from domiknows.generation.grounded_facts import Check, RequirementObservation
 from domiknows.generation.dfa.predicate_monitor import PredicateEvent
 from domiknows.generation.lc_relay import RelayedKnowledge
@@ -21,7 +21,6 @@ from .tables import (
 
 DOMAIN = "physics_selection"
 MEMBERSHIP = "physics__press_option_membership"
-_ROLES = count()
 
 
 def criterion_chain(task):
@@ -50,27 +49,27 @@ def declare_physics(rules):
     from domiknows.graph import Concept
     from domiknows.graph.logicalConstrain import andL, atMostL, notL, orL
 
-    role = next(_ROLES)
     request = Concept(name="physics_request")
     option = Concept(name="physics_option")
-    greater = Concept(name="physics_greater")
-    greater.has_a(**{f"physics_left_{role}": option, f"physics_right_{role}": option})
-    selected, candidate, known = (option(name=name) for name in ("selected", "candidate", "known"))
+    greater = scoped_relation("physics_greater", request, left=option, right=option)
+    selected, candidate, known, threshold_for = (
+        scoped_relation(name, request, option=option)
+        for name in ("selected", "candidate", "known", "threshold_for"))
     criteria = {key: request(name=f"wants_{key}") for key in ("max", "min", "below", "second", "medium")}
     sizes = {k: request(name=f"option_count__{k}") for k in range(1, PHYSICS_MAX_OPTIONS + 1)}
-    rules.rule(MEMBERSHIP, "affordance", lambda: selected("s"), lambda: candidate("s"))
+    rules.rule(MEMBERSHIP, "affordance", lambda: selected("q", "s"), lambda: candidate("q", "s"))
 
     for direction, left, right in (("max", "o", "s"), ("min", "s", "o")):
         def allowed(a=left, b=right):
-            return notL(greater(a, b))
+            return notL(greater("q", a, b))
         rules.rule(f"physics__property__{direction}", "affordance",
-                   lambda d=direction: andL(criteria[d]("q"), selected("s"), candidate("o")),
-                   allowed, lambda check=allowed: andL(known("s"), known("o"), check()))
+                   lambda d=direction: andL(criteria[d]("q"), selected("q", "s"), candidate("q", "o")),
+                   allowed, lambda check=allowed: andL(known("q", "s"), known("q", "o"), check()))
 
     rules.rule("physics__threshold__below", "affordance",
-               lambda: andL(criteria["below"]("q"), selected("s")),
-               lambda: orL(notL(known("s")), greater("t", "s")),
-               lambda: andL(known("s"), greater("t", "s")))
+               lambda: andL(criteria["below"]("q"), selected("q", "s"), threshold_for("q", "t")),
+               lambda: orL(notL(known("q", "s")), greater("q", "t", "s")),
+               lambda: andL(known("q", "s"), greater("q", "t", "s")))
 
     # atMostL needs a fixed integer. Share each pair of bounds across tasks.
     for label, criterion in (("second", "rank:second"), ("medium", "rank:middle")):
@@ -80,15 +79,15 @@ def declare_physics(rules):
                 continue
 
             def bounds(r=rank, n=size):
-                return [atMostL(andL(candidate("o"), greater("s", "o")), limit=r),
-                        atMostL(andL(candidate("o"), greater("o", "s")), limit=n - r - 1)]
+                return [atMostL(andL(candidate("q", "o"), greater("q", "s", "o")), limit=r),
+                        atMostL(andL(candidate("q", "o"), greater("q", "o", "s")), limit=n - r - 1)]
 
             rules.rule(f"physics__{label}__n{size}", "affordance",
-                       lambda k=label, n=size: andL(criteria[k]("q"), sizes[n]("q"), selected("s")),
+                       lambda k=label, n=size: andL(criteria[k]("q"), sizes[n]("q"), selected("q", "s")),
                        lambda counts=bounds: andL(*counts()),
-                       lambda counts=bounds: andL(known("s"),
-                           atMostL(andL(candidate("o"), notL(known("o"))), limit=0), *counts()))
-    concepts = [(selected, "selected"), (candidate, "candidate"), (known, "known"), (greater, "greater")]
+                       lambda counts=bounds: andL(known("q", "s"),
+                           atMostL(andL(candidate("q", "o"), notL(known("q", "o"))), limit=0), *counts()))
+    concepts = [(threshold_for, "threshold_for"), (selected, "selected"), (candidate, "candidate"), (known, "known"), (greater, "greater")]
     concepts += [(concept, f"wants_{key}") for key, concept in criteria.items()]
     concepts += [(concept, f"option_count__{k}") for k, concept in sizes.items()]
     return [(concept, name, DOMAIN, "immediate") for concept, name in concepts]
@@ -116,7 +115,7 @@ def requested_criterion(task, phrases, size):
     return None
 
 
-def physics_event(task, block, chosen):
+def physics_event(task, block, chosen, *, context_id="request"):
     candidates = tuple(block["candidates"])
     entities = tuple(dict.fromkeys((*candidates, chosen)))
     criterion = requested_criterion(task, block.get("phrases", ()), len(candidates))
@@ -136,19 +135,21 @@ def physics_event(task, block, chosen):
         scores[threshold] = order[criterion.split(":", 1)[1]]
         criterion = "below"
     criterion = {"rank:second": "second", "rank:middle": "medium"}.get(criterion, criterion)
-    values = {(f"wants_{key}", "request"): key == criterion
+    values = {(f"wants_{key}", context_id): key == criterion
               for key in ("max", "min", "below", "second", "medium")}
-    values.update({(f"option_count__{k}", "request"): k == len(candidates)
+    values.update({(f"option_count__{k}", context_id): k == len(candidates)
                    for k in range(1, PHYSICS_MAX_OPTIONS + 1)})
+    values["threshold_for", context_id, threshold] = criterion == "below"
+    scores.setdefault(threshold, None)
     for entity in entities:
-        values["selected", entity] = entity == chosen
-        values["candidate", entity] = entity in candidates
-        values["known", entity] = scores[entity] is not None
+        values["selected", context_id, entity] = entity == chosen
+        values["candidate", context_id, entity] = entity in candidates
+        values["known", context_id, entity] = scores[entity] is not None
     for a, left in scores.items():
         for b, right in scores.items():
-            values["greater", a, b] = left is not None and right is not None and left > right
+            values["greater", context_id, a, b] = left is not None and right is not None and left > right
     return PredicateEvent(DOMAIN, values, variable_domains={
-        "q": ("request",), "s": (chosen,), "o": candidates, "t": (threshold,)})
+        "q": (context_id,), "s": (chosen,), "o": candidates, "t": (threshold,)})
 
 
 @dataclass

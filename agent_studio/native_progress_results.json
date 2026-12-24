@@ -1,0 +1,1082 @@
+{
+  "vlabench": {
+    "modes": [
+      "standalone",
+      "joint"
+    ],
+    "total": 4500,
+    "counts": {
+      "accepted": 4500
+    },
+    "rejected": [],
+    "verdict_sha256": "faac9ca3310990ccee25b9b5b46eb83e23ffd3df174e46032e82c9a5f816d799"
+  },
+  "eai": {
+    "modes": [
+      "standalone",
+      "joint"
+    ],
+    "total": 438,
+    "counts": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "rejected": [
+      "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08",
+      "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17",
+      "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42",
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59",
+      "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01",
+      "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11",
+      "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33",
+      "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59",
+      "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24",
+      "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47"
+    ],
+    "verdict_sha256": "d00c5d3cf856049403461f4669d105bc0b0133d759600893d36106deddaef0d7"
+  },
+  "jobs": [
+    {
+      "id": "043aa9a08bfe590fa20efd0c7a14951e",
+      "host": "gpu2",
+      "gpu": 0,
+      "pid": 40313,
+      "log": "/home/auszok/.agent-studio/jobs/043aa9a08bfe590fa20efd0c7a14951e/log",
+      "status": "completed",
+      "stage": "--train",
+      "device": "NVIDIA H100 NVL",
+      "source": "95f780a14dee188303875a4440ed13fea2bd0f9dfb61f308722803cfad68dba2",
+      "cuda_parameters_by_step": [
+        22089598,
+        22089598,
+        22089598,
+        22089598
+      ],
+      "peak_cuda_bytes": 20309702656
+    },
+    {
+      "id": "61f628fefc835726830bffbc3e29e08c",
+      "host": "gpu2",
+      "gpu": 2,
+      "pid": 40676,
+      "log": "/home/auszok/.agent-studio/jobs/61f628fefc835726830bffbc3e29e08c/log",
+      "status": "completed",
+      "stage": "--train",
+      "device": "NVIDIA H100 NVL",
+      "source": "95f780a14dee188303875a4440ed13fea2bd0f9dfb61f308722803cfad68dba2",
+      "cuda_parameters_by_step": [
+        22087648,
+        22087648,
+        22087648,
+        22087648
+      ],
+      "peak_cuda_bytes": 20584838144
+    },
+    {
+      "id": "e8cf9a25380d5d468912f8a5e36b039b",
+      "host": "gpu2",
+      "gpu": 1,
+      "pid": 40458,
+      "log": "/home/auszok/.agent-studio/jobs/e8cf9a25380d5d468912f8a5e36b039b/log",
+      "status": "completed",
+      "stage": "train-agent",
+      "device": "NVIDIA H100 NVL",
+      "source": "95f780a14dee188303875a4440ed13fea2bd0f9dfb61f308722803cfad68dba2",
+      "cuda_parameters_by_step": [
+        44515540,
+        1208692,
+        44515540,
+        1208692,
+        44515540,
+        1208692
+      ],
+      "peak_cuda_bytes": 12034147328
+    },
+    {
+      "id": "6fddf929694d5d2285b0f0c3e6c891b9",
+      "host": "gpu2",
+      "gpu": 0,
+      "pid": 38458,
+      "log": "/home/auszok/.agent-studio/jobs/6fddf929694d5d2285b0f0c3e6c891b9/log",
+      "status": "completed",
+      "stage": "train-planner",
+      "device": "NVIDIA H100 NVL",
+      "source": "185776f57656003c2d22755e69834b4a6ee590e8c48ed151ade44dacd778f0d2",
+      "cuda_parameters_by_step": [
+        47401551,
+        47401551,
+        47401551,
+        47401551,
+        47401551,
+        47401551,
+        47401551,
+        47401551
+      ],
+      "peak_cuda_bytes": 11905985536
+    },
+    {
+      "id": "4e03b66646b85306b9f2ec3f92a79fe2",
+      "host": "gpu2",
+      "gpu": 0,
+      "pid": 47925,
+      "log": "/home/auszok/.agent-studio/jobs/4e03b66646b85306b9f2ec3f92a79fe2/log",
+      "status": "completed",
+      "stage": "--evaluate",
+      "device": "NVIDIA H100 NVL",
+      "source": "0beb572120982dfa17c03cdd008306351f731f3b956b9c611b774fa3ef38b5ed",
+      "cuda_parameters_by_step": [],
+      "peak_cuda_bytes": 35274601984,
+      "predictions": [
+        {
+          "domain": "eai",
+          "identifier": "mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58",
+          "plan": [
+            8,
+            37,
+            1,
+            51,
+            5,
+            22,
+            7,
+            54,
+            5,
+            55,
+            6,
+            22,
+            5,
+            21,
+            7,
+            54,
+            0
+          ],
+          "accepted": true,
+          "task_success": true,
+          "recall": 1.0
+        }
+      ],
+      "decisions": [
+        {
+          "step": 0,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soak",
+          "selected": "soak",
+          "preferred": "clean",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 1,
+          "domain": "eai",
+          "legal": 61,
+          "model": "dishtowel_0",
+          "selected": "dishtowel_0",
+          "preferred": "dishtowel_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "clean",
+          "preferred": "clean",
+          "reason": "unchanged world",
+          "delta": 1.472280502319336
+        },
+        {
+          "step": 3,
+          "domain": "eai",
+          "legal": 61,
+          "model": "room_floor_bathroom_0",
+          "selected": "room_floor_bathroom_0",
+          "preferred": "room_floor_bathroom_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 4,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soak",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "unchanged world",
+          "delta": 11.556658744812012
+        },
+        {
+          "step": 5,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_0",
+          "selected": "bucket_0",
+          "preferred": "bucket_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 6,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soak",
+          "selected": "right_place_nextto",
+          "preferred": "right_place_nextto",
+          "reason": "unchanged world",
+          "delta": 7.071124076843262
+        },
+        {
+          "step": 7,
+          "domain": "eai",
+          "legal": 61,
+          "model": "sink_28",
+          "selected": "sink_28",
+          "preferred": "sink_28",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 8,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soak",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "unchanged world",
+          "delta": 5.455344200134277
+        },
+        {
+          "step": 9,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soap_0",
+          "selected": "soap_0",
+          "preferred": "soap_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 10,
+          "domain": "eai",
+          "legal": 61,
+          "model": "soak",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "unchanged world",
+          "delta": 3.263418197631836
+        },
+        {
+          "step": 11,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_0",
+          "selected": "bucket_0",
+          "preferred": "bucket_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 12,
+          "domain": "eai",
+          "legal": 61,
+          "model": "clean",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "unchanged world",
+          "delta": 3.7047061920166016
+        },
+        {
+          "step": 13,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_0",
+          "selected": "broom_0",
+          "preferred": "broom_0",
+          "reason": "verified goal progress",
+          "delta": 1.3617687225341797
+        },
+        {
+          "step": 14,
+          "domain": "eai",
+          "legal": 61,
+          "model": "clean",
+          "selected": "right_place_nextto",
+          "preferred": "right_place_nextto",
+          "reason": "unchanged world",
+          "delta": 5.453727722167969
+        },
+        {
+          "step": 15,
+          "domain": "eai",
+          "legal": 61,
+          "model": "sink_28",
+          "selected": "sink_28",
+          "preferred": "sink_28",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 16,
+          "domain": "eai",
+          "legal": 61,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": "<eos>",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        }
+      ]
+    },
+    {
+      "id": "65185e4778b557f694e602df600305d3",
+      "host": "gpu2",
+      "gpu": 1,
+      "pid": 48061,
+      "log": "/home/auszok/.agent-studio/jobs/65185e4778b557f694e602df600305d3/log",
+      "status": "completed",
+      "stage": "--evaluate",
+      "device": "NVIDIA H100 NVL",
+      "source": "0beb572120982dfa17c03cdd008306351f731f3b956b9c611b774fa3ef38b5ed",
+      "cuda_parameters_by_step": [],
+      "peak_cuda_bytes": 35274601984,
+      "predictions": [
+        {
+          "domain": "eai",
+          "identifier": "collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28",
+          "plan": [
+            5,
+            45,
+            6,
+            23,
+            5,
+            46,
+            6,
+            23,
+            5,
+            47,
+            6,
+            23,
+            5,
+            48,
+            6,
+            23,
+            5,
+            49,
+            6,
+            23,
+            5,
+            50,
+            6,
+            23,
+            0
+          ],
+          "accepted": true,
+          "task_success": true,
+          "recall": 1.0
+        }
+      ],
+      "decisions": [
+        {
+          "step": 0,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_grasp",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 1,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_112",
+          "preferred": "pop_112",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 3,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 4,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.18768310546875
+        },
+        {
+          "step": 5,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_113",
+          "preferred": "pop_113",
+          "reason": "verified goal progress",
+          "delta": 0.7365436553955078
+        },
+        {
+          "step": 6,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 7,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 8,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_grasp",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 9,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_114",
+          "preferred": "pop_114",
+          "reason": "verified goal progress",
+          "delta": 0.6338386535644531
+        },
+        {
+          "step": 10,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 11,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 12,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.0167083740234375
+        },
+        {
+          "step": 13,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_115",
+          "preferred": "pop_115",
+          "reason": "verified goal progress",
+          "delta": 0.7365188598632812
+        },
+        {
+          "step": 14,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 15,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 16,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.041716575622558594
+        },
+        {
+          "step": 17,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_116",
+          "preferred": "pop_116",
+          "reason": "verified goal progress",
+          "delta": 0.5814056396484375
+        },
+        {
+          "step": 18,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 19,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 20,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.3885507583618164
+        },
+        {
+          "step": 21,
+          "domain": "eai",
+          "legal": 61,
+          "model": "pop_112",
+          "selected": "pop_117",
+          "preferred": "pop_117",
+          "reason": "verified goal progress",
+          "delta": 0.6130161285400391
+        },
+        {
+          "step": 22,
+          "domain": "eai",
+          "legal": 61,
+          "model": "right_place_inside",
+          "selected": "right_place_inside",
+          "preferred": "right_place_inside",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 23,
+          "domain": "eai",
+          "legal": 61,
+          "model": "bucket_118",
+          "selected": "bucket_118",
+          "preferred": "bucket_118",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 24,
+          "domain": "eai",
+          "legal": 61,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": "<eos>",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        }
+      ]
+    },
+    {
+      "id": "1f050c8040ad5ee3aad4aa0185feefcf",
+      "host": "gpu2",
+      "gpu": 2,
+      "pid": 48284,
+      "log": "/home/auszok/.agent-studio/jobs/1f050c8040ad5ee3aad4aa0185feefcf/log",
+      "status": "completed",
+      "stage": "--evaluate",
+      "device": "NVIDIA H100 NVL",
+      "source": "0beb572120982dfa17c03cdd008306351f731f3b956b9c611b774fa3ef38b5ed",
+      "cuda_parameters_by_step": [],
+      "peak_cuda_bytes": 35273590784,
+      "predictions": [
+        {
+          "domain": "eai",
+          "identifier": "11_1",
+          "plan": [
+            9,
+            12,
+            8,
+            23,
+            7,
+            23,
+            2,
+            23,
+            6,
+            23,
+            0
+          ],
+          "accepted": true,
+          "task_success": true,
+          "recall": 1.0
+        }
+      ],
+      "decisions": [
+        {
+          "step": 0,
+          "domain": "eai",
+          "legal": 31,
+          "model": "walk",
+          "selected": "walk",
+          "preferred": "find",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 1,
+          "domain": "eai",
+          "legal": 31,
+          "model": "bathroom_1",
+          "selected": "bathroom_1",
+          "preferred": "floor_lamp_1000",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "eai",
+          "legal": 31,
+          "model": "turnto",
+          "selected": "turnto",
+          "preferred": "find",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 3,
+          "domain": "eai",
+          "legal": 31,
+          "model": "bathroom_1",
+          "selected": "floor_lamp_1000",
+          "preferred": "floor_lamp_1000",
+          "reason": "verified goal progress",
+          "delta": 1.979787826538086
+        },
+        {
+          "step": 4,
+          "domain": "eai",
+          "legal": 31,
+          "model": "touch",
+          "selected": "touch",
+          "preferred": "find",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 5,
+          "domain": "eai",
+          "legal": 31,
+          "model": "bathroom_1",
+          "selected": "floor_lamp_1000",
+          "preferred": "floor_lamp_1000",
+          "reason": "verified goal progress",
+          "delta": 0.185577392578125
+        },
+        {
+          "step": 6,
+          "domain": "eai",
+          "legal": 31,
+          "model": "touch",
+          "selected": "find",
+          "preferred": "find",
+          "reason": "unchanged world",
+          "delta": 7.329989433288574
+        },
+        {
+          "step": 7,
+          "domain": "eai",
+          "legal": 31,
+          "model": "bathroom_1",
+          "selected": "floor_lamp_1000",
+          "preferred": "floor_lamp_1000",
+          "reason": "unchanged world",
+          "delta": 1.6574935913085938
+        },
+        {
+          "step": 8,
+          "domain": "eai",
+          "legal": 31,
+          "model": "touch",
+          "selected": "switchon",
+          "preferred": "switchon",
+          "reason": "unchanged world",
+          "delta": 5.039379119873047
+        },
+        {
+          "step": 9,
+          "domain": "eai",
+          "legal": 31,
+          "model": "bathroom_1",
+          "selected": "floor_lamp_1000",
+          "preferred": "floor_lamp_1000",
+          "reason": "verified goal progress",
+          "delta": 0.37593746185302734
+        },
+        {
+          "step": 10,
+          "domain": "eai",
+          "legal": 31,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": "<eos>",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fada2b620b6d5ccc99c56102a3fb1187",
+      "host": "gpu2",
+      "gpu": 5,
+      "pid": 48450,
+      "log": "/home/auszok/.agent-studio/jobs/fada2b620b6d5ccc99c56102a3fb1187/log",
+      "status": "completed",
+      "stage": "validate-joint",
+      "device": "NVIDIA H100 NVL",
+      "source": "0beb572120982dfa17c03cdd008306351f731f3b956b9c611b774fa3ef38b5ed",
+      "cuda_parameters_by_step": [],
+      "peak_cuda_bytes": 11446445056,
+      "predictions": [
+        {
+          "domain": "eai",
+          "identifier": "installing_a_modem_0_Beechwood_0_int_0_2021-10-25_20-28-55",
+          "plan": [
+            20,
+            74,
+            10,
+            74,
+            14,
+            37,
+            0
+          ],
+          "task_success": true,
+          "generation_error": null,
+          "elapsed": 1.052111079916358
+        },
+        {
+          "domain": "vlabench",
+          "identifier": "Generated/add_condiment/seed214800000",
+          "plan": [
+            {
+              "name": "pick",
+              "params": {
+                "target_entity_name": 6
+              }
+            },
+            {
+              "name": "pour",
+              "params": {
+                "target_container_name": 2
+              }
+            }
+          ],
+          "valid": true,
+          "strict_plan_match": 1.0,
+          "generation_error": null
+        }
+      ],
+      "decisions": [
+        {
+          "step": 0,
+          "domain": "eai",
+          "legal": 7,
+          "model": "right_grasp",
+          "selected": "toggle_on",
+          "preferred": "toggle_on",
+          "reason": "verified goal progress",
+          "delta": 1.072208285331726
+        },
+        {
+          "step": 1,
+          "domain": "eai",
+          "legal": 1,
+          "model": "modem_0",
+          "selected": "modem_0",
+          "preferred": "modem_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "eai",
+          "legal": 7,
+          "model": "left_release",
+          "selected": "right_grasp",
+          "preferred": "right_grasp",
+          "reason": "verified goal progress",
+          "delta": 0.5886847972869873
+        },
+        {
+          "step": 3,
+          "domain": "eai",
+          "legal": 2,
+          "model": "modem_0",
+          "selected": "modem_0",
+          "preferred": "modem_0",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 4,
+          "domain": "eai",
+          "legal": 7,
+          "model": "left_release",
+          "selected": "right_place_under",
+          "preferred": "right_place_under",
+          "reason": "verified goal progress",
+          "delta": 0.7159295678138733
+        },
+        {
+          "step": 5,
+          "domain": "eai",
+          "legal": 1,
+          "model": "breakfast_table_37",
+          "selected": "breakfast_table_37",
+          "preferred": "breakfast_table_37",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 6,
+          "domain": "eai",
+          "legal": 7,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": "<eos>",
+          "reason": "verified goal progress",
+          "delta": 0.0
+        },
+        {
+          "step": 0,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "skill:pick",
+          "selected": "skill:pick",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 1,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "arg:target_entity_name",
+          "selected": "arg:target_entity_name",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "obj:6",
+          "selected": "obj:6",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 3,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "skill:pour",
+          "selected": "skill:pour",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 4,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "arg:target_container_name",
+          "selected": "arg:target_container_name",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 5,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "obj:2",
+          "selected": "obj:2",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 6,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        }
+      ]
+    },
+    {
+      "id": "409fde47d7c65db3bd27d585afad9dce",
+      "host": "gpu2",
+      "gpu": 3,
+      "pid": 48987,
+      "log": "/home/auszok/.agent-studio/jobs/409fde47d7c65db3bd27d585afad9dce/log",
+      "status": "completed",
+      "stage": "evaluate-planner",
+      "device": "NVIDIA H100 NVL",
+      "source": "0beb572120982dfa17c03cdd008306351f731f3b956b9c611b774fa3ef38b5ed",
+      "cuda_parameters_by_step": [],
+      "peak_cuda_bytes": 11060645376,
+      "predictions": [
+        {
+          "domain": "vlabench",
+          "identifier": "CommenSence/add_condiment_common_sense/example0",
+          "plan": [
+            {
+              "name": "pick",
+              "params": {
+                "target_entity_name": 4
+              }
+            },
+            {
+              "name": "pour",
+              "params": {
+                "target_container_name": 2
+              }
+            }
+          ],
+          "valid": true,
+          "strict_plan_match": 1.0,
+          "generation_error": null
+        }
+      ],
+      "decisions": [
+        {
+          "step": 0,
+          "domain": "vlabench",
+          "legal": 4,
+          "model": "skill:pick",
+          "selected": "skill:pick",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 1,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "arg:target_entity_name",
+          "selected": "arg:target_entity_name",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 2,
+          "domain": "vlabench",
+          "legal": 3,
+          "model": "obj:5",
+          "selected": "obj:4",
+          "preferred": "obj:4",
+          "reason": "instruction cue",
+          "delta": 0.8981736898422241
+        },
+        {
+          "step": 3,
+          "domain": "vlabench",
+          "legal": 7,
+          "model": "skill:pour",
+          "selected": "skill:pour",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 4,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "arg:target_container_name",
+          "selected": "arg:target_container_name",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 5,
+          "domain": "vlabench",
+          "legal": 1,
+          "model": "obj:2",
+          "selected": "obj:2",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        },
+        {
+          "step": 6,
+          "domain": "vlabench",
+          "legal": 5,
+          "model": "<eos>",
+          "selected": "<eos>",
+          "preferred": null,
+          "reason": "role mask",
+          "delta": 0.0
+        }
+      ]
+    }
+  ]
+}

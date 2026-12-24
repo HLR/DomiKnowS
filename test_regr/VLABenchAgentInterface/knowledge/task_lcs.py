@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+from domiknows.embodiedAgent.milestones import obligations as required_milestones
+
 MAX_THRESHOLD = 16
 SKILL_CHOICE_PHASE = "task_skill"
 COMPLETION_PHASE = "completion"
@@ -85,15 +87,17 @@ def _declare_requested_rules(concepts, operation, skills, add):
         andL(request["sequence_complete"]("op"), request["cycle_complete"]("op")), "task_sequence_completion")
     # Explicit caller obligations have the same logical structure as task
     # defaults: a minimum observed length and every requested history skill.
-    from domiknows.graph.logicalConstrain import ifL
     obligations = [request["minimum_complete"]("op"), request["required_skills_supported"]("op")]
-    obligations.extend(ifL(request["required_skill:" + skill]("op"), concepts.history[skill]("op")) for skill in skills)
+    if skills:
+        obligations.append(required_milestones(
+            (request["required_skill:" + skill]("op"), concepts.history[skill]("op")) for skill in skills
+        ))
     add(andL(operation("op"), concepts.is_final("op")), andL(*obligations), "composite_subgoal_completion")
 
 
 def _declare_defaults(concepts, skills, add):
     """The task table supplies facts. The same four implications check every schema."""
-    from domiknows.graph.logicalConstrain import andL, ifL, notL
+    from domiknows.graph.logicalConstrain import andL, notL
     facts = concepts.defaults
 
     def sequence_guard(phase):
@@ -111,25 +115,19 @@ def _declare_defaults(concepts, skills, add):
 
     minima = sorted({schema.min_operations for schema in concepts.schemas.values() if schema.min_operations > 1})
     if minima:
-        add(concepts.is_final("op"), _all(
-            ifL(facts[f"minimum:{n}"]("op"), concepts.positions[n - 1]("op")) for n in minima
+        add(concepts.is_final("op"), required_milestones(
+            (facts[f"minimum:{n}"]("op"), concepts.positions[n - 1]("op")) for n in minima
         ), "task__minimum_length")
     if concepts.schemas:
-        add(concepts.is_final("op"), _all(
-            ifL(facts["required:" + skill]("op"), history("op")) for skill, history in concepts.history.items()
+        add(concepts.is_final("op"), required_milestones(
+            (facts["required:" + skill]("op"), history("op")) for skill, history in concepts.history.items()
         ), "task__required_skills")
-
-
-def _all(calls):
-    from domiknows.graph.logicalConstrain import andL
-    calls = tuple(calls)
-    return calls[0] if len(calls) == 1 else andL(*calls)
 
 
 def declare_task_concepts(operation, skills: Mapping[str, Any], knowledge, *, active: bool,
                           constraints: bool = True) -> TaskConcepts:
     """Declare all task concepts; tier activation only changes LC.active."""
-    from domiknows.graph.logicalConstrain import ifL
+    from domiknows.embodiedAgent.world import requirement
     request_keys = ["initial_target_known", "first_operation", "target_matches", "sequence_complete", "cycle_complete",
                     "minimum_complete", "required_skills_supported"]
     request_keys += [prefix + skill for prefix in ("sequence_skill:", "cycle_skill:", "required_skill:") for skill in skills]
@@ -159,7 +157,7 @@ def declare_task_concepts(operation, skills: Mapping[str, Any], knowledge, *, ac
     )
     declared = []
     def add(antecedent, consequent, name):
-        declared.append(ifL(antecedent, consequent, name=name, active=active))
+        declared.append(requirement(antecedent, consequent, name=name, active=active))
     if constraints:
         _declare_requested_rules(concepts, operation, skills, add)
         _declare_defaults(concepts, skills, add)

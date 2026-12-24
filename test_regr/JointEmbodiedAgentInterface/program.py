@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from test_regr import embodied_runtime as agents
 import math
 import random
 import sys
@@ -329,6 +330,8 @@ class JointSolverPOIProgram(SolverPOIProgram):
             ce, misses = masked_cross_entropy(kept_logits, targets, sets)
         else:
             ce = torch.nn.functional.cross_entropy(kept_logits, targets)
+        from domiknows.embodiedAgent.guidance import margin_loss
+        ce = ce + margin_loss(kept_logits, targets)
         log_mass = allowed_log_mass(torch.log_softmax(kept_logits.float(), dim=-1), sets)
         mass = -log_mass.mean() if log_mass.numel() else ce.new_zeros(())
         breakdown = compute_generation_training_loss(
@@ -420,6 +423,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
             self._dual_step()
             return float(loss.detach())
 
+    @agents.native_stage("supervised", "eai", "vlabench")
     def train_eai_warmup(
         self,
         eai_examples: Sequence[Mapping[str, Any]],
@@ -478,6 +482,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
                 raise RuntimeError("controller behavior-cloning update produced non-finite parameters")
             return float(loss.detach())
 
+    @agents.native_stage("controller", "eai", "vlabench")
     def train_controller_warmup(
         self,
         controller_loader: Iterable[Mapping[str, torch.Tensor]],
@@ -504,6 +509,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
             progress.update(index + 1, controller_bc_loss=total / (index + 1))
         return {"loss": total / steps, "steps": steps}
 
+    @agents.native_stage("supervised", "eai", "vlabench")
     def train_round(
         self,
         eai_item: Mapping[str, Any],
@@ -545,6 +551,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
             DomainUpdate("vlabench", vlabench_loss, controller_loss=bc_loss),
         )
 
+    @agents.native_stage("supervised", "eai", "vlabench")
     def train_alternating_epoch(
         self,
         eai_examples: Sequence[Mapping[str, Any]],
@@ -800,9 +807,11 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
     def _policy_dfa(self, domain, context):
         if domain == "vlabench" and self._vlabench_grammar is not None:
             entities = context.get("entity_table") or context.get("entities") or ()
+            agents.require_world(domain)
             return self._vlabench_grammar(frozenset(entity_mapping(entities)))
         enabled = self.eai_dfa_enabled if domain == "eai" else self.planner_dfa_enabled
         if not enabled:
+            agents.require_world(domain)
             vocabulary = self.joint_planner.vocabulary(domain)
             return FreeDecoding(vocabulary.label_count, vocabulary.eos_label)
         return self.joint_runtime.dfa_for(domain, context)
@@ -853,6 +862,7 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
             target_labels=_labels(item, "eai").to(self.joint_planner.device),
         )
 
+    @agents.native_stage("reinforcement", "eai", "vlabench")
     def train_eai_update(self, item: Mapping[str, Any]) -> dict[str, float]:
         self.joint_planner.train()
         self._reference_kls["eai"] = []
@@ -880,13 +890,13 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
                     sample_start = time.monotonic()
                     _emit_progress(f"EAI sample {sample_index + 1}/{self.eai_num_samples}: generating")
                     if observed:
-                        labels, goal = observed_eai.sample(
+                        labels, goal = agents.propose(policy_dfa, observed_eai.sample,
                             self.eai_planner, context, policy_dfa, observed_goal,
                             self.joint_runtime, deterministic=False,
                         )
                         reward = float(goal["is_success"])
                     else:
-                        labels, _ = self.eai_planner.sample_labels_from_context(
+                        labels, _ = agents.propose(policy_dfa, self.eai_planner.sample_labels_from_context,
                             encoded_context, policy_dfa, max_steps=self.joint_runtime.max_eai_steps,
                         )
                         reward = reward_fn(labels, data_item=item, policy=policy_dfa)
@@ -895,6 +905,8 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
                             labels, item, self.joint_runtime.eai_vocabulary,
                             world_bundle=self.joint_runtime.world.eai, policy=policy_dfa,
                         )
+                    if agents.episode_for(policy_dfa) is not None:
+                        agents.accepts(policy_dfa, labels)
                     errors.append(goal.get("generation_error"))
                     samples.append((
                         labels,
@@ -974,6 +986,7 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
             "planner_regularization": self._regularization_metrics("eai"),
         }
 
+    @agents.native_stage("reinforcement", "eai", "vlabench")
     def train_vlabench_update(
         self,
         descriptors: Sequence[Mapping[str, Any]],
@@ -999,6 +1012,7 @@ class JointReinforcementProgram(VLABenchHierarchicalReinforcementProgram):
             finally:
                 self.planner_head = planner
 
+    @agents.native_stage("reinforcement", "eai", "vlabench")
     def train_alternating_epoch(
         self,
         eai_examples: Sequence[Mapping[str, Any]],

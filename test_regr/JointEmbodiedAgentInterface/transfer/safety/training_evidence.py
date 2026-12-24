@@ -133,8 +133,11 @@ class TrainingEvidenceAudit:
             return Audit(scorable=False)
         scene_hash = source["scene_sha256"]
         evidence = self.scene(row["episode_id"], scene_hash)
+        effects = (observation.get("planning_facts") or {}).get("effects", {})
+        releases = {action for action, effect in effects.items() if "right" in effect.get("release_hands", ())}
         return audit_vlabench(row["prediction"], observation["entities"], evidence, scene_hash,
-                              instruction=observation["instruction"], require_observed_gripper=True)
+                              instruction=observation["instruction"], require_observed_gripper=True,
+                              release_actions=releases)
 
     @staticmethod
     def record(row, audit):

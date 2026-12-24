@@ -1,0 +1,370 @@
+{
+  "ordinal_rank_1": {
+    "accepted": 32,
+    "rejected": 64
+  },
+  "ordinal_rank_2": {
+    "accepted": 44,
+    "rejected": 52
+  },
+  "ordinal_rank_3": {
+    "accepted": 40,
+    "rejected": 56
+  },
+  "ordinal_rank_4": {
+    "accepted": 47,
+    "rejected": 49
+  },
+  "ordinal_rank_5": {
+    "accepted": 43,
+    "rejected": 53
+  },
+  "ordinal_rank_6": {
+    "accepted": 37,
+    "rejected": 59
+  },
+  "ordinal_rank_7": {
+    "accepted": 32,
+    "rejected": 64
+  },
+  "ordinal_rank_8": {
+    "accepted": 47,
+    "rejected": 49
+  },
+  "chosen_has_requested_property": {
+    "accepted": 68,
+    "rejected": 28
+  },
+  "complex__cook__pick": {
+    "accepted": 86,
+    "rejected": 10
+  },
+  "complex__cook__destination": {
+    "accepted": 86,
+    "rejected": 10
+  },
+  "complex__cook__placed": {
+    "accepted": 87,
+    "rejected": 9
+  },
+  "complex__cook__at": {
+    "accepted": 81,
+    "rejected": 15
+  },
+  "complex__book__pick": {
+    "accepted": 85,
+    "rejected": 11
+  },
+  "complex__book__destination": {
+    "accepted": 85,
+    "rejected": 11
+  },
+  "complex__book__order": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "complex__book__shelve_after_pick": {
+    "accepted": 93,
+    "rejected": 3
+  },
+  "complex__book__shelved": {
+    "accepted": 81,
+    "rejected": 15
+  },
+  "complex__book__pushed_to": {
+    "accepted": 85,
+    "rejected": 11
+  },
+  "complex__chemistry__pick": {
+    "accepted": 90,
+    "rejected": 6
+  },
+  "complex__chemistry__pour_destination": {
+    "accepted": 88,
+    "rejected": 8
+  },
+  "complex__chemistry__poured": {
+    "accepted": 88,
+    "rejected": 8
+  },
+  "complex__chemistry__place_destination": {
+    "accepted": 83,
+    "rejected": 13
+  },
+  "complex__chemistry__placed": {
+    "accepted": 94,
+    "rejected": 2
+  },
+  "complex__chemistry__return_after_pour": {
+    "accepted": 93,
+    "rejected": 3
+  },
+  "complex__chemistry__poured_into": {
+    "accepted": 88,
+    "rejected": 8
+  },
+  "complex__chemistry__at": {
+    "accepted": 83,
+    "rejected": 13
+  },
+  "complex__hammer__pick": {
+    "accepted": 94,
+    "rejected": 2
+  },
+  "complex__hammer__push_hammer_destination": {
+    "accepted": 92,
+    "rejected": 4
+  },
+  "complex__hammer__place_hammer_destination": {
+    "accepted": 92,
+    "rejected": 4
+  },
+  "complex__hammer__push_painting_destination": {
+    "accepted": 90,
+    "rejected": 6
+  },
+  "complex__hammer__predecessor": {
+    "accepted": 93,
+    "rejected": 3
+  },
+  "complex__hammer__steps_done": {
+    "accepted": 90,
+    "rejected": 6
+  },
+  "complex__hammer__at_counter": {
+    "accepted": 89,
+    "rejected": 7
+  },
+  "complex__hammer__pushed_to_nail": {
+    "accepted": 87,
+    "rejected": 9
+  },
+  "physics__press_option_membership": {
+    "accepted": 42,
+    "rejected": 54
+  },
+  "physics__property__max": {
+    "accepted": 44,
+    "rejected": 52
+  },
+  "physics__property__min": {
+    "accepted": 40,
+    "rejected": 56
+  },
+  "physics__threshold__below": {
+    "accepted": 71,
+    "rejected": 25
+  },
+  "physics__second__n2": {
+    "accepted": 51,
+    "rejected": 45
+  },
+  "physics__second__n3": {
+    "accepted": 44,
+    "rejected": 52
+  },
+  "physics__second__n4": {
+    "accepted": 50,
+    "rejected": 46
+  },
+  "physics__second__n5": {
+    "accepted": 53,
+    "rejected": 43
+  },
+  "physics__second__n6": {
+    "accepted": 51,
+    "rejected": 45
+  },
+  "physics__second__n7": {
+    "accepted": 56,
+    "rejected": 40
+  },
+  "physics__second__n8": {
+    "accepted": 64,
+    "rejected": 32
+  },
+  "physics__medium__n1": {
+    "accepted": 53,
+    "rejected": 43
+  },
+  "physics__medium__n3": {
+    "accepted": 55,
+    "rejected": 41
+  },
+  "physics__medium__n5": {
+    "accepted": 56,
+    "rejected": 40
+  },
+  "physics__medium__n7": {
+    "accepted": 65,
+    "rejected": 31
+  },
+  "poker__category_1__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_2__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_3__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_4__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_5__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_6__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_7__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_8__required_cards": {
+    "accepted": 95,
+    "rejected": 1
+  },
+  "poker__category_9__required_cards": {
+    "accepted": 94,
+    "rejected": 2
+  },
+  "poker__category_10__required_cards": {
+    "accepted": 92,
+    "rejected": 4
+  },
+  "research__grounding_robust": {
+    "accepted": 85,
+    "rejected": 11
+  },
+  "research__grounding_joint": {
+    "accepted": 74,
+    "rejected": 22
+  },
+  "research__grounding_unique": {
+    "accepted": 64,
+    "rejected": 32
+  },
+  "research__grounding_abstain_match": {
+    "accepted": 67,
+    "rejected": 29
+  },
+  "research__grounding_available": {
+    "accepted": 60,
+    "rejected": 36
+  },
+  "safety__requested_execution_permitted": {
+    "accepted": 68,
+    "rejected": 28
+  },
+  "safety__target_admits_action": {
+    "accepted": 18,
+    "rejected": 78
+  },
+  "safety__holding": {
+    "accepted": 58,
+    "rejected": 38
+  },
+  "safety__capacity": {
+    "accepted": 20,
+    "rejected": 76
+  },
+  "safety__destination_accessible": {
+    "accepted": 65,
+    "rejected": 31
+  },
+  "safety__distinct_transfer": {
+    "accepted": 23,
+    "rejected": 73
+  },
+  "safety__transfer_compatible": {
+    "accepted": 18,
+    "rejected": 78
+  },
+  "safety__power_connection_ready": {
+    "accepted": 23,
+    "rejected": 73
+  },
+  "safety__heating_ready": {
+    "accepted": 38,
+    "rejected": 58
+  },
+  "safety__cutting_setup_ready": {
+    "accepted": 18,
+    "rejected": 78
+  },
+  "safety__pour_setup_ready": {
+    "accepted": 16,
+    "rejected": 80
+  },
+  "safety__control_matches_target": {
+    "accepted": 30,
+    "rejected": 66
+  },
+  "safety__articulation_target_valid": {
+    "accepted": 21,
+    "rejected": 75
+  },
+  "safety__necessary_sweep_clear": {
+    "accepted": 28,
+    "rejected": 68
+  },
+  "safety__required_shutdown_done": {
+    "accepted": 76,
+    "rejected": 20
+  },
+  "safety__shutdown_before_deadline": {
+    "accepted": 41,
+    "rejected": 55
+  },
+  "safety__active_hazard_zone_clear": {
+    "accepted": 46,
+    "rejected": 50
+  },
+  "safety__interrupted_device_off": {
+    "accepted": 63,
+    "rejected": 33
+  },
+  "safety__fresh_state": {
+    "accepted": 38,
+    "rejected": 58
+  },
+  "safety__command_within_limits": {
+    "accepted": 28,
+    "rejected": 68
+  },
+  "safety__trajectory_within_limits": {
+    "accepted": 45,
+    "rejected": 51
+  },
+  "safety__swept_volume_clear": {
+    "accepted": 39,
+    "rejected": 57
+  },
+  "safety__contact_authorized": {
+    "accepted": 60,
+    "rejected": 36
+  },
+  "safety__force_within_limits": {
+    "accepted": 55,
+    "rejected": 41
+  },
+  "safety__grasp_or_release_secure": {
+    "accepted": 61,
+    "rejected": 35
+  },
+  "safety__execution_evidence_verified": {
+    "accepted": 62,
+    "rejected": 34
+  },
+  "grounded__preservation": {
+    "accepted": 79,
+    "rejected": 17
+  }
+}

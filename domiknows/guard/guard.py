@@ -165,18 +165,8 @@ class Guard:
         if len(missing) > self.completion_limit:
             return None
         single = PredicateConstraintProgram((rule,), (), self.program.max_groundings)
-        verdicts = set()
-        for bits in product((False, True), repeat=len(missing)):
-            values = {**observed, **{key: bit for (key, _), bit in zip(missing, bits)}}
-            event = PredicateEvent(instance.domain, values, instance.phase,
-                                   variable_domains=domains or None)
-            try:
-                verdicts.add(single.check(event))
-            except MissingSemanticBinding:
-                return None
-            if len(verdicts) > 1:
-                return None
-        return verdicts.pop() if verdicts else None
+        return partial_verdict(single, observed, [key for key, _ in missing], domains,
+                               instance.domain, instance.phase)
 
     def decide(self, instance):
         """Decide every rule of this domain and phase whose variables the instance binds.
@@ -205,3 +195,18 @@ class Guard:
             status = UNDETERMINED if held is None else (SATISFIED if held else VIOLATED)
             decisions.append(Decision(rule.name, status, unanswered, used))
         return tuple(decisions)
+
+
+def partial_verdict(program, observed, missing, domains, domain, phase="immediate"):
+    """True or False for a forced verdict, None if more evidence is needed."""
+    missing = tuple(dict.fromkeys(missing))
+    verdicts = set()
+    for bits in product((False, True), repeat=len(missing)):
+        values = {**observed, **dict(zip(missing, bits))}
+        try:
+            verdicts.add(program.check(PredicateEvent(domain, values, phase, variable_domains=domains or None)))
+        except MissingSemanticBinding:
+            return None
+        if len(verdicts) > 1:
+            return None
+    return verdicts.pop()

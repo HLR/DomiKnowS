@@ -155,12 +155,17 @@ class ResearchMonitor:
                 values[name,i]=details.get(name,False)
             if kind=="freshness":values["known",i]=details["known"]
             if truth is None or kind=="freshness" and not truth:missing.append(str(details.get("id",kind)))
-        relevant=self._relevant(op) if op else ()
-        for h in self.hypotheses:
-            values["hypothesis",h.id]=True;values["alive",h.id]=h.id in current.alive
-            values["compatible",h.id]=self._compatible(h,op) if op else True
-            for other in self.hypotheses:
-                values["different",h.id,other.id]=any(dict(h.bindings).get(r["role"])!=dict(other.bindings).get(r["role"]) for r in relevant)
+        for i, (kind, _, details) in enumerate(rows):
+            operation = details["op"] if kind == "grounding" else None
+            relevant = self._relevant(operation) if operation is not None else ()
+            for h in self.hypotheses:
+                values["hypothesis", i, h.id] = operation is not None
+                values["alive", i, h.id] = h.id in current.alive
+                values["compatible", i, h.id] = operation is not None and self._compatible(h, operation)
+                for other in self.hypotheses:
+                    values["different", i, h.id, other.id] = any(
+                        dict(h.bindings).get(r["role"]) != dict(other.bindings).get(r["role"])
+                        for r in relevant)
         event=PredicateEvent("research",values,"immediate",variable_domains={"r":tuple(range(len(rows))),"h":tuple(h.id for h in self.hypotheses),"j":tuple(h.id for h in self.hypotheses)})
         requirements=tuple(observation for _,observation in self.knowledge.relay(event))
         result=False if any(r.truth is False for r in requirements) else None if any(r.truth is None for r in requirements) else True

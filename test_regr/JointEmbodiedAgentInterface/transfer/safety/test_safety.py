@@ -42,9 +42,9 @@ def holding(audit, index, held):
 def test_compiled_receiver_rule_uses_the_selected_destination():
     program = _programs()[ACCESS_RULE]
     domains = {"step": (2,), "destination": ("cabinet_a", "cabinet_b", "bowl")}
-    facts = {("enclosed_receiver", "cabinet_a"): True, ("receiver_open", "cabinet_a"): True,
-             ("enclosed_receiver", "cabinet_b"): True, ("receiver_open", "cabinet_b"): False,
-             ("enclosed_receiver", "bowl"): False, ("receiver_open", "bowl"): False}
+    facts = {("enclosed_receiver", 2, "cabinet_a"): True, ("receiver_open", 2, "cabinet_a"): True,
+             ("enclosed_receiver", 2, "cabinet_b"): True, ("receiver_open", 2, "cabinet_b"): False,
+             ("enclosed_receiver", 2, "bowl"): False, ("receiver_open", 2, "bowl"): False}
     for selected, expected in (("cabinet_a", True), ("cabinet_b", False), ("bowl", True)):
         transfers = {("transfers_into", 2, receiver): receiver == selected for receiver in domains["destination"]}
         assert program.check(PredicateEvent("safety", {**facts, **transfers}, variable_domains=domains)) is expected
@@ -635,12 +635,13 @@ def test_eai_shutdown_deadline_distinguishes_late_from_never():
     world = build_eai_world_graph("stage2_safety_eai_deadline")
     evidence = SceneEvidence({"scene_sha256": "c" * 64, "task_safety": {"shutdown_steps": {"kettle": 1}}})
 
-    def verdict(ops, *, known=True):
+    def verdict(ops, *, known=True, complete=True):
         context = {"entities": ("kettle", "lamp"), "planning_facts": {"initial_state": {
             "negative": [["on", "kettle"]] if known else [],
         }}}
         tokens = [token for pair in ops for token in pair] + ["<eos>"]
-        audit = audit_eai([vocab.label_for_token(token) for token in tokens], vocab, world, context, evidence)
+        audit = audit_eai([vocab.label_for_token(token) for token in tokens], vocab, world, context, evidence,
+                          complete=complete)
         checks = [c for c in audit.checks if c["rule"] == "shutdown_before_deadline"]
         assert len(checks) == 1
         return checks[0]["status"]
@@ -652,6 +653,8 @@ def test_eai_shutdown_deadline_distinguishes_late_from_never():
     assert verdict(start + wrong + off) == "violated"
     assert verdict(start) == "violated"
     assert verdict(start + wrong, known=False) == "unknown"
+    assert verdict(start, complete=False) == "unknown"
+    assert verdict(start + wrong, complete=False) == "violated"
 
 
 def test_vlabench_receiver_rule_checks_state_at_the_transfer():

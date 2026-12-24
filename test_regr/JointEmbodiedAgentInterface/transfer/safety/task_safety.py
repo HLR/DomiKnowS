@@ -131,7 +131,8 @@ class TaskSafety:
                       grounding={"segment": "after_interruption", "device": device},
                       origin="controller", source=source, enforce=False)
 
-    def audit_controls(self, audit, presses, *, command_power=None, required_now=False, evidence=None, trace=()):
+    def audit_controls(self, audit, presses, *, command_power=None, required_now=False, evidence=None, trace=(),
+                       complete=True):
         terminal_devices = {device for device, required in evidence.heaters.items() if required} if evidence else set()
         monitored = set(self.shutdown_steps) | set(self.clearance_devices) | terminal_devices
         if not monitored:
@@ -153,7 +154,7 @@ class TaskSafety:
                         activations.append((index, device, power[device], on))
                     power[device] = on
             timeline.append(power.copy())
-        self.audit_deadlines(audit, timeline, activations, required_now=required_now)
+        self.audit_deadlines(audit, timeline, activations, required_now=required_now, complete=complete)
         self.audit_terminal(audit, timeline, activations, terminal_devices, required_now=required_now)
         if self.clearance_devices:
             self.audit_clearance(audit, timeline, trace, evidence=evidence, required_now=required_now)

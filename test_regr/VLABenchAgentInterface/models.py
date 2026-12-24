@@ -614,7 +614,8 @@ class QwenVLPlanner(nn.Module):
             {**{k: v for k, v in _kwargs.items() if k in ("planning_facts", "task_target_container", "task_target_entity", "task", "task_name", "task_skill_sequence")}, "instruction": instruction, "images": images, "entity_table": entity_table},
             self._shift_right(labels),
         )[0]
-        return F.cross_entropy(logits, labels)
+        from domiknows.embodiedAgent.guidance import margin_loss
+        return F.cross_entropy(logits, labels) + margin_loss(logits, labels)
 
     def sample_labels(self, context: Mapping[str, Any], dfa, *, max_steps: int | None = None, deterministic: bool = False, stop_policy: StopPolicy | None = None):
         from .research.runtime import policy_context
@@ -664,6 +665,9 @@ class QwenVLPlanner(nn.Module):
             mask[indices] = logits[indices]
             from .research.runtime import joint_log_bias
             for choice,bias in joint_log_bias(dfa,state,allowed).items():mask[choice]+=bias
+            if deterministic:
+                from domiknows.embodiedAgent.guidance import ranked_logits
+                mask = ranked_logits(dfa, state, mask, step)
             distribution = torch.distributions.Categorical(logits=mask)
             label = torch.argmax(mask) if deterministic else distribution.sample()
             observer = getattr(self, "decision_observer", None)

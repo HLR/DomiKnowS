@@ -45,6 +45,7 @@ class TaskRequirements:
     visible_entities: frozenset[int] | None = None
     # The instruction's candidates per skill and role, ``((skill, role, ids), ...)``, observed by image perception.
     object_candidates: tuple | None = None
+    instruction_hint: int | None = None
 
     def skill_allowed(self, index, skill):
         # A declared (graph) sequence is enforced by the task LCs; only explicit facts are checked here.
@@ -176,6 +177,33 @@ def task_requirements(context, world, entities):
         if not expected or any(skill not in world.skill_arguments for skill in expected):
             raise ValueError("task_skill_sequence must contain known skills")
     target = get("task_target_entity")
+    destination = get("task_target_container")
+    hint = None
+    if (task in {"add_condiment", "add_condiment_common_sense", "add_condiment_semantic"}
+            and level == "task" and get("instruction") and not get("rule_revision")):
+        from domiknows.embodiedAgent.guidance import named_roles
+        from .prompt_protocol import planner_input_protocol
+        if planner_input_protocol() == "named_objects":
+            scene = entity_mapping(entities)
+            source, receiver, hint = named_roles(
+                get("instruction"), scene,
+                sources=lambda name: not name.endswith("_tag") and name not in
+                    {"default", "counter", "stove", "dishes", "pan_seen", "pan_unseen"},
+                destinations=lambda name: name in {"pan", "pan_seen", "pan_unseen"},
+                hints={"bbq_sauce": (r"\b(?:smok\w*|barbecue|bbq)\b",),
+                       "ketchup": (r"\btomato\b",)})
+            pick_ids = {i for i, name in scene.items() if not str(name).endswith("_tag")
+                        and name not in {"default", "counter", "stove", "dishes", "pan_seen", "pan_unseen"}
+                        and not str(name).startswith("kitchen_")}
+            candidates = {(s, r): ids for s, r, ids in instruction_candidates or ()}
+            key = ("pick", "target_entity_name")
+            candidates[key] = tuple(sorted(pick_ids.intersection(candidates.get(key, pick_ids))))
+            instruction_candidates = tuple((s, r, ids) for (s, r), ids in candidates.items())
+            episode["official_checks"] = True
+            if target is None and source is not None:
+                target = source
+            if destination is None and receiver is not None:
+                destination = receiver
     if target is not None:
         target, valid = resolve_pointer(target, entity_mapping(entities))
         if not valid:
@@ -191,7 +219,7 @@ def task_requirements(context, world, entities):
             raise ValueError(f"planning entity {value!r} is absent from the current scene")
         return name
     planning = PlanningFacts.parse(raw, entities=table.values(), resolve=resolve,
-                                   default_destination=get("task_target_container"), constants=("left", "right"))
+                                   default_destination=destination, constants=("left", "right"))
     # Parsed facts may already carry bound task monitors. Preserve them and
     # still bind any missing task requirements, even without raw observations.
     raw = raw if isinstance(raw, Mapping) else {}
@@ -256,7 +284,7 @@ def task_requirements(context, world, entities):
     return TaskRequirements(expected, target, knowledge.schema(task), planning, skill_cycle=cycle,
                             min_operations=minimum, required_skills=tuple(sorted(set(required))), **episode,
                             task=task or None, interface=interface, explicit_sequence=explicit_sequence,
-                            visible_entities=visible, object_candidates=instruction_candidates)
+                            visible_entities=visible, object_candidates=instruction_candidates, instruction_hint=hint)
 
 
 

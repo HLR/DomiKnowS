@@ -51,6 +51,7 @@ class DecodingGraph:
 
 
 def build_decoding_graph(name="vlabench_decoding_knowledge"):
+    from domiknows.embodiedAgent.world import requirement
     with Graph(name) as graph:
         operation = Concept(name="decoded_operation")
         plan = Concept(name="decoded_plan")
@@ -72,10 +73,11 @@ def build_decoding_graph(name="vlabench_decoding_knowledge"):
         ifL(p["plan_patterns_chosen"]("plan"), p["chosen_patterns_complete"]("plan"),
             name="chosen_patterns_complete")
         # An object the instruction grounds for a skill and role must be one of its candidates.
-        ifL(o["instruction_candidates_known"]("operation"), o["target_is_instruction_candidate"]("operation"),
-            name="instruction_candidates_bound_targets")
-        ifL(andL(o["visibility_supplied"]("operation"), o["has_target"]("operation")),
-            o["target_seen_initially"]("operation"), name="observation_supported_references")
+        requirement(o["instruction_candidates_known"]("operation"),
+                    o["target_is_instruction_candidate"]("operation"),
+                    name="instruction_candidates_bound_targets")
+        requirement(o["visibility_supplied"]("operation"), o["target_seen_initially"]("operation"),
+                    known=o["has_target"]("operation"), name="observation_supported_references")
     return DecodingGraph(graph, o, p)
 
 

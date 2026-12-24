@@ -1,0 +1,24 @@
+diff --git a/src/behavior_eval/transition_model/action_env.py b/src/behavior_eval/transition_model/action_env.py
+index 04f959b..f1c2b57 100644
+--- a/src/behavior_eval/transition_model/action_env.py
++++ b/src/behavior_eval/transition_model/action_env.py
+@@ -403,7 +403,8 @@ class ActionEnv:
+         
+         ## post effects
+         self.navigate_to_if_needed(tar_obj)
+-        for obj_inside in self.relation_tree.get_node(obj_in_hand).children.keys():
++        # Reparenting removes each child from the source mapping.
++        for obj_inside in tuple(self.relation_tree.get_node(obj_in_hand).children):
+             self.relation_tree.change_ancestor(obj_inside,tar_obj,TeleportType.INSIDE)
+             self.position_geometry.set_inside(obj_inside,tar_obj)
+             self.teleport_relation(obj_inside)
+@@ -436,7 +437,8 @@ class ActionEnv:
+         
+         ## post effects
+         self.navigate_to_if_needed(tar_obj)
+-        for obj_inside in self.relation_tree.get_node(obj_in_hand).children.keys():
++        # Reparenting removes each child from the source mapping.
++        for obj_inside in tuple(self.relation_tree.get_node(obj_in_hand).children):
+             self.relation_tree.change_ancestor(obj_inside,tar_obj,TeleportType.ONTOP)
+             self.position_geometry.set_ontop(obj_inside,tar_obj)
+             self.teleport_relation(obj_inside)

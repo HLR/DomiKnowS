@@ -336,6 +336,39 @@ def action_object_tokens_from_step(step):
     return [(action, None)] if action else []
 
 
+def _correct_behavior_reference(row):
+    """Restore the upstream BDDL NEXTTO annotation for the stale HF mail plan."""
+    if row.get("task_id") != "sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16":
+        return row
+    # BDDL sorting_mail/problem0.bddl quantifies adjacency, not contact.
+    # Correct only that translation, independently of the supplied actions.
+    clauses = []
+    for kind, category, first in (("envelope", "envelope_n_01", 143),
+                                  ("newspaper", "newspaper_n_03", 147)):
+        terms = " or ".join(f"touching(x0, {kind}.{i})" for i in range(first, first + 4))
+        clauses.append(f"forall x0. (not {category}(x0) or ({terms}))")
+    stale = " and ".join(clauses)
+    if row.get("tl_goal") == stale:
+        row = {**row, "tl_goal": stale.replace("touching(", "nextto(")}
+    elif row.get("tl_goal") != stale.replace("touching(", "nextto("):
+        return row
+    steps = parse_action_trajectory(row.get("action_trajectory"))
+    expected = []
+    for kind, sources, target in (("envelope", (143, 144, 145), 146),
+                                  ("newspaper", (147, 149, 150), 148)):
+        for hand, source in zip(("RIGHT", "LEFT", "RIGHT"), sources):
+            expected.extend([(hand + "_GRASP", f"{kind}_{source}"),
+                             (hand + "_PLACE_ONTOP", f"{kind}_{target}")])
+    if not all(isinstance(s, dict) for s in steps) or [
+        (s.get("action"), s.get("object")) for s in steps
+    ] != expected:
+        return row
+    return {**row, "action_trajectory": [
+        {**step, "action": step["action"].replace("_PLACE_ONTOP", "_PLACE_NEXTTO")}
+        for step in steps
+    ]}
+
+
 def trajectory_action_object_tokens(row):
     pairs = []
     for step in parse_action_trajectory(row.get("action_trajectory")):
@@ -562,7 +595,7 @@ def load_eai_dataset(dataset_name="all", split=None, limit=None, data_path=None,
     if limit is not None and limit >= 0:
         rows = rows[:limit]
 
-    rows = [dict(row) for row in rows]
+    rows = [_correct_behavior_reference(dict(row)) for row in rows]
     if not data_path:
         for row in rows:
             row["scene_key"] = str(row.get("task_id", ""))

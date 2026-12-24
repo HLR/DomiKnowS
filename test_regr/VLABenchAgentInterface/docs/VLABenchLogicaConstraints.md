@@ -202,7 +202,7 @@ The distinction is between **enabling a logical constraint** and **changing the 
 
 For example, the task table binds the second skill of `select_fruit` to `place`. The shared sequence rule checks that choice and the completion rule requires the second operation to be the last. An explicit sequence overrides both defaults.
 
-Activation is defined at [test_regr/VLABenchAgentInterface/knowledge/__init__.py:29](../knowledge/__init__.py#L29) and [test_regr/VLABenchAgentInterface/knowledge/__init__.py:48](../knowledge/__init__.py#L48). World logical constraint activation can be changed at [test_regr/VLABenchAgentInterface/world_graph.py:454](../world_graph.py#L454); recompile after changing it.
+Activation is defined at [test_regr/VLABenchAgentInterface/knowledge/__init__.py:29](../knowledge/__init__.py#L29) and [test_regr/VLABenchAgentInterface/knowledge/__init__.py:48](../knowledge/__init__.py#L48). World logical constraint activation can be changed at [test_regr/VLABenchAgentInterface/world_graph.py:461](../world_graph.py#L461); recompile after changing it.
 
 ## DomiKnowS operator classes
 
@@ -245,37 +245,37 @@ Examples below use the descriptive aliases explained under “Reading the formul
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">ifL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Implication: <code style="white-space: normal; overflow-wrap: anywhere;">ifL(pick(&#x27;x&#x27;), notL(entity_is_static_fixture(&#x27;x&#x27;)))</code>. A pick may not target a static fixture.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L236">test_regr/VLABenchAgentInterface/world_graph.py:236</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L240">test_regr/VLABenchAgentInterface/world_graph.py:240</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">andL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">All terms must hold: <code style="white-space: normal; overflow-wrap: anywhere;">andL(hand_capacity_is_positive(&#x27;r&#x27;), notL(andL(hand_state_known(&#x27;r&#x27;), object_is_held(&#x27;r&#x27;), notL(held_object_matches_subject(&#x27;r&#x27;)))))</code> is the capacity conclusion.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L101">domiknows/generation/grounded.py:101</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">orL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At least one term holds: <code style="white-space: normal; overflow-wrap: anywhere;">orL(entity_is_button(&#x27;x&#x27;), container_is_button(&#x27;x&#x27;))</code> recognizes a button in either role.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L233">test_regr/VLABenchAgentInterface/world_graph.py:233</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L237">test_regr/VLABenchAgentInterface/world_graph.py:237</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">notL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Negation: <code style="white-space: normal; overflow-wrap: anywhere;">notL(target_previously_picked(&#x27;t&#x27;))</code> allows a new object in the repeated-pick formula.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L159">test_regr/VLABenchAgentInterface/world_graph.py:159</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L161">test_regr/VLABenchAgentInterface/world_graph.py:161</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic, scene, task</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">exactL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Local exact count: <code style="white-space: normal; overflow-wrap: anywhere;">exactL(*(skill_concept(&#x27;x&#x27;) for skill_concept in skill_concepts.values()), 1)</code> requires exactly one skill on this operation. The grammar also requires exactly one progress state per token.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L143">test_regr/VLABenchAgentInterface/world_graph.py:143</a>; <a href="../graph.py#L94">test_regr/VLABenchAgentInterface/graph.py:94</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L145">test_regr/VLABenchAgentInterface/world_graph.py:145</a>; <a href="../graph.py#L94">test_regr/VLABenchAgentInterface/graph.py:94</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar, generic</td>
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">atLeastAL</code></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Accumulated lower bound: <code style="white-space: normal; overflow-wrap: anywhere;">atLeastAL(eos(&#x27;p&#x27;), 1)</code> requires at least one EOS across the sequence.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L168">test_regr/VLABenchAgentInterface/graph.py:168</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L170">test_regr/VLABenchAgentInterface/graph.py:170</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Grammar</td>
     </tr>
     <tr>
@@ -350,7 +350,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_requires_eos</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A sequence without EOS cannot accept. At least one end token is required.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L169">test_regr/VLABenchAgentInterface/graph.py:169</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L171">test_regr/VLABenchAgentInterface/graph.py:171</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>atLeastAL(
@@ -363,7 +363,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_eos_closure</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">After EOS, the only legal labels are further EOS labels. Repeated EOS is permitted; <code style="white-space: normal; overflow-wrap: anywhere;">EOS, skill:pick</code> is rejected.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L170">test_regr/VLABenchAgentInterface/graph.py:170</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L172">test_regr/VLABenchAgentInterface/graph.py:172</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -379,7 +379,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_token_budget</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At most <code style="white-space: normal; overflow-wrap: anywhere;">12 * 5 = 60</code> non-EOS tokens in the baseline. EOS padding does not consume this budget.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L174">test_regr/VLABenchAgentInterface/graph.py:174</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L173">test_regr/VLABenchAgentInterface/graph.py:173</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>atMostAL(
@@ -392,7 +392,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_operation_budget</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At most 12 skill tokens; a custom language may tighten the limit through <code style="white-space: normal; overflow-wrap: anywhere;">language.maximum</code>.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L176">test_regr/VLABenchAgentInterface/graph.py:176</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L174">test_regr/VLABenchAgentInterface/graph.py:174</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>atMostAL(
@@ -410,7 +410,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">plan_progress_positions</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Every token has exactly one progress position: the skill position of a subtask step, the argument-name or entity position of one of its roles, or <code style="white-space: normal; overflow-wrap: anywhere;">finished</code>. Each position allows only its token (an entity position allows <code style="white-space: normal; overflow-wrap: anywhere;">obj:0</code> .. <code style="white-space: normal; overflow-wrap: anywhere;">obj:63</code>), and the plan starts at the first skill of a declared root pattern. <code style="white-space: normal; overflow-wrap: anywhere;">place(obj:0)</code> cannot start a plan.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L105">test_regr/VLABenchAgentInterface/graph.py:105</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L106">test_regr/VLABenchAgentInterface/graph.py:106</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>andL(
@@ -436,7 +436,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">plan_operation_arguments</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Inside an operation, the skill is followed by the argument name of its first role, an argument name by its entity, and an entity by the next required role. <code style="white-space: normal; overflow-wrap: anywhere;">skill:pick, skill:place</code> fails: the pick has no <code style="white-space: normal; overflow-wrap: anywhere;">arg:target_entity_name, obj:i</code>. A skill whose required roles no id can fill is a dead end.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L118">test_regr/VLABenchAgentInterface/graph.py:118</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L119">test_regr/VLABenchAgentInterface/graph.py:119</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -460,7 +460,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">plan_pattern_steps</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation end (its last required entity, or any completed optional pair) is followed by its next optional role, the next step of its pattern, a repeating subtask start or <code style="white-space: normal; overflow-wrap: anywhere;">finished</code>. A completed <code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code> cannot continue with another <code style="white-space: normal; overflow-wrap: anywhere;">place</code>, which starts no subtask.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L120">test_regr/VLABenchAgentInterface/graph.py:120</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L121">test_regr/VLABenchAgentInterface/graph.py:121</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -482,7 +482,7 @@ All rows in this section belong to the grammar and remain enforced at every DFA-
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">plan_only_completed_subtasks_end</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A subtask start or <code style="white-space: normal; overflow-wrap: anywhere;">finished</code> may follow only a position that completes its subtask (or <code style="white-space: normal; overflow-wrap: anywhere;">finished</code>), and an ended plan stays ended. A lone <code style="white-space: normal; overflow-wrap: anywhere;">pick</code> of <code style="white-space: normal; overflow-wrap: anywhere;">pick, place</code> cannot end the plan, and <code style="white-space: normal; overflow-wrap: anywhere;">pick, press</code> is rejected.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L122">test_regr/VLABenchAgentInterface/graph.py:122</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../graph.py#L123">test_regr/VLABenchAgentInterface/graph.py:123</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -580,7 +580,7 @@ Ids are pruned as soon as no grammatical operation satisfies the compiled formul
 
 The official protocol still does not enforce scene-based pointer classification or the generic repeated-pick rule. Repeated picks of a non-destination stay permitted, including chemistry-experiment patterns. Pointer bounds remain the grammar vocabulary's ids below the configured `entity_count` (64 in the official setup) unless `--scene-ids` is set; then the `scene_ids_bound_targets` formula below bounds them. The three declarations are independent of the generic/scene/task world groups; their counts are not cumulative with those groups.
 
-The world graph declares the same three rules as its `causal` group (`_declare_causal_rules`, [world_graph.py:179](../world_graph.py#L179)), so `--knowledge causal` also constrains the Joint and internal graph decoders. They read the world facts `subject_equals_destination`, `destination_used_in_subtask` and `target_was_destination`, which `semantics.py` grounds from the prefix (`PlanSemanticState.subtask_destinations` and `former_destinations`); the graph DFA and DataNode verification agree on them in the bounded-equivalence test.
+The world graph declares the same three rules as its `causal` group (`_declare_causal_rules`, [world_graph.py:181](../world_graph.py#L181)), so `--knowledge causal` also constrains the Joint and internal graph decoders. They read the world facts `subject_equals_destination`, `destination_used_in_subtask` and `target_was_destination`, which `semantics.py` grounds from the prefix (`PlanSemanticState.subtask_destinations` and `former_destinations`); the graph DFA and DataNode verification agree on them in the bounded-equivalence test.
 
 ```text
 ifL(operation('op'), notL(andL(has_target_container('op'), orL(place('op'), insert('op'), pour('op'), push('op')),
@@ -603,31 +603,31 @@ Operation observations: `press`, `first_operation`, `press_answer_yes` (the mode
 <colgroup><col style="width: 25%;"><col style="width: 9%;"><col style="width: 39%;"><col style="width: 27%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Example and meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>press_answer_single_press</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A Yes to the press question allows only one operation, a press (<code>--press-question</code>). Example: after Yes, <code>pick 2, place 3</code> and <code>press 0, press 1</code> are refused.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L58">official/decoding_graph.py:58</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>press_answer_single_press</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A Yes to the press question allows only one operation, a press (<code>--press-question</code>). Example: after Yes, <code>pick 2, place 3</code> and <code>press 0, press 1</code> are refused.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L59">official/decoding_graph.py:59</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     press_answer_yes(&quot;operation&quot;),
     andL(press(&quot;operation&quot;), first_operation(&quot;operation&quot;)),
     name=&quot;press_answer_single_press&quot;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>scene_ids_bound_targets</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Every object id is at most the largest tag number the model read (<code>--scene-ids</code>). Example: with 6 read, <code>press 7</code> is refused and the prefix <code>3</code> cannot grow into <code>34</code>.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L62">official/decoding_graph.py:62</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>scene_ids_bound_targets</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Every object id is at most the largest tag number the model read (<code>--scene-ids</code>). Example: with 6 read, <code>press 7</code> is refused and the prefix <code>3</code> cannot grow into <code>34</code>.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L63">official/decoding_graph.py:63</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     andL(scene_bound_read(&quot;operation&quot;), has_target(&quot;operation&quot;)),
     target_within_scene_bound(&quot;operation&quot;),
     name=&quot;scene_ids_bound_targets&quot;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_patterns_continue</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Each operation extends a subtask pattern the model named and that still fits the operation budget (<code>--pattern-first</code>). Example: with only <code>press</code> named, the prefix <code>pi</code> of <code>pick</code> is refused at once.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L66">official/decoding_graph.py:66</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_patterns_continue</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Each operation extends a subtask pattern the model named and that still fits the operation budget (<code>--pattern-first</code>). Example: with only <code>press</code> named, the prefix <code>pi</code> of <code>pick</code> is refused at once.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L67">official/decoding_graph.py:67</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     patterns_chosen(&quot;operation&quot;),
     continues_chosen_pattern(&quot;operation&quot;),
     name=&quot;chosen_patterns_continue&quot;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_patterns_complete</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The plan ends on a complete named pattern. Example: with <code>pick, pour, place</code> named, <code>pick 0, pour 1</code> cannot close. This formula alone fixes the accepted plans; the continuation formula prunes earlier.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L68">official/decoding_graph.py:68</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_patterns_complete</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The plan ends on a complete named pattern. Example: with <code>pick, pour, place</code> named, <code>pick 0, pour 1</code> cannot close. This formula alone fixes the accepted plans; the continuation formula prunes earlier.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L69">official/decoding_graph.py:69</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     plan_patterns_chosen(&quot;plan&quot;),
     chosen_patterns_complete(&quot;plan&quot;),
     name=&quot;chosen_patterns_complete&quot;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>instruction_candidates_bound_targets</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When the instruction grounds candidates for a skill and role (<code>object_grounding.instruction_object_constraints</code>, internal frozen-VLM <code>dfa</code>/<code>hmm</code> modes; or <code>perceived_object_constraints</code> from image-predicted object kinds under <code>--protocol official</code>), the id must be one of them. Example: for <code>Put the apple into the plate_seen</code>, <code>pick</code> must name the apple.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L71">official/decoding_graph.py:71</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>instruction_candidates_bound_targets</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When the instruction grounds candidates for a skill and role (<code>object_grounding.instruction_object_constraints</code>, internal frozen-VLM <code>dfa</code>/<code>hmm</code> modes; or <code>perceived_object_constraints</code> from image-predicted object kinds under <code>--protocol official</code>), the id must be one of them. Example: for <code>Put the apple into the plate_seen</code>, <code>pick</code> must name the apple.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/decoding_graph.py#L72">official/decoding_graph.py:72</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
     instruction_candidates_known(&quot;operation&quot;),
     target_is_instruction_candidate(&quot;operation&quot;),
@@ -640,22 +640,22 @@ The HMM action lookahead (`--hmm`) steers this DFA as well. It ranks only the to
 
 ## Official selection knowledge: 9 logical constraints
 
-Ordinal and named-card instructions under `--protocol official` with image perception ("Please pick the 2nd poker from left to right", "fetch the second book from the left on the bottom layer", "Please pick the the 2nd largest poker", "Please pick the poker jack of spades"). `official/selection_graph.py` declares the formulas in a standalone graph and compiles them with `compile_predicate_constraints` over three variables: the request `q`, the tag being chosen `s` and the counted tags `o`. `official/selection_observations.py` supplies the observations: `rank_1` .. `rank_8` and `face_requested` from the instruction; `member` (the predicted kind names the group noun, or the tag shows a card face), `selection_precedes` (strictly ordered image boxes, viewer's left and bottom, or card values with ace high) and `face_matches` from perception. `SelectionGraph.admitted` grounds the program once per visible tag, and the admitted tags become `pick` candidates of `instruction_candidates_bound_targets`. Any unsure observation (an object below the confidence threshold, overlapping boxes, an unread or tied value, more than eight members) supplies no request, so nothing is restricted. Deactivating a formula and calling `recompiled()` removes it.
+Ordinal and named-card instructions under `--protocol official` with image perception ("Please pick the 2nd poker from left to right", "fetch the second book from the left on the bottom layer", "Please pick the the 2nd largest poker", "Please pick the poker jack of spades"). `official/selection_graph.py` declares the formulas in a standalone graph and compiles them with `compile_predicate_constraints` over three variables: the request `q`, the tag being chosen `s` and the counted tags `o`. `official/selection_observations.py` supplies the observations: `rank_1` .. `rank_8` and `property_requested` from the instruction; `member` (the predicted kind names the group noun, or the tag shows a card face), `selection_precedes` (strictly ordered image boxes, viewer's left and bottom, or card values with ace high) and `shows_property` from perception. `SelectionGraph.admitted` grounds the program once per visible tag, and the admitted tags become `pick` candidates of `instruction_candidates_bound_targets`. Any unsure observation (an object below the confidence threshold, overlapping boxes, an unread or tied value, more than eight members) supplies no request, so nothing is restricted. Deactivating a formula and calling `recompiled()` removes it.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 25%;"><col style="width: 9%;"><col style="width: 39%;"><col style="width: 27%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Logical constraints</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Example and meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>ordinal_rank_1</code> .. <code>ordinal_rank_8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">8</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The chosen tag is a group member with exactly k &minus; 1 members before it, a counting (<code>exactL</code>) constraint per k. Example: pokers at x = 0.1, 0.35 and 0.6, "2nd poker from left to right": only the middle tag is admitted.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/selection_graph.py#L73">official/selection_graph.py:73</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>ordinal_rank_1</code> .. <code>ordinal_rank_8</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">8</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The chosen tag is a group member with exactly k &minus; 1 members before it, a counting (<code>exactL</code>) constraint per k. Example: pokers at x = 0.1, 0.35 and 0.6, "2nd poker from left to right": only the middle tag is admitted.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/selection_graph.py#L74">official/selection_graph.py:74</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(rank_k(&quot;q&quot;), chosen(&quot;s&quot;)),
-    andL(member(&quot;s&quot;), exactL(andL(member(&quot;o&quot;), selection_precedes(&quot;o&quot;, &quot;s&quot;)), limit=k - 1)),
+    andL(rank_k(&quot;q&quot;), chosen(&quot;q&quot;, &quot;s&quot;)),
+    andL(member(&quot;q&quot;, &quot;s&quot;), exactL(andL(member(&quot;q&quot;, &quot;o&quot;), selection_precedes(&quot;q&quot;, &quot;o&quot;, &quot;s&quot;)), limit=k - 1)),
     name=&quot;ordinal_rank_k&quot;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_has_requested_property</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A named card request admits only tags whose read face matches. Example: "Please pick the poker jack of clubs" admits the tag read as (11, clubs).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/selection_graph.py#L76">official/selection_graph.py:76</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>chosen_has_requested_property</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A named card request admits only tags whose read face matches. Example: "Please pick the poker jack of clubs" admits the tag read as (11, clubs).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../official/selection_graph.py#L77">official/selection_graph.py:77</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(property_requested(&quot;q&quot;), chosen(&quot;s&quot;)),
-    shows_property(&quot;s&quot;),
+    andL(property_requested(&quot;q&quot;), chosen(&quot;q&quot;, &quot;s&quot;)),
+    shows_property(&quot;q&quot;, &quot;s&quot;),
     name=&quot;chosen_has_requested_property&quot;,
 )</code></pre></td></tr>
 </tbody>
@@ -663,7 +663,7 @@ Ordinal and named-card instructions under `--protocol official` with image perce
 
 ## Complex task knowledge: 26 logical constraints
 
-The four bindable complex tasks are declared in `knowledge/complex_lcs.py`, generated from `knowledge/tables.py` (`RECIPES`, `COMPLEX_ROLE_FRAGMENTS`, `COMPLEX_TASK_ROLES`, `HAMMER_CHAIN`). The rules are active with the task group (`task`) and are relayed by `ComplexMonitor` (through `domiknows/generation/lc_relay.py`) into the `affordance`, `destination`, `milestone_order` and `goal_completion` families, so the graph DFA and the DataNode verifier enforce them through the existing `grounded__*` constraints. Variables: `q` the request, `x` the operation's subject, `y` its destination, `e`/`c`/`v`/`w` the role-bearing entities of the scene.
+The four bindable complex tasks are declared in `knowledge/complex_lcs.py`, generated from `knowledge/tables.py` (`RECIPES`, `COMPLEX_ROLE_FRAGMENTS`, `COMPLEX_TASK_ROLES`, `HAMMER_CHAIN`). The rules are active with the task group (`task`) and are relayed by `ComplexMonitor` (through `domiknows/generation/lc_relay.py`) into the `affordance`, `destination`, `milestone_order` and `goal_completion` families, so the graph DFA and the DataNode verifier enforce them through the existing `grounded__*` constraints. The context `q` identifies the request at an operation or at completion. The relations `subject_of(q, x)` and `destination_of(q, y)` bind arguments of the same operation. History, roles and final observations carry that same context.
 
 Observations, produced by `complex_grounding.py` and `complex_event` without any rule: the task, the recipe(s) named in the instruction, which scene entities uniquely bind each role (plate, shelf, flask, table, hammer, nail, counter, the painting the instruction names, the books with their century keys, the reagents the instruction names as solutions), which foods are present, the books' years and whether the instruction asks for the reverse order, the operation, the operations performed so far (`GroundedState.performed`, recorded only for monitors that read history) and, at the end, the final `at`, `pushed_to` and `poured_into` facts with whether each is known. Cooking requires a unique plate and a complete set of ingredients in the scene. The skill sequences, the chemistry skill cycle and reusable formulae, and the book task's `pull` release stay planning facts generated from `COMPLEX_SKILL_TEMPLATES` and `COMPLEX_EFFECTS`: the first two are enforced by the task-sequence constraints, reuse by `no_redundant_repeated_picks`, and the release is transition dynamics checked by the holding constraints. `texas_holdem` has no rule (its winning hand cannot be inferred from inputs).
 
@@ -694,332 +694,288 @@ rules and fifteen research rules.
 
 ### Every complex-task rule
 
-Each of the 26 rules with its formula, with step variables `i` and `j` for the painting chain. `q` is the request, `x` the operation's subject, `y` its destination, `e`, `c`, `v`, `w` scene entities; `existsL` binds its variable locally.
+The painting chain relates step `i` to predecessor `j` in context `q`. Variables `e`, `c`, `v` and `w` range over scene entities. Each `existsL` binds its own local witness.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 <colgroup><col style="width: 27%;"><col style="width: 12%;"><col style="width: 38%;"><col style="width: 23%;"></colgroup>
 <thead><tr><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Rule</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Requirement family</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Meaning</th><th scope="col" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Definition</th></tr></thead>
 <tbody>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick must select a required ingredient.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L80">knowledge/complex_lcs.py:80</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick must select a required ingredient.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L79">knowledge/complex_lcs.py:79</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
          role_bound__plate(&#x27;q&#x27;),
          role_bound__ingredient(&#x27;q&#x27;),
-         op__pick(&#x27;q&#x27;)),
-    role__ingredient(&#x27;x&#x27;),
+         op__pick(&#x27;q&#x27;), subject_of(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__ingredient(&#x27;q&#x27;, &#x27;x&#x27;),
     name=&#x27;complex__cook__pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A required ingredient must go to the requested plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L82">knowledge/complex_lcs.py:82</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When an operation on an ingredient supplies a destination, that destination must be the requested plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L81">knowledge/complex_lcs.py:81</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
          role_bound__plate(&#x27;q&#x27;),
          role_bound__ingredient(&#x27;q&#x27;),
-         role__ingredient(&#x27;x&#x27;)),
-    role__plate(&#x27;y&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__ingredient(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__plate(&#x27;q&#x27;, &#x27;y&#x27;),
     name=&#x27;complex__cook__destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Before the plan ends, every required ingredient must have been placed on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L84">knowledge/complex_lcs.py:84</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Before the plan ends, every required ingredient must have been placed on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L83">knowledge/complex_lcs.py:83</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
          role_bound__plate(&#x27;q&#x27;),
          role_bound__ingredient(&#x27;q&#x27;),
-         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;e&#x27;)),
-    existsL(andL(role__plate(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
+         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;q&#x27;, &#x27;e&#x27;)),
+    existsL(andL(role__plate(&#x27;q&#x27;, &#x27;c&#x27;), done__place(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;))),
     name=&#x27;complex__cook__placed&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When its final location is known, each required ingredient must still be on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L87">knowledge/complex_lcs.py:87</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__cook__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When its final location is known, each required ingredient must still be on the plate.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L86">knowledge/complex_lcs.py:86</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__cook_dishes(&#x27;q&#x27;),
          role_bound__plate(&#x27;q&#x27;),
          role_bound__ingredient(&#x27;q&#x27;),
-         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;e&#x27;), role__plate(&#x27;c&#x27;)),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
+         at_completion(&#x27;q&#x27;), role__ingredient(&#x27;q&#x27;, &#x27;e&#x27;), role__plate(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
     name=&#x27;complex__cook__at&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a book.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__book_rearrange(&#x27;q&#x27;), role_bound__shelf(&#x27;q&#x27;), books_keyed(&#x27;q&#x27;), op__pick(&#x27;q&#x27;)),
-    role__book(&#x27;x&#x27;),
-    name=&#x27;complex__book__pick&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a book.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L94">knowledge/complex_lcs.py:94</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         op__pick(&#x27;q&#x27;), subject_of(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__book(&#x27;q&#x27;, &#x27;x&#x27;),
+    name=&#x27;complex__book__pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book goes to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L96">knowledge/complex_lcs.py:96</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(task__book_rearrange(&#x27;q&#x27;), role_bound__shelf(&#x27;q&#x27;), books_keyed(&#x27;q&#x27;), role__book(&#x27;x&#x27;)),
-    role__shelf(&#x27;y&#x27;),
-    name=&#x27;complex__book__destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book goes to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L95">knowledge/complex_lcs.py:95</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__book(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__shelf(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__book__destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is picked only after every book before it, in the requested direction, was pushed to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L98">knowledge/complex_lcs.py:98</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__book_rearrange(&#x27;q&#x27;),
-        role_bound__shelf(&#x27;q&#x27;),
-        books_keyed(&#x27;q&#x27;),
-        op__pick(&#x27;q&#x27;),
-        role__book(&#x27;x&#x27;),
-        notL(done__pick(&#x27;x&#x27;)),
-        role__book(&#x27;c&#x27;),
-        orL(
-            andL(notL(asks_reverse(&#x27;q&#x27;)), earlier_year(&#x27;c&#x27;, &#x27;x&#x27;)),
-            andL(asks_reverse(&#x27;q&#x27;), earlier_year(&#x27;x&#x27;, &#x27;c&#x27;)),
-        ),
-    ),
-    existsL(andL(role__shelf(&#x27;v&#x27;), done__push(&#x27;c&#x27;, &#x27;v&#x27;))),
-    name=&#x27;complex__book__order&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__order</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is picked only after every book before it, in the requested direction, was pushed to the shelf.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L97">knowledge/complex_lcs.py:97</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         op__pick(&#x27;q&#x27;), subject_of(&#x27;q&#x27;, &#x27;x&#x27;),
+         role__book(&#x27;q&#x27;, &#x27;x&#x27;),
+         notL(done__pick(&#x27;q&#x27;, &#x27;x&#x27;)),
+         role__book(&#x27;q&#x27;, &#x27;c&#x27;),
+         orL(andL(notL(asks_reverse(&#x27;q&#x27;)), earlier_year(&#x27;q&#x27;, &#x27;c&#x27;, &#x27;x&#x27;)),
+             andL(asks_reverse(&#x27;q&#x27;), earlier_year(&#x27;q&#x27;, &#x27;x&#x27;, &#x27;c&#x27;)))),
+    existsL(andL(role__shelf(&#x27;q&#x27;, &#x27;v&#x27;), done__push(&#x27;q&#x27;, &#x27;c&#x27;, &#x27;v&#x27;))),
+    name=&#x27;complex__book__order&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelve_after_pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is pushed to the shelf only after it was picked.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L102">knowledge/complex_lcs.py:102</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__book_rearrange(&#x27;q&#x27;),
-        role_bound__shelf(&#x27;q&#x27;),
-        books_keyed(&#x27;q&#x27;),
-        op__push(&#x27;q&#x27;),
-        role__book(&#x27;x&#x27;),
-        role__shelf(&#x27;y&#x27;),
-        notL(done__push(&#x27;x&#x27;, &#x27;y&#x27;)),
-    ),
-    done__pick(&#x27;x&#x27;),
-    name=&#x27;complex__book__shelve_after_pick&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelve_after_pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A book is pushed to the shelf only after it was picked.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L101">knowledge/complex_lcs.py:101</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         op__push(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__book(&#x27;q&#x27;, &#x27;x&#x27;),
+         role__shelf(&#x27;q&#x27;, &#x27;y&#x27;),
+         notL(done__push(&#x27;q&#x27;, &#x27;x&#x27;, &#x27;y&#x27;))),
+    done__pick(&#x27;q&#x27;, &#x27;x&#x27;),
+    name=&#x27;complex__book__shelve_after_pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelved</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book was picked and pushed to the shelf (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L106">knowledge/complex_lcs.py:106</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__book_rearrange(&#x27;q&#x27;),
-        role_bound__shelf(&#x27;q&#x27;),
-        books_keyed(&#x27;q&#x27;),
-        at_completion(&#x27;q&#x27;),
-        role__book(&#x27;e&#x27;),
-    ),
-    andL(done__pick(&#x27;e&#x27;), existsL(andL(role__shelf(&#x27;c&#x27;), done__push(&#x27;e&#x27;, &#x27;c&#x27;)))),
-    name=&#x27;complex__book__shelved&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__shelved</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book was picked and pushed to the shelf (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L104">knowledge/complex_lcs.py:104</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;),
+         role__book(&#x27;q&#x27;, &#x27;e&#x27;)),
+    andL(done__pick(&#x27;q&#x27;, &#x27;e&#x27;),
+         existsL(andL(role__shelf(&#x27;q&#x27;, &#x27;c&#x27;), done__push(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)))),
+    name=&#x27;complex__book__shelved&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pushed_to</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book is pushed to the shelf when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L109">knowledge/complex_lcs.py:109</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__book_rearrange(&#x27;q&#x27;),
-        role_bound__shelf(&#x27;q&#x27;),
-        books_keyed(&#x27;q&#x27;),
-        at_completion(&#x27;q&#x27;),
-        role__book(&#x27;e&#x27;),
-        role__shelf(&#x27;c&#x27;),
-    ),
-    orL(notL(known__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)), final__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__book__pushed_to&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__book__pushed_to</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every book is pushed to the shelf when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L107">knowledge/complex_lcs.py:107</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__book_rearrange(&#x27;q&#x27;),
+         role_bound__shelf(&#x27;q&#x27;),
+         books_keyed(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;),
+         role__book(&#x27;q&#x27;, &#x27;e&#x27;),
+         role__shelf(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__pushed_to(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__pushed_to(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
+    name=&#x27;complex__book__pushed_to&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a reagent the instruction names as a solution.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L114">knowledge/complex_lcs.py:114</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        op__pick(&#x27;q&#x27;),
-    ),
-    role__reagent(&#x27;x&#x27;),
-    name=&#x27;complex__chemistry__pick&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes a reagent the instruction names as a solution.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L112">knowledge/complex_lcs.py:112</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         op__pick(&#x27;q&#x27;), subject_of(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__reagent(&#x27;q&#x27;, &#x27;x&#x27;),
+    name=&#x27;complex__chemistry__pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pour_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L117">knowledge/complex_lcs.py:117</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        op__pour(&#x27;q&#x27;),
-        role__reagent(&#x27;x&#x27;),
-    ),
-    role__flask(&#x27;y&#x27;),
-    name=&#x27;complex__chemistry__pour_destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__pour_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L115">knowledge/complex_lcs.py:115</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         op__pour(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__flask(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__chemistry__pour_destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was poured into the flask (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L120">knowledge/complex_lcs.py:120</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        role__reagent(&#x27;e&#x27;),
-    ),
-    existsL(andL(role__flask(&#x27;c&#x27;), done__pour(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__chemistry__poured&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was poured into the flask (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L118">knowledge/complex_lcs.py:118</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         at_completion(&#x27;q&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;e&#x27;)),
+    existsL(andL(role__flask(&#x27;q&#x27;, &#x27;c&#x27;), done__pour(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;))),
+    name=&#x27;complex__chemistry__poured&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__place_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is placed on the table.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L117">knowledge/complex_lcs.py:117</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        op__place(&#x27;q&#x27;),
-        role__reagent(&#x27;x&#x27;),
-    ),
-    role__table(&#x27;y&#x27;),
-    name=&#x27;complex__chemistry__place_destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__place_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent is placed on the table.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L115">knowledge/complex_lcs.py:115</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         op__place(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__table(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__chemistry__place_destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was placed on the table (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L120">knowledge/complex_lcs.py:120</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        role__reagent(&#x27;e&#x27;),
-    ),
-    existsL(andL(role__table(&#x27;c&#x27;), done__place(&#x27;e&#x27;, &#x27;c&#x27;))),
-    name=&#x27;complex__chemistry__placed&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__placed</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent was placed on the table (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L118">knowledge/complex_lcs.py:118</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         at_completion(&#x27;q&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;e&#x27;)),
+    existsL(andL(role__table(&#x27;q&#x27;, &#x27;c&#x27;), done__place(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;))),
+    name=&#x27;complex__chemistry__placed&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__return_after_pour</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent returns to the table only after it was poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L123">knowledge/complex_lcs.py:123</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        op__place(&#x27;q&#x27;),
-        role__reagent(&#x27;x&#x27;),
-        role__table(&#x27;y&#x27;),
-        notL(done__place(&#x27;x&#x27;, &#x27;y&#x27;)),
-    ),
-    existsL(andL(role__flask(&#x27;v&#x27;), done__pour(&#x27;x&#x27;, &#x27;v&#x27;))),
-    name=&#x27;complex__chemistry__return_after_pour&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__return_after_pour</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">milestone_order</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A reagent returns to the table only after it was poured into the flask.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L121">knowledge/complex_lcs.py:121</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         op__place(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;x&#x27;),
+         role__table(&#x27;q&#x27;, &#x27;y&#x27;),
+         notL(done__place(&#x27;q&#x27;, &#x27;x&#x27;, &#x27;y&#x27;))),
+    existsL(andL(role__flask(&#x27;q&#x27;, &#x27;v&#x27;), done__pour(&#x27;q&#x27;, &#x27;x&#x27;, &#x27;v&#x27;))),
+    name=&#x27;complex__chemistry__return_after_pour&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is in the flask when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L127">knowledge/complex_lcs.py:127</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        role__reagent(&#x27;e&#x27;),
-        role__flask(&#x27;c&#x27;),
-    ),
-    orL(notL(known__poured_into(&#x27;e&#x27;, &#x27;c&#x27;)), final__poured_into(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__chemistry__poured_into&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__poured_into</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is in the flask when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L124">knowledge/complex_lcs.py:124</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         at_completion(&#x27;q&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;e&#x27;),
+         role__flask(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__poured_into(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__poured_into(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
+    name=&#x27;complex__chemistry__poured_into&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is on the table when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L128">knowledge/complex_lcs.py:128</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__take_chemistry_experiment(&#x27;q&#x27;),
-        role_bound__flask(&#x27;q&#x27;),
-        role_bound__table(&#x27;q&#x27;),
-        existsL(role__reagent(&#x27;v&#x27;)),
-        at_completion(&#x27;q&#x27;),
-        role__reagent(&#x27;e&#x27;),
-        role__table(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__chemistry__at&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__chemistry__at</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end every reagent is on the table when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L125">knowledge/complex_lcs.py:125</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__take_chemistry_experiment(&#x27;q&#x27;),
+         role_bound__flask(&#x27;q&#x27;),
+         role_bound__table(&#x27;q&#x27;),
+         existsL(role__reagent(&#x27;q&#x27;, &#x27;v&#x27;)),
+         at_completion(&#x27;q&#x27;),
+         role__reagent(&#x27;q&#x27;, &#x27;e&#x27;),
+         role__table(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
+    name=&#x27;complex__chemistry__at&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes the hammer or the painting.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L139">knowledge/complex_lcs.py:139</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__pick(&#x27;q&#x27;),
-    ),
-    orL(role__hammer(&#x27;x&#x27;), role__painting(&#x27;x&#x27;)),
-    name=&#x27;complex__hammer__pick&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pick</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">affordance</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A pick takes the hammer or the painting.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L136">knowledge/complex_lcs.py:136</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         op__pick(&#x27;q&#x27;), subject_of(&#x27;q&#x27;, &#x27;x&#x27;)),
+    orL(role__hammer(&#x27;q&#x27;, &#x27;x&#x27;), role__painting(&#x27;q&#x27;, &#x27;x&#x27;)),
+    name=&#x27;complex__hammer__pick&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer pushes the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__push(&#x27;q&#x27;),
-        role__hammer(&#x27;x&#x27;),
-    ),
-    role__nail(&#x27;y&#x27;),
-    name=&#x27;complex__hammer__push_hammer_destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer pushes the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L139">knowledge/complex_lcs.py:139</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         op__push(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__hammer(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__nail(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__hammer__push_hammer_destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__place_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer is placed on the counter.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__place(&#x27;q&#x27;),
-        role__hammer(&#x27;x&#x27;),
-    ),
-    role__counter(&#x27;y&#x27;),
-    name=&#x27;complex__hammer__place_hammer_destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__place_hammer_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The hammer is placed on the counter.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L139">knowledge/complex_lcs.py:139</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         op__place(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__hammer(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__counter(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__hammer__place_hammer_destination&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_painting_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The painting is pushed to the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L142">knowledge/complex_lcs.py:142</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        op__push(&#x27;q&#x27;),
-        role__painting(&#x27;x&#x27;),
-    ),
-    role__nail(&#x27;y&#x27;),
-    name=&#x27;complex__hammer__push_painting_destination&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__push_painting_destination</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">destination</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The painting is pushed to the nail.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L139">knowledge/complex_lcs.py:139</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         op__push(&#x27;q&#x27;),
+         subject_of(&#x27;q&#x27;, &#x27;x&#x27;), destination_of(&#x27;q&#x27;, &#x27;y&#x27;),
+         role__painting(&#x27;q&#x27;, &#x27;x&#x27;)),
+    role__nail(&#x27;q&#x27;, &#x27;y&#x27;),
+    name=&#x27;complex__hammer__push_painting_destination&#x27;
 )</code></pre></td></tr>
-<tr><td><code>complex__hammer__predecessor</code></td><td>milestone_order</td><td>Before performing a new step in the painting chain, complete its predecessor.</td><td><a href="../knowledge/complex_lcs.py#L151">knowledge/complex_lcs.py:151</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4"><strong>DomiKnowS formula</strong><pre><code>ifL(andL(task__hammer_nail_and_hang_picture('q'),
-         role_bound__hammer('q'), role_bound__nail('q'),
-         role_bound__counter('q'), role_bound__painting('q'),
-         matches_operation('i'), notL(same_operation_done('i')),
-         requires_predecessor('i', 'j')),
-    step_completed('j'),
-    name='complex__hammer__predecessor'
+<tr><td><code>complex__hammer__predecessor</code></td><td>milestone_order</td><td>Before performing a new step in the painting chain, complete its predecessor.</td><td><a href="../knowledge/complex_lcs.py#L147">knowledge/complex_lcs.py:147</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4"><strong>DomiKnowS formula</strong><pre><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;), role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;), role_bound__painting(&#x27;q&#x27;),
+         matches_operation(&#x27;q&#x27;, &#x27;i&#x27;), notL(same_operation_done(&#x27;q&#x27;, &#x27;i&#x27;)),
+         requires_predecessor(&#x27;q&#x27;, &#x27;i&#x27;, &#x27;j&#x27;)),
+    step_completed(&#x27;q&#x27;, &#x27;j&#x27;),
+    name=&#x27;complex__hammer__predecessor&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end all five steps of the chain are done (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L154">knowledge/complex_lcs.py:154</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        at_completion(&#x27;q&#x27;),
-    ),
-    andL(
-        existsL(andL(role__hammer(&#x27;v&#x27;), done__pick(&#x27;v&#x27;))),
-        existsL(andL(role__hammer(&#x27;v&#x27;), existsL(andL(role__nail(&#x27;w&#x27;), done__push(&#x27;v&#x27;, &#x27;w&#x27;))))),
-        existsL(andL(role__hammer(&#x27;v&#x27;), existsL(andL(role__counter(&#x27;w&#x27;), done__place(&#x27;v&#x27;, &#x27;w&#x27;))))),
-        existsL(andL(role__painting(&#x27;v&#x27;), done__pick(&#x27;v&#x27;))),
-        existsL(andL(role__painting(&#x27;v&#x27;), existsL(andL(role__nail(&#x27;w&#x27;), done__push(&#x27;v&#x27;, &#x27;w&#x27;))))),
-    ),
-    name=&#x27;complex__hammer__steps_done&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__steps_done</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end all five steps of the chain are done (hard).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L150">knowledge/complex_lcs.py:150</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;)),
+    andL(existsL(andL(role__hammer(&#x27;q&#x27;, &#x27;v&#x27;), done__pick(&#x27;q&#x27;, &#x27;v&#x27;))),
+         existsL(andL(role__hammer(&#x27;q&#x27;, &#x27;v&#x27;),
+                      existsL(andL(role__nail(&#x27;q&#x27;, &#x27;w&#x27;), done__push(&#x27;q&#x27;, &#x27;v&#x27;, &#x27;w&#x27;))))),
+         existsL(andL(role__hammer(&#x27;q&#x27;, &#x27;v&#x27;),
+                      existsL(andL(role__counter(&#x27;q&#x27;, &#x27;w&#x27;), done__place(&#x27;q&#x27;, &#x27;v&#x27;, &#x27;w&#x27;))))),
+         existsL(andL(role__painting(&#x27;q&#x27;, &#x27;v&#x27;), done__pick(&#x27;q&#x27;, &#x27;v&#x27;))),
+         existsL(andL(role__painting(&#x27;q&#x27;, &#x27;v&#x27;),
+                      existsL(andL(role__nail(&#x27;q&#x27;, &#x27;w&#x27;), done__push(&#x27;q&#x27;, &#x27;v&#x27;, &#x27;w&#x27;)))))),
+    name=&#x27;complex__hammer__steps_done&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__at_counter</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the hammer is on the counter when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L157">knowledge/complex_lcs.py:157</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        at_completion(&#x27;q&#x27;),
-        role__hammer(&#x27;e&#x27;),
-        role__counter(&#x27;c&#x27;),
-    ),
-    orL(notL(known__at(&#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__hammer__at_counter&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__at_counter</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the hammer is on the counter when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L153">knowledge/complex_lcs.py:153</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;),
+         role__hammer(&#x27;q&#x27;, &#x27;e&#x27;),
+         role__counter(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__at(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
+    name=&#x27;complex__hammer__at_counter&#x27;
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pushed_to_nail</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the painting is pushed to the nail when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L159">knowledge/complex_lcs.py:159</a></td></tr>
-<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(
-    andL(
-        task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
-        role_bound__hammer(&#x27;q&#x27;),
-        role_bound__nail(&#x27;q&#x27;),
-        role_bound__counter(&#x27;q&#x27;),
-        role_bound__painting(&#x27;q&#x27;),
-        at_completion(&#x27;q&#x27;),
-        role__painting(&#x27;e&#x27;),
-        role__nail(&#x27;c&#x27;),
-    ),
-    orL(notL(known__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)), final__pushed_to(&#x27;e&#x27;, &#x27;c&#x27;)),
-    name=&#x27;complex__hammer__pushed_to_nail&#x27;,
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>complex__hammer__pushed_to_nail</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">goal_completion</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">At the end the painting is pushed to the nail when that fact is known (open-world).</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/complex_lcs.py#L154">knowledge/complex_lcs.py:154</a></td></tr>
+<tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(task__hammer_nail_and_hang_picture(&#x27;q&#x27;),
+         role_bound__hammer(&#x27;q&#x27;),
+         role_bound__nail(&#x27;q&#x27;),
+         role_bound__counter(&#x27;q&#x27;),
+         role_bound__painting(&#x27;q&#x27;),
+         at_completion(&#x27;q&#x27;),
+         role__painting(&#x27;q&#x27;, &#x27;e&#x27;),
+         role__nail(&#x27;q&#x27;, &#x27;c&#x27;)),
+    orL(notL(known__pushed_to(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)), final__pushed_to(&#x27;q&#x27;, &#x27;e&#x27;, &#x27;c&#x27;)),
+    name=&#x27;complex__hammer__pushed_to_nail&#x27;
 )</code></pre></td></tr>
 </tbody>
 </table>
@@ -1039,11 +995,20 @@ All six QA tasks share the [physics formulas](../knowledge/physics_lcs.py). The 
 | `physics__second__n{k}` | 7 | With 2 to 8 options, select the second fastest. |
 | `physics__medium__n{k}` | 4 | With 1, 3, 5 or 7 options, select the middle rank. |
 
+The threshold rule joins the chosen option to the question's threshold.
+
+```python
+ifL(andL(wants_below('q'), selected('q', 's'), threshold_for('q', 't')),
+    orL(notL(known('q', 's')), greater('q', 't', 's')),
+    name='physics__threshold__below'
+)
+```
+
 The maximum rule compares the selection `s` with every candidate `o`. The minimum rule reverses the arguments of `greater`.
 
 ```python
-ifL(andL(wants_max('q'), selected('s'), candidate('o')),
-    notL(greater('o', 's')),
+ifL(andL(wants_max('q'), selected('q', 's'), candidate('q', 'o')),
+    notL(greater('q', 'o', 's')),
     name='physics__property__max'
 )
 ```
@@ -1051,9 +1016,9 @@ ifL(andL(wants_max('q'), selected('s'), candidate('o')),
 For zero-based ascending rank `r` among `n` options, at most `r` candidates may be strictly lower and at most `n - r - 1` strictly higher. Fixed limits require one formula per applicable option count. For example, the median of three allows at most one on either side.
 
 ```python
-ifL(andL(wants_medium('q'), option_count__3('q'), selected('s')),
-    andL(atMostL(andL(candidate('o'), greater('s', 'o')), limit=1),
-         atMostL(andL(candidate('o'), greater('o', 's')), limit=1)),
+ifL(andL(wants_medium('q'), option_count__3('q'), selected('q', 's')),
+    andL(atMostL(andL(candidate('q', 'o'), greater('q', 's', 'o')), limit=1),
+         atMostL(andL(candidate('q', 'o'), greater('q', 'o', 's')), limit=1)),
     name='physics__medium__n3'
 )
 ```
@@ -1084,7 +1049,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_exactly_one_skill</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation labeled both <code style="white-space: normal; overflow-wrap: anywhere;">pick</code> and <code style="white-space: normal; overflow-wrap: anywhere;">press</code> fails; exactly one of the nine skill concepts must hold.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L143">test_regr/VLABenchAgentInterface/world_graph.py:143</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L145">test_regr/VLABenchAgentInterface/world_graph.py:145</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1097,7 +1062,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_schema_is_valid</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick</code> needs a usable subject and forbids a destination. A present role must have a usable value. This already includes scene membership of supplied references.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L144">test_regr/VLABenchAgentInterface/world_graph.py:144</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L146">test_regr/VLABenchAgentInterface/world_graph.py:146</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1173,7 +1138,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">transition_matches_subtask_pattern</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Each pair extends the prefix state projected from the declared grammar. In pick, place, pick, press, the first two transitions remain valid and only the last fails. A missing argument does not change these pattern observations.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L148">test_regr/VLABenchAgentInterface/world_graph.py:148</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L150">test_regr/VLABenchAgentInterface/world_graph.py:150</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1186,7 +1151,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">anti_self_placement</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A subject and destination cannot be the same entity when a destination is present and the action is place/pour/insert/push or has a subject role.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L155">test_regr/VLABenchAgentInterface/world_graph.py:155</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L157">test_regr/VLABenchAgentInterface/world_graph.py:157</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1211,7 +1176,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">no_redundant_repeated_picks</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Picking the same entity again fails unless that entity is explicitly reusable.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L159">test_regr/VLABenchAgentInterface/world_graph.py:159</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L161">test_regr/VLABenchAgentInterface/world_graph.py:161</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1222,13 +1187,13 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
     </tr>
     <tr><td><code>skill_argument__required</code></td><td>1</td><td>Supply each argument required by the selected skill.</td><td><a href="../world_graph.py">world_graph.py</a></td></tr>
     <tr><td><code>skill_argument__forbidden</code></td><td>1</td><td>Omit each argument forbidden by the selected skill.</td><td><a href="../world_graph.py">world_graph.py</a></td></tr>
-  <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>operation_starts_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The first operation must begin a declared subtask or an explicitly permitted continuation. For example, a bare lift cannot start the default language.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L149">world_graph.py:149</a></td></tr>
+  <tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>operation_starts_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The first operation must begin a declared subtask or an explicitly permitted continuation. For example, a bare lift cannot start the default language.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L151">world_graph.py:151</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
     andL(operation(&#x27;x&#x27;), first_operation(&#x27;x&#x27;)),
     pattern_start_allowed(&#x27;x&#x27;),
     name=&#x27;operation_starts_subtask_pattern&#x27;,
 )</code></pre></td></tr>
-<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_completes_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The final progress state must permit EOS. A lone pick is incomplete; an empty plan is accepted only when the context explicitly permits it.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L151">world_graph.py:151</a></td></tr>
+<tr><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code>plan_completes_subtask_pattern</code></td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The final progress state must permit EOS. A lone pick is incomplete; an empty plan is accepted only when the context explicitly permits it.</td><td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L153">world_graph.py:153</a></td></tr>
 <tr data-constraint-example="true"><td colspan="4" style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
     plan(&#x27;episode&#x27;),
     pattern_complete(&#x27;episode&#x27;),
@@ -1237,7 +1202,7 @@ Every rule here first becomes active at `generic` and stays active at `scene` an
 </tbody>
 </table>
 
-The [skill schema](../world_graph.py#L163) groups skills by the roles they require or forbid. Optional roles belong to neither group. For each mode the graph builds one formula from the two role groups. Each skill group below stands for a disjunction of skill predicates expanded at graph construction.
+The [skill schema](../world_graph.py#L165) groups skills by the roles they require or forbid. Optional roles belong to neither group. For each mode the graph builds one formula from the two role groups. Each skill group below stands for a disjunction of skill predicates expanded at graph construction.
 
 ```python
 ifL(operation('op'),
@@ -1290,7 +1255,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">operation_pointer_is_valid</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A supplied <code style="white-space: normal; overflow-wrap: anywhere;">obj:7</code> must resolve in the entity table, even if that label is in the generation vocabulary.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L229">test_regr/VLABenchAgentInterface/world_graph.py:229</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L233">test_regr/VLABenchAgentInterface/world_graph.py:233</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1306,7 +1271,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">button_entity_requires_press_skill</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation targeting an entity classified as a button must use <code style="white-space: normal; overflow-wrap: anywhere;">press</code>.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L234">test_regr/VLABenchAgentInterface/world_graph.py:234</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L238">test_regr/VLABenchAgentInterface/world_graph.py:238</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1319,7 +1284,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press_requires_button_target</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">press</code> directed at an ordinary nonbutton object fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L235">test_regr/VLABenchAgentInterface/world_graph.py:235</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L239">test_regr/VLABenchAgentInterface/world_graph.py:239</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1332,7 +1297,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">pick_excludes_static_fixtures</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Picking a static fixture fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L236">test_regr/VLABenchAgentInterface/world_graph.py:236</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L240">test_regr/VLABenchAgentInterface/world_graph.py:240</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1345,7 +1310,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">container_destination_consistency</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">If the required destination is container A, placing into B fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L237">test_regr/VLABenchAgentInterface/world_graph.py:237</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L241">test_regr/VLABenchAgentInterface/world_graph.py:241</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1358,7 +1323,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">open_before_enclosed_placement</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A known closed enclosed destination must have been opened before placement. With no explicit planning facts the legacy closed-world fallback applies; unknown open/closed status with explicit facts does not become known closed.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L244">test_regr/VLABenchAgentInterface/world_graph.py:244</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../world_graph.py#L248">test_regr/VLABenchAgentInterface/world_graph.py:248</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1377,7 +1342,7 @@ Each rule is one logical constraint using `ifL` as its outermost operator, first
     name=&#x27;open_before_enclosed_placement&#x27;,
 )</code></pre></td>
     </tr>
-    <tr><td><code>observation_supported_references</code></td><td>1</td><td>When a complete visibility list is available, both supplied references must have been visible initially.</td><td><a href="../world_graph.py#L225">world_graph.py</a></td></tr>
+    <tr><td><code>observation_supported_references</code></td><td>1</td><td>When a complete visibility list is available, both supplied references must have been visible initially.</td><td><a href="../world_graph.py#L229">world_graph.py</a></td></tr>
   </tbody>
 </table>
 
@@ -1409,7 +1374,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_skill_sequence</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">For requested sequence <code style="white-space: normal; overflow-wrap: anywhere;">[pick, place]</code>, <code style="white-space: normal; overflow-wrap: anywhere;">pour</code> at index 1 fails. If a cycle is also supplied, both sequence and cycle must permit the chosen skill.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L78">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:78</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L80">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:80</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1431,7 +1396,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_initial_target</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">When a request specifies entity A as the initial target, starting on entity B fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L82">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:82</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L84">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:84</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1448,7 +1413,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">task_sequence_completion</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">EOS before the requested sequence or cycle is complete fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L84">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:84</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L86">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:86</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1461,7 +1426,7 @@ These rules combine explicitly supplied request facts. When a request omits a re
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">composite_subgoal_completion</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A request for at least three operations including <code style="white-space: normal; overflow-wrap: anywhere;">push</code> cannot finish after two operations or without <code style="white-space: normal; overflow-wrap: anywhere;">push</code>. Unsupported required skills also fail.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L91">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:91</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L95">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:95</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1510,7 +1475,7 @@ ifL(
 
 One logical constraint is declared for each family; each supplied required fact has its own requirement node/event. A known false fact violates the rule even when another fact is unknown. Unknown facts have `known=False`; they are not asserted satisfied and are reported as incomplete evidence. Absence of supplied physical requirements does not invent simulator facts.
 
-The eight logical constraints are instantiated at [domiknows/generation/grounded.py:102](../../../domiknows/generation/grounded.py#L102). Family meanings are declared at [domiknows/generation/grounded.py:16](../../../domiknows/generation/grounded.py#L16). Holding and capacity use the expanded formulas below.
+The eight logical constraints are instantiated at [domiknows/embodiedAgent/world.py:67](../../../domiknows/embodiedAgent/world.py#L67). Family meanings are declared at [domiknows/generation/grounded.py:16](../../../domiknows/generation/grounded.py#L16). Holding and capacity use the expanded formulas below.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
   <colgroup>
@@ -1532,7 +1497,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__destination</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A supplied required destination is A, but the operation targets B.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1545,7 +1510,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__holding</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The observed hand is empty when a nonidempotent manipulation requires holding the subject.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L93">domiknows/generation/grounded.py:93</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L57">domiknows/embodiedAgent/world.py:57</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1567,7 +1532,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__capacity</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A grasp is attempted with zero hand capacity, or with a different object already held.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L99">domiknows/generation/grounded.py:99</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L61">domiknows/embodiedAgent/world.py:61</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1595,7 +1560,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__affordance</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A required grasp capability/precondition is known false, or a measured selection requirement fails.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1608,7 +1573,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__compatibility</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">The subject/destination pair or container is explicitly incompatible.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1621,7 +1586,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__milestone_order</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">A required predecessor milestone is known incomplete.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1634,7 +1599,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__goal_completion</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">EOS is attempted while a supplied goal or required milestone is known incomplete.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1647,7 +1612,7 @@ The eight logical constraints are instantiated at [domiknows/generation/grounded
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><code style="white-space: normal; overflow-wrap: anywhere;">grounded__preservation</code></td>
       <td style="text-align: right; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">1</td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">An operation violates a supplied protected-entity condition or invariant.</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/generation/grounded.py#L102">domiknows/generation/grounded.py:102</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../../../domiknows/embodiedAgent/world.py#L67">domiknows/embodiedAgent/world.py:67</a></td>
     </tr>
     <tr data-constraint-example="true">
       <td colspan="4" style="text-align: left; vertical-align: top; padding: 0.35em 0.65em 0.85em; overflow-wrap: anywhere;"><strong>DomiKnowS formula</strong><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5em 0; line-height: 1.45;"><code>ifL(
@@ -1710,7 +1675,7 @@ The following modules supply data, compile formulas, or evaluate them; their hel
     </tr>
     <tr>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Task identity/position/request observations</td>
-      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L172">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:172</a></td>
+      <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;"><a href="../knowledge/task_lcs.py#L170">test_regr/VLABenchAgentInterface/knowledge/task_lcs.py:170</a></td>
       <td style="text-align: left; vertical-align: top; padding: 0.55em 0.65em; overflow-wrap: anywhere;">Groundings for declared task concepts; no extra logical constraints.</td>
     </tr>
     <tr>
