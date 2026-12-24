@@ -1,0 +1,155 @@
+{
+  "joint": {
+    "after": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 33,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3867,
+      "pending": 633,
+      "violations": 0
+    },
+    "before": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 248,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3652,
+      "pending": 848,
+      "violations": 0
+    },
+    "changed_admissions": [],
+    "cohort": {
+      "add_condiment": {
+        "before": 400,
+        "pending": 400
+      },
+      "cook_dishes": {
+        "before": 50,
+        "passed": 47,
+        "pending": 3
+      },
+      "hammer_nail_and_hang_picture": {
+        "before": 5,
+        "passed": 4,
+        "pending": 1
+      },
+      "insert_bloom_flower": {
+        "before": 20,
+        "passed": 14,
+        "pending": 6
+      },
+      "insert_flower": {
+        "before": 55,
+        "passed": 53,
+        "pending": 2
+      },
+      "reflection_qa": {
+        "before": 100,
+        "pending": 100
+      },
+      "select_fruit": {
+        "before": 11,
+        "passed": 5,
+        "pending": 6
+      },
+      "select_toy": {
+        "before": 107,
+        "passed": 92,
+        "pending": 15
+      },
+      "take_chemistry_experiment": {
+        "before": 100,
+        "pending": 100
+      }
+    },
+    "new_gaps": [],
+    "regressions": []
+  },
+  "mode_differences": [],
+  "standalone": {
+    "after": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "material_compatible": 100,
+        "pair_fit": 33,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3867,
+      "pending": 633,
+      "violations": 0
+    },
+    "before": {
+      "admitted": 4500,
+      "missing": {
+        "control_matches_fixture": 100,
+        "control_operable": 100,
+        "material_compatible": 100,
+        "pair_fit": 248,
+        "receiver_has_room": 500,
+        "stream_path_clear": 500
+      },
+      "passed": 3652,
+      "pending": 848,
+      "violations": 0
+    },
+    "changed_admissions": [],
+    "cohort": {
+      "add_condiment": {
+        "before": 400,
+        "pending": 400
+      },
+      "cook_dishes": {
+        "before": 50,
+        "passed": 47,
+        "pending": 3
+      },
+      "hammer_nail_and_hang_picture": {
+        "before": 5,
+        "passed": 4,
+        "pending": 1
+      },
+      "insert_bloom_flower": {
+        "before": 20,
+        "passed": 14,
+        "pending": 6
+      },
+      "insert_flower": {
+        "before": 55,
+        "passed": 53,
+        "pending": 2
+      },
+      "reflection_qa": {
+        "before": 100,
+        "pending": 100
+      },
+      "select_fruit": {
+        "before": 11,
+        "passed": 5,
+        "pending": 6
+      },
+      "select_toy": {
+        "before": 107,
+        "passed": 92,
+        "pending": 15
+      },
+      "take_chemistry_experiment": {
+        "before": 100,
+        "pending": 100
+      }
+    },
+    "new_gaps": [],
+    "regressions": []
+  }
+}

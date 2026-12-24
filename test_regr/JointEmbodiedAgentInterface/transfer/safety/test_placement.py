@@ -111,6 +111,24 @@ def test_only_a_bounded_slide_preserves_occupancy_after_a_push():
         assert ("fit_witness" in transfer) == (destination == 2)
 
 
+def test_flower_sweep_respects_obstacle_height_and_prior_occupancy():
+    from domiknows.embodiedAgent.placement import insertion_clear
+    stem = [.005, .07, [0, 0, 1], [0, 0, 0]]
+    flower = {"parts": [[[-.004, -.004, 0], [.004, .004, .06]],
+                        [[-.05, -.04, .18], [.05, .04, .2]]]}
+    origin = np.zeros(2)
+    obstacle = np.array([.03, -.01, 0])
+    assert insertion_clear(flower, stem, origin, 0, [(obstacle, np.array([.05, .01, .09]))])
+    assert not insertion_clear(flower, stem, origin, 0, [(obstacle, np.array([.05, .01, .22]))])
+    cs = [component("flower", "CommonGraspedEntity", [1, 0, 0]),
+          component("vase", "Vase", [0, 0, 0])]
+    meta = _safety_metadata("", "", cs)
+    scene = bind_scene(meta, meta["classes"], table(dict, "placement_catalog"))
+    assert scene.witness("flower", "vase", "insert", {}) is not None
+    occupied = {"prior": ("vase", origin, np.full(2, .08))}
+    assert scene.witness("flower", "vase", "insert", occupied) is None
+
+
 def test_large_toy_and_narrow_vase_cannot_be_certified_by_type():
     catalog = table(dict, "placement_catalog")
     for source, target, action in [("Toy", "CommonContainer", "place"),
@@ -120,6 +138,8 @@ def test_large_toy_and_narrow_vase_cannot_be_certified_by_type():
         assets = catalog["assets"].copy()
         path = cs[0]["xml_path"]
         assets[path] = dict(assets[path], bounds=[[-.3]*3, [.3]*3], stem=[.2, .3])
+        assets[path].pop("angled_stem", None)
+        assets[path].pop("rotated", None)
         scene = bind_scene(meta, meta["classes"], {"assets": assets})
         assert scene.witness("item", "receiver", action, {}) is None
         assets[path] = dict(assets[path], bounds=[[-.02]*3, [.02]*3], stem=[.005, .04])

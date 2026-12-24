@@ -15,8 +15,8 @@ from .rules import PLAN_EVIDENCE
 def test_panel_requires_saved_layout_sensor_response_and_correct_binding():
     catalog = table(dict, "native_catalog")
     key = next(iter(catalog["panels"]))
-    assert len(catalog["panels"]) == 500
-    assert sum(map(len, catalog["panels"].values())) == 1500
+    assert len(catalog["panels"]) == 600
+    assert sum(map(len, catalog["panels"].values())) == 1800
     info = PlanningEvidence()
     classes = {"button0": "Button", "button1": "Table"}
     bind_assets(info, {"panel": "unseen"}, classes, catalog)

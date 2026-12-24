@@ -567,6 +567,7 @@ def _safety_metadata(task, instruction, components, *, room=None):
     variants = {"BilliardBall": {"value"}, "BilliardTable": {"target_hole"},
                 "NameTag": {"content"}, "Poker": {"value", "suite"}, "ChemistryTube": {"solution"}}
     return {"classes": component_classes(components),
+            "reset_sha256": component_key({"components": components, "room": room}),
             "room_name": room.get("name") if isinstance(room, Mapping) else None,
             "pockets": {c["name"]: c.get("target_hole") for c in components
                         if isinstance(c, dict) and c.get("class") == "BilliardTable" and "name" in c},

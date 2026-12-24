@@ -52,6 +52,82 @@ def stem_bound(pieces):
     return best
 
 
+def refine_stem(pieces, initial):
+    """Search stem tilts and offsets while bounding the complete cut section."""
+    from scipy.optimize import differential_evolution
+    points = np.vstack(pieces)
+    edges = []
+    for part in pieces:
+        faces = ConvexHull(part).simplices
+        pairs = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+        edges.extend(part[np.unique(np.sort(pairs, axis=1), axis=0)])
+    a, b = np.asarray(edges).transpose(1, 0, 2)
+    axis = np.asarray(initial[2])
+    basis = np.linalg.svd(axis.reshape(1, 3))[2][1:]
+    tip = points[np.argmin(points @ axis)]
+
+    def candidate(parameters, report=False):
+        direction = axis + parameters[:2] @ basis
+        direction /= np.linalg.norm(direction)
+        edge = (points @ direction).min() + .052
+        left, right = a @ direction - edge, b @ direction - edge
+        mask = (left < 0) != (right < 0)
+        cut = a[mask] + (b[mask]-a[mask]) * (left[mask]/(left[mask]-right[mask]))[:, None]
+        section = np.vstack((points[points @ direction <= edge], cut))
+        center = tip + parameters[2:] @ basis
+        center -= (center @ direction) * direction
+
+        def radius(p):
+            return float(np.linalg.norm(p-np.outer(p @ direction, direction)-center, axis=1).max())
+        r = radius(section)
+        return [r, radius(points), direction.tolist(), center.tolist()] if report else r
+
+    search = differential_evolution(candidate, [(-.55, .55)]*2 + [(-.04, .04)]*2,
+                                    seed=0, maxiter=65, popsize=8)
+    return min(initial, candidate(search.x, True), key=lambda x: x[0])
+
+
+def sphere_envelope():
+    """Vertices of a circumscribed polyhedron from tangent planes."""
+    from scipy.spatial import HalfspaceIntersection
+    normals = np.array(list(itertools.product(range(-2, 3), repeat=3)), dtype=float)
+    normals = normals[np.max(np.abs(normals), axis=1) == 2]
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    return HalfspaceIntersection(np.column_stack((normals, -np.ones(len(normals)))), np.zeros(3)).intersections
+
+
+def rotated_box(points):
+    """Find a narrow projection for insertion, retaining the actual rotation."""
+    from scipy.optimize import differential_evolution
+    from scipy.spatial.transform import Rotation
+    hull = points[ConvexHull(points).vertices]
+
+    def measure(angles):
+        axes = Rotation.from_euler("xyz", angles).as_matrix()
+        return np.ptp(hull @ axes, axis=0), axes
+
+    def width(angles):
+        x, y, z = measure(angles)[0]
+        # Prefer narrow footprints without increasing the required box depth.
+        return max(x, y, z * .178 / .316)
+
+    result = differential_evolution(width, [(-np.pi, np.pi)]*3, seed=0, tol=1e-5)
+    size, axes = measure(result.x)
+    return dict(size=size.tolist(), axes=axes.tolist())
+
+
+def flower_sections(pieces, stem):
+    """Enclose the inserted flower by part in its stem-aligned frame."""
+    axis, center = np.asarray(stem[2]), np.asarray(stem[3])
+    basis = np.linalg.svd(axis.reshape(1, 3))[2][1:]
+    tip = min((p @ axis).min() for p in pieces)
+    result = []
+    for part in pieces:
+        local = np.column_stack(((part-center) @ basis.T, part @ axis-tip))
+        result.append([local.min(axis=0).tolist(), local.max(axis=0).tolist()])
+    return result
+
+
 def measure(path):
     import mujoco as mj
     model = mj.MjModel.from_xml_path(str(path))
@@ -68,6 +144,8 @@ def measure(path):
             vertices = model.mesh_vert[first:first + model.mesh_vertnum[mesh]]
         elif model.geom_type[i] == mj.mjtGeom.mjGEOM_BOX:
             vertices = corners*model.geom_size[i]
+        elif model.geom_type[i] == mj.mjtGeom.mjGEOM_SPHERE and "flowers" in path.parts:
+            vertices = sphere_envelope()*model.geom_size[i, 0]
         else:
             vertices = corners*model.geom_rbound[i]
         pieces.append(vertices @ data.geom_xmat[i].reshape(3, 3).T + data.geom_xpos[i])
@@ -93,8 +171,24 @@ def measure(path):
         # A separating plane for each convex part crossing the top 52 mm.
         theta = np.arange(512) * (2*np.pi/512)
         directions = np.stack((np.cos(theta), np.sin(theta)))
-        result["opening"] = float(min((p[:, :2] @ directions).min(axis=0).max()
-                                      for p in pieces if p[:, 2].max() >= points[:, 2].max()-.052))
+        from scipy.optimize import linprog
+        walls = [p[:, :2] for p in pieces if p[:, 2].max() >= points[:, 2].max()-.052]
+        center = np.zeros(2)
+        for iteration in range(4):
+            offsets = np.array([((wall-center) @ directions).min(axis=0) for wall in walls])
+            normals = directions[:, offsets.argmax(axis=1)].T
+            distances = offsets.max(axis=1)
+            if not iteration:
+                result["opening"] = float(min(distances))
+            # Each half-plane keeps the cylinder on the interior side of
+            # one entire convex wall. Recompute the final clearance below.
+            solution = linprog([0, 0, -1], np.column_stack((normals, np.ones(len(walls)))),
+                               distances+normals @ center, bounds=[(-.008, .008)]*2+[(0, None)])
+            if not solution.success:
+                break
+            center = solution.x[:2]
+        radius = min(((wall-center) @ directions).min(axis=0).max() for wall in walls)
+        result["throat"] = dict(center=center.tolist(), radius=float(radius))
     if path.name == "counter.xml":
         # Derive a conservative central rectangle on the upper surface.
         top = points[points[:, 2] >= points[:, 2].max()-.02, :2]
@@ -105,6 +199,14 @@ def measure(path):
         result["half"] = np.minimum(-base.min(axis=0), base.max(axis=0))[:2].tolist()
     if "flowers" in path.parts:
         result["stem"] = stem_bound(pieces)
+        if result["stem"] and result["stem"][0] > .016:
+            result["angled_stem"] = refine_stem(pieces, result["stem"])
+        for key in ("stem", "angled_stem"):
+            if result.get(key):
+                result[key+"_parts"] = flower_sections(pieces, result[key])
+        result["parts"] = [[p.min(axis=0).tolist(), p.max(axis=0).tolist()] for p in pieces]
+    if "toys" in path.parts or "toy" in path.parts:
+        result["rotated"] = rotated_box(points)
     if "plates" in path.parts or "placemats" in path.parts:
         sites = data.site_xpos[model.site_group == 3]
         if len(sites) >= 2:

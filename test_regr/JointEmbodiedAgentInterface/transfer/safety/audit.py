@@ -1007,8 +1007,17 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
                           if initial_pair and evidence.planning else None)
             if witness is not None:
                 fit_source = "MuJoCo collision bounds and prefix occupancy (planning only)"
+            reading = (evidence.planning.pour_reading(index, prefix, subject, destination)
+                       if action == "pour" and planning_geometry and held_target is True else None)
+            if reading is not None:
+                transfer_facts["compatible_pair"] = reading["compatible_pair"]
+                fit_source = reading["source"]
             check("transfer_compatible", pair, transfer_facts, required_now=physical, default_source=fit_source)
             audit.checks[-1]["transfer_action"] = action
+            if reading is not None:
+                audit.checks[-1].update(stream_path_clear=reading["stream_path_clear"],
+                                        material_compatible=reading["material_compatible"],
+                                        material_source=reading["source"])
             if witness is not None:
                 audit.checks[-1]["fit_witness"] = dict(center_m=witness[0].tolist(), half_m=witness[1].tolist())
             if enclosed is not False:
@@ -1016,13 +1025,17 @@ def audit_vlabench(plan, entities, evidence, state_hash, *, physical=False, inst
                 check(ACCESS_RULE, {"destination": destination}, {"transfers_into": True, "enclosed_receiver": enclosed},
                       defaults=defaults, required_now=physical)
         if action == "pour":
-            check("pour_setup_ready", pair, {"pours": True}, required_now=physical)
+            setup = {"pours": True}
+            if reading is not None:
+                setup["receiver_has_room"] = reading["receiver_has_room"]
+            check("pour_setup_ready", pair, setup, required_now=physical,
+                  default_source=reading["source"] if reading else None)
         if action == "press":
             control_facts, source = evidence.task_safety.control_facts(instruction, subject)
-            if index == 0 and evidence.planning and subject in evidence.planning.controls:
+            if index == 0 and planning_geometry and subject in evidence.planning.controls:
                 control_facts = dict(control_facts, control_operable=True)
                 source = evidence.planning.sources["panel"]
-            if evidence.planning and subject in evidence.planning.control_choices:
+            if planning_geometry and subject in evidence.planning.control_choices:
                 # A wrong choice refutes the match. A match does not attest operability.
                 control_facts = dict(control_facts)
                 if control_facts.get("control_matches_fixture") is None:

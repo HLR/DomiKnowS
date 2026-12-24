@@ -71,6 +71,7 @@ def main(argv=None, *, mode=None, domain=None):
     parser.add_argument("--limit", type=int)
     parser.add_argument("--vh-commands", type=Path, help="Explicit command scripts keyed by replay ID")
     parser.add_argument("--vh-reconstruction", type=Path, help="Planning-only VirtualHome fixture profile")
+    parser.add_argument("--vlabench-instruments", type=Path, help="Reset-bound planning readings by episode ID")
     parser.add_argument("--config", type=Path, help="Directory with eai.yaml and vlabench.yaml",
                         default=Path(__file__).resolve().parents[3] / "domiknows/embodiedAgent/examples")
     parser.add_argument("--profile",
@@ -79,6 +80,9 @@ def main(argv=None, *, mode=None, domain=None):
     mode = mode or args.mode
     domain = domain or args.domain
     scripts = json.loads(args.vh_commands.read_text()) if args.vh_commands else {}
+    if args.vlabench_instruments and (args.profile != "safety-integrated" or domain == "eai"):
+        parser.error("--vlabench-instruments requires VLABench safety-integrated replay")
+    instruments = json.loads(args.vlabench_instruments.read_text(encoding="utf8")) if args.vlabench_instruments else {}
     model = None
     if args.vh_reconstruction:
         if args.profile != "safety-integrated" or domain != "eai":
@@ -138,7 +142,8 @@ def main(argv=None, *, mode=None, domain=None):
             for i, example in enumerate(examples, 1):
                 tokens = plan_to_tokens(example.operation_sequence, example.entities, world=agent.domain.world)
                 labels = [agent.domain.vocabulary.label_for_token(token) for token in tokens]
-                result = verdict(agent, planner_context("vlabench", example), labels)
+                result = verdict(agent, planner_context("vlabench", example), labels,
+                                 physical_instruments=instruments.get(example.episode_id))
                 emit("episode_id", example.episode_id, result)
                 if i % 250 == 0:
                     out.flush()

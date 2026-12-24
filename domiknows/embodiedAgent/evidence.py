@@ -58,6 +58,36 @@ class PlanningEvidence:
     uncertain_actions: dict = field(default_factory=dict)
     assisted_grasp: dict = field(default_factory=dict)
     placement: object = None
+    pours: dict = field(default_factory=dict)
+
+    def pour_reading(self, index, prefix, source, destination):
+        """Use measured pre-dose fill at this exact prefix, including all earlier doses."""
+        from .instruments import _all, _flag, _interval
+        from .measurements import positive, pour
+        from .simulator import sweep_clearance
+        reading = self.pours.get((index, prefix, source, destination))
+        if reading is None:
+            return None
+        # A gauge and a stream probe can report independently. Validate
+        # the channels we did receive without filling gaps with zeroes.
+        dose = positive(reading["dose_ml"]) if reading.get("dose_ml") is not None else None
+        capacity = positive(reading["capacity_ml"]) if reading.get("capacity_ml") is not None else None
+        fill = _interval(reading["fill_before_ml"]) if reading.get("fill_before_ml") is not None else None
+        room = None
+        if capacity is not None and fill is not None and fill[0] > capacity[1]:
+            raise ValueError("Measured pre-pour fill exceeds receiver capacity")
+        if dose is not None and capacity is not None and fill is not None:
+            room = pour(dict(dose_ml=dose, capacity_ml=capacity, initial_ml=fill,
+                             prior_doses_ml=[]))["receiver_has_room"]
+        path = sweep_clearance(**reading["stream_path"]) if reading.get("stream_path") is not None else None
+        material = self.materials.get((source, destination))
+        if "material_compatible" in reading:
+            observed = _flag(reading["material_compatible"])
+            if observed is not None:
+                material = False if material is False else observed
+        return dict(receiver_has_room=room, stream_path_clear=path,
+                    material_compatible=material, compatible_pair=_all([path, material]),
+                    source=reading["source"])
 
     def transfer_facts(self, source, destination, inside, *, reset_pair=False, witness=None):
         facts = {"transfers": True, "inserts_inside": inside}
@@ -76,7 +106,7 @@ class PlanningEvidence:
             rule, ground = check["rule"], check["grounding"]
             if rule == "transfer_compatible":
                 pair = (ground["source"], ground["destination"])
-                if pair in self.materials:
+                if pair in self.materials and "material_compatible" not in check:
                     check["material_compatible"] = self.materials[pair]
                     check["material_source"] = self.sources.get(pair, self.sources["materials"])
             if rule == "control_matches_target" and ground["control"] in self.control_choices:
@@ -113,7 +143,8 @@ def missing_evidence(check):
     if "compatible_pair" in missing:
         missing.remove("compatible_pair")
         if check.get("transfer_action") == "pour":
-            missing.add("stream_path_clear")
+            if check.get("stream_path_clear") is None:
+                missing.add("stream_path_clear")
         elif not check.get("fit_witness"):
             missing.add("pair_fit")
         if check.get("material_compatible") is None:

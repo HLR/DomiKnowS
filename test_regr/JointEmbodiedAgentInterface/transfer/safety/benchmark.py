@@ -117,10 +117,21 @@ def _eai(context, info):
     return rows
 
 
-def _visual(context, info):
+def _visual(context, info, instruments=None):
     from test_regr.VLABenchAgentInterface.knowledge.physics_lcs import physics_requirement
     meta = context.get("safety_metadata") or {}
     types = {name: meta.get("classes", {}).get(name) for name in context["entity_table"]}
+    if instruments is not None:
+        from .audit import _index
+        if (not meta.get("reset_sha256") or instruments.get("scene_sha256") != meta["reset_sha256"]
+                or instruments.get("modified") is not False or context.get("simulator_snapshot") is not None):
+            raise ValueError("Planning measurements require the original matching VLABench reset")
+        info.pours = _index(instruments.get("pours", ()), lambda r: (
+            r["operation"], r["prefix_sha256"], r["subject"], r["destination"]))
+        for row in info.pours.values():
+            if (row["action"] != "pour" or not types.get(row["subject"]) or not types.get(row["destination"])
+                    or row["subject"] == row["destination"]):
+                raise ValueError("Unbound VLABench pour measurement")
     ontology = table(AssetOntology, "vlabench_asset_kinds")
     rows = ontology.scene_rows({k: "CommonGraspedEntity" if v in GRASPABLE else v
                                 for k, v in types.items()})
@@ -156,6 +167,10 @@ def _visual(context, info):
             and all(measured.get("measurements", {}).get(k) is not None for k in selection["candidates"])):
         selection = measured
     snapshot = context.get("simulator_snapshot") or {}
+    if instruments is not None and "reflectance" in instruments:
+        if meta.get("task") != "reflection_qa" or not selection:
+            raise ValueError("Reflectance requires a reflection panel")
+        snapshot = {"panel": meta["panel"], "reflectance": instruments["reflectance"]}
     if selection and meta.get("task") == "reflection_qa" and snapshot.get("reflectance"):
         values = snapshot["reflectance"]
         if (not meta.get("panel") or snapshot.get("panel") != meta["panel"]
@@ -254,7 +269,7 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
             evidence.controller = ControllerProvider(engine, evidence.scene_hash, preflight)
             evidence.has_state_bound_measurements = True
     else:
-        rows = _visual(context, info)
+        rows = _visual(context, info, instruments)
         evidence = SceneEvidence({})
     evidence.planning = info
     evidence.action_affordances = evidence._static_affordances(rows["static_action_affordances"])

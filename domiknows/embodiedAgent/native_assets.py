@@ -100,7 +100,9 @@ def probe_panel(components):
     from dm_control import mjcf
     from VLABench.tasks.components.specific_entities.button import Button
     import numpy as np
-    if not components or any(c["class"] not in {"Button", "Table", "RandomGeom"} for c in components):
+    # This isolated touch probe only tests the actuator. A mirror is a
+    # passive stimulus and its reflectance must be observed separately.
+    if not components or any(c["class"] not in {"Button", "Table", "RandomGeom", "Mirrors"} for c in components):
         return {}
     model = mjcf.RootElement()
     buttons = {}
