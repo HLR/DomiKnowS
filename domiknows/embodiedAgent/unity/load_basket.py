@@ -8,12 +8,15 @@ from .appliance_bindings import component_evidence, matches, model
 
 TRAY = "MOD_APP_Dishwasher_tray_01"
 MODEL = "octagonal-load-basket-v1"
+RADII = (0.327, 0.30, 0.275, 0.25)
 
 
-def identify(pair, subject, destination, data):
+def identify(pair, subject, destination, data, reset=None):
     requirement = model(pair)
     if not requirement or requirement[0] != "drum":
-        return component_evidence(pair, subject, destination, data)
+        from .appliance_bindings import compartment
+
+        return compartment(pair, subject, destination, data, reset)
     parts, shapes, _ = data
     labels = [
         (parts[j][2], shapes[j][1])
@@ -21,7 +24,9 @@ def identify(pair, subject, destination, data):
         if parts[j][0] == subject and parts[j][4] == "False" and shapes[j][4] != "empty"
     ]
     if not labels or not any(
-        matches(name, requirement[1]) for names in labels for name in names
+        matches(name, requirement[1]) or matches(name, requirement[1] + "folded")
+        for names in labels
+        for name in names
     ):
         raise ValueError("Unverified article material: " + requirement[1])
     try:
@@ -58,7 +63,14 @@ def install(p, dest, parts, shapes, bodies, fixed):
     center = (lo + hi) / 2
     center[1] = hi[1] + 0.003
     # The octagon is inscribed in the clear tray aperture. Keep all original solids.
-    radius = 0.327
+    for radius in RADII:
+        candidate = _fit(p, fixed, mount, center, radius)
+        if candidate is not None:
+            return candidate
+    raise ValueError("Basket interferes with scene")
+
+
+def _fit(p, fixed, mount, center, radius):
     half = radius * math.tan(math.pi / 8)
     vertices = [
         [
@@ -78,7 +90,9 @@ def install(p, dest, parts, shapes, bodies, fixed):
     walls = []
     for i in range(8):
         a = i * math.pi / 4
-        pos = center + np.array([0.33 * math.cos(a), 0.103, 0.33 * math.sin(a)])
+        pos = center + np.array(
+            [(radius + 0.003) * math.cos(a), 0.103, (radius + 0.003) * math.sin(a)]
+        )
         wall = p.createMultiBody(
             0,
             p.createCollisionShape(p.GEOM_BOX, halfExtents=[0.003, 0.1, half + 0.003]),
@@ -91,7 +105,9 @@ def install(p, dest, parts, shapes, bodies, fixed):
             if obstacle == mount and handle == floor:
                 continue
             if p.getClosestPoints(handle, obstacle, 0.001):
-                raise ValueError("Basket interferes with scene")
+                for body in [floor, *walls]:
+                    p.removeBody(body)
+                return None
     if not p.getClosestPoints(floor, mount, 0.0011):
         raise ValueError("Basket has no support")
     fixed.update({handle: MODEL for handle in [floor, *walls]})
@@ -111,7 +127,7 @@ def verified(t):
         m.get("model") != MODEL
         or m.get("mount") != TRAY
         or m.get("walls") != 8
-        or m.get("radius") != 0.327
+        or m.get("radius") not in RADII
         or t.get("support_part") != MODEL
     ):
         return False
@@ -124,7 +140,7 @@ def verified(t):
     return all(
         (x - center[0]) * math.cos(i * math.pi / 4)
         + (z - center[2]) * math.sin(i * math.pi / 4)
-        < 0.327
+        < m["radius"]
         for x in bounds[:, 0]
         for z in bounds[:, 2]
         for i in range(8)

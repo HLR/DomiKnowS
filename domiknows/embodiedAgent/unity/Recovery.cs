@@ -11,6 +11,113 @@ public sealed partial class Observer {
     }
     static readonly bool Refined=Environment.GetEnvironmentVariable("VH_REFINED")=="1";
     static string lastLayout;
+    // Calibrated reset only. A free slot is still subject to the replay checks.
+    static string slotRequest;
+    static void FitContents(){
+        if(Environment.GetEnvironmentVariable("VH_FIT")!="1" || !File.Exists(path+".slots"))return;
+        var plan=Plan();
+        if(plan.Length==0 || slotRequest==plan[0])return;
+        var specs=File.ReadAllLines(path+".slots");
+        foreach(var line in specs){
+            var fields=line.Split(' ');
+            if(!Instance(int.Parse(fields[1])) || !Instance(int.Parse(fields[2])))return;
+        }
+        slotRequest=plan[0];
+        foreach(var line in specs){
+            var fields=line.Split(' ');
+            var root=Instance(int.Parse(fields[1]));
+            var item=Instance(int.Parse(fields[2]));
+            var colliders=item.GetComponentsInChildren<Collider>();
+            if(colliders.Length!=1 || !colliders[0].enabled || colliders[0].isTrigger)continue;
+            var b=colliders[0].bounds;
+            var pos=b.center;
+            var bottle=fields[0]=="bottle";
+            var shelf=fields[0]=="shelf" || bottle;
+            var originalPosition=item.position;
+            var originalRotation=item.rotation;
+            var initial=b;
+            bool rotated=false;
+            bool supported=false;
+            foreach(var box in root.GetComponentsInChildren<BoxCollider>()){
+                if(!box.enabled || box.isTrigger || !box.transform.parent)continue;
+                var floor=box.bounds;
+                if(shelf){
+                    if(floor.size.x<2f || floor.size.y>.04f ||
+                       Mathf.Abs(floor.max.y-b.min.y)>.002f ||
+                       b.center.x>floor.max.x-floor.size.x/4 ||
+                       b.center.z<floor.min.z || b.center.z>floor.max.z || b.size.z>floor.size.z-.02f)continue;
+                    // Door 01 opens the rightmost of four bays.
+                    bool door=false;
+                    foreach(var part in root.GetComponentsInChildren<BoxCollider>()){
+                        if(part.transform.parent && part.transform.parent.name.Contains("Kitchen_cabinet_door_01")
+                           && part.bounds.size.x>.55f && part.bounds.center.x>floor.max.x-floor.size.x/4)
+                           door=true;
+                    }
+                    if(!door)continue;
+                    float ceiling=float.PositiveInfinity;
+                    foreach(var cap in root.GetComponentsInChildren<BoxCollider>()){
+                        if(!cap.enabled || cap.isTrigger || cap.bounds.size.x<floor.size.x*.95f ||
+                           cap.bounds.size.y>.04f || cap.bounds.min.y<=floor.max.y)continue;
+                        ceiling=Mathf.Min(ceiling,cap.bounds.min.y);
+                    }
+                    if(bottle && !rotated && b.max.y+.003f>ceiling){
+                        if(!item.name.Contains("Bottle_water") || b.size.x+.006f>ceiling-floor.max.y)continue;
+                        item.rotation=Quaternion.AngleAxis(90f,Vector3.forward)*originalRotation;
+                        Physics.SyncTransforms();
+                        var size=colliders[0].bounds.size;
+                        pos.y=floor.max.y+size.y*.5f;
+                        b=new Bounds(pos,size);
+                        rotated=true;
+                    }
+                    if(b.max.y+.003f>ceiling || b.size.z+.02f>floor.size.z)continue;
+                    pos.z=floor.center.z;
+                    foreach(float fraction in new[]{.75f,.26f}){
+                        pos.x=floor.max.x-floor.size.x*.25f*fraction;
+                        if(pos.x-b.extents.x<floor.max.x-floor.size.x*.25f+.02f ||
+                           pos.x+b.extents.x>floor.max.x-.02f)continue;
+                        if(FreeSlot(pos,b)){supported=true;break;}
+                    }
+                }else{
+                    if(!box.transform.parent.name.Contains("Dishwasher_tray_01") ||
+                       floor.size.y>.02f || Mathf.Min(floor.size.x,floor.size.z)<.7f ||
+                       b.min.y<=floor.max.y+.1f || b.min.x<floor.min.x || b.max.x>floor.max.x ||
+                       b.min.z<floor.min.z || b.max.z>floor.max.z)continue;
+                    pos.y=floor.max.y+b.extents.y;
+                    if(fields[0]=="rack"){
+                        foreach(float z in new[]{.25f,.5f,.75f}){
+                            foreach(float x in new[]{.23f,.5f,.77f}){
+                                pos.x=floor.min.x+floor.size.x*x;
+                                pos.z=floor.min.z+floor.size.z*z;
+                                if(pos.x-b.extents.x<floor.min.x+.01f || pos.x+b.extents.x>floor.max.x-.01f ||
+                                   pos.z-b.extents.z<floor.min.z+.01f || pos.z+b.extents.z>floor.max.z-.01f)continue;
+                                if(FreeSlot(pos,b)){supported=true;break;}
+                            }
+                            if(supported)break;
+                        }
+                    }else supported=FreeSlot(pos,b);
+                }
+                if(supported)break;
+            }
+            if(!supported){
+                if(rotated){item.rotation=originalRotation;Physics.SyncTransforms();}
+                continue;
+            }
+            item.position+=pos-colliders[0].bounds.center;
+            Physics.SyncTransforms();
+            var actual=colliders[0].bounds;
+            if(Vector3.Distance(actual.center,pos)>.001f || Vector3.Distance(actual.size,b.size)>.001f){
+                item.position=originalPosition;item.rotation=originalRotation;Physics.SyncTransforms();
+                continue;
+            }
+            if(rotated)Audit("shelf-rotation\t"+line+"\t"+Quat27(originalRotation)+"\t"+Quat27(item.rotation));
+            Audit("fit-content\t"+line+"\t"+Vec27(initial.center)+"\t"+Vec27(colliders[0].bounds.center));
+        }
+    }
+    static bool FreeSlot(Vector3 pos,Bounds b){
+        if(b.extents.y<=.002f)return false;
+        return !Physics.CheckBox(pos,b.extents+new Vector3(.003f,-.002f,.003f),
+            Quaternion.identity,~0,QueryTriggerInteraction.Ignore);
+    }
     static void Layout(){
         if(Environment.GetEnvironmentVariable("VH_FIXTURES")!="1" || !File.Exists(path+".layout"))return;
         var raw=File.ReadAllText(path+".layout");
@@ -80,6 +187,7 @@ public sealed partial class Observer {
         }
         MountFixtures();
         Layout();
+        FitContents();
         bool ok=selector.IsSelectable(obj);
         if(Recovery && obj){
             EnvironmentObject node;

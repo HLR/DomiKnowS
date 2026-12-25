@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<stdin>", line 24, in <module>
+  File "/home/auszok/experiments/eai_igibson_replay/wristcheck_BzTI2o/domiknows/embodiedAgent/unity/fixture_trials.py", line 789, in build
+    if Reconstruction(data).validation != CALIBRATED:
+  File "/home/auszok/experiments/eai_igibson_replay/wristcheck_BzTI2o/domiknows/embodiedAgent/unity/reconstruction.py", line 115, in __init__
+    raise ValueError("Wrong reconstruction profile or damaged payload")
+ValueError: Wrong reconstruction profile or damaged payload
+Traceback (most recent call last):
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_fresh_native_20261226\wrist.py", line 16, in <module>
+    subprocess.run([*ssh,base+'bash -s'],input=f"""set -eu
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'ProxyCommand=ssh -o BatchMode=yes -o HostName=100.93.208.29 -o HostKeyAlias=cracow.ihmc.us -W %h:%p cracow', 'gpu2', 'cd experiments/eai_igibson_replay && bash -s']' returned non-zero exit status 1.

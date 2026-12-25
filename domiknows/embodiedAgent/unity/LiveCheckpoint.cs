@@ -276,6 +276,11 @@ public sealed partial class Observer {
         foreach(var spec in File.ReadAllLines(path+".drives")){
             var f=spec.Split(' ');
             if(int.Parse(f[0])!=line)continue;
+            if(f[1].StartsWith("live-")){
+                yield return RunLive(spec,recorder);
+                if(!receipts.Contains(spec) || recorder.BreakExecution())yield break;
+                continue;
+            }
             var target=Instance(int.Parse(f[2]));
             var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
             bool seen=false;
@@ -355,11 +360,47 @@ public sealed partial class Observer {
     }
     // A planning clearance only. Certification still uses the animated skin.
     static readonly bool Adaptive=Environment.GetEnvironmentVariable("VH_ADAPTIVE")=="1";
+    // Rank native stance candidates by predicted carried-object clearance.
+    // The audit still checks the achieved grasp and complete measured trace.
+    static bool WristRoom(Vector3 point,Vector3 target,int line){
+        if(Environment.GetEnvironmentVariable("VH_WRIST")!="1")return true;
+        for(int i=line+1;i<commands.Length;i++){
+            var fields=commands[i].Split('\t');
+            if(fields[0]=="CLOSE")break;
+            if(fields[0]!="GRAB" || fields.Length<2)continue;
+            int id;
+            if(!int.TryParse(fields[1],out id))break;
+            var obj=Instance(id);
+            if(!obj)break;
+            var direction=target-point;direction.y=0f;
+            if(direction.sqrMagnitude<.001f)break;
+            direction.Normalize();
+            float radius=.06f;
+            foreach(var c in obj.GetComponentsInChildren<Collider>()){
+                if(c.enabled && !c.isTrigger)
+                    radius=Mathf.Max(radius,Mathf.Max(c.bounds.extents.x,c.bounds.extents.z));
+            }
+            var wrist=point+Vector3.up*.94f+direction*.10f;
+            var lateral=Vector3.Cross(Vector3.up,direction)*.56f;
+            bool clear=true;
+            foreach(float sign in new[]{-1f,1f}){
+                var tip=wrist+lateral*sign;
+                foreach(var c in Physics.OverlapCapsule(tip,tip+direction*.12f,radius+.005f,~0,QueryTriggerInteraction.Ignore)){
+                    if(c.transform.IsChildOf(obj))continue;
+                    if(c.GetComponentInParent<Animator>())continue;
+                    clear=false;
+                }
+            }
+            Audit("wrist-candidate\t"+line+"\t"+id+"\t"+Vec27(point)+"\t"+radius+"\t"+clear);
+            return clear;
+        }
+        return true;
+    }
     static IEnumerator StandOff(int line){
         if(!Adaptive || commands==null || line<0 || line>=commands.Length)yield break;
         var cmd=commands[line].Split('\t');
         int id;
-        if(cmd.Length<2 || cmd[0]!="OPEN" || !int.TryParse(cmd[1],out id))yield break;
+        if(cmd.Length<2 || (cmd[0]!="OPEN" && cmd[0]!="CLOSE") || !int.TryParse(cmd[1],out id))yield break;
         var target=Instance(id);
         var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
         if(!target || !nav || !nav.isOnNavMesh)yield break;
@@ -384,17 +425,42 @@ public sealed partial class Observer {
             best=delta.magnitude;normal=delta.normalized;
             goal=fridge?.90f:washer?1.00f:.80f;
         }
+        if(cmd[0]=="CLOSE"){
+            // Infer the outward direction from the open panel and the fixed base.
+            if(!target.name.Contains("Dishwasher"))yield break;
+            Bounds panel=new Bounds(),foot=new Bounds();
+            foreach(var box in target.GetComponentsInChildren<BoxCollider>()){
+                if(!box.enabled || box.isTrigger || !box.transform.parent)continue;
+                var b=box.bounds;
+                if(Mathf.Min(b.size.x,b.size.z)<.45f)continue;
+                // The door stops on an incline, so its vertical AABB can be tall.
+                if(box.transform.parent.name.Contains("Dishwasher_door"))panel=b;
+                else if(b.size.y<=.2f && (foot.size.y==0 || b.center.y<foot.center.y))foot=b;
+            }
+            if(panel.size.y==0 || foot.size.y==0)yield break;
+            var offset=panel.center-foot.center;offset.y=0f;
+            if(offset.magnitude<.35f)yield break;
+            normal=Mathf.Abs(offset.x)>Mathf.Abs(offset.z)?
+                Vector3.right*Mathf.Sign(offset.x):Vector3.forward*Mathf.Sign(offset.z);
+            best=Vector3.Dot(hip.position-foot.center,normal)-
+                 Vector3.Dot(foot.extents,new Vector3(Mathf.Abs(normal.x),0,Mathf.Abs(normal.z)));
+            if(best<0f)yield break;
+            goal=1f;
+        }
         if(goal==0f)yield break;
         var start=hip.position;
         Audit("preflight\t"+line+"\t"+best+"\t"+goal+"\t"+nav.updatePosition);
         if(best>=goal || !nav.updatePosition || nav.pathPending)yield break;
         // A stopped NavMeshAgent may still report its completed path.
         if(nav.hasPath && !nav.isStopped && nav.velocity.sqrMagnitude>.0001f)yield break;
-        foreach(float side in new[]{0f,.12f,-.12f}){
+        bool wrist=cmd[0]=="OPEN" && target.name.Contains("Dishwasher") &&
+            Environment.GetEnvironmentVariable("VH_WRIST")=="1";
+        foreach(float side in wrist ? new[]{0f,-.08f,.08f,-.16f,.16f,-.24f,.24f} : new[]{0f,.12f,-.12f}){
             var end=nav.nextPosition+normal*Mathf.Min(.34f,goal-best)+Vector3.Cross(normal,Vector3.up)*side;
             NavMeshHit hit;
             if(!NavMesh.SamplePosition(end,out hit,.14f,nav.areaMask) ||
                Vector3.Dot(hit.position-nav.nextPosition,normal)<.025f)continue;
+            if(wrist && !WristRoom(hit.position,target.position,line))continue;
             if(!Visible(target,hit.position+Vector3.up*1.1f,-1) &&
                !Visible(target,hit.position+Vector3.up*.85f,-1) &&
                !Visible(target,hit.position+Vector3.up*1.35f,-1))continue;
@@ -419,6 +485,49 @@ public sealed partial class Observer {
             yield break;
         }
     }
+    // A lateral stance can snap back to the same navmesh edge. Try an
+    // oblique reach while the avatar is stopped, before native pickup.
+    static IEnumerator ObliqueReach(int line){
+        if(Environment.GetEnvironmentVariable("VH_WRIST")!="2" || commands==null ||
+           line<0 || line>=commands.Length || !commands[line].StartsWith("GRAB\t"))yield break;
+        int id;
+        if(!int.TryParse(commands[line].Split('\t')[1],out id))yield break;
+        var item=Instance(id);
+        var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!item || !nav || !nav.isOnNavMesh || nav.pathPending || nav.velocity.sqrMagnitude>.001f)yield break;
+        var facing=item.position-nav.transform.position;
+        facing.y=0f;
+        if(facing.sqrMagnitude<.01f || facing.magnitude>2f)yield break;
+        float radius=.06f;
+        foreach(var c in item.GetComponentsInChildren<Collider>()){
+            if(c.enabled && !c.isTrigger)
+                radius=Mathf.Max(radius,Mathf.Max(c.bounds.extents.x,c.bounds.extents.z));
+        }
+        foreach(float yaw in new[]{0f,-20f,20f,-30f,30f,-40f,40f}){
+            var q=Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.LookRotation(facing);
+            var tip=nav.nextPosition+q*new Vector3(.56f,.90f,.1f);
+            var origin=nav.nextPosition+q*new Vector3(.17f,1.05f,.1f);
+            bool clear=true;
+            foreach(var c in Physics.OverlapCapsule(origin,tip,radius+.005f,~0,QueryTriggerInteraction.Ignore)){
+                if(c.transform.IsChildOf(item) || c.transform.IsChildOf(nav.transform))continue;
+                clear=false;break;
+            }
+            Audit("reach-candidate\t"+line+"\t"+id+"\t"+yaw+"\t"+clear);
+            if(!clear)continue;
+            if(yaw==0f)yield break;
+            bool turn=nav.updateRotation;
+            try{
+                nav.updateRotation=false;
+                for(int t=0;t<45 && Quaternion.Angle(nav.transform.rotation,q)>.1f;t++){
+                    nav.transform.rotation=Quaternion.RotateTowards(nav.transform.rotation,q,2f);
+                    yield return new WaitForFixedUpdate();
+                }
+            }finally{nav.updateRotation=turn;}
+            Physics.SyncTransforms();
+            Audit("reach-result\t"+line+"\t"+id+"\t"+Vec27(tip)+"\t"+Quat27(nav.transform.rotation));
+            yield break;
+        }
+    }
     static IEnumerator Boundary(IEnumerator action,int line,Recorder recorder){
         if(Planner && line>=0 && commands!=null && line<commands.Length &&
            commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
@@ -433,7 +542,15 @@ public sealed partial class Observer {
         }
         if(RetryView)Audit("view-retry\t"+line);
         if(Adaptive)yield return StandOff(line);
+        if(Environment.GetEnvironmentVariable("VH_WRIST")=="2")yield return ObliqueReach(line);
         yield return action;
+        if(!recorder.BreakExecution() && Environment.GetEnvironmentVariable("VH_FIT")=="1"
+           && line>=0 && commands!=null && line<commands.Length
+           && commands[line].StartsWith("CLOSE\t") && currentLine==line){
+            // Unity can finish its callback before the door reaches its stop.
+            Audit("watch-endpoint\t"+line+"\t"+Time.frameCount);
+            for(int t=0;t<40;t++)yield return null;
+        }
         if(!recorder.BreakExecution() && Mounted)yield return Actuate(line,recorder);
         if(recorder.BreakExecution())yield break;
         if(!active || active.writer==null || recorder.BreakExecution())yield break;

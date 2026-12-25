@@ -7,6 +7,72 @@ from pathlib import Path
 
 def recover(root, base, row):
     primary = Path(str(base) + ".json")
+    # A mobile side camera may have selected an occluded grasp approach.
+    # Retry a fixed central view only on a failed native grip prefix.
+    center = root / "center" / base.name
+    second = Path(str(center) + ".json")
+    if row["source"] == "grip" and primary.is_file() and second.is_file():
+        failed = json.loads(primary.read_text())
+        replay = json.loads(second.read_text())
+        if (
+            failed["status"] != "completed"
+            and "visibility" in str(failed.get("message", "")).lower()
+            and replay["status"] == "completed"
+            and all(
+                r.get("key") == row["plan"]
+                and r.get("submitted") == row["index"]
+                and r.get("prefix_only") is True
+                for r in (failed, replay)
+            )
+        ):
+            lines = Path(str(center) + ".audit").read_text().splitlines()
+            if any(x.startswith("shelf-visible\t") for x in lines):
+                row["recovery"] = {
+                    "method": "center-view",
+                    "failed_attempt": sha256(primary.read_bytes()).hexdigest(),
+                    "prefix": row["prefix"],
+                    "index": row["index"],
+                }
+                return center
+    live = root / "pregrip" / base.name
+    if (
+        row["source"] == "grip"
+        and primary.is_file()
+        and live.with_suffix(".json").is_file()
+    ):
+        failed = json.loads(primary.read_text())
+        replay = json.loads(live.with_suffix(".json").read_text())
+        if (
+            failed["status"] != "completed"
+            and replay["status"] == "completed"
+            and all(
+                r.get("key") == row["plan"]
+                and r.get("submitted") == row["index"]
+                and r.get("prefix_only") is True
+                for r in (failed, replay)
+            )
+        ):
+            from .fixture_trials import drive_endpoints
+
+            repair = json.loads(live.with_suffix(".repair.json").read_text())
+            audit = live.with_suffix(".audit").read_text()
+            if (
+                repair.get("geometry_search")
+                and repair.get("action_plan")
+                and len(repair["indices"]) == row["index"]
+                and any(" live-" in spec for spec in repair["drives"])
+                and drive_endpoints(repair, audit, row["events"])
+            ):
+                row["recovery"] = {
+                    "method": "live-grip",
+                    "prefix": row["prefix"],
+                    "index": row["index"],
+                    "failed_attempt": sha256(primary.read_bytes()).hexdigest(),
+                    "audit": sha256(
+                        live.with_suffix(".audit").read_bytes()
+                    ).hexdigest(),
+                }
+                return live
     alternate = root / "retry" / base.name
     result = Path(str(alternate) + ".json")
     if (
@@ -46,7 +112,16 @@ def verified(row):
         return True
     return (
         row.get("source") in ("checkpoint", "grip")
-        and receipt.get("method") == "visibility"
+        and (
+            receipt.get("method") == "visibility"
+            or (
+                row["source"] == "grip"
+                and receipt.get("method") == "live-grip"
+                and receipt.get("audit")
+                and receipt.get("audit") == row.get("audit")
+            )
+            or (row["source"] == "grip" and receipt.get("method") == "center-view")
+        )
         and receipt.get("prefix") == row["prefix"]
         and receipt.get("index") == row["index"]
         and len(receipt.get("failed_attempt", "")) == 64

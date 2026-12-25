@@ -1,0 +1,523 @@
+task,index,action,held,target,held_render_groups,target_render_groups
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,2,right_place_inside,bow_0,basket_0,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,3,left_place_inside,bow_1,basket_1,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,6,right_place_inside,bow_2,basket_2,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,7,left_place_inside,bow_3,basket_3,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,10,right_place_inside,cheese_0,basket_0,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,11,left_place_inside,cheese_1,basket_1,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,14,right_place_inside,cheese_2,basket_2,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,15,left_place_inside,cheese_3,basket_3,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,18,right_place_inside,cookie_0,basket_0,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,19,left_place_inside,cookie_1,basket_1,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,22,right_place_inside,cookie_2,basket_2,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,23,left_place_inside,cookie_3,basket_3,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,26,right_place_inside,candle_0,basket_0,wood,cork metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,27,left_place_inside,candle_1,basket_1,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,30,right_place_inside,candle_2,basket_2,wood,metal paint plastic wood
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,31,left_place_inside,candle_3,basket_3,wood,cork metal paint plastic wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,3,right_place_inside,scrub_brush_84,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,4,left_place_inside,soap_82,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,11,left_place_ontop,gym_shoe_78,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,14,left_place_ontop,gym_shoe_80,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,17,left_place_ontop,gym_shoe_79,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,20,left_place_ontop,gym_shoe_81,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,22,left_place_under,gym_shoe_78,coffee_table_4,wood,chipboard metal paint paper wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,24,left_place_under,gym_shoe_79,coffee_table_4,wood,chipboard metal paint paper wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,26,left_place_nextto,gym_shoe_80,coffee_table_4,wood,chipboard metal paint paper wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,28,left_place_nextto,gym_shoe_81,coffee_table_4,wood,chipboard metal paint paper wood
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,29,right_place_nextto,scrub_brush_84,hand_towel_83,wood,wood
+washing_cars_or_other_vehicles_0_Ihlen_0_int_0_2021-10-25_22-38-10,2,right_place_inside,rag_0,sink_32,wood,ceramic marble metal porcelain rubber
+washing_dishes_0_Benevolence_1_int_0_2021-06-08_18-07-48,2,right_place_inside,scrub_brush_63,sink_19,wood,ceramic marble metal paint porcelain wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,2,right_place_inside,pumpkin_1,bottom_cabinet_13,wood,chipboard metal paint paper wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,4,left_place_inside,candle_2,bottom_cabinet_13,wood,chipboard metal paint paper wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,6,right_place_inside,pumpkin_0,bottom_cabinet_13,wood,chipboard metal paint paper wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,8,right_place_inside,candle_0,bottom_cabinet_13,wood,chipboard metal paint paper wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,10,left_place_inside,candle_1,bottom_cabinet_13,wood,chipboard metal paint paper wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,12,left_place_nextto,cauldron_0,coffee_table_5,wood,marble metal paint plastic rubber wood
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,14,left_place_ontop,sheet_0,coffee_table_5,wood,marble metal paint plastic rubber wood
+washing_floor_0_Ihlen_1_int_1_2021-10-26_14-53-28,2,right_place_inside,bath_towel_0,sink_49,wood,ceramic marble metal porcelain rubber
+cleaning_bathrooms_0_Benevolence_0_int_1_2021-06-12_19-33-28,2,right_place_inside,rag_0,sink_7,wood,ceramic marble metal porcelain rubber
+cleaning_bathrooms_0_Benevolence_0_int_1_2021-06-12_19-33-28,11,right_place_inside,rag_0,bucket_0,wood,wood
+cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36,3,right_place_inside,paper_towel_0,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36,12,right_place_inside,bowl_1,top_cabinet_25,wood,chipboard metal paint paper wood
+cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36,14,right_place_inside,bowl_0,top_cabinet_25,wood,chipboard metal paint paper wood
+cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36,17,right_place_inside,cup_1,top_cabinet_24,wood,chipboard metal paint paper wood
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,2,right_place_inside,spaghetti_sauce_2,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,4,left_place_inside,spaghetti_sauce_1,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,6,right_place_inside,spaghetti_sauce_0,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,8,right_place_inside,pasta_0,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,10,left_place_inside,pasta_1,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,12,right_place_inside,pasta_2,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,14,left_place_inside,pasta_3,fridge_61,wood,metal paint
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,16,left_place_inside,mayonnaise_0,fridge_61,wood,metal paint
+cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07,2,right_place_inside,rag_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07,4,right_place_nextto,dishtowel_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07,12,right_place_nextto,rag_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07,13,left_place_nextto,,sink_82,,ceramic marble metal paint porcelain wood
+cleaning_carpets_0_Wainscott_1_int_0_2021-09-11_01-12-41,1,right_place_inside,hand_towel_102,sink_51,wood,ceramic marble metal porcelain rubber
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,2,right_place_inside,notebook_60,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,3,left_place_inside,hardback_65,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,6,right_place_inside,hardback_64,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,7,left_place_inside,notebook_59,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,10,right_place_inside,notebook_62,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,11,left_place_inside,hardback_65,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,14,right_place_inside,notebook_63,carton_66,wood,wood
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,15,left_place_inside,notebook_61,carton_66,wood,wood
+polishing_shoes_0_Wainscott_0_int_0_2021-06-10_21-28-31,1,right_place_inside,rag_145,sink_67,wood,ceramic marble metal porcelain rubber
+polishing_shoes_0_Wainscott_0_int_0_2021-06-10_21-28-31,8,right_place_nextto,rag_145,sink_67,wood,ceramic marble metal porcelain rubber
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,3,right_place_nextto,cantaloup_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,5,left_place_inside,hamburger_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,7,right_place_inside,hamburger_3,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,9,left_place_inside,hamburger_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,11,right_place_inside,hamburger_2,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,13,left_place_inside,chip_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,15,right_place_inside,chip_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,17,left_place_inside,water_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,19,right_place_inside,water_2,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,21,left_place_inside,water_3,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,23,right_place_inside,water_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,25,right_place_inside,grape_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,27,left_place_inside,grape_3,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,31,right_place_inside,strawberry_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,33,left_place_inside,strawberry_3,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,37,right_place_inside,peach_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,39,left_place_inside,strawberry_2,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,43,right_place_inside,beer_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,45,left_place_inside,peach_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,49,right_place_inside,beer_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,51,left_place_inside,grape_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,55,right_place_inside,pop_1,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,57,left_place_inside,pop_0,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,61,right_place_inside,grape_2,carton_0,wood,wood
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,63,left_place_inside,strawberry_1,carton_0,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,2,right_place_inside,ice_cube_2,stocking_2,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,3,left_place_ontop,stocking_2,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,6,right_place_inside,ice_cube_3,stocking_1,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,7,left_place_ontop,stocking_1,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,10,right_place_inside,ice_cube_1,stocking_0,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,11,left_place_ontop,stocking_0,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,14,right_place_inside,ice_cube_0,stocking_3,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,15,left_place_ontop,stocking_3,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,19,right_place_inside,pen_0,stocking_0,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,20,left_place_inside,lollipop_0,stocking_0,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,23,right_place_inside,pen_1,stocking_1,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,24,left_place_inside,lollipop_1,stocking_1,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,27,right_place_inside,pen_2,stocking_2,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,28,left_place_inside,lollipop_2,stocking_2,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,31,right_place_inside,pen_3,stocking_3,wood,wood
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,32,left_place_inside,candy_cane_0,stocking_3,wood,wood
+cleaning_a_car_0_Ihlen_0_int_0_2021-09-11_16-37-11,2,left_place_inside,soap_0,bucket_0,wood,wood
+cleaning_a_car_0_Ihlen_0_int_0_2021-09-11_16-37-11,4,right_place_inside,rag_0,bucket_0,wood,wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,1,right_place_inside,rag_0,sink_64,wood,ceramic marble metal paint porcelain wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,8,left_place_inside,pear_0,bucket_0,wood,wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,11,left_place_inside,pea_0,bucket_0,wood,wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,14,left_place_inside,pomelo_0,bucket_0,wood,wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,17,right_place_nextto,bucket_0,countertop_56,wood,marble tiles wood
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,19,right_place_ontop,scraper_0,fridge_57,wood,ceramic metal paint porcelain
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,21,right_place_nextto,dustpan_0,fridge_57,wood,ceramic metal paint porcelain
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,2,right_place_inside,apple_0,carton_0,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,3,left_place_inside,banana_0,carton_1,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,6,right_place_inside,cookie_0,carton_0,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,7,left_place_inside,cookie_1,carton_1,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,11,right_place_inside,chip_0,carton_0,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,12,left_place_inside,chip_1,carton_1,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,16,right_place_inside,salad_0,carton_0,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,17,left_place_inside,hamburger_0,carton_1,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,20,right_place_inside,juice_0,carton_0,wood,wood
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,21,left_place_inside,pop_0,carton_1,wood,wood
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,3,right_place_inside,scrub_brush_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,7,left_place_inside,rag_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,12,right_place_inside,scrub_brush_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,13,left_place_inside,rag_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,15,left_place_inside,rag_1,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_toilet_0_Merom_0_int_1_2021-06-23_17-35-48,2,right_place_inside,scrub_brush_70,sink_48,wood,marble metal paint rubber tiles wood
+cleaning_toilet_0_Merom_0_int_1_2021-06-23_17-35-48,7,right_place_ontop,scrub_brush_70,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_table_after_clearing_0_Merom_1_int_0_2021-06-06_19-48-44,3,left_place_inside,dishtowel_0,sink_53,wood,ceramic marble metal paint porcelain wood
+cleaning_barbecue_grill_0_Ihlen_0_int_0_2021-09-10_16-02-39,1,right_place_ontop,grill_50,room_floor_garage_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_barbecue_grill_0_Ihlen_0_int_0_2021-09-10_16-02-39,4,right_place_inside,rag_51,sink_32,wood,ceramic marble metal porcelain rubber
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,2,left_place_inside,pop_117,bucket_118,wood,wood
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,3,right_place_inside,pop_113,bucket_118,wood,wood
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,6,left_place_inside,pop_114,bucket_118,wood,wood
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,7,right_place_inside,pop_115,bucket_118,wood,wood
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,10,left_place_inside,pop_116,bucket_118,wood,wood
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,11,right_place_inside,pop_112,bucket_118,wood,wood
+cleaning_the_hot_tub_0_Ihlen_0_int_0_2021-08-24_22-19-07,2,right_place_inside,scrub_brush_51,sink_38,wood,ceramic marble metal porcelain rubber
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,2,right_place_inside,mouse_119,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,4,right_place_inside,bracelet_116,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,6,right_place_inside,necklace_117,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,8,right_place_inside,toothbrush_118,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,10,right_place_inside,lipstick_115,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,12,right_place_inside,lipstick_114,backpack_112,wood,wood
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,14,right_place_ontop,backpack_112,room_floor_corridor_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23,3,right_place_inside,briefcase_51,car_50,wood,wood
+packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23,4,left_place_inside,pencil_box_52,car_50,wood,wood
+packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23,7,right_place_inside,duffel_bag_54,car_50,wood,wood
+packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23,8,left_place_inside,headset_53,car_50,wood,wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,3,right_place_ontop,hand_towel_52,room_floor_bedroom_1,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,5,right_place_inside,cologne_49,bottom_cabinet_2,wood,metal paint wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,7,right_place_inside,necklace_48,bottom_cabinet_2,wood,metal paint wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,9,right_place_inside,jeans_46,bottom_cabinet_2,wood,metal paint wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,11,right_place_inside,jeans_47,bottom_cabinet_2,wood,metal paint wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,13,right_place_ontop,sheet_53,bed_10,wood,fabric metal paint wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,15,right_place_ontop,painting_50,sheet_53,wood,wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,19,right_place_ontop,hand_towel_52,bottom_cabinet_0,wood,chipboard metal paint paper wood
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,21,right_place_nextto,vacuum_51,bed_10,wood,fabric metal paint wood
+cleaning_floors_0_Merom_0_int_1_2021-06-23_16-12-28,2,right_place_inside,scrub_brush_0,sink_48,wood,marble metal paint rubber tiles wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,1,right_place_ontop,highlighter_0,breakfast_table_3,wood,paint wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,4,right_place_inside,folder_1,bottom_cabinet_no_top_21,wood,chipboard marble metal paint paper plastic rock wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,6,right_place_inside,folder_0,bottom_cabinet_no_top_21,wood,chipboard marble metal paint paper plastic rock wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,8,right_place_inside,document_2,bottom_cabinet_no_top_21,wood,chipboard marble metal paint paper plastic rock wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,10,right_place_inside,document_0,bottom_cabinet_no_top_21,wood,chipboard marble metal paint paper plastic rock wood
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,12,right_place_inside,document_1,bottom_cabinet_no_top_21,wood,chipboard marble metal paint paper plastic rock wood
+throwing_away_leftovers_0_Ihlen_1_int_0_2021-06-04_19-52-40,2,left_place_inside,hamburger_117,trash_can_119,wood,metal paint plastic wood
+throwing_away_leftovers_0_Ihlen_1_int_0_2021-06-04_19-52-40,3,right_place_inside,hamburger_116,trash_can_119,wood,metal paint plastic wood
+throwing_away_leftovers_0_Ihlen_1_int_0_2021-06-04_19-52-40,5,right_place_inside,hamburger_118,trash_can_119,wood,metal paint plastic wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,3,right_place_inside,chip_0,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,4,left_place_inside,chip_1,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,7,right_place_inside,sugar_jar_0,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,8,left_place_inside,sugar_jar_1,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,11,right_place_inside,oatmeal_0,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,12,left_place_inside,oatmeal_1,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,15,right_place_inside,olive_oil_0,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,16,left_place_inside,olive_oil_1,bottom_cabinet_41,wood,chipboard metal paint paper plastic rock wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,1,left_place_nextto,orange_2,orange_0,wood,wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,3,left_place_nextto,orange_1,orange_2,wood,wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,7,left_place_inside,prosciutto_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,8,right_place_inside,cheese_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,11,left_place_inside,milk_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,12,right_place_inside,yogurt_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,15,left_place_inside,carrot_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,16,right_place_nextto,carrot_1,carrot_0,wood,wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,19,left_place_nextto,carrot_2,carrot_0,wood,wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,20,right_place_inside,soup_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,23,left_place_inside,apple_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,24,right_place_nextto,apple_1,apple_0,wood,wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,26,left_place_inside,broccoli_0,fridge_97,wood,ceramic metal paint porcelain
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,30,right_place_inside,pretzel_0,bottom_cabinet_no_top_80,wood,chipboard metal paint paper wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,31,left_place_inside,flour_0,bottom_cabinet_no_top_80,wood,chipboard metal paint paper wood
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,33,right_place_inside,prosciutto_0,fridge_97,wood,ceramic metal paint porcelain
+cleaning_microwave_oven_0_Benevolence_1_int_0_2021-09-11_01-27-10,3,left_place_inside,rag_0,sink_19,wood,ceramic marble metal paint porcelain wood
+mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58,1,right_place_nextto,bucket_0,sink_28,wood,ceramic marble metal porcelain rubber
+mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58,3,right_place_nextto,broom_0,sink_28,wood,ceramic marble metal porcelain rubber
+mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58,5,right_place_inside,soap_0,bucket_0,wood,wood
+mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58,9,right_place_inside,dishtowel_0,sink_28,wood,ceramic marble metal porcelain rubber
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,2,left_place_ontop,casserole_71,countertop_26,wood,marble tiles wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,4,right_place_inside,chestnut_66,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,6,right_place_inside,chestnut_65,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,8,right_place_inside,mushroom_63,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,10,right_place_inside,mushroom_64,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,12,right_place_inside,tomato_62,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,14,right_place_inside,tomato_61,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,18,left_place_ontop,vidalia_onion_68,countertop_26,wood,marble tiles wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,19,right_place_ontop,vidalia_onion_67,countertop_26,wood,marble tiles wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,29,right_place_ontop,carving_knife_69,countertop_26,wood,marble tiles wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,32,right_place_inside,vidalia_onion_67_part_0,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,33,left_place_inside,vidalia_onion_67_part_1,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,36,right_place_inside,vidalia_onion_68_part_0,casserole_71,wood,wood
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,37,left_place_inside,vidalia_onion_68_part_1,casserole_71,wood,wood
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,8,right_place_ontop,paper_towel_0,room_floor_closet_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,11,right_place_ontop,hat_0,shelf_31,wood,wood
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,12,left_place_inside,necklace_0,bottom_cabinet_30,wood,chipboard marble metal paint paper plastic rock wood
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,14,right_place_inside,bracelet_0,bottom_cabinet_30,wood,chipboard marble metal paint paper plastic rock wood
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,16,left_place_nextto_ontop,sandal_0,"shelf_31,room_floor_closet_0",wood,
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,18,left_place_nextto_ontop,sandal_1,"shelf_31,room_floor_closet_0",wood,
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,4,left_place_ontop,blender_83,countertop_31,wood,marble tiles wood
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,8,right_place_inside,rag_80,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,9,left_place_inside,soap_79,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,18,right_place_inside,rag_80,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,20,left_place_inside,plate_85,top_cabinet_27,wood,marble metal paint wood
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,24,right_place_inside,olive_oil_86,top_cabinet_24,wood,chipboard metal paint paper wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,2,right_place_inside,plate_5,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,4,left_place_inside,plate_0,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,6,right_place_inside,plate_1,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,8,right_place_inside,plate_2,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,10,left_place_inside,plate_3,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,12,right_place_inside,plate_4,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,14,left_place_inside,plate_6,top_cabinet_62,wood,marble metal paint wood
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,16,left_place_inside,plate_7,top_cabinet_62,wood,marble metal paint wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,2,left_place_inside,notebook_101,backpack_100,wood,wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,4,left_place_inside,sunglass_105,backpack_100,wood,wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,6,left_place_inside,apple_103,backpack_100,wood,wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,8,left_place_inside,headset_104,backpack_100,wood,wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,10,left_place_inside,bracelet_102,backpack_100,wood,wood
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,12,right_place_nextto,backpack_100,bed_43,wood,fabric metal paint wood
+cleaning_windows_0_Wainscott_0_int_0_2021-05-23_23-07-05,3,right_place_inside,rag_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_windows_0_Wainscott_0_int_0_2021-05-23_23-07-05,4,left_place_inside,rag_1,sink_82,wood,ceramic marble metal paint porcelain wood
+bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46,11,right_place_inside,strawberry_0_part_0,jar_1,wood,wood
+bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46,13,right_place_inside,strawberry_0_part_1,jar_1,wood,wood
+bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46,17,right_place_inside,peach_0_part_0,jar_0,wood,wood
+bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46,19,right_place_inside,peach_0_part_1,jar_0,wood,wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,2,right_place_inside,scrub_brush_83,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,14,right_place_inside,saucepan_81,bottom_cabinet_no_top_32,wood,marble metal paint plastic wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,16,right_place_inside,saucepan_80,bottom_cabinet_no_top_32,wood,marble metal paint plastic wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,18,right_place_inside,frying_pan_82,bottom_cabinet_no_top_32,wood,marble metal paint plastic wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,20,right_place_inside,teapot_78,bottom_cabinet_no_top_32,wood,marble metal paint plastic wood
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,23,right_place_inside,kettle_79,top_cabinet_27,wood,marble metal paint wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,1,right_place_inside,toy_1,carton_0,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,3,left_place_inside,toy_2,carton_0,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,5,right_place_inside,toy_0,carton_0,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,7,right_place_inside,toy_4,carton_0,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,9,right_place_inside,toy_3,carton_1,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,11,left_place_inside,toy_5,carton_1,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,13,left_place_inside,toy_7,carton_1,wood,wood
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,15,left_place_inside,toy_6,carton_1,wood,wood
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,2,right_place_inside,rag_0,sink_32,wood,ceramic marble metal porcelain rubber
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,10,right_place_ontop,rag_0,room_floor_garage_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,13,right_place_ontop,newspaper_1,trash_can_0,wood,metal paint plastic wood
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,14,left_place_ontop,newspaper_0,trash_can_0,wood,metal paint plastic wood
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,17,right_place_ontop,cruet_0,breakfast_table_14,wood,marble metal paint wood
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,18,left_place_ontop,cruet_1,breakfast_table_14,wood,marble metal paint wood
+preserving_food_0_Rs_int_0_2021-08-25_15-53-33,2,right_place_inside,strawberry_62,saucepan_65,wood,wood
+preserving_food_0_Rs_int_0_2021-08-25_15-53-33,3,left_place_inside,strawberry_61,saucepan_65,wood,wood
+preserving_food_0_Rs_int_0_2021-08-25_15-53-33,17,left_place_inside,beef_63,fridge_40,wood,metal paint
+watering_houseplants_0_Beechwood_0_int_0_2021-10-26_15-20-01,2,right_place_inside,pot_plant_2,sink_64,ceramic leaf marble porcelain wood,ceramic marble metal paint porcelain wood
+watering_houseplants_0_Beechwood_0_int_0_2021-10-26_15-20-01,6,right_place_inside,pot_plant_1,sink_64,ceramic ground leaf marble plastic porcelain wood,ceramic marble metal paint porcelain wood
+watering_houseplants_0_Beechwood_0_int_0_2021-10-26_15-20-01,10,right_place_inside,pot_plant_0,sink_64,ceramic ground marble porcelain wood,ceramic marble metal paint porcelain wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,1,right_place_inside,ball_1,carton_1,wood,wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,3,right_place_inside,ball_0,carton_1,wood,wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,5,right_place_inside,saucepan_0,carton_1,wood,wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,8,right_place_inside,plate_1,carton_1,wood,wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,9,left_place_inside,plate_2,carton_1,wood,wood
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,11,right_place_inside,plate_0,carton_1,wood,wood
+cleaning_bathtub_0_Pomaria_0_int_0_2021-09-10_16-22-10,2,right_place_inside,scrub_brush_0,sink_38,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,2,left_place_inside,cup_0,bucket_0,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,3,right_place_inside,cup_1,bucket_0,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,5,right_place_inside,catsup_0,bucket_0,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,8,left_place_inside,bowl_3,bucket_0,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,9,right_place_inside,bowl_2,bucket_0,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,12,left_place_inside,bowl_0,bucket_1,wood,wood
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,13,right_place_inside,bowl_1,bucket_1,wood,wood
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,3,left_place_inside,plate_61,dishwasher_20,wood,metal paint porcelain
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,4,right_place_inside,plate_59,dishwasher_20,wood,metal paint porcelain
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,7,left_place_inside,bowl_64,dishwasher_20,wood,metal paint porcelain
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,8,right_place_inside,plate_60,dishwasher_20,wood,metal paint porcelain
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,11,left_place_inside,mug_62,dishwasher_20,wood,metal paint porcelain
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,12,right_place_inside,bowl_63,dishwasher_20,wood,metal paint porcelain
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,1,right_place_inside,ball_0,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,3,right_place_inside,bracelet_0,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,8,left_place_inside,bow_1,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,9,right_place_inside,bow_0,basket_1,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,12,left_place_inside,lollipop_1,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,13,right_place_inside,lollipop_0,basket_1,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,17,left_place_inside,egg_0,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,18,right_place_inside,egg_1,basket_1,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,21,left_place_nextto,notebook_0,basket_0,wood,metal paint plastic wood
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,22,right_place_nextto,notebook_1,basket_1,wood,metal paint plastic wood
+cleaning_the_pool_0_Ihlen_0_int_0_2021-06-01_15-30-31,2,right_place_inside,scrub_brush_51,sink_32,wood,ceramic marble metal porcelain rubber
+cleaning_the_pool_0_Ihlen_0_int_0_2021-06-01_15-30-31,7,right_place_ontop,scrub_brush_51,shelf_16,wood,metal paint wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,2,left_place_inside,hardback_100,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,4,left_place_inside,shampoo_99,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,6,left_place_inside,underwear_101,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,8,left_place_inside,toothbrush_98,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,10,left_place_inside,underwear_102,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,12,left_place_inside,toothpaste_103,backpack_97,wood,wood
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,14,right_place_ontop,backpack_97,room_floor_bedroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,2,right_place_inside,soap_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,6,right_place_inside,rag_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,7,left_place_inside,rag_1,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,18,left_place_nextto,bowl_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,19,right_place_nextto,rag_0,sink_82,wood,ceramic marble metal paint porcelain wood
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,22,right_place_nextto,rag_1,sink_82,wood,ceramic marble metal paint porcelain wood
+making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48,3,left_place_inside,tea_bag_0,teapot_0,wood,wood
+making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48,5,right_place_ontop,teapot_0,stove_88,wood,metal paint plastic
+making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48,8,right_place_ontop,lemon_0,breakfast_table_44,wood,marble paint wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,1,right_place_inside,t-shirt_0,carton_0,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,3,left_place_inside,t-shirt_1,carton_0,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,6,left_place_inside,hardback_0,carton_0,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,7,right_place_inside,notebook_0,carton_0,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,9,right_place_inside,sweater_0,carton_0,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,12,left_place_inside,plate_0,carton_1,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,13,right_place_inside,plate_3,carton_1,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,16,left_place_inside,dishtowel_0,carton_1,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,17,right_place_inside,plate_1,carton_1,wood,wood
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,19,right_place_inside,plate_2,carton_1,wood,wood
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,2,left_place_inside,sticky_note_117,trash_can_116,wood,metal paint plastic wood
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,3,right_place_inside,sticky_note_118,trash_can_116,wood,metal paint plastic wood
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,6,left_place_inside,sticky_note_119,trash_can_116,wood,metal paint plastic wood
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,7,right_place_inside,pop_121,trash_can_116,wood,metal paint plastic wood
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,9,right_place_inside,pop_120,trash_can_116,wood,metal paint plastic wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,2,right_place_ontop,backpack_108,bed_58,wood,fabric metal paint wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,4,right_place_inside,pencil_103,backpack_108,wood,wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,6,right_place_inside,pen_104,backpack_108,wood,wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,8,right_place_inside,calculator_105,backpack_108,wood,wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,10,right_place_nextto,folder_107,backpack_108,wood,wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,12,right_place_nextto,hardback_106,backpack_108,wood,wood
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,14,right_place_inside,highlighter_102,backpack_108,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,4,left_place_inside,pen_105,bucket_113,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,6,left_place_inside,highlighter_106,bucket_113,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,8,left_place_inside,highlighter_107,bucket_113,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,12,right_place_ontop,rag_110,bed_58,wood,fabric metal paint wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,15,right_place_ontop,hardback_104,bed_58,wood,fabric metal paint wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,16,left_place_ontop,notebook_102,hardback_104,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,18,left_place_ontop,hardback_103,notebook_102,wood,wood
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,20,right_place_inside,screwdriver_108,trash_can_112,wood,metal paint plastic
+packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15,1,right_place_inside,apple_0,carton_0,wood,wood
+packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15,5,left_place_inside,hamburger_0,carton_0,wood,wood
+packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15,9,left_place_inside,hamburger_1,carton_0,wood,wood
+packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15,10,right_place_inside,juice_0,carton_0,wood,wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,3,right_place_inside,cereal_0,bottom_cabinet_no_top_54,wood,marble metal paint plastic wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,4,left_place_nextto,cereal_1,cereal_0,wood,wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,8,right_place_inside,lettuce_1,fridge_57,wood,ceramic metal paint porcelain
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,9,left_place_nextto,lettuce_0,lettuce_1,wood,wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,12,right_place_inside,pork_1,fridge_57,wood,ceramic metal paint porcelain
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,13,left_place_nextto,pork_0,pork_1,wood,wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,16,right_place_inside,broccoli_1,fridge_57,wood,ceramic metal paint porcelain
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,17,left_place_nextto,broccoli_0,broccoli_1,wood,wood
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,20,right_place_inside,raspberry_0,fridge_57,wood,ceramic metal paint porcelain
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,21,left_place_nextto,raspberry_1,raspberry_0,wood,wood
+brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56,3,left_place_ontop,sweater_36,bed_11,wood,fabric metal paint wood
+brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56,6,left_place_ontop,sweater_37,bed_11,wood,fabric metal paint wood
+brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56,9,left_place_ontop,sweater_38,bed_11,wood,fabric metal paint wood
+brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56,12,left_place_ontop,sweater_39,bed_11,wood,fabric metal paint wood
+re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26,2,left_place_ontop,hardback_0,shelf_19,wood,metal paint wood
+re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26,3,right_place_ontop,hardback_2,shelf_19,wood,metal paint wood
+re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26,6,left_place_ontop,notebook_0,shelf_19,wood,metal paint wood
+re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26,7,right_place_ontop,hardback_1,shelf_19,wood,metal paint wood
+installing_a_modem_0_Beechwood_0_int_0_2021-10-25_20-28-55,2,right_place_under,modem_0,breakfast_table_37,wood,marble metal paint wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,2,right_place_ontop,candle_3,coffee_table_33,wood,chipboard metal paint paper wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,3,left_place_ontop,candle_5,coffee_table_33,wood,chipboard metal paint paper wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,5,right_place_ontop,candle_4,coffee_table_33,wood,chipboard metal paint paper wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,7,right_place_ontop,candle_0,breakfast_table_1,wood,marble metal paint wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,10,right_place_ontop,candle_2,breakfast_table_1,wood,marble metal paint wood
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,11,left_place_ontop,candle_1,breakfast_table_1,wood,marble metal paint wood
+cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25,3,right_place_ontop,pop_1,countertop_31,wood,marble tiles wood
+cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25,4,left_place_ontop,pop_2,countertop_31,wood,marble tiles wood
+cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25,6,right_place_ontop,pop_0,countertop_31,wood,marble tiles wood
+cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25,9,right_place_inside,hand_towel_0,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,3,left_place_ontop,sock_0,breakfast_table_1,wood,marble metal paint wood
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,4,right_place_ontop,necklace_0,breakfast_table_1,wood,marble metal paint wood
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,7,left_place_ontop,gym_shoe_0,breakfast_table_1,wood,marble metal paint wood
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,8,right_place_ontop,sock_1,breakfast_table_1,wood,marble metal paint wood
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,10,right_place_ontop,notebook_0,breakfast_table_1,wood,marble metal paint wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,1,right_place_nextto,envelope_143,envelope_146,wood,wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,3,left_place_nextto,envelope_144,envelope_146,wood,wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,5,right_place_nextto,envelope_145,envelope_146,wood,wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,7,right_place_nextto,newspaper_147,newspaper_148,wood,wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,9,left_place_nextto,newspaper_149,newspaper_148,wood,wood
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,11,right_place_nextto,newspaper_150,newspaper_148,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,3,left_place_ontop,plate_87,countertop_31,wood,marble tiles wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,4,right_place_ontop,plate_88,countertop_31,wood,marble tiles wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,8,left_place_ontop,tomato_82,countertop_31,wood,marble tiles wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,9,right_place_ontop,tomato_83,countertop_31,wood,marble tiles wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,15,left_place_ontop,radish_84,plate_88,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,17,left_place_ontop,radish_85,plate_87,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,19,left_place_ontop,lettuce_78,plate_88,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,21,left_place_ontop,lettuce_79,plate_87,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,23,left_place_ontop,apple_80,plate_88,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,26,left_place_ontop,apple_81,plate_87,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,29,left_place_ontop,tomato_83,plate_88,wood,wood
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,32,left_place_ontop,tomato_82,plate_87,wood,wood
+preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25,1,right_place_nextto,soap_0,sink_38,wood,ceramic marble metal porcelain rubber
+preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25,5,right_place_ontop,dishtowel_0,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25,7,right_place_ontop,shampoo_0,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,5,right_place_ontop,plate_1,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,6,left_place_ontop,plate_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,9,right_place_ontop,chicken_0,plate_0,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,10,left_place_ontop,chicken_1,plate_1,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,13,right_place_ontop,soup_1,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,14,left_place_nextto,spoon_0,soup_1,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,16,right_place_ontop,table_knife_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,19,left_place_ontop,tablefork_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,20,right_place_ontop,toasting_fork_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,23,left_place_ontop,carving_knife_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,24,right_place_ontop,water_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,27,left_place_ontop,water_1,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,28,right_place_nextto,salad_0,plate_0,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,31,left_place_nextto,salad_1,plate_1,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,32,right_place_ontop,soup_0,breakfast_table_20,wood,marble metal paint wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,34,left_place_nextto,spoon_1,soup_0,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,37,left_place_nextto,cupcake_0,plate_0,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,38,right_place_nextto,muffin_0,plate_1,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,41,left_place_nextto,bagel_0,plate_0,wood,wood
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,42,right_place_nextto,cookie_0,plate_1,wood,wood
+moving_boxes_to_storage_0_Merom_0_int_0_2021-06-11_20-04-35,1,right_place_ontop,carton_70,room_floor_storage_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+moving_boxes_to_storage_0_Merom_0_int_0_2021-06-11_20-04-35,3,right_place_ontop,carton_71,carton_70,wood,wood
+installing_a_scanner_0_Pomaria_0_int_0_2021-06-08_18-34-59,1,right_place_under,scanner_0,breakfast_table_3,wood,paint wood
+installing_a_fax_machine_0_Beechwood_0_int_0_2021-10-25_20-22-22,2,right_place_ontop,facsimile_0,breakfast_table_37,wood,marble metal paint wood
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,2,left_place_inside,plate_147,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,4,left_place_inside,cup_151,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,6,left_place_inside,plate_149,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,8,left_place_inside,bowl_144,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,10,left_place_inside,bowl_143,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,12,left_place_inside,plate_148,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,14,left_place_inside,cup_150,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,16,left_place_inside,plate_146,dishwasher_83,wood,metal paint porcelain
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,27,left_place_inside,hamburger_152,paper_bag_145,wood,wood
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,28,right_place_inside,hamburger_153,paper_bag_145,wood,wood
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,30,left_place_ontop,paper_bag_145,room_floor_dining_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+bringing_in_wood_0_Benevolence_1_int_0_2021-09-15_18-42-25,2,left_place_ontop,plywood_0,room_floor_kitchen_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+bringing_in_wood_0_Benevolence_1_int_0_2021-09-15_18-42-25,3,right_place_ontop,plywood_2,room_floor_kitchen_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+bringing_in_wood_0_Benevolence_1_int_0_2021-09-15_18-42-25,5,right_place_ontop,plywood_1,room_floor_kitchen_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,2,left_place_ontop,notebook_0,sofa_10,wood,fabric leather metal paint wood
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,3,right_place_ontop,toothbrush_0,sofa_10,wood,fabric leather metal paint wood
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,6,left_place_ontop,cologne_0,sofa_10,wood,fabric leather metal paint wood
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,7,right_place_ontop,sock_1,sofa_10,wood,fabric leather metal paint wood
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,9,right_place_ontop,sock_0,sofa_10,wood,fabric leather metal paint wood
+sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18,1,right_place_ontop,notebook_80,shelf_15,wood,metal paint wood
+sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18,4,left_place_ontop,hardback_79,shelf_15,wood,metal paint wood
+sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18,5,right_place_ontop,hardback_81,shelf_15,wood,metal paint wood
+sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18,7,right_place_ontop,hardback_78,shelf_15,wood,metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,5,left_place_nextto,salad_143,pretzel_153,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,6,right_place_nextto,salad_144,pretzel_152,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,11,left_place_nextto,salad_145,pretzel_154,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,12,right_place_nextto,salad_146,pretzel_155,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,14,left_place_ontop,tray_147,breakfast_table_1,wood,marble metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,19,left_place_ontop,cheese_156,breakfast_table_1,wood,marble metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,20,right_place_ontop,cheese_157,breakfast_table_1,wood,marble metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,25,left_place_ontop,cheese_158,breakfast_table_1,wood,marble metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,26,right_place_ontop,cheese_159,breakfast_table_1,wood,marble metal paint wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,31,left_place_ontop,parsley_148,cheese_156,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,32,right_place_ontop,parsley_149,cheese_157,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,37,left_place_ontop,parsley_150,cheese_158,wood,wood
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,38,right_place_ontop,parsley_151,cheese_159,wood,wood
+rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21,1,right_place_nextto,table_lamp_0,door_29,metal paint,metal paint wood
+rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21,3,right_place_nextto,floor_lamp_1,window_27,metal plastic,paint wood
+rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21,5,right_place_nextto,chaise_longue_1,window_27,fabric leather metal paint wood,paint wood
+picking_up_take-out_food_0_Ihlen_1_int_0_2021-06-10_22-09-43,1,right_place_ontop,carton_0,breakfast_table_19,wood,marble metal paint plastic rubber wood
+laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23,2,left_place_ontop,tile_2,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23,3,right_place_ontop,tile_3,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23,6,left_place_ontop,tile_0,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23,7,right_place_ontop,tile_1,room_floor_bathroom_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,3,right_place_nextto,bowl_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,5,right_place_nextto,bowl_1,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,7,right_place_nextto,bath_towel_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,9,right_place_nextto,bowl_1,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,11,right_place_nextto,bowl_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,13,right_place_nextto,spoon_0,sink_19,wood,ceramic marble metal paint porcelain wood
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,15,right_place_nextto,spoon_1,sink_19,wood,ceramic marble metal paint porcelain wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,2,right_place_inside,ribbon_0,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,4,left_place_inside,ribbon_1,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,6,right_place_inside,ribbon_2,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,8,right_place_nextto,wreath_0,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,10,right_place_nextto,wreath_1,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,12,right_place_nextto,bow_0,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,14,right_place_nextto,bow_1,bottom_cabinet_79,wood,chipboard metal paint paper wood
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,16,right_place_nextto,bow_2,bottom_cabinet_79,wood,chipboard metal paint paper wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,3,right_place_nextto,fish_3,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,4,left_place_nextto,fish_2,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,9,right_place_nextto,fish_1,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,10,left_place_nextto,fish_0,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,15,right_place_nextto,container_date_0,fish_0,wood,wood
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,16,left_place_nextto,olive_0,sink_37,wood,ceramic marble metal paint porcelain rubber terrazzo tiles wood
+setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26,2,left_place_ontop,mousetrap_100,room_floor_corridor_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26,3,right_place_ontop,mousetrap_101,room_floor_corridor_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26,6,left_place_nextto,mousetrap_102,toilet_64,wood,ceramic marble metal porcelain
+setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26,7,right_place_nextto,mousetrap_103,toilet_64,wood,ceramic marble metal porcelain
+laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59,2,left_place_ontop,plywood_80,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59,3,right_place_nextto,plywood_81,plywood_80,wood,wood
+laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59,6,left_place_ontop,plywood_79,room_floor_living_room_0,wood,asphalt bricks concrete fabric_carpet marble paint planks plaster terrazzo tiles wood_floor
+laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59,7,right_place_nextto,plywood_78,plywood_79,wood,wood
+installing_alarms_0_Merom_1_int_0_2021-05-23_23-02-24,3,right_place_ontop,alarm_0,coffee_table_27,wood,marble metal paint plastic rubber wood
+installing_alarms_0_Merom_1_int_0_2021-05-23_23-02-24,5,right_place_ontop,alarm_1,breakfast_table_20,wood,marble metal paint wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,1,right_place_nextto,wrapped_gift_120,christmas_tree_decorated_112,wood,wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,3,right_place_nextto,wrapped_gift_119,christmas_tree_decorated_112,wood,wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,5,right_place_nextto,wrapped_gift_121,christmas_tree_decorated_112,wood,wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,7,right_place_ontop,bow_114,sofa_25,wood,fabric leather
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,9,left_place_ontop,bow_115,sofa_25,wood,fabric leather
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,11,right_place_ontop,bow_116,breakfast_table_19,wood,marble metal paint plastic rubber wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,13,left_place_ontop,wreath_113,breakfast_table_19,wood,marble metal paint plastic rubber wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,15,right_place_ontop,candle_118,breakfast_table_19,wood,marble metal paint plastic rubber wood
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,17,left_place_ontop,candle_117,breakfast_table_19,wood,marble metal paint plastic rubber wood
+polishing_furniture_0_Ihlen_0_int_0_2021-10-26_11-35-40,3,right_place_under,rag_0,coffee_table_10,wood,marble metal paint plastic rubber wood
+installing_a_printer_0_Pomaria_0_int_0_2021-06-08_18-33-07,1,right_place_ontop,printer_0,breakfast_table_3,wood,paint wood
+cleaning_shoes_0_Pomaria_2_int_0_2021-09-11_13-59-22,2,right_place_inside,rag_37,sink_18,wood,ceramic marble metal porcelain rubber

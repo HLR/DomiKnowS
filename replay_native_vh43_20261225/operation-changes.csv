@@ -1,0 +1,13 @@
+plan,index,rule,command,prior,vh43,expanded
+317_2,11,transfer_compatible,[PUTBACK] <cup> (1.1001) <sink> (1.231),False,True,True
+446_2,11,transfer_compatible,[PUTBACK] <plate> (1.1000) <table> (1.226),False,True,True
+446_2,12,transfer_compatible,[PUTBACK] <plate> (2.1001) <table> (1.226),False,True,True
+772_1,13,transfer_compatible,[PUTIN] <food_egg> (1.1003) <freezer> (1.289),True,False,True
+783_1,25,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),False,True,True
+826_1,52,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),False,True,True
+837_2,10,transfer_compatible,[PUTIN] <food_cheese> (1.1001) <freezer> (1.289),False,False,True
+837_2,13,transfer_compatible,[PUTIN] <milk> (1.1002) <freezer> (1.289),False,False,True
+850_1,7,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),True,False,False
+850_1,10,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),True,False,False
+850_1,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),True,False,False
+954_2,20,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),True,False,False

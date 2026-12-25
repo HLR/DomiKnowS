@@ -1,0 +1,56 @@
+[
+  {
+    "plan": "1004_2",
+    "index": 4,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "650_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "650_2",
+    "index": 15,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "650_2",
+    "index": 17,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "772_1",
+    "index": 9,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTIN] <food_turkey> (1.1001) <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "850_1",
+    "index": 10,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <washing_machine> (1.1000)",
+    "reason": null
+  }
+]

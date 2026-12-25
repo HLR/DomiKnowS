@@ -1,0 +1,11 @@
+vlabench-standalone 34056
+vlabench-joint 39888
+nativeflask 25060
+flasks 18492
+eai-standalone 14364
+eai-joint 20336
+settle 15852
+slots 8744
+expanded-standalone 52216
+expanded-joint 43188
+checks 3304

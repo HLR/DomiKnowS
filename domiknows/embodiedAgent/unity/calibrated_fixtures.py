@@ -86,6 +86,30 @@ def valid(row, scene):
         raise ValueError("Unbound fixture trial")
     if (row["source"] == "grip") != (action in ("pour", "puton")):
         raise ValueError("Wrong assay")
+    if row["source"] in ("wrist", "reach"):
+        receipt = row.get("grasp_trial") or {}
+        fields = receipt.get("receipt", [])
+        window = receipt.get("window", [])
+        subject = row["subject"].rsplit("_", 1)[-1]
+        if (
+            action != "putback"
+            or row["rule"] != TRANSFER
+            or identities(row)[1] != "dishwasher"
+            or len(receipt.get("original", "")) != 64
+            or receipt.get("original") == row["trace"]
+            or receipt.get("subject") != subject
+            or len(fields) < 5
+            or fields[2] != subject
+            or fields[0]
+            != ("reach-result" if row["source"] == "reach" else "wrist-candidate")
+            or (row["source"] == "wrist" and fields[-1] != "True")
+            or not fields[1].isdigit()
+            or not 0 <= int(fields[1]) < i
+            or row["events"][int(fields[1])] != ["grab", [row["subject"]]]
+            or len(window) != 2
+            or not 0 <= window[0] < window[1]
+        ):
+            return False
     if row["source"] == "checkpoint":
         from .checkpoints import bound
 
@@ -207,6 +231,13 @@ def evaluate(row):
             "toilet": 1,
             "freezer": 14,
         }
+        drawer = pair[0] in ("nightstand", "desk")
+        if drawer or pair[0] == "coffe_maker":
+            from .articulation import verified as assembly_verified
+
+            if not assembly_verified(row, t.get("assembly"), t["tracks"]):
+                return None
+            expected[pair[0]] = len(t["assembly"]["parts"])
         if pair[0] in ("freezer", "toilet"):
             mount = {
                 "freezer": "289 PRE_APP_Fridge_01_06 -0.12",
@@ -216,9 +247,17 @@ def evaluate(row):
             if (
                 len(records) != 1
                 or " ".join(records[0].split()[:3]) != mount
-                or action != "open"
+                or (action != "open" and pair[0] != "freezer")
             ):
                 return None
+            if action == "close":
+                strokes = [
+                    v
+                    for v, args in row["events"]
+                    if args == [row["subject"]] and v in ("open", "close")
+                ]
+                if not strokes or strokes[-1] != "open":
+                    return None
         if (
             pair[0] == "washing_machine"
             and t.get("washer_model") != "PRE_APP_Dishwasher_01_01"
@@ -232,7 +271,7 @@ def evaluate(row):
             or not t["trace_bound"]
             or not t["inventory"]
             or len(t["tracks"]) != expected[pair[0]]
-            or not bounded(t["angle"], 15, 150)
+            or (not drawer and not bounded(t["angle"], 15, 150))
         ):
             return None
         for track in t["tracks"]:
@@ -246,8 +285,17 @@ def evaluate(row):
                 or not bounded(track["max_step_m"], 0, track["gap_m"] - 0.001)
             ):
                 return None
-        if pair[0] == "kitchen_cabinet" and (not t["mount"] or action != "open"):
-            return None
+        if pair[0] == "kitchen_cabinet":
+            if not t["mount"] or action not in ("open", "close"):
+                return None
+            if action == "close":
+                history = [
+                    v
+                    for v, args in row["events"]
+                    if args == [row["subject"]] and v in ("open", "close")
+                ]
+                if not history or history[-1] != "open":
+                    return None
         if pair[0] == "cupboard" and not t["historical"]:
             return None
         if pair[0] == "dishwasher":

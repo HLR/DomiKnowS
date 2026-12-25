@@ -1,0 +1,39 @@
+plan,previous,verb,after,commands,planned,started,endpoints,last_resume,prefix,message
+1083_2,unsupported verb,WASH,completed,12,2,2,2,11,,
+171_2,native planner,,unsuccessful,17,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+181_2,unsupported verb,POUR,unsuccessful,12,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+183_2,unsupported verb,POUR,unsuccessful,17,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute
+229_1,unsupported verb,POUR,unsuccessful,18,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: cereal EXECUTION_GENERAL: Script is impossible to execute
+26_1,target selection,,unsuccessful,16,0,0,0,,,PROCESS WALK: Can not select object: cup EXECUTION_GENERAL: Script is impossible to execute
+286_2,unsupported verb,POUR,unsuccessful,12,1,0,0,3,unsuccessful,Post-action visibility unavailable
+310_2,unsupported verb,POUR,unsuccessful,17,1,0,0,,unsuccessful,EXECUTION_GENERAL: Script is impossible to execute
+317_2,unsupported verb,PUSH,completed,14,1,1,1,13,,
+31_1,unsupported verb,POUR,unsuccessful,19,5,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+341_1,occluded target,,unsuccessful,15,1,0,0,12,,Post-action visibility unavailable
+392_2,occluded target,,completed,12,0,0,0,11,,
+397_1,unsupported verb,SCRUB,unsuccessful,7,3,1,0,5,completed,Live actuator blocked: 6 live-SCRUB:7 1001 lost surface contact
+415_1,unsupported verb,PUTON,unsuccessful,6,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: glasses EXECUTION_GENERAL: Script is impossible to execute
+429_2,unsupported verb,WASH,unsuccessful,10,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute
+446_2,occluded target,,unsuccessful,13,0,0,0,3,,Post-action visibility unavailable
+481_2,unsupported verb,TYPE,unsuccessful,11,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: paper EXECUTION_GENERAL: Script is impossible to execute
+488_2,unsupported verb,POUR,unsuccessful,9,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute
+509_2,unsupported verb,PUTOFF,unsuccessful,17,6,0,0,,unsuccessful,PROCESS WALK: Can not select object: napkin EXECUTION_GENERAL: Script is impossible to execute
+553_2,unsupported verb,RINSE,unsuccessful,11,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute
+594_2,unsupported verb,RINSE,unsuccessful,7,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute
+617_2,target selection,,unsuccessful,9,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute
+670_2,unsupported verb,TYPE,unsuccessful,23,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: desk EXECUTION_GENERAL: Script is impossible to execute
+688_1,native planner,,unsuccessful,18,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+699_1,unsupported verb,READ,unsuccessful,17,2,0,0,,unsuccessful,EXECUTION_GENERAL: Script is impossible to execute
+721_2,unsupported verb,POUR,unsuccessful,17,1,0,0,,completed,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute
+746_1,unsupported verb,WASH,completed,10,1,1,1,9,,
+750_2,unsupported verb,POUR,unsuccessful,13,4,0,0,,unsuccessful,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute
+755_2,unsupported verb,POUR,unsuccessful,15,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+764_2,unsupported verb,POUR,unsuccessful,17,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute
+783_1,native planner,,unsuccessful,27,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+814_1,unsupported verb,POUR,unsuccessful,10,1,0,0,3,unsuccessful,Post-action visibility unavailable
+826_1,native planner,,unsuccessful,54,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+875_1,unsupported verb,LIE,unsuccessful,9,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: pillow EXECUTION_GENERAL: Script is impossible to execute
+878_2,unsupported verb,POUR,unsuccessful,11,1,0,0,3,unsuccessful,Post-action visibility unavailable
+896_2,native planner,,unsuccessful,8,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+961_1,unsupported verb,SQUEEZE,completed,13,3,3,3,12,,
+988_1,unsupported verb,SQUEEZE,unsuccessful,14,4,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute

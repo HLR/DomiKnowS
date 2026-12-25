@@ -28,7 +28,13 @@ def _validate_probe(probe,scene):
         if not index.isdigit() or str(int(index))!=index or not row.get("command"):
             raise ValueError("Invalid probe index")
         for sample in row["sources"]:
-            if (sample["diagnostic_only"] is not True or sample["native_index"]<int(index)
+            if sample["native_index"]<int(index):
+                from .live_actions import valid_window
+                if sample["source"] not in ("reconstructed30","predecessor") or not valid_window(
+                    sample.get("independent_window"),int(index),sample["native_index"],row["command"]
+                ):
+                    raise ValueError("Invalid fixture measurement")
+            if (sample["diagnostic_only"] is not True
                     or not 0<=sample["contact_samples"]<=sample["samples"]
                     or not sample["audit_sha256"] or not sample["reset"]
                     or (sample["source"]=="reconstructed30" and sample["reset"]!=scene.get("geometry"))):

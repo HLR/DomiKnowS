@@ -1,0 +1,196 @@
+{
+  "eai-standalone": {
+    "before": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 154,
+        "passed": 221,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 142,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 72,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 142,
+        "pair_fit": 142,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 72,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "after": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 154,
+        "passed": 221,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 142,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 72,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 142,
+        "pair_fit": 142,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 72,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "changes": {}
+  },
+  "eai-joint": {
+    "before": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 154,
+        "passed": 221,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 142,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 72,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 142,
+        "pair_fit": 142,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 72,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "after": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 154,
+        "passed": 221,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 142,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 72,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 142,
+        "pair_fit": 142,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 72,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "changes": {}
+  },
+  "eai-mode-differences": {},
+  "vlabench-standalone": {
+    "before": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "after": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changes": {}
+  },
+  "vlabench-joint": {
+    "before": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "after": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changes": {}
+  },
+  "vlabench-mode-differences": {}
+}

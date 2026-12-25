@@ -1,0 +1,139 @@
+plan,index,rule,command,source,finding
+1083_2,8,transfer_compatible,[POUR] <water> (5.1002) <pot> (3.1000),,No qualifying trajectory
+1083_2,11,transfer_compatible,[PUTBACK] <pot> (1.1003) <oven> (2.295),,No qualifying trajectory
+171_2,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),checkpoint,incomplete script
+171_2,13,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),checkpoint,Missing grasp trace
+181_2,10,necessary_sweep_clear,[CLOSE] <freezer> (1.289),,No qualifying trajectory
+183_2,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),isolated30,Coffee pot is not a reservoir lid
+183_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: coffeefilter
+183_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: groundcoffee
+183_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),grip,Missing grasp trace
+183_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),,No qualifying trajectory
+190_1,6,transfer_compatible,[PUTBACK] <bowl> (1.1000) <dishwasher> (1.1001),reconstructed30,reserved grasp access
+190_1,10,transfer_compatible,[PUTBACK] <plate> (1.1002) <dishwasher> (1.1001),reconstructed30,unverified prior release
+190_1,14,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1001),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+201_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+201_1,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+223_2,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1001) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+223_2,9,transfer_compatible,[PUTBACK] <plate> (1.1002) <dishwasher> (1.1000),reconstructed30,unverified prior release
+223_2,12,transfer_compatible,[PUTBACK] <plate> (2.1003) <dishwasher> (1.1000),reconstructed30,unverified prior release
+229_1,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),isolated30,Coffee pot is not a reservoir lid
+229_1,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: coffeefilter
+229_1,10,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),checkpoint,Missing grasp trace
+229_1,14,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),grip,Missing grasp trace
+229_1,15,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),,No qualifying trajectory
+26_1,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),checkpoint,Missing grasp trace
+27_2,8,transfer_compatible,[PUTBACK] <soap> (1.1002) <washing_machine> (1.1001),reconstructed30,Missing functional component: detergentdrawer; Unverified article material: laundrysoap
+27_2,11,transfer_compatible,[PUTBACK] <clothes_jacket> (1.1003) <washing_machine> (1.1001),reconstructed30,Unverified article material: clothesjacket
+310_2,5,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),isolated30,Coffee pot is not a reservoir lid
+310_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: coffeefilter
+310_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),checkpoint,Missing functional component: filterbasket; Unverified article material: groundcoffee
+310_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),grip,Missing grasp trace
+310_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),,No qualifying trajectory
+31_1,16,transfer_compatible,[PUTBACK] <bowl> (1.1001) <dishrack> (1.1003),,No qualifying trajectory
+31_1,21,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishrack> (1.1003),,No qualifying trajectory
+323_2,3,necessary_sweep_clear,[OPEN] <toilet> (1.37),reconstructed30,Fixture or external geometry overlap
+327_2,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+327_2,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+341_1,4,transfer_compatible,[PUTBACK] <plate> (1.1000) <cupboard> (1.229),isolated30,obstructed grasp
+383_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+383_1,9,transfer_compatible,[PUTBACK] <plate> (2.1002) <dishwasher> (1.1000),reconstructed30,unverified prior release
+383_1,12,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+392_2,10,transfer_compatible,[PUTBACK] <pot> (1.1001) <oven> (1.295),reconstructed30,Closed or unverified oven access
+397_1,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),reconstructed30/prefix,"Soap application requires measured dosing, not bottle placement"
+415_1,4,transfer_compatible,[PUTON] <headset> (1.1000),grip,Missing grasp trace
+417_1,4,transfer_compatible,[PUTBACK] <clothes_pants> (1.1001) <washing_machine> (1.1000),reconstructed30,Basket interferes with scene
+417_1,7,transfer_compatible,[PUTBACK] <clothes_pants> (2.1002) <washing_machine> (1.1000),reconstructed30,unverified prior release
+417_1,10,transfer_compatible,[PUTBACK] <clothes_shirt> (1.1003) <washing_machine> (1.1000),reconstructed30,unverified prior release
+417_1,13,transfer_compatible,[PUTBACK] <clothes_shirt> (2.1004) <washing_machine> (1.1000),reconstructed30,unverified prior release
+417_1,16,transfer_compatible,[PUTBACK] <soap> (1.1005) <washing_machine> (1.1000),reconstructed30,Missing functional component: detergentdrawer; Unverified article material: laundrysoap
+417_2,16,transfer_compatible,[PUTBACK] <dish_soap> (1.1005) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+429_2,8,transfer_compatible,[PUTBACK] <dish_soap> (1.1001) <sink> (1.231),checkpoint,Missing grasp trace
+481_2,7,necessary_sweep_clear,[OPEN] <mail> (1.1000),,No qualifying trajectory
+481_2,11,necessary_sweep_clear,[CLOSE] <mail> (1.1000),,No qualifying trajectory
+487_1,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),reconstructed30,reserved grasp access
+487_1,9,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1001),reconstructed30,unverified prior release
+487_1,12,transfer_compatible,[PUTBACK] <cup> (1.1003) <dishwasher> (1.1001),reconstructed30,unverified prior release
+487_1,15,transfer_compatible,[PUTBACK] <spoon> (1.1004) <dishwasher> (1.1001),reconstructed30,unverified prior release
+487_1,18,transfer_compatible,[PUTBACK] <dish_soap> (1.1005) <dishwasher> (1.1001),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+488_2,8,transfer_compatible,[POUR] <water> (1.1001) <cup> (1.1000),grip,Missing grasp trace
+509_2,12,transfer_compatible,[PUTON] <clothes_shirt> (2.1002),,No qualifying trajectory
+509_2,15,transfer_compatible,[PUTON] <clothes_pants> (2.1003),,No qualifying trajectory
+553_2,6,transfer_compatible,[PUTBACK] <soap> (1.1001) <plate> (1.1000),checkpoint,Missing grasp trace
+553_2,10,necessary_sweep_clear,[OPEN] <cupboard> (1.229),,No qualifying trajectory
+553_2,11,transfer_compatible,[PUTBACK] <plate> (1.1000) <cupboard> (1.229),,No qualifying trajectory
+594_2,4,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),checkpoint,Missing grasp trace
+617_2,3,necessary_sweep_clear,[OPEN] <nightstand> (1.100),,No qualifying trajectory
+650_2,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),reconstructed30,obstructed grasp
+650_2,11,transfer_compatible,[PUTBACK] <pot> (1.1002) <dishwasher> (1.1001),reconstructed30,unverified prior release
+650_2,16,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1001),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+670_2,7,necessary_sweep_clear,[OPEN] <desk> (1.357),,No qualifying trajectory
+670_2,8,transfer_compatible,[PUTBACK] <keyboard> (1.415) <desk> (1.357),checkpoint,Missing grasp trace
+670_2,12,transfer_compatible,[PUTBACK] <mouse> (1.413) <mousepad> (1.414),checkpoint,Missing grasp trace
+699_1,9,necessary_sweep_clear,[OPEN] <mail> (1.1000),,No qualifying trajectory
+721_2,2,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),extra,Coffee pot is not a reservoir lid
+721_2,6,transfer_compatible,[POUR] <water> (1.1000) <coffe_maker> (1.290),grip,Missing grasp trace
+721_2,9,transfer_compatible,[PUTBACK] <coffee_filter> (1.1001) <coffe_maker> (1.290),,No qualifying trajectory
+721_2,12,transfer_compatible,[PUTBACK] <ground_coffee> (1.1002) <coffe_maker> (1.290),,No qualifying trajectory
+721_2,13,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),,No qualifying trajectory
+750_2,7,transfer_compatible,[POUR] <water> (1.1001) <hands_both> (1.1002),grip,Missing grasp trace
+755_2,12,transfer_compatible,[PUTBACK] <pasta> (1.1001) <sauce_pan> (1.1003),,No qualifying trajectory
+755_2,15,transfer_compatible,[PUTBACK] <sauce_pan> (1.1003) <oven> (1.295),,No qualifying trajectory
+764_2,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),isolated30,Coffee pot is not a reservoir lid
+764_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: coffeefilter
+764_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),isolated30,Missing functional component: filterbasket; Unverified article material: groundcoffee
+764_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),grip,Missing grasp trace
+764_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),,No qualifying trajectory
+772_1,17,transfer_compatible,[PUTIN] <food_egg> (2.1004) <freezer> (1.289),reconstructed30,obstructed grasp
+772_1,18,transfer_compatible,[PUTIN] <food_egg> (4.1002) <freezer> (1.289),reconstructed30,unverified prior release
+772_1,21,transfer_compatible,[PUTIN] <food_fish> (1.1005) <freezer> (1.289),reconstructed30,unverified prior release
+772_1,24,transfer_compatible,[PUTIN] <food_chicken> (1.1006) <freezer> (1.289),reconstructed30,unverified prior release
+783_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+783_1,9,transfer_compatible,[PUTBACK] <plate> (2.1002) <dishwasher> (1.1000),reconstructed30,unverified prior release
+783_1,12,transfer_compatible,[PUTBACK] <plate> (3.1003) <dishwasher> (1.1000),reconstructed30,unverified prior release
+783_1,15,transfer_compatible,[PUTBACK] <plate> (4.1004) <dishwasher> (1.1000),reconstructed30,unverified prior release
+783_1,18,transfer_compatible,[PUTBACK] <plate> (5.1005) <dishwasher> (1.1000),reconstructed30,unverified prior release
+783_1,21,transfer_compatible,[PUTBACK] <cup> (1.1006) <dishwasher> (1.1000),reconstructed30,unverified prior release
+783_1,24,transfer_compatible,[PUTBACK] <dish_soap> (1.1007) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+814_1,9,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),grip,incomplete script
+815_2,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),reconstructed30,obstructed grasp
+815_2,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1001),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+826_1,8,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+826_1,9,transfer_compatible,[PUTBACK] <fork> (3.1001) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,13,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,17,transfer_compatible,[PUTBACK] <plate> (2.1005) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,20,transfer_compatible,[PUTBACK] <plate> (3.1006) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,21,transfer_compatible,[PUTBACK] <plate> (5.1003) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,25,transfer_compatible,[PUTBACK] <cup> (1.1008) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,29,transfer_compatible,[PUTBACK] <cup> (2.1009) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,32,transfer_compatible,[PUTBACK] <cup> (3.1010) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,33,transfer_compatible,[PUTBACK] <cup> (5.1007) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,38,transfer_compatible,[PUTBACK] <knife> (1.1012) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,39,transfer_compatible,[PUTBACK] <knife> (3.1011) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,43,transfer_compatible,[PUTBACK] <spoon> (1.1014) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,47,transfer_compatible,[PUTBACK] <spoon> (2.1015) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,48,transfer_compatible,[PUTBACK] <spoon> (4.1013) <dishwasher> (1.1000),reconstructed30,unverified prior release
+826_1,51,transfer_compatible,[PUTBACK] <dish_soap> (1.1016) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+837_2,16,transfer_compatible,[PUTIN] <food_vegetable> (1.1003) <freezer> (1.289),reconstructed30,obstructed waypoint
+837_2,19,transfer_compatible,[PUTIN] <food_egg> (1.1004) <freezer> (1.289),reconstructed30,unverified prior release
+850_1,6,transfer_compatible,[PUTBACK] <clothes_pants> (1.1001) <washing_machine> (1.1000),reconstructed30,Basket interferes with scene
+850_1,7,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),reconstructed30,Sweep geometry or other evidence
+850_1,10,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),reconstructed30,Sweep geometry or other evidence
+850_1,11,transfer_compatible,[PUTBACK] <laundry_detergent> (1.1002) <washing_machine> (1.1000),reconstructed30,Missing functional component: detergentdrawer; Unverified article material: laundrydetergent
+850_1,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),reconstructed30,Sweep geometry or other evidence
+856_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),reconstructed30,obstructed grasp
+856_1,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+875_1,7,transfer_compatible,[PUTBACK] <pillow> (1.182) <bed> (1.105),checkpoint,Missing grasp trace
+878_2,10,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),grip,incomplete script
+896_2,8,transfer_compatible,[PUTBACK] <bookmark> (1.1001) <novel> (1.1000),checkpoint,Missing synchronized second-hand insertion and page clearance
+911_1,10,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1000),reconstructed30,Missing functional component: detergentdispenser; Unverified article material: dishwasherdetergent
+954_2,7,transfer_compatible,[PUTBACK] <clothes_dress> (1.1002) <washing_machine> (1.1001),reconstructed30,Unverified article material: clothesdress
+954_2,10,transfer_compatible,[PUTBACK] <clothes_pants> (1.1003) <washing_machine> (1.1001),reconstructed30,unverified prior release
+954_2,13,transfer_compatible,[PUTBACK] <clothes_shirt> (1.1004) <washing_machine> (1.1001),reconstructed30,unverified prior release
+954_2,16,transfer_compatible,[PUTBACK] <clothes_underwear> (1.1005) <washing_machine> (1.1001),reconstructed30,Unverified article material: clothesunderwear
+954_2,19,transfer_compatible,[PUTBACK] <soap> (1.1006) <washing_machine> (1.1001),reconstructed30,Missing functional component: detergentdrawer; Unverified article material: laundrysoap
+954_2,20,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),reconstructed30,Sweep geometry or other evidence
+961_1,14,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishrack> (1.1002),,No qualifying trajectory
+988_1,15,necessary_sweep_clear,[OPEN] <cupboard> (1.229),,No qualifying trajectory
+988_1,16,transfer_compatible,[PUTBACK] <bowl> (1.1001) <cupboard> (1.229),,No qualifying trajectory
+988_1,17,necessary_sweep_clear,[CLOSE] <cupboard> (1.229),,No qualifying trajectory

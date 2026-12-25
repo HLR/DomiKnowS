@@ -1,0 +1,13 @@
+reference,index,fixture,tick,gap_mm,same_body,status,diagnostic_without_mount
+polishing_silver_0_Merom_1_int_0_2021-10-26_11-43-15,0,bottom_cabinet_49,0,-8.190023259020547,True,contact,contact
+locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10,0,window_82,0,-23.467201891969346,True,contact,reached
+locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10,1,window_81,0,-20.74526482878514,True,contact,reached
+locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10,2,window_79,0,-23.095763433603747,True,contact,reached
+locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10,3,window_76,0,-13.247159634441175,True,contact,timeout
+cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15,0,bottom_cabinet_no_top_80,0,-6.585069122932855,True,contact,contact
+locking_every_door_0_Merom_1_int_0_2021-10-20_05-53-14,1,door_89,0,-67.00266691057699,False,contact,contact
+locking_every_door_0_Merom_1_int_0_2021-10-20_05-53-14,4,door_85,0,-182.6677095183392,False,contact,contact
+opening_presents_0_Benevolence_2_int_0_2021-10-25_21-10-48,1,package_0,0,-4.811102546511825,True,contact,contact
+opening_presents_0_Benevolence_2_int_0_2021-10-25_21-10-48,4,package_1,0,-4.9983922453610825,True,contact,contact
+opening_packages_0_Benevolence_2_int_0_2021-10-25_21-06-42,1,package_0,0,-4.981226125109118,True,contact,contact
+opening_packages_0_Benevolence_2_int_0_2021-10-25_21-06-42,4,package_1,0,-4.968880689504014,True,contact,contact

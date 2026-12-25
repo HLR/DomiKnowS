@@ -153,3 +153,14 @@ def welded_floor(p, bodies, shapes, floor):
         "welded",
     )
     return (new, center - half, center + half)
+
+
+def freezer_offsets(dense=False):
+    """Keep the original candidate order for the first pass."""
+    if not dense:
+        return [(x, z) for x in (-0.43, 0, 0.43) for z in (-0.42, 0.42)]
+    return [
+        (x, z)
+        for x in (0, -0.2, 0.2, -0.33, 0.33, -0.43, 0.43)
+        for z in (0, -0.22, 0.22, -0.33, 0.33, -0.42, 0.42)
+    ]

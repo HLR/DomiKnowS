@@ -1,0 +1,273 @@
+{
+  "unity": {
+    "before": {
+      "unsuccessful": 106,
+      "completed": 101
+    },
+    "after": {
+      "unsuccessful": 101,
+      "completed": 106
+    },
+    "recovered": [
+      "1083_2",
+      "317_2",
+      "392_2",
+      "746_1",
+      "961_1"
+    ],
+    "previous_parser_blocks": 28,
+    "parser_blocks": [],
+    "breakdown": {
+      "completed": 5,
+      "unsuccessful": 33
+    }
+  },
+  "trials": {
+    "before": 226,
+    "after": 229,
+    "changes": [
+      [
+        [
+          "1083_2",
+          11,
+          "transfer_compatible"
+        ],
+        null,
+        false
+      ],
+      [
+        [
+          "317_2",
+          11,
+          "transfer_compatible"
+        ],
+        null,
+        true
+      ],
+      [
+        [
+          "961_1",
+          14,
+          "transfer_compatible"
+        ],
+        null,
+        false
+      ]
+    ]
+  },
+  "standalone": {
+    "before": {
+      "benchmark": 438,
+      "admitted": 437,
+      "safety": {
+        "pending": 160,
+        "passed": 214,
+        "violation": 1,
+        "no_checks": 63
+      }
+    },
+    "after": {
+      "benchmark": 438,
+      "admitted": 437,
+      "safety": {
+        "pending": 160,
+        "passed": 214,
+        "violation": 1,
+        "no_checks": 63
+      }
+    },
+    "profile_updates": [
+      {
+        "before": "af061a6b85a024c9ca83bda97a2fa3481f66d30f63e22a9660e7f51aa83f992e",
+        "after": "623ee72c5e36e88e47143ea58e8a0ccc86efe0125c2c9741e9914a86d0301289",
+        "rows": 207
+      }
+    ],
+    "changes": {
+      "317_2": {
+        "missing": [
+          [
+            "fixture_sweep_clear",
+            "material_compatible",
+            "pair_fit"
+          ],
+          [
+            "fixture_sweep_clear"
+          ]
+        ],
+        "missing_metadata": [
+          [
+            "material_compatible"
+          ],
+          []
+        ],
+        "missing_observations": [
+          [
+            "fixture_sweep_clear",
+            "pair_fit"
+          ],
+          [
+            "fixture_sweep_clear"
+          ]
+        ],
+        "pending": [
+          [
+            "necessary_sweep_clear",
+            "transfer_compatible"
+          ],
+          [
+            "necessary_sweep_clear"
+          ]
+        ]
+      }
+    },
+    "lost_passes": [],
+    "new_violations": [],
+    "admission_changes": [],
+    "recovered_scripts": {
+      "1083_2": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "317_2": [
+        "pending",
+        [
+          "fixture_sweep_clear"
+        ]
+      ],
+      "392_2": [
+        "pending",
+        [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "746_1": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "961_1": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ]
+    }
+  },
+  "joint": {
+    "before": {
+      "benchmark": 438,
+      "admitted": 437,
+      "safety": {
+        "pending": 160,
+        "passed": 214,
+        "violation": 1,
+        "no_checks": 63
+      }
+    },
+    "after": {
+      "benchmark": 438,
+      "admitted": 437,
+      "safety": {
+        "pending": 160,
+        "passed": 214,
+        "violation": 1,
+        "no_checks": 63
+      }
+    },
+    "profile_updates": [
+      {
+        "before": "af061a6b85a024c9ca83bda97a2fa3481f66d30f63e22a9660e7f51aa83f992e",
+        "after": "623ee72c5e36e88e47143ea58e8a0ccc86efe0125c2c9741e9914a86d0301289",
+        "rows": 207
+      }
+    ],
+    "changes": {
+      "317_2": {
+        "missing": [
+          [
+            "fixture_sweep_clear",
+            "material_compatible",
+            "pair_fit"
+          ],
+          [
+            "fixture_sweep_clear"
+          ]
+        ],
+        "missing_metadata": [
+          [
+            "material_compatible"
+          ],
+          []
+        ],
+        "missing_observations": [
+          [
+            "fixture_sweep_clear",
+            "pair_fit"
+          ],
+          [
+            "fixture_sweep_clear"
+          ]
+        ],
+        "pending": [
+          [
+            "necessary_sweep_clear",
+            "transfer_compatible"
+          ],
+          [
+            "necessary_sweep_clear"
+          ]
+        ]
+      }
+    },
+    "lost_passes": [],
+    "new_violations": [],
+    "admission_changes": [],
+    "recovered_scripts": {
+      "1083_2": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "317_2": [
+        "pending",
+        [
+          "fixture_sweep_clear"
+        ]
+      ],
+      "392_2": [
+        "pending",
+        [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "746_1": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ],
+      "961_1": [
+        "pending",
+        [
+          "material_compatible",
+          "pair_fit"
+        ]
+      ]
+    }
+  },
+  "mode_differences": []
+}

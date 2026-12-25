@@ -307,7 +307,14 @@ def load_payload(
                 fixed[merged[0]] = fixed.pop(floor[0])
             floors.append(merged)
     for j, (other, pose, _, typ) in bodies.items():
-        if parts[j][0] != str(dest) or typ != "box":
+        owner = (
+            schedule.get("attachment")
+            if dedicated and schedule.get("attachment")
+            else str(dest)
+        )
+        if parts[j][0] != owner or typ != "box":
+            continue
+        if dedicated and schedule.get("attachment") and j not in schedule["walls"]:
             continue
         if dedicated and not any(
             matches(x, compartment) for x in (parts[j][2], shapes[j][1])
@@ -464,13 +471,28 @@ def load_payload(
                         [init] + [x[-1] for x in track],
                         "measured",
                     )
-                if receiver == "freezer" and n == 0:
+                if receiver == "freezer" and (n == 0 or reserved or required):
+                    from .freezer_routes import extra_offsets, raised_routes
+
                     centers = [np.zeros(3)]
                     if angle == 65:
                         for x in (0, -0.25, 0.25, -0.4, 0.4):
                             centers.append((low + high - l - h) / 2 + span * [x, 0, 0])
+                    # Try accessible side and rear slots before extending the hinge.
+                    if reserved or required:
+                        from .reservations import freezer_offsets
+
+                        for x, z in freezer_offsets(schedule.get("dense", False)):
+                            centers.append((low + high - l - h) / 2 + span * [x, 0, z])
+                    remaining = len(schedule["loads"])
+                    if reserved or required:
+                        centers.extend(
+                            (low + high - l - h) / 2 + span * [x, 0, z]
+                            for x, z in extra_offsets(required, remaining)
+                        )
                     for center in centers:
                         target = end.copy()
+                        target[3:7] = q
                         target[:3] += center
                         target[1] = end[1] + b[1] - l[1] + 0.004
                         if np.any(l[axes] + center[axes] < low[axes]) or np.any(
@@ -478,6 +500,13 @@ def load_payload(
                         ):
                             continue
                         yield support, a, b, (low, high), [init, target], "direct"
+                        if required and remaining <= 1:
+                            if blocked_waypoint(p, body, fixed, target):
+                                continue
+                            for path in raised_routes(
+                                init, end, target, low, high, l, h
+                            ):
+                                yield support, a, b, (low, high), path, "around"
                         for dx in (0, -0.12, -0.2):
                             at = target.copy()
                             at[0] += dx
@@ -522,6 +551,14 @@ def load_payload(
                         (x, z)
                         for x in (-0.25, 0.25, -0.42, 0.42)
                         for z in (-0.24, 0.24, -0.42, 0.42)
+                    )
+                if receiver in ("washing_machine", "dishwasher") and (
+                    reserved or required
+                ):
+                    offsets.extend(
+                        (x, z)
+                        for x in (-0.32, 0.32, -0.16, 0.16)
+                        for z in (-0.32, 0.32, -0.16, 0.16)
                     )
                 for x, z in offsets:
                     target = end.copy()
@@ -643,6 +680,25 @@ def load_payload(
                 for s in slots
             ):
                 continue
+            if dedicated:
+                cap = min(
+                    (l[1], handle)
+                    for handle, l, h in floors
+                    if l[1] > b[1] + 0.01
+                    and np.all(l[axes] <= a[axes])
+                    and np.all(h[axes] >= b[axes])
+                )
+                trial.update(
+                    **(
+                        {"attachment": schedule["attachment"]}
+                        if schedule.get("attachment")
+                        else {}
+                    ),
+                    payload_id=i,
+                    support_id=next(j for j, v in bodies.items() if v[0] == support),
+                    ceiling_id=next(j for j, v in bodies.items() if v[0] == cap[1]),
+                    ceiling_gap=float(cap[0] - max(s["bounds"][1][1] for s in slots)),
+                )
             slot["kind"] = kind
             slot["compound"] = components
             slot["floor"] = [a.tolist(), b.tolist()]

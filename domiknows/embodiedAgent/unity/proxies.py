@@ -69,7 +69,7 @@ def repair(graph, script, missing, catalog):
             edits.append(["add",i,target])
     return scene, text, changes, edits
 
-def recover_supports(graph, script, changes, catalog):
+def recover_supports(graph, script, changes, catalog, *, native_clothes=False):
     """Diagnostic fallback for failed expansion. Keep room and object IDs."""
     scene = deepcopy(graph)
     nodes = {n["id"]: n for n in scene["nodes"]}
@@ -85,7 +85,9 @@ def recover_supports(graph, script, changes, catalog):
         proxy = {"handsboth":"washingsponge", "water":"bottlewater",
                  "chair":"diningchair", "clothesshirt":"clothespile"}.get(name)
         if name in {"clothesshirt","clothespants"} and (1 in rooms or 67 in rooms):
-            proxy = "napkin"
+            # A matching shirt or trousers must keep its own mesh for a
+            # material-dependent load. A missing dress cannot become a shirt.
+            proxy = None if native_clothes and i not in changes and name in catalog else "napkin"
         if name=="keyboard" and 1 in rooms:
             proxy = "remotecontrol"
         if proxy in catalog and (1 in rooms or 67 in rooms):

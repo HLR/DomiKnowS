@@ -1,0 +1,13 @@
+vlabench-standalone 41372
+vlabench-joint 24376
+eai-standalone 21856
+eai-joint 45784
+slots 51300
+flasks 7812
+expanded-standalone 53460
+expanded-joint 29080
+rot 55792
+checks 7652
+final-standalone 21076
+final-joint 53756
+verified 28832

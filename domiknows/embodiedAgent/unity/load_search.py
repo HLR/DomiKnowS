@@ -63,3 +63,103 @@ def alternate(scene, row, retained, cache, run, limit=3):
         row["backtracked"] = index
         return candidate
     return None
+
+
+def coordinated(scene, row, retained, cache, run, budget=12):
+    """Replan a suffix of verified loads, committing the entire suffix atomically."""
+    failure = row.get("measurement") or {}
+    dest = row["destination"]
+    _, loaded = inventory(row, identities(row)[1])
+    if (
+        failure.get("slot")
+        or len(loaded) < 2
+        or not failure.get("occupants")
+        or failure.get("blocker") in ("obstructed grasp", "unverified prior release")
+    ):
+        return None
+    ids = sorted(loaded.values())[-3:]
+    original = scene.get("calibrated_trials", {})
+    # Do not change a release consumed by an intervening removal or re-grasp.
+    if any(
+        v["destination"] == dest and v["index"] >= ids[0] and v["index"] not in ids
+        for v in original.values()
+    ):
+        return None
+    for i in ids:
+        prior = original.get(str(i))
+        if (
+            not prior
+            or i not in cache
+            or prior["destination"] != dest
+            or prior["events"] != row["events"][:i]
+            or loaded.get(prior["subject"]) != i
+            or not prior["measurement"].get("slot")
+        ):
+            return None
+    if row["index"] not in cache:
+        return None
+    initial = {k: v for k, v in retained.items() if v[0] < ids[0]}
+    attempts = 0
+
+    def search(depth, occupied, staged):
+        nonlocal attempts
+        last = depth == len(ids)
+        i = row["index"] if last else ids[depth]
+        probe = deepcopy(row if last else original[str(i)])
+        tried = []
+        if depth == 0:
+            tried.append(probe["measurement"]["waypoints"][-1][:3])
+        for _ in range(1 if last else 2):
+            if attempts >= budget:
+                return None
+            attempts += 1
+            probe["schedule"]["exclude"] = tried[:]
+            measurement = run(probe, cache[i], occupied)
+            if not measurement or not measurement.get("slot"):
+                return None
+            probe["measurement"] = measurement
+            tried.append(measurement["waypoints"][-1][:3])
+            proposed = dict(scene, calibrated_trials={**original, **staged})
+            if not valid(probe, proposed) or not evaluate(probe):
+                continue
+            if last:
+                return staged, measurement
+            key = dest, probe["subject"]
+            next_load = {**occupied, key: (i, measurement["slot"])}
+            hit = search(depth + 1, next_load, {**staged, str(i): probe})
+            if hit:
+                return hit
+        return None
+
+    result = search(0, initial, {})
+    row["coordinated_attempts"] = attempts
+    if not result:
+        return None
+    updates, measurement = result
+    for key, update in updates.items():
+        original[key].update(update)
+        retained[dest, update["subject"]] = (int(key), update["measurement"]["slot"])
+    row["replanned"] = ids
+    return measurement
+
+
+def refine_release(scene, row, retained, item, run):
+    """Search additional freezer slots without displacing any earlier occupant."""
+    failure = row.get("measurement") or {}
+    if (
+        identities(row)[1] != "freezer"
+        or failure.get("slot")
+        or failure.get("blocker") in ("obstructed grasp", "unverified prior release")
+    ):
+        return None
+    probe = deepcopy(row)
+    probe["schedule"]["dense"] = True
+    result = run(probe, item, retained)
+    row["refinement"] = {"grid": 7, "blocker": (result or {}).get("blocker")}
+    if not result or not result.get("slot"):
+        return None
+    probe["measurement"] = result
+    if not valid(probe, scene) or not evaluate(probe):
+        return None
+    row["schedule"] = probe["schedule"]
+    return result

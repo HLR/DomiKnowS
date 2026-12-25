@@ -1,0 +1,6 @@
+eai-standalone 33556
+vlabench-standalone 22224
+eai-joint 30960
+vlabench-joint 47364
+compiler 14920
+suite 35740

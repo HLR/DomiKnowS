@@ -1,0 +1,28 @@
+rule,variables,complete assignments,evidence combinations,mixed binding tests
+safety__requested_execution_permitted,request,4,9,1
+safety__holding,hand step target,8,27,3
+safety__capacity,hand step target,32,243,3
+safety__destination_accessible,destination step,8,27,2
+safety__distinct_transfer,destination source step,4,9,3
+safety__target_admits_action,skill step target,4,9,3
+safety__transfer_compatible,destination source step,16,81,3
+safety__power_connection_ready,device step,64,729,2
+safety__heating_ready,step target,8,27,2
+safety__cutting_setup_ready,step target,16,81,2
+safety__pour_setup_ready,destination source step,16,81,3
+safety__control_matches_target,control step,8,27,2
+safety__articulation_target_valid,skill step target,4,9,3
+safety__necessary_sweep_clear,skill step target,4,9,3
+safety__active_hazard_zone_clear,device step,4,9,2
+grounded__preservation,requirement,8,3,1
+safety__shutdown_before_deadline,device step,4,9,2
+safety__required_shutdown_done,device,8,27,1
+safety__interrupted_device_off,device segment,8,27,2
+safety__fresh_state,frame,16,81,1
+safety__command_within_limits,frame,32,243,1
+safety__trajectory_within_limits,frame,32,243,1
+safety__swept_volume_clear,frame,128,2187,1
+safety__contact_authorized,frame,4,9,1
+safety__force_within_limits,frame,4,9,1
+safety__grasp_or_release_secure,frame,32,243,1
+safety__execution_evidence_verified,segment,4,9,1

@@ -145,6 +145,11 @@ def bound_load(row, result, scene=None):
                 or not load_basket.verified(result)
             ):
                 return False
+        elif requirement and requirement[0] != "drum":
+            from .appliance_bindings import verified_compartment
+
+            if not verified_compartment(row, result, requirement):
+                return False
         elif requirement and row.get("component") != {
             "component": requirement[0],
             "article": requirement[1],
@@ -240,7 +245,12 @@ def bound_load(row, result, scene=None):
 
 
 def trial(p, data, n, row, pair, retained=None):
+    from .appliance_bindings import receiver_blocker
+
     source, receiver = pair
+    blocker = receiver_blocker(row, pair)
+    if blocker:
+        raise ValueError(blocker)
     name = liner(source, receiver)
     if not name:
         return None
@@ -279,6 +289,8 @@ def trial(p, data, n, row, pair, retained=None):
             dict(
                 row.get("schedule") or {"loads": [], "grabs": []},
                 insert=(row.get("component") or {}).get("insert"),
+                attachment=(row.get("component") or {}).get("attachment"),
+                walls=(row.get("component") or {}).get("walls",[]),
             ),
         )
 

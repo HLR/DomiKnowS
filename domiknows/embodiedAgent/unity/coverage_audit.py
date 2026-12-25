@@ -16,7 +16,7 @@ def candidates(root, plan, index, line, live=False):
                              ("bounded24", plan), ("isolate24", plan+"-op"+str(index)),
                              ("appliance24", plan+"-op"+str(index)))
     if live=="fixtures":
-        sources+=(("extra",plan+"-op"+str(index)),)
+        sources+=(("extra",plan+"-op"+str(index)),("predecessor",plan+"-op"+str(index)))
     for directory,label in sources:
         source = directory.replace("24","28").replace("isolate28","isolated28") if live else directory
         if live=="fixtures":
@@ -25,18 +25,52 @@ def candidates(root, plan, index, line, live=False):
         trace = folder/(label+".tsv.gz")
         if not trace.exists():
             continue
-        if directory in ("appliance24","isolate24","bounded24","extra"):
+        if directory in ("appliance24","isolate24","bounded24","extra","predecessor"):
             record = json.loads((folder/(label+".json")).read_text())
             if (record.get("key") != plan or record.get("prefix_only") is not True
                     or record.get("diagnostic_only") is not True):
                 raise ValueError("Mismatched prefix "+label)
-            if directory=="extra" and record.get("status")!="completed":
+            if directory in ("extra","predecessor") and record.get("status")!="completed":
                 continue
+            if directory=="predecessor":
+                if record.get("submitted")!=index+1:continue
+                repair=json.loads((folder/(label+".repair.json")).read_text())
+                if not repair.get("geometry_search") or not repair.get("action_plan") or len(repair["indices"])<=index or repair["indices"][index]>=index:continue
             if record.get("submitted",0) <= index:
                 if directory=="bounded24":
                     continue
                 raise ValueError("Truncated operation prefix "+label)
         yield source,trace
+
+
+def native_slots(binding, audit):
+    """Only native markers can supply motion evidence, even for a shared callback."""
+    indices = binding["indices"]
+    if any(type(v) is not int or v < 0 for v in indices) or indices != sorted(indices):
+        raise ValueError("Ambiguous operation mapping")
+    drives = binding.get("drives", [])
+    if len(indices) == len(set(indices)) and not any(" live-" in s for s in drives):
+        return set(indices)
+    if not binding.get("action_plan"):
+        raise ValueError("Ambiguous operation mapping")
+    if __package__:
+        from .live_actions import verified_actions
+    else:
+        from live_actions import verified_actions
+    if not verified_actions(drives, audit.read_text().splitlines()):
+        return set()
+    slots = set(indices)
+    for slot in set(indices):
+        count = indices.count(slot)
+        attached = {s for s in drives if s.startswith(str(slot) + " live-")}
+        if count == 1 and not attached:
+            continue
+        if len(attached) < count - 1:
+            raise ValueError("Ambiguous operation mapping")
+        # Neither the host nor the attached commands have isolated motion
+        # windows. Allow an independent trace to cover this operation.
+        slots.remove(slot)
+    return slots
 
 
 def measure(client, root, plan, operations, live=False):
@@ -45,7 +79,12 @@ def measure(client, root, plan, operations, live=False):
         raise ValueError("Duplicate operation")
     sources = {}
     for i, line in operations:
-        for directory,trace in candidates(root,plan,i,line,live):
+        options = list(candidates(root,plan,i,line,live))
+        # Historical cupboard calibration is tied to a dedicated OPEN prefix.
+        # Select that source before measuring clearance, independent of outcome.
+        if live=="fixtures" and line.startswith("[OPEN] <cupboard>"):
+            options.sort(key=lambda t: t[0] != "isolated30")
+        for directory,trace in options:
             sources.setdefault((directory,trace),[]).append((i,line))
     # Prefer full scripts even when a shorter replay happens to have more clearance.
     for (directory,trace), requests in sources.items():
@@ -61,10 +100,9 @@ def measure(client, root, plan, operations, live=False):
             if binding.get("diagnostic_only") is not True:
                 raise ValueError("Missing fixture provenance")
             indices=binding["indices"]
-            if indices!=sorted(set(indices)) or any(type(v) is not int or v<0 for v in indices):
-                raise ValueError("Ambiguous operation mapping")
+            slots=native_slots(binding,trace.with_suffix("").with_suffix(".audit"))
             for i,line in requests:
-                if i>=len(indices):
+                if i>=len(indices) or indices[i] not in slots:
                     continue
                 actual=line
                 if binding["bound"] and line.startswith(("[OPEN]","[CLOSE]")) and line.endswith((".290)","(290)")):

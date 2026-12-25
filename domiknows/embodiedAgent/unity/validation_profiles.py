@@ -135,7 +135,9 @@ def records(root, plans, history, coverage):
             if (
                 not h
                 or h["source"] != "isolated30"
-                or "<cupboard>" not in row["command"]
+                # This fast path only validates historical OPEN. CLOSE needs
+                # its own motion, end state and matching prior OPEN in trials.
+                or not row["command"].startswith("[OPEN] <cupboard> ")
             ):
                 continue
             base = root / h["source"] / (k + "-op" + str(i))

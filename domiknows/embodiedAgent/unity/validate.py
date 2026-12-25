@@ -75,8 +75,21 @@ class RecordedClient:
                 self.indices=[mapping[i] for i in self.indices]
                 if os.environ.get("VH_CONTROLLER")=="1":
                     from virtualhome.fixture_reset import receiver_commands
-                    script,self.repair["insertions"]=receiver_commands(script,self.observed)
+                    script,self.repair["insertions"]=receiver_commands(script,self.observed, garments=os.environ.get("VH_GEOMETRY")=="1")
                     self.repair["controller"]=True
+                    fit = os.environ.get("VH_FIT") == "1"
+                    if fit:
+                        from virtualhome.fixture_slots import candidates, live_prefix
+                        geometry = os.environ.get("VH_GEOMETRY") == "1"
+                        slots = candidates(self.observed, self.full_commands, geometry=geometry)
+                        if geometry:
+                            self.repair["geometry_search"] = True
+                        Path(str(self.trace)+".slots").write_text(slots)
+                        self.repair["slot_requests"] = slots.splitlines()
+                    if os.environ.get("VH_ACTIONS")=="1" and (not fit or live_prefix(script) or os.environ.get("VH_PREDECESSORS")=="1"):
+                        from virtualhome.live_actions import bind_actions
+                        self.repair["action_plan"]=list(script)
+                        script,drives,self.indices=bind_actions(script,self.observed,drives,self.indices)
                     if os.environ.get("VH_REFINED")=="1":
                         self.repair["refined"]=True
                         self.repair["adaptive"]=os.environ.get("VH_ADAPTIVE")=="1"
@@ -101,12 +114,16 @@ class RecordedClient:
             from virtualhome.extensions import live_steps
             from uuid import uuid4
             Path(str(self.trace)+".steps").write_text(live_steps(script,self.original,self.observed,uuid4().hex))
-        options.update(output_folder=str(self.output)+"/", processing_time_limit=180,
+        options.update(output_folder=str(self.output)+"/", processing_time_limit=480 if os.environ.get("VH_ACTIONS")=="1" else 180,
                        save_pose_data=False, save_scene_states=True,
                        capture_screenshot=True, frame_rate=30)
         result=self.client.render_script(script, **options)
         if os.environ.get("VH_MOUNTED")=="1" and result[0]:
             lines=Path(str(self.trace)+".audit").read_text().splitlines()
+            if self.repair.get("action_plan"):
+                from virtualhome.live_actions import verified_actions
+                if not verified_actions(self.repair["drives"],lines):
+                    return False,"Invalid live action sequence"
             for drive in self.repair.get("drives",[]):
                 if sum(s.startswith("drive-complete\t"+drive+"\t") for s in lines)!=1:
                     return False,"Missing calibrated actuator endpoint"
@@ -134,7 +151,7 @@ class RecordedClient:
 
 
 def main():
-    requests.post = functools.partial(requests.post, timeout=220)
+    requests.post = functools.partial(requests.post, timeout=520 if os.environ.get("VH_ACTIONS")=="1" else 220)
     root = Path("virtualhome")
     prefix_only = "--prefix" in sys.argv
     short = "--short" in sys.argv
@@ -270,7 +287,7 @@ def main():
                 client.seed = 42
             if v5 and record["status"]=="scene_incomplete":
                 from virtualhome.proxies import recover_supports
-                restored, updated, mapping, supports = recover_supports(revised, commands, replacements, catalog)
+                restored, updated, mapping, supports = recover_supports(revised, commands, replacements, catalog, native_clothes=os.environ.get("VH_NATIVE_CLOTHES")=="1" and "<washing_machine>" in text)
                 if supports or mapping != replacements:
                     attempt = replay(client, key, restored, updated, allow_modified=True)
                     attempt.update(modified=True, recovery=True, prior_attempts=record["attempts"],

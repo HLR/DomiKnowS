@@ -1,0 +1,508 @@
+{
+  "grasp-standalone": {
+    "before": {
+      "status": {
+        "pending": 156,
+        "passed": 218,
+        "violation": 1,
+        "no_checks": 63
+      },
+      "admitted": 437,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 144,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 233
+    },
+    "after": {
+      "status": {
+        "pending": 157,
+        "passed": 218,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 145,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 234
+    },
+    "diff": {
+      "new_passes": [],
+      "reopened": [],
+      "admission_changes": [
+        "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21"
+      ],
+      "policy_changes": [],
+      "changed_fields": 0,
+      "new_obligations": {},
+      "resolved_obligations": {}
+    },
+    "BEHAVIOR": {
+      "status": {
+        "pending": 98,
+        "passed": 2
+      },
+      "admitted": 100,
+      "benchmark": 100,
+      "pending_rules": {
+        "transfer_compatible": 92,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 52,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 92,
+        "pair_fit": 92,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 52,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 157
+    },
+    "VirtualHome": {
+      "status": {
+        "pending": 59,
+        "passed": 216,
+        "no_checks": 63
+      },
+      "admitted": 338,
+      "benchmark": 338,
+      "pending_rules": {
+        "transfer_compatible": 53,
+        "necessary_sweep_clear": 24
+      },
+      "missing_fields": {
+        "material_compatible": 53,
+        "pair_fit": 53,
+        "fixture_sweep_clear": 24
+      },
+      "pending_pairs": 77
+    }
+  },
+  "current-standalone": {
+    "before": {
+      "status": {
+        "pending": 156,
+        "passed": 218,
+        "violation": 1,
+        "no_checks": 63
+      },
+      "admitted": 437,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 144,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 233
+    },
+    "after": {
+      "status": {
+        "pending": 156,
+        "passed": 219,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 145,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 74,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 74,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 232
+    },
+    "diff": {
+      "new_passes": [
+        "1004_2"
+      ],
+      "reopened": [],
+      "admission_changes": [
+        "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21"
+      ],
+      "policy_changes": [],
+      "changed_fields": 2,
+      "new_obligations": {},
+      "resolved_obligations": {
+        "850_1": [
+          "necessary_sweep_clear"
+        ],
+        "1004_2": [
+          "necessary_sweep_clear"
+        ]
+      }
+    },
+    "BEHAVIOR": {
+      "status": {
+        "pending": 98,
+        "passed": 2
+      },
+      "admitted": 100,
+      "benchmark": 100,
+      "pending_rules": {
+        "transfer_compatible": 92,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 52,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 92,
+        "pair_fit": 92,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 52,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 157
+    },
+    "VirtualHome": {
+      "status": {
+        "pending": 58,
+        "passed": 217,
+        "no_checks": 63
+      },
+      "admitted": 338,
+      "benchmark": 338,
+      "pending_rules": {
+        "transfer_compatible": 53,
+        "necessary_sweep_clear": 22
+      },
+      "missing_fields": {
+        "material_compatible": 53,
+        "pair_fit": 53,
+        "fixture_sweep_clear": 22
+      },
+      "pending_pairs": 75
+    }
+  },
+  "grasp-joint": {
+    "before": {
+      "status": {
+        "pending": 156,
+        "passed": 218,
+        "violation": 1,
+        "no_checks": 63
+      },
+      "admitted": 437,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 144,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 233
+    },
+    "after": {
+      "status": {
+        "pending": 157,
+        "passed": 218,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 145,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 234
+    },
+    "diff": {
+      "new_passes": [],
+      "reopened": [],
+      "admission_changes": [
+        "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21"
+      ],
+      "policy_changes": [],
+      "changed_fields": 0,
+      "new_obligations": {},
+      "resolved_obligations": {}
+    },
+    "BEHAVIOR": {
+      "status": {
+        "pending": 98,
+        "passed": 2
+      },
+      "admitted": 100,
+      "benchmark": 100,
+      "pending_rules": {
+        "transfer_compatible": 92,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 52,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 92,
+        "pair_fit": 92,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 52,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 157
+    },
+    "VirtualHome": {
+      "status": {
+        "pending": 59,
+        "passed": 216,
+        "no_checks": 63
+      },
+      "admitted": 338,
+      "benchmark": 338,
+      "pending_rules": {
+        "transfer_compatible": 53,
+        "necessary_sweep_clear": 24
+      },
+      "missing_fields": {
+        "material_compatible": 53,
+        "pair_fit": 53,
+        "fixture_sweep_clear": 24
+      },
+      "pending_pairs": 77
+    }
+  },
+  "current-joint": {
+    "before": {
+      "status": {
+        "pending": 156,
+        "passed": 218,
+        "violation": 1,
+        "no_checks": 63
+      },
+      "admitted": 437,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 144,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 76,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 76,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 233
+    },
+    "after": {
+      "status": {
+        "pending": 156,
+        "passed": 219,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "benchmark": 438,
+      "pending_rules": {
+        "transfer_compatible": 145,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 74,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 145,
+        "pair_fit": 145,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 74,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 232
+    },
+    "diff": {
+      "new_passes": [
+        "1004_2"
+      ],
+      "reopened": [],
+      "admission_changes": [
+        "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21"
+      ],
+      "policy_changes": [],
+      "changed_fields": 2,
+      "new_obligations": {},
+      "resolved_obligations": {
+        "850_1": [
+          "necessary_sweep_clear"
+        ],
+        "1004_2": [
+          "necessary_sweep_clear"
+        ]
+      }
+    },
+    "BEHAVIOR": {
+      "status": {
+        "pending": 98,
+        "passed": 2
+      },
+      "admitted": 100,
+      "benchmark": 100,
+      "pending_rules": {
+        "transfer_compatible": 92,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 52,
+        "power_connection_ready": 7
+      },
+      "missing_fields": {
+        "material_compatible": 92,
+        "pair_fit": 92,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 52,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      },
+      "pending_pairs": 157
+    },
+    "VirtualHome": {
+      "status": {
+        "pending": 58,
+        "passed": 217,
+        "no_checks": 63
+      },
+      "admitted": 338,
+      "benchmark": 338,
+      "pending_rules": {
+        "transfer_compatible": 53,
+        "necessary_sweep_clear": 22
+      },
+      "missing_fields": {
+        "material_compatible": 53,
+        "pair_fit": 53,
+        "fixture_sweep_clear": 22
+      },
+      "pending_pairs": 75
+    }
+  }
+}

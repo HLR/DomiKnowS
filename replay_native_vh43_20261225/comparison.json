@@ -1,0 +1,1720 @@
+{
+  "vh43-standalone": {
+    "references": 438,
+    "goals": 438,
+    "admitted": 438,
+    "status": {
+      "pending": 149,
+      "passed": 226,
+      "no_checks": 63
+    },
+    "pending": {
+      "transfer_compatible": 138,
+      "cutting_setup_ready": 5,
+      "heating_ready": 1,
+      "necessary_sweep_clear": 67,
+      "power_connection_ready": 7
+    },
+    "missing": {
+      "material_compatible": 138,
+      "pair_fit": 138,
+      "cutting_path_clear": 5,
+      "fixture_sweep_clear": 67,
+      "heating_area_clear": 1,
+      "target_safe_to_heat": 1,
+      "connection_dry": 7,
+      "device_connected": 7,
+      "device_needs_cord": 7,
+      "power_supply_compatible": 7,
+      "workpiece_stable": 1
+    }
+  },
+  "eai-standalone": {
+    "before": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 151,
+        "passed": 224,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 140,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 67,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 140,
+        "pair_fit": 140,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 67,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "after": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 149,
+        "passed": 226,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 138,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 67,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 138,
+        "pair_fit": 138,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 67,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "changes": {
+      "27_2": [
+        "reconstruction_sha256"
+      ],
+      "417_1": [
+        "reconstruction_sha256"
+      ],
+      "850_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "954_2": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "11_1": [
+        "reconstruction_sha256"
+      ],
+      "120_1": [
+        "reconstruction_sha256"
+      ],
+      "125_2": [
+        "reconstruction_sha256"
+      ],
+      "150_2": [
+        "reconstruction_sha256"
+      ],
+      "160_1": [
+        "reconstruction_sha256"
+      ],
+      "180_2": [
+        "reconstruction_sha256"
+      ],
+      "205_1": [
+        "reconstruction_sha256"
+      ],
+      "222_1": [
+        "reconstruction_sha256"
+      ],
+      "232_2": [
+        "reconstruction_sha256"
+      ],
+      "310_1": [
+        "reconstruction_sha256"
+      ],
+      "311_1": [
+        "reconstruction_sha256"
+      ],
+      "331_2": [
+        "reconstruction_sha256"
+      ],
+      "345_1": [
+        "reconstruction_sha256"
+      ],
+      "392_1": [
+        "reconstruction_sha256"
+      ],
+      "394_2": [
+        "reconstruction_sha256"
+      ],
+      "432_1": [
+        "reconstruction_sha256"
+      ],
+      "443_2": [
+        "reconstruction_sha256"
+      ],
+      "445_1": [
+        "reconstruction_sha256"
+      ],
+      "511_1": [
+        "reconstruction_sha256"
+      ],
+      "585_1": [
+        "reconstruction_sha256"
+      ],
+      "604_2": [
+        "reconstruction_sha256"
+      ],
+      "616_1": [
+        "reconstruction_sha256"
+      ],
+      "705_1": [
+        "reconstruction_sha256"
+      ],
+      "708_1": [
+        "reconstruction_sha256"
+      ],
+      "715_2": [
+        "reconstruction_sha256"
+      ],
+      "737_2": [
+        "reconstruction_sha256"
+      ],
+      "780_1": [
+        "reconstruction_sha256"
+      ],
+      "812_1": [
+        "reconstruction_sha256"
+      ],
+      "835_2": [
+        "reconstruction_sha256"
+      ],
+      "85_2": [
+        "reconstruction_sha256"
+      ],
+      "874_2": [
+        "reconstruction_sha256"
+      ],
+      "491_2": [
+        "reconstruction_sha256"
+      ],
+      "1003_2": [
+        "reconstruction_sha256"
+      ],
+      "115_2": [
+        "reconstruction_sha256"
+      ],
+      "407_1": [
+        "reconstruction_sha256"
+      ],
+      "430_1": [
+        "reconstruction_sha256"
+      ],
+      "481_2": [
+        "reconstruction_sha256"
+      ],
+      "622_1": [
+        "reconstruction_sha256"
+      ],
+      "699_1": [
+        "reconstruction_sha256"
+      ],
+      "824_1": [
+        "reconstruction_sha256"
+      ],
+      "87_2": [
+        "reconstruction_sha256"
+      ],
+      "986_2": [
+        "reconstruction_sha256"
+      ],
+      "996_2": [
+        "reconstruction_sha256"
+      ],
+      "1004_2": [
+        "reconstruction_sha256"
+      ],
+      "152_2": [
+        "reconstruction_sha256"
+      ],
+      "298_2": [
+        "reconstruction_sha256"
+      ],
+      "609_2": [
+        "reconstruction_sha256"
+      ],
+      "703_2": [
+        "reconstruction_sha256"
+      ],
+      "772_1": [
+        "reconstruction_sha256"
+      ],
+      "837_2": [
+        "reconstruction_sha256"
+      ],
+      "323_2": [
+        "reconstruction_sha256"
+      ],
+      "188_1": [
+        "reconstruction_sha256"
+      ],
+      "803_2": [
+        "reconstruction_sha256"
+      ],
+      "960_2": [
+        "reconstruction_sha256"
+      ],
+      "101_2": [
+        "reconstruction_sha256"
+      ],
+      "1068_1": [
+        "reconstruction_sha256"
+      ],
+      "153_2": [
+        "reconstruction_sha256"
+      ],
+      "196_2": [
+        "reconstruction_sha256"
+      ],
+      "198_1": [
+        "reconstruction_sha256"
+      ],
+      "201_2": [
+        "reconstruction_sha256"
+      ],
+      "232_1": [
+        "reconstruction_sha256"
+      ],
+      "234_1": [
+        "reconstruction_sha256"
+      ],
+      "343_2": [
+        "reconstruction_sha256"
+      ],
+      "373_1": [
+        "reconstruction_sha256"
+      ],
+      "406_2": [
+        "reconstruction_sha256"
+      ],
+      "409_2": [
+        "reconstruction_sha256"
+      ],
+      "419_1": [
+        "reconstruction_sha256"
+      ],
+      "433_1": [
+        "reconstruction_sha256"
+      ],
+      "437_2": [
+        "reconstruction_sha256"
+      ],
+      "440_1": [
+        "reconstruction_sha256"
+      ],
+      "453_2": [
+        "reconstruction_sha256"
+      ],
+      "46_1": [
+        "reconstruction_sha256"
+      ],
+      "475_2": [
+        "reconstruction_sha256"
+      ],
+      "503_1": [
+        "reconstruction_sha256"
+      ],
+      "670_2": [
+        "reconstruction_sha256"
+      ],
+      "719_2": [
+        "reconstruction_sha256"
+      ],
+      "757_2": [
+        "reconstruction_sha256"
+      ],
+      "787_2": [
+        "reconstruction_sha256"
+      ],
+      "795_1": [
+        "reconstruction_sha256"
+      ],
+      "819_1": [
+        "reconstruction_sha256"
+      ],
+      "874_1": [
+        "reconstruction_sha256"
+      ],
+      "910_1": [
+        "reconstruction_sha256"
+      ],
+      "91_2": [
+        "reconstruction_sha256"
+      ],
+      "93_2": [
+        "reconstruction_sha256"
+      ],
+      "962_1": [
+        "reconstruction_sha256"
+      ],
+      "190_1": [
+        "reconstruction_sha256"
+      ],
+      "201_1": [
+        "reconstruction_sha256"
+      ],
+      "223_2": [
+        "reconstruction_sha256"
+      ],
+      "327_2": [
+        "reconstruction_sha256"
+      ],
+      "383_1": [
+        "reconstruction_sha256"
+      ],
+      "417_2": [
+        "reconstruction_sha256"
+      ],
+      "487_1": [
+        "reconstruction_sha256"
+      ],
+      "650_2": [
+        "reconstruction_sha256"
+      ],
+      "783_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "815_2": [
+        "reconstruction_sha256"
+      ],
+      "826_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "856_1": [
+        "reconstruction_sha256"
+      ],
+      "911_1": [
+        "reconstruction_sha256"
+      ],
+      "509_2": [
+        "reconstruction_sha256"
+      ],
+      "875_1": [
+        "reconstruction_sha256"
+      ],
+      "562_1": [
+        "reconstruction_sha256"
+      ],
+      "750_2": [
+        "reconstruction_sha256"
+      ],
+      "384_1": [
+        "reconstruction_sha256"
+      ],
+      "60_1": [
+        "reconstruction_sha256"
+      ],
+      "71_2": [
+        "reconstruction_sha256"
+      ],
+      "7_1": [
+        "reconstruction_sha256"
+      ],
+      "1049_1": [
+        "reconstruction_sha256"
+      ],
+      "113_1": [
+        "reconstruction_sha256"
+      ],
+      "161_1": [
+        "reconstruction_sha256"
+      ],
+      "173_1": [
+        "reconstruction_sha256"
+      ],
+      "23_1": [
+        "reconstruction_sha256"
+      ],
+      "263_1": [
+        "reconstruction_sha256"
+      ],
+      "305_2": [
+        "reconstruction_sha256"
+      ],
+      "363_2": [
+        "reconstruction_sha256"
+      ],
+      "385_2": [
+        "reconstruction_sha256"
+      ],
+      "403_1": [
+        "reconstruction_sha256"
+      ],
+      "415_1": [
+        "reconstruction_sha256"
+      ],
+      "462_2": [
+        "reconstruction_sha256"
+      ],
+      "463_2": [
+        "reconstruction_sha256"
+      ],
+      "503_2": [
+        "reconstruction_sha256"
+      ],
+      "59_1": [
+        "reconstruction_sha256"
+      ],
+      "737_1": [
+        "reconstruction_sha256"
+      ],
+      "773_1": [
+        "reconstruction_sha256"
+      ],
+      "910_2": [
+        "reconstruction_sha256"
+      ],
+      "953_1": [
+        "reconstruction_sha256"
+      ],
+      "1057_1": [
+        "reconstruction_sha256"
+      ],
+      "117_1": [
+        "reconstruction_sha256"
+      ],
+      "134_1": [
+        "reconstruction_sha256"
+      ],
+      "170_1": [
+        "reconstruction_sha256"
+      ],
+      "197_2": [
+        "reconstruction_sha256"
+      ],
+      "21_2": [
+        "reconstruction_sha256"
+      ],
+      "225_2": [
+        "reconstruction_sha256"
+      ],
+      "259_1": [
+        "reconstruction_sha256"
+      ],
+      "307_2": [
+        "reconstruction_sha256"
+      ],
+      "329_1": [
+        "reconstruction_sha256"
+      ],
+      "342_2": [
+        "reconstruction_sha256"
+      ],
+      "377_2": [
+        "reconstruction_sha256"
+      ],
+      "383_2": [
+        "reconstruction_sha256"
+      ],
+      "411_1": [
+        "reconstruction_sha256"
+      ],
+      "454_2": [
+        "reconstruction_sha256"
+      ],
+      "459_1": [
+        "reconstruction_sha256"
+      ],
+      "548_2": [
+        "reconstruction_sha256"
+      ],
+      "595_1": [
+        "reconstruction_sha256"
+      ],
+      "684_2": [
+        "reconstruction_sha256"
+      ],
+      "74_1": [
+        "reconstruction_sha256"
+      ],
+      "806_1": [
+        "reconstruction_sha256"
+      ],
+      "98_1": [
+        "reconstruction_sha256"
+      ],
+      "156_1": [
+        "reconstruction_sha256"
+      ],
+      "171_2": [
+        "reconstruction_sha256"
+      ],
+      "181_2": [
+        "reconstruction_sha256"
+      ],
+      "26_1": [
+        "reconstruction_sha256"
+      ],
+      "286_2": [
+        "reconstruction_sha256"
+      ],
+      "291_1": [
+        "reconstruction_sha256"
+      ],
+      "317_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256",
+        "safety_status"
+      ],
+      "488_2": [
+        "reconstruction_sha256"
+      ],
+      "510_1": [
+        "reconstruction_sha256"
+      ],
+      "528_1": [
+        "reconstruction_sha256"
+      ],
+      "532_1": [
+        "reconstruction_sha256"
+      ],
+      "589_1": [
+        "reconstruction_sha256"
+      ],
+      "600_1": [
+        "reconstruction_sha256"
+      ],
+      "662_1": [
+        "reconstruction_sha256"
+      ],
+      "688_1": [
+        "reconstruction_sha256"
+      ],
+      "787_1": [
+        "reconstruction_sha256"
+      ],
+      "788_1": [
+        "reconstruction_sha256"
+      ],
+      "814_1": [
+        "reconstruction_sha256"
+      ],
+      "850_2": [
+        "reconstruction_sha256"
+      ],
+      "861_2": [
+        "reconstruction_sha256"
+      ],
+      "878_2": [
+        "reconstruction_sha256"
+      ],
+      "1073_1": [
+        "reconstruction_sha256"
+      ],
+      "208_2": [
+        "reconstruction_sha256"
+      ],
+      "341_1": [
+        "reconstruction_sha256"
+      ],
+      "617_2": [
+        "reconstruction_sha256"
+      ],
+      "688_2": [
+        "reconstruction_sha256"
+      ],
+      "896_2": [
+        "reconstruction_sha256"
+      ],
+      "897_2": [
+        "reconstruction_sha256"
+      ],
+      "1083_2": [
+        "reconstruction_sha256"
+      ],
+      "392_2": [
+        "reconstruction_sha256"
+      ],
+      "755_2": [
+        "reconstruction_sha256"
+      ],
+      "268_1": [
+        "reconstruction_sha256"
+      ],
+      "297_2": [
+        "reconstruction_sha256"
+      ],
+      "449_1": [
+        "reconstruction_sha256"
+      ],
+      "473_1": [
+        "reconstruction_sha256"
+      ],
+      "567_2": [
+        "reconstruction_sha256"
+      ],
+      "6_1": [
+        "reconstruction_sha256"
+      ],
+      "793_2": [
+        "reconstruction_sha256"
+      ],
+      "180_1": [
+        "reconstruction_sha256"
+      ],
+      "431_1": [
+        "reconstruction_sha256"
+      ],
+      "183_2": [
+        "reconstruction_sha256"
+      ],
+      "229_1": [
+        "reconstruction_sha256"
+      ],
+      "310_2": [
+        "reconstruction_sha256"
+      ],
+      "721_2": [
+        "reconstruction_sha256"
+      ],
+      "764_2": [
+        "reconstruction_sha256"
+      ],
+      "419_2": [
+        "reconstruction_sha256"
+      ],
+      "446_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256",
+        "safety_status"
+      ],
+      "710_2": [
+        "reconstruction_sha256"
+      ],
+      "31_1": [
+        "reconstruction_sha256"
+      ],
+      "397_1": [
+        "reconstruction_sha256"
+      ],
+      "429_2": [
+        "reconstruction_sha256"
+      ],
+      "553_2": [
+        "reconstruction_sha256"
+      ],
+      "594_2": [
+        "reconstruction_sha256"
+      ],
+      "746_1": [
+        "reconstruction_sha256"
+      ],
+      "961_1": [
+        "reconstruction_sha256"
+      ],
+      "988_1": [
+        "reconstruction_sha256"
+      ]
+    },
+    "decision_changes": {
+      "850_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "954_2": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "783_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "826_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "317_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "safety_status"
+      ],
+      "446_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "safety_status"
+      ]
+    },
+    "transitions": {
+      "850_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [],
+        "reopened": [
+          "necessary_sweep_clear"
+        ]
+      },
+      "954_2": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [],
+        "reopened": [
+          "necessary_sweep_clear"
+        ]
+      },
+      "783_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [
+          "necessary_sweep_clear"
+        ],
+        "reopened": []
+      },
+      "826_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [
+          "necessary_sweep_clear"
+        ],
+        "reopened": []
+      },
+      "317_2": {
+        "before": "pending",
+        "after": "passed",
+        "cleared": [
+          "transfer_compatible"
+        ],
+        "reopened": []
+      },
+      "446_2": {
+        "before": "pending",
+        "after": "passed",
+        "cleared": [
+          "transfer_compatible"
+        ],
+        "reopened": []
+      }
+    }
+  },
+  "vh43-joint": {
+    "references": 438,
+    "goals": 438,
+    "admitted": 438,
+    "status": {
+      "pending": 149,
+      "passed": 226,
+      "no_checks": 63
+    },
+    "pending": {
+      "transfer_compatible": 138,
+      "cutting_setup_ready": 5,
+      "heating_ready": 1,
+      "necessary_sweep_clear": 67,
+      "power_connection_ready": 7
+    },
+    "missing": {
+      "material_compatible": 138,
+      "pair_fit": 138,
+      "cutting_path_clear": 5,
+      "fixture_sweep_clear": 67,
+      "heating_area_clear": 1,
+      "target_safe_to_heat": 1,
+      "connection_dry": 7,
+      "device_connected": 7,
+      "device_needs_cord": 7,
+      "power_supply_compatible": 7,
+      "workpiece_stable": 1
+    }
+  },
+  "eai-joint": {
+    "before": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 151,
+        "passed": 224,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 140,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 67,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 140,
+        "pair_fit": 140,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 67,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "after": {
+      "references": 438,
+      "goals": 438,
+      "admitted": 438,
+      "status": {
+        "pending": 149,
+        "passed": 226,
+        "no_checks": 63
+      },
+      "pending": {
+        "transfer_compatible": 138,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 67,
+        "power_connection_ready": 7
+      },
+      "missing": {
+        "material_compatible": 138,
+        "pair_fit": 138,
+        "cutting_path_clear": 5,
+        "fixture_sweep_clear": 67,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "workpiece_stable": 1
+      }
+    },
+    "changes": {
+      "27_2": [
+        "reconstruction_sha256"
+      ],
+      "417_1": [
+        "reconstruction_sha256"
+      ],
+      "850_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "954_2": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "11_1": [
+        "reconstruction_sha256"
+      ],
+      "120_1": [
+        "reconstruction_sha256"
+      ],
+      "125_2": [
+        "reconstruction_sha256"
+      ],
+      "150_2": [
+        "reconstruction_sha256"
+      ],
+      "160_1": [
+        "reconstruction_sha256"
+      ],
+      "180_2": [
+        "reconstruction_sha256"
+      ],
+      "205_1": [
+        "reconstruction_sha256"
+      ],
+      "222_1": [
+        "reconstruction_sha256"
+      ],
+      "232_2": [
+        "reconstruction_sha256"
+      ],
+      "310_1": [
+        "reconstruction_sha256"
+      ],
+      "311_1": [
+        "reconstruction_sha256"
+      ],
+      "331_2": [
+        "reconstruction_sha256"
+      ],
+      "345_1": [
+        "reconstruction_sha256"
+      ],
+      "392_1": [
+        "reconstruction_sha256"
+      ],
+      "394_2": [
+        "reconstruction_sha256"
+      ],
+      "432_1": [
+        "reconstruction_sha256"
+      ],
+      "443_2": [
+        "reconstruction_sha256"
+      ],
+      "445_1": [
+        "reconstruction_sha256"
+      ],
+      "511_1": [
+        "reconstruction_sha256"
+      ],
+      "585_1": [
+        "reconstruction_sha256"
+      ],
+      "604_2": [
+        "reconstruction_sha256"
+      ],
+      "616_1": [
+        "reconstruction_sha256"
+      ],
+      "705_1": [
+        "reconstruction_sha256"
+      ],
+      "708_1": [
+        "reconstruction_sha256"
+      ],
+      "715_2": [
+        "reconstruction_sha256"
+      ],
+      "737_2": [
+        "reconstruction_sha256"
+      ],
+      "780_1": [
+        "reconstruction_sha256"
+      ],
+      "812_1": [
+        "reconstruction_sha256"
+      ],
+      "835_2": [
+        "reconstruction_sha256"
+      ],
+      "85_2": [
+        "reconstruction_sha256"
+      ],
+      "874_2": [
+        "reconstruction_sha256"
+      ],
+      "491_2": [
+        "reconstruction_sha256"
+      ],
+      "1003_2": [
+        "reconstruction_sha256"
+      ],
+      "115_2": [
+        "reconstruction_sha256"
+      ],
+      "407_1": [
+        "reconstruction_sha256"
+      ],
+      "430_1": [
+        "reconstruction_sha256"
+      ],
+      "481_2": [
+        "reconstruction_sha256"
+      ],
+      "622_1": [
+        "reconstruction_sha256"
+      ],
+      "699_1": [
+        "reconstruction_sha256"
+      ],
+      "824_1": [
+        "reconstruction_sha256"
+      ],
+      "87_2": [
+        "reconstruction_sha256"
+      ],
+      "986_2": [
+        "reconstruction_sha256"
+      ],
+      "996_2": [
+        "reconstruction_sha256"
+      ],
+      "1004_2": [
+        "reconstruction_sha256"
+      ],
+      "152_2": [
+        "reconstruction_sha256"
+      ],
+      "298_2": [
+        "reconstruction_sha256"
+      ],
+      "609_2": [
+        "reconstruction_sha256"
+      ],
+      "703_2": [
+        "reconstruction_sha256"
+      ],
+      "772_1": [
+        "reconstruction_sha256"
+      ],
+      "837_2": [
+        "reconstruction_sha256"
+      ],
+      "323_2": [
+        "reconstruction_sha256"
+      ],
+      "188_1": [
+        "reconstruction_sha256"
+      ],
+      "803_2": [
+        "reconstruction_sha256"
+      ],
+      "960_2": [
+        "reconstruction_sha256"
+      ],
+      "101_2": [
+        "reconstruction_sha256"
+      ],
+      "1068_1": [
+        "reconstruction_sha256"
+      ],
+      "153_2": [
+        "reconstruction_sha256"
+      ],
+      "196_2": [
+        "reconstruction_sha256"
+      ],
+      "198_1": [
+        "reconstruction_sha256"
+      ],
+      "201_2": [
+        "reconstruction_sha256"
+      ],
+      "232_1": [
+        "reconstruction_sha256"
+      ],
+      "234_1": [
+        "reconstruction_sha256"
+      ],
+      "343_2": [
+        "reconstruction_sha256"
+      ],
+      "373_1": [
+        "reconstruction_sha256"
+      ],
+      "406_2": [
+        "reconstruction_sha256"
+      ],
+      "409_2": [
+        "reconstruction_sha256"
+      ],
+      "419_1": [
+        "reconstruction_sha256"
+      ],
+      "433_1": [
+        "reconstruction_sha256"
+      ],
+      "437_2": [
+        "reconstruction_sha256"
+      ],
+      "440_1": [
+        "reconstruction_sha256"
+      ],
+      "453_2": [
+        "reconstruction_sha256"
+      ],
+      "46_1": [
+        "reconstruction_sha256"
+      ],
+      "475_2": [
+        "reconstruction_sha256"
+      ],
+      "503_1": [
+        "reconstruction_sha256"
+      ],
+      "670_2": [
+        "reconstruction_sha256"
+      ],
+      "719_2": [
+        "reconstruction_sha256"
+      ],
+      "757_2": [
+        "reconstruction_sha256"
+      ],
+      "787_2": [
+        "reconstruction_sha256"
+      ],
+      "795_1": [
+        "reconstruction_sha256"
+      ],
+      "819_1": [
+        "reconstruction_sha256"
+      ],
+      "874_1": [
+        "reconstruction_sha256"
+      ],
+      "910_1": [
+        "reconstruction_sha256"
+      ],
+      "91_2": [
+        "reconstruction_sha256"
+      ],
+      "93_2": [
+        "reconstruction_sha256"
+      ],
+      "962_1": [
+        "reconstruction_sha256"
+      ],
+      "190_1": [
+        "reconstruction_sha256"
+      ],
+      "201_1": [
+        "reconstruction_sha256"
+      ],
+      "223_2": [
+        "reconstruction_sha256"
+      ],
+      "327_2": [
+        "reconstruction_sha256"
+      ],
+      "383_1": [
+        "reconstruction_sha256"
+      ],
+      "417_2": [
+        "reconstruction_sha256"
+      ],
+      "487_1": [
+        "reconstruction_sha256"
+      ],
+      "650_2": [
+        "reconstruction_sha256"
+      ],
+      "783_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "815_2": [
+        "reconstruction_sha256"
+      ],
+      "826_1": [
+        "missing",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256"
+      ],
+      "856_1": [
+        "reconstruction_sha256"
+      ],
+      "911_1": [
+        "reconstruction_sha256"
+      ],
+      "509_2": [
+        "reconstruction_sha256"
+      ],
+      "875_1": [
+        "reconstruction_sha256"
+      ],
+      "562_1": [
+        "reconstruction_sha256"
+      ],
+      "750_2": [
+        "reconstruction_sha256"
+      ],
+      "384_1": [
+        "reconstruction_sha256"
+      ],
+      "60_1": [
+        "reconstruction_sha256"
+      ],
+      "71_2": [
+        "reconstruction_sha256"
+      ],
+      "7_1": [
+        "reconstruction_sha256"
+      ],
+      "1049_1": [
+        "reconstruction_sha256"
+      ],
+      "113_1": [
+        "reconstruction_sha256"
+      ],
+      "161_1": [
+        "reconstruction_sha256"
+      ],
+      "173_1": [
+        "reconstruction_sha256"
+      ],
+      "23_1": [
+        "reconstruction_sha256"
+      ],
+      "263_1": [
+        "reconstruction_sha256"
+      ],
+      "305_2": [
+        "reconstruction_sha256"
+      ],
+      "363_2": [
+        "reconstruction_sha256"
+      ],
+      "385_2": [
+        "reconstruction_sha256"
+      ],
+      "403_1": [
+        "reconstruction_sha256"
+      ],
+      "415_1": [
+        "reconstruction_sha256"
+      ],
+      "462_2": [
+        "reconstruction_sha256"
+      ],
+      "463_2": [
+        "reconstruction_sha256"
+      ],
+      "503_2": [
+        "reconstruction_sha256"
+      ],
+      "59_1": [
+        "reconstruction_sha256"
+      ],
+      "737_1": [
+        "reconstruction_sha256"
+      ],
+      "773_1": [
+        "reconstruction_sha256"
+      ],
+      "910_2": [
+        "reconstruction_sha256"
+      ],
+      "953_1": [
+        "reconstruction_sha256"
+      ],
+      "1057_1": [
+        "reconstruction_sha256"
+      ],
+      "117_1": [
+        "reconstruction_sha256"
+      ],
+      "134_1": [
+        "reconstruction_sha256"
+      ],
+      "170_1": [
+        "reconstruction_sha256"
+      ],
+      "197_2": [
+        "reconstruction_sha256"
+      ],
+      "21_2": [
+        "reconstruction_sha256"
+      ],
+      "225_2": [
+        "reconstruction_sha256"
+      ],
+      "259_1": [
+        "reconstruction_sha256"
+      ],
+      "307_2": [
+        "reconstruction_sha256"
+      ],
+      "329_1": [
+        "reconstruction_sha256"
+      ],
+      "342_2": [
+        "reconstruction_sha256"
+      ],
+      "377_2": [
+        "reconstruction_sha256"
+      ],
+      "383_2": [
+        "reconstruction_sha256"
+      ],
+      "411_1": [
+        "reconstruction_sha256"
+      ],
+      "454_2": [
+        "reconstruction_sha256"
+      ],
+      "459_1": [
+        "reconstruction_sha256"
+      ],
+      "548_2": [
+        "reconstruction_sha256"
+      ],
+      "595_1": [
+        "reconstruction_sha256"
+      ],
+      "684_2": [
+        "reconstruction_sha256"
+      ],
+      "74_1": [
+        "reconstruction_sha256"
+      ],
+      "806_1": [
+        "reconstruction_sha256"
+      ],
+      "98_1": [
+        "reconstruction_sha256"
+      ],
+      "156_1": [
+        "reconstruction_sha256"
+      ],
+      "171_2": [
+        "reconstruction_sha256"
+      ],
+      "181_2": [
+        "reconstruction_sha256"
+      ],
+      "26_1": [
+        "reconstruction_sha256"
+      ],
+      "286_2": [
+        "reconstruction_sha256"
+      ],
+      "291_1": [
+        "reconstruction_sha256"
+      ],
+      "317_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256",
+        "safety_status"
+      ],
+      "488_2": [
+        "reconstruction_sha256"
+      ],
+      "510_1": [
+        "reconstruction_sha256"
+      ],
+      "528_1": [
+        "reconstruction_sha256"
+      ],
+      "532_1": [
+        "reconstruction_sha256"
+      ],
+      "589_1": [
+        "reconstruction_sha256"
+      ],
+      "600_1": [
+        "reconstruction_sha256"
+      ],
+      "662_1": [
+        "reconstruction_sha256"
+      ],
+      "688_1": [
+        "reconstruction_sha256"
+      ],
+      "787_1": [
+        "reconstruction_sha256"
+      ],
+      "788_1": [
+        "reconstruction_sha256"
+      ],
+      "814_1": [
+        "reconstruction_sha256"
+      ],
+      "850_2": [
+        "reconstruction_sha256"
+      ],
+      "861_2": [
+        "reconstruction_sha256"
+      ],
+      "878_2": [
+        "reconstruction_sha256"
+      ],
+      "1073_1": [
+        "reconstruction_sha256"
+      ],
+      "208_2": [
+        "reconstruction_sha256"
+      ],
+      "341_1": [
+        "reconstruction_sha256"
+      ],
+      "617_2": [
+        "reconstruction_sha256"
+      ],
+      "688_2": [
+        "reconstruction_sha256"
+      ],
+      "896_2": [
+        "reconstruction_sha256"
+      ],
+      "897_2": [
+        "reconstruction_sha256"
+      ],
+      "1083_2": [
+        "reconstruction_sha256"
+      ],
+      "392_2": [
+        "reconstruction_sha256"
+      ],
+      "755_2": [
+        "reconstruction_sha256"
+      ],
+      "268_1": [
+        "reconstruction_sha256"
+      ],
+      "297_2": [
+        "reconstruction_sha256"
+      ],
+      "449_1": [
+        "reconstruction_sha256"
+      ],
+      "473_1": [
+        "reconstruction_sha256"
+      ],
+      "567_2": [
+        "reconstruction_sha256"
+      ],
+      "6_1": [
+        "reconstruction_sha256"
+      ],
+      "793_2": [
+        "reconstruction_sha256"
+      ],
+      "180_1": [
+        "reconstruction_sha256"
+      ],
+      "431_1": [
+        "reconstruction_sha256"
+      ],
+      "183_2": [
+        "reconstruction_sha256"
+      ],
+      "229_1": [
+        "reconstruction_sha256"
+      ],
+      "310_2": [
+        "reconstruction_sha256"
+      ],
+      "721_2": [
+        "reconstruction_sha256"
+      ],
+      "764_2": [
+        "reconstruction_sha256"
+      ],
+      "419_2": [
+        "reconstruction_sha256"
+      ],
+      "446_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "reconstruction_sha256",
+        "safety_status"
+      ],
+      "710_2": [
+        "reconstruction_sha256"
+      ],
+      "31_1": [
+        "reconstruction_sha256"
+      ],
+      "397_1": [
+        "reconstruction_sha256"
+      ],
+      "429_2": [
+        "reconstruction_sha256"
+      ],
+      "553_2": [
+        "reconstruction_sha256"
+      ],
+      "594_2": [
+        "reconstruction_sha256"
+      ],
+      "746_1": [
+        "reconstruction_sha256"
+      ],
+      "961_1": [
+        "reconstruction_sha256"
+      ],
+      "988_1": [
+        "reconstruction_sha256"
+      ]
+    },
+    "decision_changes": {
+      "850_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "954_2": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "783_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "826_1": [
+        "missing",
+        "missing_observations",
+        "pending"
+      ],
+      "317_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "safety_status"
+      ],
+      "446_2": [
+        "missing",
+        "missing_metadata",
+        "missing_observations",
+        "pending",
+        "safety_status"
+      ]
+    },
+    "transitions": {
+      "850_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [],
+        "reopened": [
+          "necessary_sweep_clear"
+        ]
+      },
+      "954_2": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [],
+        "reopened": [
+          "necessary_sweep_clear"
+        ]
+      },
+      "783_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [
+          "necessary_sweep_clear"
+        ],
+        "reopened": []
+      },
+      "826_1": {
+        "before": "pending",
+        "after": "pending",
+        "cleared": [
+          "necessary_sweep_clear"
+        ],
+        "reopened": []
+      },
+      "317_2": {
+        "before": "pending",
+        "after": "passed",
+        "cleared": [
+          "transfer_compatible"
+        ],
+        "reopened": []
+      },
+      "446_2": {
+        "before": "pending",
+        "after": "passed",
+        "cleared": [
+          "transfer_compatible"
+        ],
+        "reopened": []
+      }
+    }
+  },
+  "eai-mode-differences": {},
+  "vlabench-standalone": {
+    "before": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "after": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changes": {},
+    "decision_changes": {},
+    "transitions": {}
+  },
+  "vlabench-joint": {
+    "before": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "after": {
+      "references": 4500,
+      "goals": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "pending": {
+        "transfer_compatible": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changes": {},
+    "decision_changes": {},
+    "transitions": {}
+  },
+  "vlabench-mode-differences": {}
+}

@@ -18,12 +18,21 @@ def held_others(row):
 
 def swept_obstacle(p, owner, fields, before, updates):
     """Cover every relative timing of the two trajectories, including release."""
-    if not before or not updates or fields[0] != "box":
+    if (
+        not before
+        or not updates
+        or not fields
+        or fields[0] not in {"box", "mesh", "convex", "sphere", "capsule"}
+    ):
         return None
     rows = [before[-1], *updates]
     if any(r[2] != "disabled" for r in rows):
         return None
     start = rows[0][3]
+    # A rotating concave mesh must contribute its complete outer hull to
+    # the second-hand obstacle, including motion between captured frames.
+    if fields[0] == "mesh":
+        fields = ["convex", fields[1]]
     shape = solid(p, fields, np.asarray(start[7:]))
     if not shape:
         return None

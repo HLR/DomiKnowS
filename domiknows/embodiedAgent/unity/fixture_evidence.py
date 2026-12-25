@@ -131,10 +131,11 @@ def audit(root, reference, plans):
             "isolated30",
             "appliance30",
             "extra",
+            "predecessor", "wrist", "reach",
         ):
             suffix = (
                 "-op" + str(i)
-                if directory in ("isolated30", "appliance30", "extra")
+                if directory in ("isolated30", "appliance30", "extra", "predecessor", "wrist", "reach")
                 else ""
             )
             base = root / directory / (plan + suffix)
@@ -148,9 +149,55 @@ def audit(root, reference, plans):
             indices = binding["indices"]
             if i >= len(indices):
                 continue
+            if directory in ("predecessor","wrist","reach"):
+                record_path=base.with_suffix(".json")
+                candidate=json.loads(record_path.read_text())
+                if (candidate.get("key")!=plan or candidate.get("status")!="completed"
+                    or candidate.get("prefix_only") is not True or candidate.get("submitted")!=i+1
+                    or not binding.get("geometry_search")):
+                    continue
+                if directory=="predecessor" and (not binding.get("action_plan") or indices[i]>=i):
+                    continue
+                if directory in ("wrist","reach") and (indices!=list(range(i+1)) or binding.get("action_plan")):
+                    continue
+            if binding.get("action_plan") and any(
+                spec.startswith(f"{indices[i]} live-") for spec in binding.get("drives", [])
+            ):
+                continue
             path = base.with_suffix(".audit")
             raw = path.read_bytes() if path.exists() else b""
             sweep = observe(raw.decode().splitlines(), indices[i])
+            if binding.get("action_plan") and indices[i] < i:
+                # A compacted prefix needs its own completed native action window.
+                if directory not in ("reconstructed30","predecessor") or not row["command"].startswith(("[PUTBACK]", "[OPEN]", "[CLOSE]")):
+                    continue
+                result_path = base.with_suffix(".json")
+                marker_path = base.with_suffix(".ftaa_script.txt")
+                if (not raw or not result_path.is_file() or not marker_path.is_file()
+                        or not binding.get("native_commands") or not binding.get("drives")):
+                    continue
+                result = json.loads(result_path.read_text())
+                if result.get("status")!="completed" or result.get("key")!=plan:
+                    continue
+                if __package__:
+                    from .live_actions import verified_actions, valid_window
+                else:
+                    from live_actions import verified_actions, valid_window
+                lines=raw.decode().splitlines()
+                if not verified_actions(binding["drives"],lines):
+                    continue
+                markers = marker_path.read_text().splitlines()
+                proof={key:binding[key] for key in ("action_plan","native_commands","indices","drives")}
+                if directory=="predecessor" and len(ids)==2:
+                    proxy=result.get("proxies",{}).get(str(ids[-1]))
+                    if (proxy=={"original":"dishrack","proxy":"papertray"} and
+                        any(n["id"]==ids[-1] and n["class_name"]=="papertray" for n in reset["nodes"])):
+                        proof["support_proxy"]=[str(ids[-1]),"dishrack","papertray"]
+                proof["windows"]=[s for s in markers if s.startswith(str(indices[i])+" ")]
+                proof["resumes"]=[s for s in lines if s.startswith(f"resume\t{indices[i]}\t")]
+                if not valid_window(proof,i,indices[i],row["command"]):
+                    continue
+                sweep["independent_window"]=proof
             nodes = {n["id"]: n for n in reset["nodes"]}
             sweep.update(
                 source=directory,

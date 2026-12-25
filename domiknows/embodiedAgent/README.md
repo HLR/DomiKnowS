@@ -1,5 +1,14 @@
 # Embodied agents in DomiKnowS
 
+## Graphical interface
+
+[Embodied Agent Studio](agent_studio/ui/README.md) lets you edit an agent,
+generate plans and inspect safety decisions in a browser. The GUI quickstart
+uses the same [cabinet example](examples/cabinet.yaml) as the Python walkthrough
+below. It runs locally on CPU without a simulator or checkpoint.
+
+## Python quickstart
+
 An agent combines an action vocabulary, observation bindings, a planner, a guard,
 an executor and training settings. A new episode owns its observations,
 pending checks, recovery budget and result. Start with a symbolic example that

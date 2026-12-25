@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<stdin>", line 26, in <module>
+  File "/home/auszok/experiments/eai_igibson_replay/wristcheck_sdLOsz/domiknows/embodiedAgent/unity/fixture_trials.py", line 1095, in build
+    path.write_text(json.dumps(data))
+AttributeError: 'NoneType' object has no attribute 'write_text'
+Traceback (most recent call last):
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_fresh_native_20261226\wrist.py", line 16, in <module>
+    subprocess.run([*ssh,base+'bash -s'],input=f"""set -eu
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'ProxyCommand=ssh -o BatchMode=yes -o HostName=100.93.208.29 -o HostKeyAlias=cracow.ihmc.us -W %h:%p cracow', 'gpu2', 'cd experiments/eai_igibson_replay && bash -s']' returned non-zero exit status 1.

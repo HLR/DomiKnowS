@@ -1,0 +1,74 @@
+[
+  {
+    "plan": "327_2",
+    "index": 10,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "532_1",
+    "index": 6,
+    "rule": "necessary_sweep_clear",
+    "before": null,
+    "after": false,
+    "command": "[CLOSE] <kitchen_cabinet> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "532_1",
+    "index": 11,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231)",
+    "reason": null
+  },
+  {
+    "plan": "650_2",
+    "index": 12,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "710_2",
+    "index": 7,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTBACK] <plate> (1.1001) <table> (1.226)",
+    "reason": null
+  },
+  {
+    "plan": "755_2",
+    "index": 9,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[POUR] <water> (1.1002) <sauce_pan> (1.1003)",
+    "reason": null
+  },
+  {
+    "plan": "788_1",
+    "index": 9,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231)",
+    "reason": null
+  },
+  {
+    "plan": "788_1",
+    "index": 12,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231)",
+    "reason": null
+  }
+]

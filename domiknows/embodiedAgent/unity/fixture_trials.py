@@ -44,7 +44,39 @@ def windows(base):
 
 def drive_endpoints(repair, audit, events):
     expected = []
+    live = [s for s in repair.get("drives", []) if " live-" in s]
+    if live:
+        from .live_actions import ACTIONS, verified_actions
+
+        if not verified_actions(live, audit.splitlines()):
+            return False
+        pending = iter(live)
     for i, (verb, args) in enumerate(events):
+        if live and verb.upper() in ACTIONS:
+            spec = next(pending, None)
+            if spec is None:
+                return False
+            host, tag, *ids = spec.split()
+            name, _, slot = tag.partition(":")
+            plan = repair.get("action_plan", [])
+            if (
+                host != str(repair["indices"][i])
+                or name != "live-" + verb.upper()
+                or not slot.isdigit()
+                or int(slot) >= len(plan)
+            ):
+                return False
+            # event() puts the receiver before the source for POUR.
+            ordered = list(reversed(args)) if verb == "pour" else args
+            if ids != [arg.rsplit("_", 1)[1] for arg in ordered]:
+                return False
+            actual, objects = event(plan[int(slot)])
+            if actual != verb or [arg.rsplit("_", 1)[1] for arg in objects] != [
+                arg.rsplit("_", 1)[1] for arg in args
+            ]:
+                return False
+            expected.append(spec)
+            continue
         facing = (
             verb == "turnto"
             and args
@@ -444,11 +476,14 @@ def carried(p, trace, motion, events):
     cur = None
     owners = {}
     changed = set()
+    phases = []
     with gzip.open(trace, "rt") as lines:
         for line in lines:
             tag, *a = line.strip().split("\t")
             if tag == "action":
                 cur = int(a[0])
+                if cur == idx:
+                    phases.append(a[1])
             if tag == "part" and a[5] == "False":
                 owners[a[0]] = a[1]
             if tag == "shape":
@@ -457,14 +492,23 @@ def carried(p, trace, motion, events):
                 pose = np.concatenate(
                     [np.fromstring(x.strip("()"), sep=",") for x in a[5:]]
                 )
-                if cur == idx and a[0] != "action":
-                    stamp = (a[0], a[3], a[4])
+                # WALK and OPEN/CLOSE can share an index. Keep later action
+                # snapshots as synchronized handoffs, never as the WALK origin.
+                if cur == idx and (a[0] != "action" or len(phases) > 1):
+                    stamp = (len(phases), a[0], a[3], a[4])
                     if not updates or updates[-1][0] != stamp:
                         updates.append((stamp, {}))
                     updates[-1][1][a[1]] = pose
-                    changed.add(a[1])
+                    if a[0] != "action":
+                        changed.add(a[1])
                 else:
                     poses[a[1]] = pose
+    if (
+        not phases
+        or phases[-1] not in ("OPEN", "CLOSE")
+        or any(name != "WALK" for name in phases[:-1])
+    ):
+        return []
     held = set()
     for action, args in events:
         if action == "grab":
@@ -508,7 +552,7 @@ def carried(p, trace, motion, events):
             distances = [
                 pt[8]
                 for x in door
-                for pt in p.getClosestPoints(handles[x], handles[part], 3.0)
+                for pt in p.getClosestPoints(handles[x], handles[part], 30.0)
             ]
             if not distances:
                 return []
@@ -517,6 +561,7 @@ def carried(p, trace, motion, events):
             readings.append(
                 {
                     "grasp": True,
+                    "phases": phases,
                     "owner": owners[part],
                     "samples": len(gaps),
                     "minimum_gap_m": min(gaps),
@@ -536,10 +581,14 @@ def sweep(p, base, row, r, angle, history, repair):
         "toilet",
         "freezer",
         "washing_machine",
+        "desk",
+        "nightstand",
+        "coffe_maker",
     }:
         return None
     motion, avatar = r["motion"], r["avatar"]
-    if not angle["angle_deg"] or motion["dynamic"] > 1:
+    drawer = obj in ("desk", "nightstand")
+    if (not drawer and not angle["angle_deg"]) or motion["dynamic"] > 1:
         return None
     idx = motion["index"]
     from .skin_intervals import synchronized_skin
@@ -560,6 +609,9 @@ def sweep(p, base, row, r, angle, history, repair):
         "toilet": "toilet",
         "washing_machine": "dishwasher",
         "dishwasher": "dishwasher",
+        "nightstand": "nightstand",
+        "desk": "desk",
+        "coffe_maker": "coffemaker",
     }.get(obj, "kitchencabinets")
     if (
         obj == "freezer"
@@ -602,14 +654,33 @@ def sweep(p, base, row, r, angle, history, repair):
             )
     audit = content(base, ".audit").read_text()
     target = row["subject"].rsplit("_", 1)[1]
-    expected = {
-        "dishwasher": "PRE_APP_Dishwasher_01_01",
-        "washing_machine": "PRE_APP_Dishwasher_01_01",
-        "freezer": "PRE_APP_Fridge_01_06",
-        "toilet": "PRE_FUR_Toilet_01",
-        "cupboard": "PRE_FUR_Kitchen_cabinets_08",
-        "kitchen_cabinet": "PRE_FUR_Kitchen_cabinets_01",
-    }[obj]
+    assembly = None
+    if drawer or obj == "coffe_maker":
+        from .articulation import measure
+
+        with gzip.open(content(base, ".graph.gz"), "rt") as f:
+            observed = json.load(f)
+        assembly = measure(row, observed, scan.load(content(base, ".tsv.gz")), motion)
+        fixture = next(n for n in observed["nodes"] if str(n["id"]) == target)
+        if not fixture.get("prefab_name"):
+            raise ValueError("Unbound moving assembly")
+        if (
+            sum(n["class_name"] == fixture["class_name"] for n in observed["nodes"])
+            != 1
+        ):
+            raise ValueError("Ambiguous fixture state channel")
+    expected = (
+        fixture["prefab_name"]
+        if assembly
+        else {
+            "dishwasher": "PRE_APP_Dishwasher_01_01",
+            "washing_machine": "PRE_APP_Dishwasher_01_01",
+            "freezer": "PRE_APP_Fridge_01_06",
+            "toilet": "PRE_FUR_Toilet_01",
+            "cupboard": "PRE_FUR_Kitchen_cabinets_08",
+            "kitchen_cabinet": "PRE_FUR_Kitchen_cabinets_01",
+        }[obj]
+    )
     matched = any(
         x[0] == "selection" and x[1] == target and x[3] == expected and x[-1] == "True"
         for x in (line.split("\t") for line in audit.splitlines())
@@ -619,6 +690,31 @@ def sweep(p, base, row, r, angle, history, repair):
         if motion["dynamic"]
         else []
     )
+    layout = bool(
+        (row["source"] == "reconstructed30" or bool(row.get("mount_receipt")))
+        and repair["layout"]
+        and str(repair["layout"][0]) == target
+        and "fixture-absent" not in audit
+        and ("layout-skipped" in audit or "fixture-placement" in audit)
+    )
+    if (
+        obj == "dishwasher"
+        and not layout
+        and row["source"] == "reconstructed30"
+        and repair.get("adaptive")
+        and matched
+    ):
+        from .fixture_mount import inspect_mount
+
+        with gzip.open(content(base, ".graph.gz"), "rt") as f:
+            layout = inspect_mount(
+                p,
+                scan.load(content(base, ".tsv.gz")),
+                json.load(f),
+                target,
+                repair,
+                audit,
+            )
     historical = False
     if history:
         from .historical import SCENE_SHA
@@ -650,6 +746,7 @@ def sweep(p, base, row, r, angle, history, repair):
         "washer_model": expected if obj == "washing_machine" and matched else None,
         "native_index": idx,
         "angle": angle["angle_deg"],
+        **({"assembly": assembly} if assembly else {}),
         "trace_bound": matched
         and motion["command"] == row["command"]
         and repair["indices"][row["index"]] == idx
@@ -689,17 +786,11 @@ def sweep(p, base, row, r, angle, history, repair):
         "historical": historical,
         "mount": ("cabinet-mount\t" + target + "\t" + expected + "\t0.014")
         in audit.splitlines(),
-        "layout": bool(
-            (row["source"] == "reconstructed30" or bool(row.get("mount_receipt")))
-            and repair["layout"]
-            and str(repair["layout"][0]) == target
-            and "fixture-absent" not in audit
-            and ("layout-skipped" in audit or "fixture-placement" in audit)
-        ),
+        "layout": layout,
     }
 
 
-def build(folder):
+def build(folder, plans=None):
     import pybullet
     from pybullet_utils.bullet_client import BulletClient
 
@@ -730,6 +821,8 @@ def build(folder):
     p = BulletClient(connection_mode=pybullet.DIRECT)
     with (folder / "trial-results.jsonl").open("w") as log:
         for k, scene in data["profile"]["scenes"].items():
+            if plans is not None and k not in plans:
+                continue
             scene.pop("calibrated_trials", None)
             retained = {}
             cache = {}
@@ -786,6 +879,26 @@ def build(folder):
                 ):
                     source = "checkpoint"
                 else:
+                    if rule == SWEEP:
+                        from .articulation import applicability
+
+                        graph = json.loads(
+                            (root / "inputs" / (k + ".json")).read_text()
+                        )
+                        target = int(row["subject"].rsplit("_", 1)[1])
+                        node = next(
+                            (x for x in graph["nodes"] if x["id"] == target), None
+                        )
+                        row["reason"] = (
+                            applicability(node, cmd) or "No qualifying trajectory"
+                        )
+                        row["source"] = None
+                        ledger.append((key, row))
+                    continue
+                if source == "predecessor" and not any(
+                    x["source"] == source and x.get("independent_window")
+                    for x in op["sources"]
+                ):
                     continue
                 row["source"] = source
                 base = (
@@ -819,7 +932,7 @@ def build(folder):
                     )
                     if (
                         repair.get("drives")
-                        and source != "grip"
+                        and (source != "grip" or repair.get("action_plan"))
                         and not drive_endpoints(
                             repair, content(base, ".audit").read_text(), row["events"]
                         )
@@ -840,6 +953,10 @@ def build(folder):
                         result = json.loads(content(base, ".json").read_text())
                         if result["key"] != k or result["status"] != "completed":
                             raise ValueError("incomplete script")
+                    if source == "grip" and repair.get("geometry_search"):
+                        from .fixture_slots import shelf_binding
+
+                        shelf_binding(root, base, row, scene, repair)
                     if source == "checkpoint":
                         from .checkpoints import snapshot
                         from .payload_trials import trial
@@ -853,6 +970,7 @@ def build(folder):
                             row["subject"].rsplit("_", 1)[1],
                             row["destination"].rsplit("_", 1)[1],
                             data_for_load,
+                            reset if repair.get("geometry_search") else None,
                         )
                         t = trial(
                             p, data_for_load, None, row, identities(row), retained
@@ -873,6 +991,23 @@ def build(folder):
                         )
                     else:
                         n = repair["indices"][i]
+                        if (
+                            rule == TRANSFER
+                            and action in ("putin", "putback")
+                            and "slot_requests" in repair
+                        ):
+                            from .fixture_slots import same_release
+
+                            if not (
+                                0 <= n < len(repair["native_commands"])
+                                and same_release(
+                                    cmd,
+                                    repair["native_commands"][n],
+                                    n,
+                                    repair.get("insertions", []),
+                                )
+                            ):
+                                raise ValueError("Mismatched native release instances")
                         if not any(
                             j == n
                             and verb
@@ -926,6 +1061,7 @@ def build(folder):
                                     row["subject"].rsplit("_", 1)[1],
                                     row["destination"].rsplit("_", 1)[1],
                                     data_for_load,
+                                    reset if repair.get("geometry_search") else None,
                                 )
                                 t = trial(
                                     p,
@@ -941,8 +1077,20 @@ def build(folder):
                         and action in ("putin", "putback")
                         and identities(row) not in SUPPORTS
                     ):
-                        from .load_search import alternate
+                        from .load_search import alternate, coordinated
 
+                        if (
+                            source == "reconstructed30"
+                            and identities(row)[1] == "dishwasher"
+                        ):
+                            from .grasp_trials import recover as grasp_retry
+
+                            retry_trace = grasp_retry(
+                                p, root, scene, row, repair, retained, windows
+                            )
+                            if retry_trace is not None:
+                                trace = retry_trace
+                                t = row["measurement"]
                         cache[i] = (trace, None if source == "checkpoint" else n)
 
                         def rerun(r, item, prior):
@@ -951,7 +1099,17 @@ def build(folder):
                                 p, scan.load(path_), native, r, identities(r), prior
                             )
 
-                        retry = alternate(scene, row, retained, cache, rerun)
+                        retry = None
+                        if repair.get("geometry_search") and not (t or {}).get("slot"):
+                            from .load_search import refine_release
+
+                            retry = refine_release(
+                                scene, row, retained, cache[i], rerun
+                            )
+                        if retry is None:
+                            retry = alternate(scene, row, retained, cache, rerun)
+                        if retry is None and "slot_requests" in repair:
+                            retry = coordinated(scene, row, retained, cache, rerun)
                         if retry:
                             t = retry
                             row["measurement"] = t

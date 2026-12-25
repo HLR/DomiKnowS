@@ -2,6 +2,21 @@
 set -eu
 : "${R:?Set R to the VirtualHome replay root}"
 [[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+if [[ "${2:-}" == --v18 ]]; then
+    touch "$R/virtualhome/fixture_slots.py" "$R/virtualhome/live_actions.py"
+    export VH_STAGE_VERSION=44 VH_ACTIONS=1 VH_SHELF_VIEW=1
+    set -- "$1" --v15 "${3:-}"
+fi
+if [[ "${2:-}" == --v17 ]]; then
+    touch "$R/virtualhome/fixture_slots.py" "$R/virtualhome/live_actions.py"
+    export VH_STAGE_VERSION=43 VH_ACTIONS=1 VH_SHELF_VIEW=1
+    set -- "$1" --v15 "${3:-}"
+fi
+if [[ "${2:-}" == --v16 ]]; then
+    export VH_SHELF_VIEW=1
+    export VH_STAGE_VERSION=42
+    set -- "$1" --v15 "${3:-}"
+fi
 adaptive=0
 if [[ "${2:-}" == --v15 ]]; then adaptive=1;set -- "$1" --v14 "${3:-}"; fi
 refined=0
@@ -62,7 +77,19 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                             mounts+=(-e VH_REFINED=1 -e VH_SHELF_VIEW="${VH_SHELF_VIEW:-0}")
                             if [[ "$adaptive" == 1 ]]; then
                                 stage="$R/vh41"
+                                if [[ "${VH_STAGE_VERSION:-}" == 42 ]]; then stage="$R/vh42"; fi
+                                if [[ "${VH_STAGE_VERSION:-}" == 43 || "${VH_STAGE_VERSION:-}" == 44 ]]; then
+                                    stage="$R/vh43"
+                                    if [[ "$VH_STAGE_VERSION" == 44 ]]; then
+                                        stage="$R/vh44"
+                                        mounts+=(-e VH_GEOMETRY=1 -e VH_WRIST="${VH_WRIST:-0}" -e VH_PREDECESSORS="${VH_PREDECESSORS:-0}")
+                                    fi
+                                    mounts+=(-e VH_NATIVE_CLOTHES="${VH_NATIVE_CLOTHES:-1}" -e VH_FIT=1 -v "$stage/fixture_slots.py":/app/virtualhome/fixture_slots.py:ro)
+                                fi
                                 mounts+=(-e VH_ADAPTIVE=1)
+                            fi
+                            if [[ "${VH_ACTIONS:-0}" == 1 ]]; then
+                                mounts+=(-e VH_ACTIONS=1 -v "$stage/live_actions.py":/app/virtualhome/live_actions.py:ro)
                             fi
                         fi
                         mounts+=(-e VH_CONTROLLER=1 -e VH_NATIVE_APPLIANCES="${VH_NATIVE_APPLIANCES:-0}")

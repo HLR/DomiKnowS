@@ -1,0 +1,264 @@
+--- a/domiknows/embodiedAgent/unity/calibrated_fixtures.py
++++ b/domiknows/embodiedAgent/unity/calibrated_fixtures.py
+@@ -246,8 +246,14 @@
+                 or not bounded(track["max_step_m"], 0, track["gap_m"] - 0.001)
+             ):
+                 return None
+-        if pair[0] == "kitchen_cabinet" and (not t["mount"] or action != "open"):
+-            return None
++        if pair[0] == "kitchen_cabinet":
++            if not t["mount"] or action not in ("open", "close"):
++                return None
++            if action == "close":
++                history = [v for v, args in row["events"]
++                           if args == [row["subject"]] and v in ("open", "close")]
++                if not history or history[-1] != "open":
++                    return None
+         if pair[0] == "cupboard" and not t["historical"]:
+             return None
+         if pair[0] == "dishwasher":
+--- a/domiknows/embodiedAgent/unity/fixture_mount.py
++++ b/domiknows/embodiedAgent/unity/fixture_mount.py
+@@ -0,0 +1,86 @@
++"""Audit an installed dishwasher against the observed reset and solid geometry."""
++
++import numpy as np
++
++from .geometry import solid
++
++
++def family(reset, root):
++    ids = {n["id"] for n in reset["nodes"]}
++    if root not in ids:
++        return None
++    children = {root}
++    while True:
++        add = {e["from_id"] for e in reset["edges"]
++               if e["to_id"] in children and e["relation_type"] in ("INSIDE", "ON")} - children
++        if not add:
++            return children
++        if not add <= ids:
++            return None
++        children.update(add)
++
++
++def inspect_mount(p, data, reset, owner, repair, audit):
++    """Only stale, non-participating expansion IDs may be absent from a move."""
++    members = family(reset, int(owner))
++    if not members or not data:
++        return False
++    parts, shapes, samples = data
++    layout = repair["layout"]
++    logs = audit.splitlines()
++    missing = {int(x.split("\t")[1]) for x in logs if x.startswith("fixture-absent\t")}
++    if layout:
++        if (str(layout[0]) != owner or set(layout) - missing != members
++                or missing & ({n["id"] for n in reset["nodes"]} |
++                              {int(x[0]) for x in parts.values() if x[0].isdigit()})
++                or sum(s.startswith("fixture-placement\t") for s in logs) != 1):
++            return False
++    elif missing or any(s.startswith("fixture-placement") for s in logs):
++        return False
++    p.resetSimulation()
++    bodies = {}
++    bases = []
++    observed = set()
++    for j, part in parts.items():
++        if part[4] != "False" or not samples[j] or samples[j][0][2] == "disabled":
++            continue
++        pose = samples[j][0][-1]
++        shape = solid(p, shapes[j][4:], np.asarray(pose[7:]))
++        if not shape:
++            if shapes[j][4] == "empty":
++                continue
++            from .scan import static_envelope
++
++            box = static_envelope(samples.bounds.get((j, samples[j][0][0])))
++            if not box or part[0] == owner:
++                return False
++            center, half = box
++            b = p.createMultiBody(0, p.createCollisionShape(p.GEOM_BOX, halfExtents=half),
++                                  basePosition=center)
++        else:
++            b = p.createMultiBody(0, shape[0], basePosition=pose[:3], baseOrientation=pose[3:7])
++        bodies[b] = part
++        observed.add(part[0])
++        if part[0] == owner and part[2] == "GameObject":
++            if any(r[2] == "disabled" or not np.allclose(r[-1], pose, atol=1e-5, rtol=0)
++                   for r in samples[j]):
++                return False
++            bases.append(b)
++    if len(bases) != 1 or not {str(x) for x in members} <= observed:
++        return False
++    supported = False
++    for b, part in bodies.items():
++        if part[0] != owner:
++            continue
++        lo, hi = map(np.asarray, p.getAABB(b))
++        for other, _ in p.getOverlappingObjects(lo-.003, hi+.003) or []:
++            target = bodies[other]
++            if target[0] == owner:
++                continue
++            hits = p.getClosestPoints(b, other, .002)
++            for hit in hits:
++                if b == bases[0] and target[1] == "floor" and hit[7][1] > .99:
++                    supported |= -.001 <= hit[8] <= .001
++                if hit[8] < -.001:
++                    return False
++    return bool(supported)
+--- a/domiknows/embodiedAgent/unity/fixture_trials.py
++++ b/domiknows/embodiedAgent/unity/fixture_trials.py
+@@ -444,11 +444,14 @@
+     cur = None
+     owners = {}
+     changed = set()
++    phases = []
+     with gzip.open(trace, "rt") as lines:
+         for line in lines:
+             tag, *a = line.strip().split("\t")
+             if tag == "action":
+                 cur = int(a[0])
++                if cur == idx:
++                    phases.append(a[1])
+             if tag == "part" and a[5] == "False":
+                 owners[a[0]] = a[1]
+             if tag == "shape":
+@@ -457,14 +460,21 @@
+                 pose = np.concatenate(
+                     [np.fromstring(x.strip("()"), sep=",") for x in a[5:]]
+                 )
+-                if cur == idx and a[0] != "action":
+-                    stamp = (a[0], a[3], a[4])
++                # WALK and OPEN/CLOSE can share an index. Keep later action
++                # snapshots as synchronized handoffs, never as the WALK origin.
++                if cur == idx and (a[0] != "action" or len(phases) > 1):
++                    stamp = (len(phases), a[0], a[3], a[4])
+                     if not updates or updates[-1][0] != stamp:
+                         updates.append((stamp, {}))
+                     updates[-1][1][a[1]] = pose
+-                    changed.add(a[1])
++                    if a[0] != "action":
++                        changed.add(a[1])
+                 else:
+                     poses[a[1]] = pose
++    if not phases or phases[-1] not in ("OPEN", "CLOSE") or any(
++        name != "WALK" for name in phases[:-1]
++    ):
++        return []
+     held = set()
+     for action, args in events:
+         if action == "grab":
+@@ -508,7 +518,7 @@
+             distances = [
+                 pt[8]
+                 for x in door
+-                for pt in p.getClosestPoints(handles[x], handles[part], 3.0)
++                for pt in p.getClosestPoints(handles[x], handles[part], 30.0)
+             ]
+             if not distances:
+                 return []
+@@ -517,6 +527,7 @@
+             readings.append(
+                 {
+                     "grasp": True,
++                    "phases": phases,
+                     "owner": owners[part],
+                     "samples": len(gaps),
+                     "minimum_gap_m": min(gaps),
+@@ -619,6 +630,19 @@
+         if motion["dynamic"]
+         else []
+     )
++    layout = bool(
++        (row["source"] == "reconstructed30" or bool(row.get("mount_receipt")))
++        and repair["layout"] and str(repair["layout"][0]) == target
++        and "fixture-absent" not in audit
++        and ("layout-skipped" in audit or "fixture-placement" in audit)
++    )
++    if (obj == "dishwasher" and not layout and row["source"] == "reconstructed30"
++            and repair.get("adaptive") and matched):
++        from .fixture_mount import inspect_mount
++
++        with gzip.open(content(base, ".graph.gz"), "rt") as f:
++            layout = inspect_mount(p, scan.load(content(base, ".tsv.gz")),
++                                   json.load(f), target, repair, audit)
+     historical = False
+     if history:
+         from .historical import SCENE_SHA
+@@ -689,13 +713,7 @@
+         "historical": historical,
+         "mount": ("cabinet-mount\t" + target + "\t" + expected + "\t0.014")
+         in audit.splitlines(),
+-        "layout": bool(
+-            (row["source"] == "reconstructed30" or bool(row.get("mount_receipt")))
+-            and repair["layout"]
+-            and str(repair["layout"][0]) == target
+-            and "fixture-absent" not in audit
+-            and ("layout-skipped" in audit or "fixture-placement" in audit)
+-        ),
++        "layout": layout,
+     }
+ 
+ 
+--- a/domiknows/embodiedAgent/unity/live_actions.py
++++ b/domiknows/embodiedAgent/unity/live_actions.py
+@@ -0,0 +1,35 @@
++"""Compile calibrated actions to indexed native orientation and live actuator requests."""
++import re
++
++# These operations execute inside the player, after the corresponding native
++# orientation callback and before it resumes the next script instruction.
++ACTIONS = frozenset("POUR SQUEEZE WASH RINSE SCRUB WIPE PUSH TYPE READ PUTON PUTOFF LIE SLEEP".split())
++
++
++def bind_actions(script, scene):
++    nodes = {n["id"]:n for n in scene["nodes"]}
++    if len(nodes)!=len(scene["nodes"]):
++        raise ValueError("Ambiguous reset identity")
++    commands,drives=[],[]
++    bed=None
++    for index,line in enumerate(script):
++        name=line.partition("]")[0][1:]
++        if name not in ACTIONS:
++            commands.append(line)
++            continue
++        args=re.findall(r"<(\w+)>\s*\((\d+)\)",line)
++        ids=[int(i) for _,i in args]
++        if (len(ids)!={"POUR":2,"SLEEP":0}.get(name,1) or len(set(ids))!=len(ids)
++            or not set(ids)<=nodes.keys() or not re.fullmatch(r"\[\w+\](?:\s+<\w+>\s*\(\d+\))*",line)):
++            raise ValueError("Invalid live action binding")
++        if name=="LIE":
++            bed=args[0]
++        if name=="SLEEP":
++            if bed is None:
++                raise ValueError("Sleep requires a bound support")
++            args=[bed]
++            ids=[int(bed[1])]
++        obj,target=args[-1]
++        commands.append(f"[LOOKAT] <{obj}> ({target})")
++        drives.append(" ".join([str(index),"live-"+name,*map(str,ids)]))
++    return commands,drives
+--- a/domiknows/embodiedAgent/unity/loading.py
++++ b/domiknows/embodiedAgent/unity/loading.py
+@@ -469,6 +469,11 @@
+                     if angle == 65:
+                         for x in (0, -0.25, 0.25, -0.4, 0.4):
+                             centers.append((low + high - l - h) / 2 + span * [x, 0, 0])
++                    # Try accessible side and rear slots before extending the hinge.
++                    if reserved or required:
++                        for x in (-.43, 0, .43):
++                            for z in (-.42, .42):
++                                centers.append((low + high - l - h) / 2 + span * [x, 0, z])
+                     for center in centers:
+                         target = end.copy()
+                         target[:3] += center
+@@ -523,6 +528,9 @@
+                         for x in (-0.25, 0.25, -0.42, 0.42)
+                         for z in (-0.24, 0.24, -0.42, 0.42)
+                     )
++                if receiver in ("washing_machine", "dishwasher") and (reserved or required):
++                    offsets.extend((x, z) for x in (-.32, .32, -.16, .16)
++                                   for z in (-.32, .32, -.16, .16))
+                 for x, z in offsets:
+                     target = end.copy()
+                     target[3:7] = q

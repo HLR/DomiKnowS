@@ -1,0 +1,12 @@
+plan,index,rule,command
+286_2,7,necessary_sweep_clear,[OPEN] <freezer> (1.289)
+286_2,11,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000)
+417_2,1,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000)
+417_2,17,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000)
+532_1,6,necessary_sweep_clear,[CLOSE] <kitchen_cabinet> (1.1000)
+688_1,6,necessary_sweep_clear,[CLOSE] <cupboard> (1.229)
+688_1,8,transfer_compatible,[PUTBACK] <water_glass> (1.1000) <sink> (1.231)
+688_1,13,transfer_compatible,[PUTBACK] <water_glass> (1.1000) <sink> (1.231)
+772_1,13,transfer_compatible,[PUTIN] <food_egg> (1.1003) <freezer> (1.289)
+911_1,1,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000)
+911_1,11,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000)
