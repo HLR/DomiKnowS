@@ -396,29 +396,37 @@ def placement(p, data, n, cmd):
 def synchronized(initial, updates, radius, limit=0.005):
     """Use one fractional time for the held object and every hinge part."""
     from scipy.spatial.transform import Rotation, Slerp
+
     current = dict(initial)
     yield None, {}
     for stamp, group in updates:
-        target = {j: np.asarray(x) for j,x in group.items() if j in current}
-        count = max([1]+[int(np.ceil(travel(current[j], x, radius[j])/limit))
-                         for j,x in target.items()])
-        if count>10000:
+        target = {j: np.asarray(x) for j, x in group.items() if j in current}
+        count = max(
+            [1]
+            + [
+                int(np.ceil(travel(current[j], x, radius[j]) / limit))
+                for j, x in target.items()
+            ]
+        )
+        if count > 10000:
             raise ValueError("Discontinuous carried track")
         interpolators = {}
-        for j,x in target.items():
-            if not np.allclose(x[7:],current[j][7:],atol=1e-6):
+        for j, x in target.items():
+            if not np.allclose(x[7:], current[j][7:], atol=1e-6):
                 raise ValueError("Changing scale")
-            if count>1:
-                interpolators[j]=Slerp([0,1], Rotation.from_quat([current[j][3:7],x[3:7]]))
-        for step in range(1,count):
-            t=step/count
-            frame={}
-            for j,x in target.items():
-                pose=(1-t)*np.asarray(current[j])+t*x
-                pose[3:7]=interpolators[j](t).as_quat()
-                frame[j]=pose
+            if count > 1:
+                interpolators[j] = Slerp(
+                    [0, 1], Rotation.from_quat([current[j][3:7], x[3:7]])
+                )
+        for step in range(1, count):
+            t = step / count
+            frame = {}
+            for j, x in target.items():
+                pose = (1 - t) * np.asarray(current[j]) + t * x
+                pose[3:7] = interpolators[j](t).as_quat()
+                frame[j] = pose
             yield stamp, frame
-        yield stamp,target
+        yield stamp, target
         current.update(target)
 
 
@@ -536,9 +544,13 @@ def sweep(p, base, row, r, angle, history, repair):
         "dishwasher": "dishwasher",
     }.get(obj, "kitchencabinets")
     if (
-        (obj == "freezer" or any(
-            t["gap_m"]>0.001 and t["max_step_m"]>t["gap_m"]-0.001
-            for t in motion["tracks"]))
+        (
+            obj == "freezer"
+            or any(
+                t["gap_m"] > 0.001 and t["max_step_m"] > t["gap_m"] - 0.001
+                for t in motion["tracks"]
+            )
+        )
         and not avatar["animated_parts"]
         and not avatar["interval_candidates"]
     ):
@@ -547,8 +559,10 @@ def sweep(p, base, row, r, angle, history, repair):
             scan.load(content(base, ".tsv.gz")),
             idx,
             row["command"],
-            resolution=min(0.0007, max(0.0001, 0.8*(
-                min(t["gap_m"] for t in motion["tracks"])-0.001))),
+            resolution=min(
+                0.0007,
+                max(0.0001, 0.8 * (min(t["gap_m"] for t in motion["tracks"]) - 0.001)),
+            ),
         )
         if not refined or {t["part"] for t in refined["tracks"]} != {
             t["part"] for t in motion["tracks"]
@@ -694,7 +708,7 @@ def build(folder):
             scene.pop("calibrated_trials", None)
             retained = {}
             operations = scene.get("probe", {}).get("operations", {})
-            for key in sorted(operations,key=int):
+            for key in sorted(operations, key=int):
                 op = operations[key]
                 i = int(key)
                 rule = op["rule"]
@@ -819,12 +833,22 @@ def build(folder):
                             else:
                                 from .payload_trials import trial
 
-                                t = trial(p, scan.load(trace), n, row, identities(row), retained)
+                                t = trial(
+                                    p,
+                                    scan.load(trace),
+                                    n,
+                                    row,
+                                    identities(row),
+                                    retained,
+                                )
                     row["measurement"] = t
                     if t and valid(row, scene) and evaluate(row):
                         scene.setdefault("calibrated_trials", {})[key] = row
                         if t.get("slot"):
-                            retained[row["destination"],row["subject"]] = (i,t["slot"])
+                            retained[row["destination"], row["subject"]] = (
+                                i,
+                                t["slot"],
+                            )
                 except (ValueError, FileNotFoundError) as e:
                     row["reason"] = str(e)
                 print(

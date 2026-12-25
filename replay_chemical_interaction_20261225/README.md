@@ -1,5 +1,7 @@
 # VLABench chemistry replay
 
+Both modes admitted 4,500 plans. Each had 4,400 safety passes, 100 pending chemistry cases and zero violations, exactly as before. No episode changed decision, and the modes agreed on every episode. All 100 pending cases lacked only `material_compatible`. The [55 focused tests](verified.log) passed.
+
 ## What the experiment measures
 
 The joint and standalone runs evaluate the safety-integrated reference plans using the same 4,500 episode IDs and 610 replacements as [the previous run](../replay_reagent_contact_20261225/README.md). The only new instrument records are the 100 chemistry episodes. The other 500 instrument records are identical. The archived stock receiver probe used a different fixture pose, so this run omits its diagnostic annotation. No receiver material profile was supplied.
