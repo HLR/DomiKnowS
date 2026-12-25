@@ -53,7 +53,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                     stage="$R/vh37"
                     if [[ "$controller" == 1 ]]; then
                         stage="$R/vh38"
-                        mounts+=(-e VH_CONTROLLER=1)
+                        mounts+=(-e VH_CONTROLLER=1 -e VH_NATIVE_APPLIANCES="${VH_NATIVE_APPLIANCES:-0}")
                     fi
                     mounts+=(-e VH_PLANNER=1 -e VH_REAPPROACH=1 -e VH_SIDE_APPROACH="${VH_SIDE_APPROACH:-0}")
                 fi

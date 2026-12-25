@@ -40,7 +40,7 @@ class RecordedClient:
             self.bound = ok and restore_pot(scene, baseline)
         options["random_seed"] = getattr(self,"seed",42)
         mapping=self.mapping
-        if os.environ.get("VH_MOUNTED")=="1" and any(n["class_name"]=="washing_machine" for n in scene["nodes"]):
+        if os.environ.get("VH_NATIVE_APPLIANCES")!="1" and os.environ.get("VH_MOUNTED")=="1" and any(n["class_name"]=="washing_machine" for n in scene["nodes"]):
             mapping=dict(mapping or self.catalog, washingmachine=self.catalog["dishwasher"][:1])
             self.repair["washer_shell"]="dishwasher"
         return self.client.expand_scene(scene, prefabs_map=mapping, **options)
@@ -195,7 +195,7 @@ def main():
             client.bound=False
             client.indices=[]
         shells = {}
-        if os.environ.get("VH_MOUNTED") == "1":
+        if os.environ.get("VH_NATIVE_APPLIANCES")!="1" and os.environ.get("VH_MOUNTED") == "1":
             from virtualhome.fixture_reset import calibrated_shells
             text,shells = calibrated_shells(scene,text)
         client.output = Path("/tmp/recording") / label
