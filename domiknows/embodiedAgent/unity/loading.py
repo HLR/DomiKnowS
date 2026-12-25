@@ -217,7 +217,18 @@ def clear_path(p, body, fixed, radius, route, support, result):
 
 
 def load_payload(
-    p, i, dest, parts, shapes, bodies, track, receiver, required, samples, result
+    p,
+    i,
+    dest,
+    parts,
+    shapes,
+    bodies,
+    track,
+    receiver,
+    required,
+    samples,
+    result,
+    schedule=None,
 ):
     for identifier, slot in required.items():
         if slot.get("kind") == "mesh_hull":
@@ -265,7 +276,22 @@ def load_payload(
 
     compartment = result.get("liner")
     dedicated = compartment in {v[0] for v in COMPONENTS.values()}
+    from .reservations import access, basin, overlaps
+    from .reservations import offsets as reserved_offsets
+
+    schedule = schedule or {"loads": [], "grabs": []}
     floors = []
+    if receiver == "sink":
+        measured = basin(p, dest, parts, shapes, bodies)
+        if measured:
+            floor, result["walls"] = measured
+            from .reservations import welded_floor
+
+            merged = welded_floor(p, bodies, shapes, floor)
+            result["welded_grid"] = merged[0] != floor[0]
+            if result["welded_grid"]:
+                fixed[merged[0]] = fixed.pop(floor[0])
+            floors.append(merged)
     for j, (other, pose, _, typ) in bodies.items():
         if parts[j][0] != str(dest) or typ != "box":
             continue
@@ -280,7 +306,13 @@ def load_payload(
         ):
             continue
         if receiver == "cupboard" and (
-            "door" in shapes[j][1].lower() or "cabinet" not in shapes[j][1].lower()
+            "door" in shapes[j][1].lower()
+            or (
+                "cabinet" not in shapes[j][1].lower()
+                and not (
+                    shapes[j][1] == "Collider" and parts[j][2].startswith("GameObject")
+                )
+            )
         ):
             continue
         if (
@@ -303,6 +335,10 @@ def load_payload(
             and (b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.25)
         ):
             continue
+        if receiver == "cupboard" and (
+            b[1] - a[1] > 0.05 or min((b - a)[[0, 2]]) < 0.12
+        ):
+            continue
         if receiver == "sink" and (b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.12):
             continue
         floors.append((other, a, b))
@@ -312,7 +348,17 @@ def load_payload(
     result["retained"] = restore(p, required, parts, bodies, floors)
     if not result["retained"]:
         return result
+    reserved = access(p, parts, bodies, schedule)
+    result["access_volumes"] = [x.tolist() for x in reserved]
+    result["future_loads"] = schedule["loads"]
     end = np.asarray(track[-1][-1])
+    if blocked_waypoint(p, body, fixed, init):
+        conflicts = [
+            (fixed[o], float(min(c[8] for c in contacts)))
+            for o in fixed
+            if (contacts := p.getClosestPoints(body, o, 0.0021))
+        ]
+        return dict(result, blocker="obstructed grasp", contacts=conflicts)
     axes = [0, 2]
 
     def candidates():
@@ -436,7 +482,13 @@ def load_payload(
                     "washing_machine",
                 ):
                     continue
-                offsets = [(0, 0), (0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45)]
+                offsets = reserved_offsets(len(schedule["loads"])) + [
+                    (0, 0),
+                    (0.45, 0),
+                    (-0.45, 0),
+                    (0, 0.45),
+                    (0, -0.45),
+                ]
                 if receiver == "table" and required:
                     offsets.extend(
                         (x, z)
@@ -503,6 +555,11 @@ def load_payload(
                 break
         for support, a, b, bounds, route, mode in candidates():
             trial = dict(result)
+            if reserved:
+                p.resetBasePositionAndOrientation(body, route[-1][:3], route[-1][3:7])
+                if overlaps(np.asarray(p.getAABB(body)), reserved):
+                    result.setdefault("blocker", "reserved grasp access")
+                    continue
             if mode != "measured" and any(
                 blocked_waypoint(p, body, fixed, waypoint)
                 for waypoint in reversed(route[1:])
@@ -538,6 +595,8 @@ def load_payload(
                 break
             result["best_settled"] = max(result.get("best_settled", 0), len(slots))
             if len(slots) != 9 or max(drift) > 0.002:
+                continue
+            if any(overlaps(np.array(s["bounds"]), reserved) for s in slots):
                 continue
             slot = slots[4]
             if any(

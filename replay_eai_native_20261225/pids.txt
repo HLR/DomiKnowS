@@ -7,3 +7,15 @@ jobs 33316
 capture 38744
 sample 35356
 tests 2036
+final-original-benchmark-standalone 23052
+final-calibrated-reconstruction-standalone 49720
+final-original-benchmark-joint 14892
+final-calibrated-reconstruction-joint 50424
+tea 37096
+tea_scope 22496
+hands 17400
+native-original-benchmark-standalone 23288
+native-calibrated-reconstruction-standalone 7180
+native-original-benchmark-joint 54944
+native-calibrated-reconstruction-joint 53112
+testing 11460

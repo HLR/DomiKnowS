@@ -82,7 +82,12 @@ def valid(row, scene):
         raise ValueError("Unbound fixture trial")
     if (row["source"] == "grip") != (action in ("pour", "puton")):
         raise ValueError("Wrong assay")
-    if row["source"] != "grip" and not any(
+    if row["source"] == "checkpoint":
+        from .checkpoints import bound
+
+        if row["rule"] != TRANSFER or not bound(row):
+            return False
+    elif row["source"] != "grip" and not any(
         s["source"] == row["source"]
         and s["reset"] == row["reset"]
         and s["audit_sha256"] == row["audit"]
@@ -182,7 +187,12 @@ def evaluate(row):
         return {"compatible_pair": True}
     if row["rule"] == SWEEP and action in ("open", "close"):
         from .appliance_bindings import valid_stance
+        from .skin_intervals import verified
 
+        if t.get("skin_intervals") is not None and not verified(
+            t["skin_intervals"], t["tracks"], t["native_index"]
+        ):
+            return None
         if "stance" in t and not valid_stance(t["stance"]):
             return None
         expected = {

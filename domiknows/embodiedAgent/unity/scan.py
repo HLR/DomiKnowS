@@ -87,7 +87,7 @@ def refined_track(rows, radius, resolution):
         previous = current
 
 
-def analyze(p, data, index, line, *, release_test=None, resolution=None, payload_test=None, held_ids=()):
+def analyze(p, data, index, line, *, release_test=None, resolution=None, payload_test=None, held_ids=(), snapshot=False):
     parts,shapes,samples = data
     ids = list(map(int,re.findall(r"\((?:\d+\.)?(\d+)\)",line)))
     verb = line.split("]")[0][1:]
@@ -95,11 +95,17 @@ def analyze(p, data, index, line, *, release_test=None, resolution=None, payload
     active = {i:[r for r in v if r[1]==marker] for i,v in samples.items()
               if parts[i][0]==str(ids[0]) and parts[i][4]=="False"}
     movers = {i:v for i,v in active.items() if len(set(r[3] for r in v))>1}
+    if snapshot:
+        if not payload_test or verb!="PUTBACK" or index is not None:
+            raise ValueError("Invalid snapshot request")
+        movers={i:samples[i][-1:] for i in active if shapes[i][4]!="empty" and samples[i]}
     if not movers:
         return None
     p.resetSimulation()
     start = min(v[0][0] for v in movers.values())
     end = max(v[-1][0] for v in movers.values())
+    if snapshot:
+        start=end=1+max(v[-1][0] for v in samples.values() if v)
     bodies,missing,dynamic,inactive = {},[],[],[]
     held_envelopes=[]
     omissions=[]

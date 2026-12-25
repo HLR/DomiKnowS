@@ -1,0 +1,27 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/controllers/controller_base.py:1: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  from collections import Iterable
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/external/motion/motion_planners/lazy_prm.py:5: DeprecationWarning: Please use `KDTree` from the `scipy.spatial` namespace, the `scipy.spatial.kdtree` namespace is deprecated.
+  from scipy.spatial.kdtree import KDTree
+torch is not available, falling back to rendering to memory (instead of tensor)
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+  File "/home/auszok/experiments/eai_igibson_replay/upstream/src/behavior_eval/transition_model/eval_env.py", line 149, in apply_action
+    flag=self.control_function[action_idx](obj_list[0])
+  File "/home/auszok/experiments/eai_igibson_replay/upstream/src/behavior_eval/transition_model/action_env.py", line 862, in right_place_ontop
+    return self.place_ontop(obj,'right_hand')
+  File "/home/auszok/experiments/eai_igibson_replay/upstream/src/behavior_eval/transition_model/action_env.py", line 243, in place_ontop
+    self.check_interactability(obj)
+  File "/home/auszok/experiments/eai_igibson_replay/upstream/src/behavior_eval/transition_model/action_env.py", line 87, in check_interactability
+    while node.parent is not self.relation_tree.root:
+AttributeError: 'NoneType' object has no attribute 'parent'
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_eai_native_20261225\launch.py", line 4, in <module>
+    subprocess.run(["ssh","-o","BatchMode=yes","gpu2","bash -c "+shlex.quote(cmd)],input=Path(__file__).with_name(sys.argv[1]+'.py').read_bytes(),check=True)
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'BatchMode=yes', 'gpu2', "bash -c 'cd ~/experiments/eai_igibson_replay && source <(head -n 6 reset.sh) && export CUDA_VISIBLE_DEVICES=0 GIBSON_DEVICE_ID=0 && python -u -'"]' returned non-zero exit status 1.

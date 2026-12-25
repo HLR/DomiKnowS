@@ -123,6 +123,10 @@ def bound_load(row, result, scene=None):
             "article": requirement[1],
         }:
             return False
+    if result.get("support_part") == "Sink" and (
+        receiver != "sink" or len(set(result.get("walls", []))) != 4
+    ):
+        return False
     if receiver == "freezer" and result.get("support_part") != "Collider 7":
         return False
     opened, loaded = inventory(row, receiver)
@@ -178,6 +182,18 @@ def bound_load(row, result, scene=None):
             or np.linalg.norm((route[-1, :3] - xyz)[[0, 2]]) > 0.002
         ):
             return False
+        if result.get("access_volumes"):
+            from .reservations import overlaps
+
+            volumes = np.asarray(result["access_volumes"], dtype=float)
+            if (
+                volumes.ndim != 3
+                or volumes.shape[1:] != (2, 3)
+                or not np.isfinite(volumes).all()
+                or np.any(volumes[:, 0] >= volumes[:, 1])
+                or overlaps(bounds, volumes)
+            ):
+                return False
         if scene is not None:
             for obj, index in loaded.items():
                 prior = scene["calibrated_trials"][str(index)]
@@ -214,7 +230,12 @@ def trial(p, data, n, row, pair, retained=None):
         for obj, index in loaded.items():
             prior = (retained or {}).get((row["destination"], obj))
             if not prior or prior[0] != index:
-                return dict(result, blocker="unverified prior release")
+                return dict(
+                    result,
+                    blocker="unverified prior release",
+                    dependency=index,
+                    occupant=obj,
+                )
             required[obj.rsplit("_", 1)[1]] = prior[1]
         return load_payload(
             p,
@@ -228,10 +249,17 @@ def trial(p, data, n, row, pair, retained=None):
             required,
             data[2],
             result,
+            row.get("schedule"),
         )
 
     motion = analyze(
-        p, data, n, row["command"], payload_test=probe, held_ids=held_others(row)
+        p,
+        data,
+        n,
+        row["command"],
+        payload_test=probe,
+        held_ids=held_others(row),
+        snapshot=row.get("source") == "checkpoint",
     )
     if not motion or not motion.get("payload_trial"):
         return None

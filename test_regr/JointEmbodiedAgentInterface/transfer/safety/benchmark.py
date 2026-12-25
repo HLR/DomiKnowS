@@ -266,10 +266,18 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
                 context = reset_apertures(context, _aperture_resets(), scene)
                 from domiknows.embodiedAgent.instruments import bind_grasps
                 info.assisted_grasp = bind_grasps(context, scene, _grasp_resets())
-        rows = _eai(context, info)
         if igibson_capabilities is not None:
             from .igibson_capabilities import capabilities
-            containers, openings = capabilities(context["scene_key"], scene, igibson_capabilities)
+            from domiknows.embodiedAgent.instruments import grasp_catalog
+            key = context["scene_key"]
+            containers, openings = capabilities(key, scene, igibson_capabilities)
+            samples = [r for r in igibson_capabilities["records"] if r.get("sensor") == "assisted_grasp"]
+            measured = bind_grasps(context, scene, grasp_catalog({key: scene}, samples))
+            for name, enabled in measured.items():
+                if info.assisted_grasp.setdefault(name, enabled) != enabled:
+                    raise ValueError("Contradictory iGibson assisted grasp observation")
+        rows = _eai(context, info)
+        if igibson_capabilities is not None:
             info.containers.update(dict.fromkeys(containers.intersection(context["entities"]), True))
             supplement(rows, {"static_action_affordances": [
                 dict(skill=skill, target=name, supports_action=True, source="iGibson Open joint range")

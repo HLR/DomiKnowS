@@ -12,6 +12,10 @@ for row in map(json.loads,raw.splitlines()):records[row["key"]].append(row)
 jobs=json.loads((root/"jobs.json").read_text())
 scenes=dict(map(json.loads,(root.parent/"test_regr/EmbodiedAgentInterface/scenes/initial.jsonl").open(encoding="utf8")))
 entries={}
+hands=json.loads((root/"hands.json").read_text())
+assert len(hands)==12 and len({h["key"] for h in hands})==12
+for sample in hands:
+    records[sample["key"]].insert(-1,dict(sample,sensor="assisted_grasp"))
 for job in jobs:
     key=job["key"]
     rows=records[key]
@@ -22,4 +26,4 @@ for job in jobs:
     entries[key]=dict(key=key,engine="igibson",modified=False,reset=digest(scenes[key]),records=rows,digest=digest(rows))
 print(len(entries),Counter(k for e in entries.values() for r in e["records"] for k in ("articulation","inside","error","executed") if k in r))
 if "test" not in sys.argv:assert len(entries)==98
-(root/("sample.json" if "test" in sys.argv else "igibson.json")).write_text(json.dumps(entries,indent=1))
+(root/"native.json").write_text(json.dumps(entries,indent=1))

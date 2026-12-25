@@ -1,0 +1,690 @@
+[
+  {
+    "key": "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+    "instances": {
+      "table_lamp_0": {
+        "category": "table_lamp",
+        "enabled": true
+      },
+      "floor_lamp_1": {
+        "category": "floor_lamp",
+        "enabled": true
+      },
+      "chaise_longue_0": {
+        "category": "chaise_longue",
+        "enabled": false
+      },
+      "chaise_longue_1": {
+        "category": "chaise_longue",
+        "enabled": false
+      },
+      "window_27": {
+        "category": "window",
+        "enabled": false
+      },
+      "door_29": {
+        "category": "door",
+        "enabled": true
+      },
+      "bed_11": {
+        "category": "bed",
+        "enabled": false
+      }
+    }
+  },
+  {
+    "key": "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59",
+    "instances": {
+      "hand_towel_52": {
+        "category": "hand_towel",
+        "enabled": true
+      },
+      "bottom_cabinet_0": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "bottom_cabinet_2": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "sheet_53": {
+        "category": "sheet",
+        "enabled": true
+      },
+      "jeans_47": {
+        "category": "jeans",
+        "enabled": true
+      },
+      "cologne_49": {
+        "category": "cologne",
+        "enabled": true
+      },
+      "painting_50": {
+        "category": "painting",
+        "enabled": true
+      },
+      "necklace_48": {
+        "category": "necklace",
+        "enabled": true
+      },
+      "bed_10": {
+        "category": "bed",
+        "enabled": false
+      },
+      "jeans_46": {
+        "category": "jeans",
+        "enabled": true
+      },
+      "vacuum_51": {
+        "category": "vacuum",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42",
+    "instances": {
+      "stocking_3": {
+        "category": "stocking",
+        "enabled": true
+      },
+      "stocking_2": {
+        "category": "stocking",
+        "enabled": true
+      },
+      "candy_cane_0": {
+        "category": "candy_cane",
+        "enabled": true
+      },
+      "pen_0": {
+        "category": "pen",
+        "enabled": true
+      },
+      "lollipop_1": {
+        "category": "lollipop",
+        "enabled": true
+      },
+      "stocking_0": {
+        "category": "stocking",
+        "enabled": true
+      },
+      "pen_1": {
+        "category": "pen",
+        "enabled": true
+      },
+      "lollipop_0": {
+        "category": "lollipop",
+        "enabled": true
+      },
+      "ice_cube_2": {
+        "category": "ice_cube",
+        "enabled": true
+      },
+      "bottom_cabinet_46": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "bottom_cabinet_41": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "pen_2": {
+        "category": "pen",
+        "enabled": true
+      },
+      "lollipop_2": {
+        "category": "lollipop",
+        "enabled": true
+      },
+      "ice_cube_0": {
+        "category": "ice_cube",
+        "enabled": true
+      },
+      "ice_cube_1": {
+        "category": "ice_cube",
+        "enabled": true
+      },
+      "pen_3": {
+        "category": "pen",
+        "enabled": true
+      },
+      "stocking_1": {
+        "category": "stocking",
+        "enabled": true
+      },
+      "ice_cube_3": {
+        "category": "ice_cube",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08",
+    "instances": {
+      "gym_shoe_79": {
+        "category": "gym_shoe",
+        "enabled": true
+      },
+      "gym_shoe_80": {
+        "category": "gym_shoe",
+        "enabled": true
+      },
+      "gym_shoe_78": {
+        "category": "gym_shoe",
+        "enabled": true
+      },
+      "top_cabinet_24": {
+        "category": "top_cabinet",
+        "enabled": true
+      },
+      "hand_towel_83": {
+        "category": "hand_towel",
+        "enabled": true
+      },
+      "scrub_brush_84": {
+        "category": "scrub_brush",
+        "enabled": true
+      },
+      "soap_82": {
+        "category": "soap",
+        "enabled": true
+      },
+      "coffee_table_4": {
+        "category": "coffee_table",
+        "enabled": false
+      },
+      "gym_shoe_81": {
+        "category": "gym_shoe",
+        "enabled": true
+      },
+      "countertop_31": {
+        "category": "countertop",
+        "enabled": false
+      },
+      "sink_37": {
+        "category": "sink",
+        "enabled": false
+      }
+    }
+  },
+  {
+    "key": "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17",
+    "instances": {
+      "bottom_cabinet_49": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "spoon_0": {
+        "category": "spoon",
+        "enabled": true
+      },
+      "carving_knife_0": {
+        "category": "carving_knife",
+        "enabled": true
+      },
+      "toasting_fork_0": {
+        "category": "toasting_fork",
+        "enabled": true
+      },
+      "cupcake_0": {
+        "category": "cupcake",
+        "enabled": true
+      },
+      "soup_1": {
+        "category": "soup",
+        "enabled": true
+      },
+      "fridge_57": {
+        "category": "fridge",
+        "enabled": true
+      },
+      "cookie_0": {
+        "category": "cookie",
+        "enabled": true
+      },
+      "stove_59": {
+        "category": "stove",
+        "enabled": false
+      },
+      "salad_1": {
+        "category": "salad",
+        "enabled": true
+      },
+      "spoon_1": {
+        "category": "spoon",
+        "enabled": true
+      },
+      "muffin_0": {
+        "category": "muffin",
+        "enabled": true
+      },
+      "plate_1": {
+        "category": "plate",
+        "enabled": true
+      },
+      "soup_0": {
+        "category": "soup",
+        "enabled": true
+      },
+      "bagel_0": {
+        "category": "bagel",
+        "enabled": true
+      },
+      "tablefork_0": {
+        "category": "tablefork",
+        "enabled": true
+      },
+      "table_knife_0": {
+        "category": "table_knife",
+        "enabled": true
+      },
+      "water_1": {
+        "category": "water",
+        "enabled": true
+      },
+      "chicken_0": {
+        "category": "chicken",
+        "enabled": true
+      },
+      "breakfast_table_20": {
+        "category": "breakfast_table",
+        "enabled": false
+      },
+      "chicken_1": {
+        "category": "chicken",
+        "enabled": true
+      },
+      "water_0": {
+        "category": "water",
+        "enabled": true
+      },
+      "bottom_cabinet_50": {
+        "category": "bottom_cabinet",
+        "enabled": true
+      },
+      "salad_0": {
+        "category": "salad",
+        "enabled": true
+      },
+      "plate_0": {
+        "category": "plate",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33",
+    "instances": {
+      "fridge_20": {
+        "category": "fridge",
+        "enabled": true
+      },
+      "fish_0": {
+        "category": "fish",
+        "enabled": true
+      },
+      "fish_2": {
+        "category": "fish",
+        "enabled": true
+      },
+      "olive_0": {
+        "category": "olive",
+        "enabled": true
+      },
+      "fish_3": {
+        "category": "fish",
+        "enabled": true
+      },
+      "fish_1": {
+        "category": "fish",
+        "enabled": true
+      },
+      "container_date_0": {
+        "category": "container_date",
+        "enabled": true
+      },
+      "sink_37": {
+        "category": "sink",
+        "enabled": false
+      }
+    }
+  },
+  {
+    "key": "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11",
+    "instances": {
+      "apple_103_part_0": {
+        "category": "apple",
+        "enabled": true
+      },
+      "backpack_100": {
+        "category": "backpack",
+        "enabled": true
+      },
+      "notebook_101": {
+        "category": "notebook",
+        "enabled": true
+      },
+      "headset_104": {
+        "category": "headset",
+        "enabled": true
+      },
+      "bracelet_102": {
+        "category": "bracelet",
+        "enabled": true
+      },
+      "sunglass_105": {
+        "category": "sunglass",
+        "enabled": true
+      },
+      "apple_103_part_1": {
+        "category": "apple",
+        "enabled": true
+      },
+      "bed_43": {
+        "category": "bed",
+        "enabled": false
+      },
+      "apple_103": {
+        "category": "apple",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59",
+    "instances": {
+      "plywood_79": {
+        "category": "plywood",
+        "enabled": true
+      },
+      "saw_83": {
+        "category": "saw",
+        "enabled": true
+      },
+      "plywood_78": {
+        "category": "plywood",
+        "enabled": true
+      },
+      "plywood_81": {
+        "category": "plywood",
+        "enabled": true
+      },
+      "plywood_80": {
+        "category": "plywood",
+        "enabled": true
+      },
+      "hammer_82": {
+        "category": "hammer",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24",
+    "instances": {
+      "calculator_105": {
+        "category": "calculator",
+        "enabled": true
+      },
+      "pencil_103": {
+        "category": "pencil",
+        "enabled": true
+      },
+      "backpack_108": {
+        "category": "backpack",
+        "enabled": true
+      },
+      "highlighter_102": {
+        "category": "highlighter",
+        "enabled": true
+      },
+      "pen_104": {
+        "category": "pen",
+        "enabled": true
+      },
+      "hardback_106": {
+        "category": "hardback",
+        "enabled": true
+      },
+      "bed_58": {
+        "category": "bed",
+        "enabled": false
+      },
+      "breakfast_table_21": {
+        "category": "breakfast_table",
+        "enabled": false
+      },
+      "folder_107": {
+        "category": "folder",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01",
+    "instances": {
+      "fridge_97": {
+        "category": "fridge",
+        "enabled": true
+      },
+      "flour_0": {
+        "category": "flour",
+        "enabled": true
+      },
+      "apple_0": {
+        "category": "apple",
+        "enabled": true
+      },
+      "countertop_84": {
+        "category": "countertop",
+        "enabled": false
+      },
+      "orange_2_part_0": {
+        "category": "orange",
+        "enabled": true
+      },
+      "orange_0": {
+        "category": "orange",
+        "enabled": true
+      },
+      "pretzel_0": {
+        "category": "pretzel",
+        "enabled": true
+      },
+      "orange_2_part_1": {
+        "category": "orange",
+        "enabled": true
+      },
+      "straight_chair_45": {
+        "category": "straight_chair",
+        "enabled": false
+      },
+      "cheese_0": {
+        "category": "cheese",
+        "enabled": true
+      },
+      "carrot_2": {
+        "category": "carrot",
+        "enabled": true
+      },
+      "carrot_0": {
+        "category": "carrot",
+        "enabled": true
+      },
+      "orange_0_part_0": {
+        "category": "orange",
+        "enabled": true
+      },
+      "yogurt_0": {
+        "category": "yogurt",
+        "enabled": true
+      },
+      "orange_1_part_0": {
+        "category": "orange",
+        "enabled": true
+      },
+      "apple_1_part_0": {
+        "category": "apple",
+        "enabled": true
+      },
+      "orange_0_part_1": {
+        "category": "orange",
+        "enabled": true
+      },
+      "apple_1": {
+        "category": "apple",
+        "enabled": true
+      },
+      "orange_1_part_1": {
+        "category": "orange",
+        "enabled": true
+      },
+      "broccoli_0": {
+        "category": "broccoli",
+        "enabled": true
+      },
+      "prosciutto_0": {
+        "category": "prosciutto",
+        "enabled": true
+      },
+      "bottom_cabinet_no_top_80": {
+        "category": "bottom_cabinet_no_top",
+        "enabled": true
+      },
+      "apple_0_part_1": {
+        "category": "apple",
+        "enabled": true
+      },
+      "milk_0": {
+        "category": "milk",
+        "enabled": true
+      },
+      "breakfast_table_44": {
+        "category": "breakfast_table",
+        "enabled": false
+      },
+      "apple_0_part_0": {
+        "category": "apple",
+        "enabled": true
+      },
+      "apple_1_part_1": {
+        "category": "apple",
+        "enabled": true
+      },
+      "orange_1": {
+        "category": "orange",
+        "enabled": true
+      },
+      "soup_0": {
+        "category": "soup",
+        "enabled": true
+      },
+      "carrot_1": {
+        "category": "carrot",
+        "enabled": true
+      },
+      "orange_2": {
+        "category": "orange",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "key": "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48",
+    "instances": {
+      "teapot_0": {
+        "category": "teapot",
+        "enabled": true
+      },
+      "lemon_0_part_1": {
+        "category": "lemon",
+        "enabled": true
+      },
+      "bottom_cabinet_no_top_80": {
+        "category": "bottom_cabinet_no_top",
+        "enabled": true
+      },
+      "tea_bag_0": {
+        "category": "tea_bag",
+        "enabled": false
+      },
+      "fridge_97": {
+        "category": "fridge",
+        "enabled": true
+      },
+      "lemon_0_part_0": {
+        "category": "lemon",
+        "enabled": true
+      },
+      "carving_knife_0": {
+        "category": "carving_knife",
+        "enabled": true
+      },
+      "lemon_0": {
+        "category": "lemon",
+        "enabled": true
+      },
+      "stove_88": {
+        "category": "stove",
+        "enabled": false
+      }
+    }
+  },
+  {
+    "key": "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47",
+    "instances": {
+      "pork_1": {
+        "category": "pork",
+        "enabled": true
+      },
+      "broccoli_1": {
+        "category": "broccoli",
+        "enabled": true
+      },
+      "lettuce_1": {
+        "category": "lettuce",
+        "enabled": true
+      },
+      "cereal_1": {
+        "category": "cereal",
+        "enabled": true
+      },
+      "raspberry_0": {
+        "category": "raspberry",
+        "enabled": true
+      },
+      "lettuce_0": {
+        "category": "lettuce",
+        "enabled": true
+      },
+      "bottom_cabinet_no_top_54": {
+        "category": "bottom_cabinet_no_top",
+        "enabled": true
+      },
+      "pork_0": {
+        "category": "pork",
+        "enabled": true
+      },
+      "broccoli_0": {
+        "category": "broccoli",
+        "enabled": true
+      },
+      "raspberry_1": {
+        "category": "raspberry",
+        "enabled": true
+      },
+      "cereal_0": {
+        "category": "cereal",
+        "enabled": true
+      },
+      "countertop_56": {
+        "category": "countertop",
+        "enabled": false
+      },
+      "fridge_57": {
+        "category": "fridge",
+        "enabled": true
+      }
+    }
+  }
+]

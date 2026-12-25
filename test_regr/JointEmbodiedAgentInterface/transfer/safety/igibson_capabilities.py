@@ -13,7 +13,21 @@ def capabilities(key, scene, entry):
     if (not records or records[-1].get("done") is not True
             or any(r["key"] != key for r in records)):
         raise ValueError("Incomplete or mixed iGibson capture")
-    known = set(records[0]["instances"]).intersection(scene["types"])
+    instances = set(records[0]["instances"])
+    known = instances.intersection(scene["types"])
+    # Slicing activates a different collision body. Only accept the exact
+    # child linked by the reset's native ObjectMultiplexer and matching IDs.
+    parts = {}
+    for r in records:
+        if r.get("sensor") != "multiplexer":
+            continue
+        part = r["part"]
+        parent, marker, index = part.rpartition("_part_")
+        if (part not in instances or not marker or not index.isdigit()
+                or parent not in known or r["parents"] != [parent]
+                or part in parts or not r["bodies"]):
+            raise ValueError("Unbound iGibson piece")
+        parts[part] = r["bodies"]
     containers, openings = set(), set()
     for r in records:
         if "inside" in r:
@@ -21,7 +35,8 @@ def capabilities(key, scene, entry):
             a, b = r["bodies"]
             # A native Inside witness demonstrates a cavity for some object.
             # It does not establish fit, free volume or access for a new load.
-            if (subject in known and receiver in known and subject != receiver
+            if ((subject in known or parts.get(subject) == a)
+                    and receiver in known and subject != receiver
                     and a and b and set(a).isdisjoint(b)
                     and all(type(i) is int and i >= 0 for i in a + b)):
                 containers.add(receiver)

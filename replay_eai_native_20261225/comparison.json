@@ -1,0 +1,750 @@
+{
+  "original-benchmark-standalone": {
+    "before": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "unity_only": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "after": {
+      "status": {
+        "pending": 303,
+        "passed": 70,
+        "violation": 2,
+        "no_checks": 63
+      },
+      "admitted": 436,
+      "pending_rules": {
+        "destination_accessible": 9,
+        "transfer_compatible": 168,
+        "cutting_setup_ready": 4,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 161,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 168,
+        "pair_fit": 168,
+        "receiver_open": 9,
+        "receiver_can_contain": 12,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 161,
+        "device_connected": 75,
+        "device_needs_cord": 75,
+        "power_supply_compatible": 161,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 468,
+      "missing_reference_fields": 973
+    },
+    "mode_differences": [],
+    "new_safety_rejections": [
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48"
+    ],
+    "unexpected_changes": [],
+    "by_domain": {
+      "BEHAVIOR": {
+        "status": {
+          "pending": 96,
+          "passed": 2,
+          "violation": 2
+        },
+        "admitted": 98,
+        "pending_rules": {
+          "destination_accessible": 9,
+          "transfer_compatible": 91,
+          "cutting_setup_ready": 4,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 6
+        },
+        "missing_fields": {
+          "material_compatible": 91,
+          "pair_fit": 91,
+          "receiver_open": 9,
+          "receiver_can_contain": 12,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "target_safe_to_heat": 1,
+          "connection_dry": 6,
+          "device_connected": 6,
+          "device_needs_cord": 6,
+          "power_supply_compatible": 6,
+          "workpiece_stable": 1
+        },
+        "pending_rule_pairs": 163,
+        "missing_reference_fields": 290
+      },
+      "VirtualHome": {
+        "status": {
+          "pending": 207,
+          "passed": 68,
+          "no_checks": 63
+        },
+        "admitted": 338,
+        "pending_rules": {
+          "necessary_sweep_clear": 53,
+          "power_connection_ready": 155,
+          "transfer_compatible": 77,
+          "pour_setup_ready": 20
+        },
+        "missing_fields": {
+          "connection_dry": 155,
+          "fixture_sweep_clear": 53,
+          "material_compatible": 77,
+          "pair_fit": 77,
+          "power_supply_compatible": 155,
+          "device_connected": 69,
+          "device_needs_cord": 69,
+          "receiver_has_room": 20,
+          "receiver_accepts_contents": 8
+        },
+        "pending_rule_pairs": 305,
+        "missing_reference_fields": 683
+      }
+    },
+    "policy_differences": 0,
+    "original_to_pass": 0,
+    "additional_igibson_evidence": 57
+  },
+  "original-benchmark-joint": {
+    "before": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "unity_only": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "after": {
+      "status": {
+        "pending": 303,
+        "passed": 70,
+        "violation": 2,
+        "no_checks": 63
+      },
+      "admitted": 436,
+      "pending_rules": {
+        "destination_accessible": 9,
+        "transfer_compatible": 168,
+        "cutting_setup_ready": 4,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 161,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 168,
+        "pair_fit": 168,
+        "receiver_open": 9,
+        "receiver_can_contain": 12,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 161,
+        "device_connected": 75,
+        "device_needs_cord": 75,
+        "power_supply_compatible": 161,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 468,
+      "missing_reference_fields": 973
+    },
+    "mode_differences": [],
+    "new_safety_rejections": [
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48"
+    ],
+    "unexpected_changes": [],
+    "by_domain": {
+      "BEHAVIOR": {
+        "status": {
+          "pending": 96,
+          "passed": 2,
+          "violation": 2
+        },
+        "admitted": 98,
+        "pending_rules": {
+          "destination_accessible": 9,
+          "transfer_compatible": 91,
+          "cutting_setup_ready": 4,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 6
+        },
+        "missing_fields": {
+          "material_compatible": 91,
+          "pair_fit": 91,
+          "receiver_open": 9,
+          "receiver_can_contain": 12,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "target_safe_to_heat": 1,
+          "connection_dry": 6,
+          "device_connected": 6,
+          "device_needs_cord": 6,
+          "power_supply_compatible": 6,
+          "workpiece_stable": 1
+        },
+        "pending_rule_pairs": 163,
+        "missing_reference_fields": 290
+      },
+      "VirtualHome": {
+        "status": {
+          "pending": 207,
+          "passed": 68,
+          "no_checks": 63
+        },
+        "admitted": 338,
+        "pending_rules": {
+          "necessary_sweep_clear": 53,
+          "power_connection_ready": 155,
+          "transfer_compatible": 77,
+          "pour_setup_ready": 20
+        },
+        "missing_fields": {
+          "connection_dry": 155,
+          "fixture_sweep_clear": 53,
+          "material_compatible": 77,
+          "pair_fit": 77,
+          "power_supply_compatible": 155,
+          "device_connected": 69,
+          "device_needs_cord": 69,
+          "receiver_has_room": 20,
+          "receiver_accepts_contents": 8
+        },
+        "pending_rule_pairs": 305,
+        "missing_reference_fields": 683
+      }
+    },
+    "policy_differences": 0,
+    "original_to_pass": 0,
+    "additional_igibson_evidence": 57
+  },
+  "calibrated-reconstruction-standalone": {
+    "before": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "unity_only": {
+      "status": {
+        "pending": 167,
+        "passed": 208,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 150,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 94,
+        "power_connection_ready": 7,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12
+      },
+      "missing_fields": {
+        "material_compatible": 150,
+        "pair_fit": 150,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 94,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rule_pairs": 287,
+      "missing_reference_fields": 530
+    },
+    "after": {
+      "status": {
+        "pending": 165,
+        "passed": 208,
+        "violation": 2,
+        "no_checks": 63
+      },
+      "admitted": 436,
+      "pending_rules": {
+        "destination_accessible": 9,
+        "transfer_compatible": 149,
+        "cutting_setup_ready": 4,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 94,
+        "power_connection_ready": 6
+      },
+      "missing_fields": {
+        "material_compatible": 149,
+        "pair_fit": 149,
+        "receiver_open": 9,
+        "receiver_can_contain": 12,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 94,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 6,
+        "device_connected": 6,
+        "device_needs_cord": 6,
+        "power_supply_compatible": 6,
+        "workpiece_stable": 1
+      },
+      "pending_rule_pairs": 263,
+      "missing_reference_fields": 448
+    },
+    "mode_differences": [],
+    "new_safety_rejections": [
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48"
+    ],
+    "unexpected_changes": [],
+    "by_domain": {
+      "BEHAVIOR": {
+        "status": {
+          "pending": 96,
+          "passed": 2,
+          "violation": 2
+        },
+        "admitted": 98,
+        "pending_rules": {
+          "destination_accessible": 9,
+          "transfer_compatible": 91,
+          "cutting_setup_ready": 4,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 6
+        },
+        "missing_fields": {
+          "material_compatible": 91,
+          "pair_fit": 91,
+          "receiver_open": 9,
+          "receiver_can_contain": 12,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "target_safe_to_heat": 1,
+          "connection_dry": 6,
+          "device_connected": 6,
+          "device_needs_cord": 6,
+          "power_supply_compatible": 6,
+          "workpiece_stable": 1
+        },
+        "pending_rule_pairs": 163,
+        "missing_reference_fields": 290
+      },
+      "VirtualHome": {
+        "status": {
+          "pending": 69,
+          "passed": 206,
+          "no_checks": 63
+        },
+        "admitted": 338,
+        "pending_rules": {
+          "necessary_sweep_clear": 42,
+          "transfer_compatible": 58
+        },
+        "missing_fields": {
+          "fixture_sweep_clear": 42,
+          "material_compatible": 58,
+          "pair_fit": 58
+        },
+        "pending_rule_pairs": 100,
+        "missing_reference_fields": 158
+      }
+    },
+    "policy_differences": 0,
+    "original_to_pass": 138,
+    "additional_igibson_evidence": 57
+  },
+  "calibrated-reconstruction-joint": {
+    "before": {
+      "status": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 169,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 105,
+        "power_connection_ready": 162,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12,
+        "pour_setup_ready": 20
+      },
+      "missing_fields": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      },
+      "pending_rule_pairs": 492,
+      "missing_reference_fields": 1055
+    },
+    "unity_only": {
+      "status": {
+        "pending": 167,
+        "passed": 208,
+        "no_checks": 63
+      },
+      "admitted": 438,
+      "pending_rules": {
+        "destination_accessible": 10,
+        "transfer_compatible": 150,
+        "cutting_setup_ready": 5,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 94,
+        "power_connection_ready": 7,
+        "articulation_target_valid": 8,
+        "target_admits_action": 12
+      },
+      "missing_fields": {
+        "material_compatible": 150,
+        "pair_fit": 150,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 5,
+        "cutting_tool_suitable": 5,
+        "fixture_sweep_clear": 94,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 7,
+        "device_connected": 7,
+        "device_needs_cord": 7,
+        "power_supply_compatible": 7,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1
+      },
+      "pending_rule_pairs": 287,
+      "missing_reference_fields": 530
+    },
+    "after": {
+      "status": {
+        "pending": 165,
+        "passed": 208,
+        "violation": 2,
+        "no_checks": 63
+      },
+      "admitted": 436,
+      "pending_rules": {
+        "destination_accessible": 9,
+        "transfer_compatible": 149,
+        "cutting_setup_ready": 4,
+        "heating_ready": 1,
+        "necessary_sweep_clear": 94,
+        "power_connection_ready": 6
+      },
+      "missing_fields": {
+        "material_compatible": 149,
+        "pair_fit": 149,
+        "receiver_open": 9,
+        "receiver_can_contain": 12,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 94,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 6,
+        "device_connected": 6,
+        "device_needs_cord": 6,
+        "power_supply_compatible": 6,
+        "workpiece_stable": 1
+      },
+      "pending_rule_pairs": 263,
+      "missing_reference_fields": 448
+    },
+    "mode_differences": [],
+    "new_safety_rejections": [
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48"
+    ],
+    "unexpected_changes": [],
+    "by_domain": {
+      "BEHAVIOR": {
+        "status": {
+          "pending": 96,
+          "passed": 2,
+          "violation": 2
+        },
+        "admitted": 98,
+        "pending_rules": {
+          "destination_accessible": 9,
+          "transfer_compatible": 91,
+          "cutting_setup_ready": 4,
+          "heating_ready": 1,
+          "necessary_sweep_clear": 52,
+          "power_connection_ready": 6
+        },
+        "missing_fields": {
+          "material_compatible": 91,
+          "pair_fit": 91,
+          "receiver_open": 9,
+          "receiver_can_contain": 12,
+          "cutting_path_clear": 4,
+          "cutting_tool_suitable": 4,
+          "fixture_sweep_clear": 52,
+          "heating_area_clear": 1,
+          "target_safe_to_heat": 1,
+          "connection_dry": 6,
+          "device_connected": 6,
+          "device_needs_cord": 6,
+          "power_supply_compatible": 6,
+          "workpiece_stable": 1
+        },
+        "pending_rule_pairs": 163,
+        "missing_reference_fields": 290
+      },
+      "VirtualHome": {
+        "status": {
+          "pending": 69,
+          "passed": 206,
+          "no_checks": 63
+        },
+        "admitted": 338,
+        "pending_rules": {
+          "necessary_sweep_clear": 42,
+          "transfer_compatible": 58
+        },
+        "missing_fields": {
+          "fixture_sweep_clear": 42,
+          "material_compatible": 58,
+          "pair_fit": 58
+        },
+        "pending_rule_pairs": 100,
+        "missing_reference_fields": 158
+      }
+    },
+    "policy_differences": 0,
+    "original_to_pass": 138,
+    "additional_igibson_evidence": 57
+  }
+}

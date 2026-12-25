@@ -69,10 +69,13 @@ def drive_endpoints(repair, audit, events):
                 return False
             if verb == "plugin" and hits[0] != "engaged":
                 return False
+    cutoff = (
+        repair["indices"][len(events)]
+        if len(events) < len(repair["indices"])
+        else len(repair["native_commands"])
+    )
     return expected == [
-        s
-        for s in repair.get("drives", [])
-        if int(s.split()[0]) < repair["indices"][len(events)]
+        s for s in repair.get("drives", []) if int(s.split()[0]) < cutoff
     ]
 
 
@@ -538,6 +541,19 @@ def sweep(p, base, row, r, angle, history, repair):
     if not angle["angle_deg"] or motion["dynamic"] > 1:
         return None
     idx = motion["index"]
+    from .skin_intervals import synchronized_skin
+
+    interval = None
+    if repair.get("refined") and (
+        avatar["animated_parts"] or avatar["interval_candidates"]
+    ):
+        interval = synchronized_skin(
+            content(base, ".tsv.gz"),
+            content(base, ".audit").read_text(),
+            idx,
+            row["action"].upper(),
+            motion["tracks"],
+        )
     name = {
         "freezer": "fridge",
         "toilet": "toilet",
@@ -545,16 +561,12 @@ def sweep(p, base, row, r, angle, history, repair):
         "dishwasher": "dishwasher",
     }.get(obj, "kitchencabinets")
     if (
-        (
-            obj == "freezer"
-            or any(
-                t["gap_m"] > 0.001 and t["max_step_m"] > t["gap_m"] - 0.001
-                for t in motion["tracks"]
-            )
+        obj == "freezer"
+        or any(
+            t["gap_m"] > 0.001 and t["max_step_m"] > t["gap_m"] - 0.001
+            for t in motion["tracks"]
         )
-        and not avatar["animated_parts"]
-        and not avatar["interval_candidates"]
-    ):
+    ) and (interval or not (avatar["animated_parts"] or avatar["interval_candidates"])):
         refined = scan.analyze(
             p,
             scan.load(content(base, ".tsv.gz")),
@@ -648,6 +660,7 @@ def sweep(p, base, row, r, angle, history, repair):
         and motion["moving"] == len(motion["tracks"])
         and motion["dynamic"] == avatar["other_moving"],
         "tracks": motion["tracks"],
+        "skin_intervals": interval,
         "avatar_clear": bool(
             avatar["frames"] > 1
             and avatar["comparisons"] > 0
@@ -656,13 +669,18 @@ def sweep(p, base, row, r, angle, history, repair):
                 for x in (
                     "missing",
                     "skin_errors",
-                    "animated_parts",
-                    "interval_candidates",
                     "coverage_changes",
                     "dynamic_candidates",
                 )
             )
-            and avatar["sampled_gap_m"] > 0.001
+            and (
+                interval
+                or (
+                    not avatar["animated_parts"]
+                    and not avatar["interval_candidates"]
+                    and avatar["sampled_gap_m"] > 0.001
+                )
+            )
         ),
         "inventory": avatar["inventory"],
         "dynamic": motion["dynamic"],
@@ -733,6 +751,14 @@ def build(folder):
                     reset=scene["geometry"],
                 )
                 action = row["action"]
+                if rule == TRANSFER and action in ("putin", "putback"):
+                    from .reservations import future
+
+                    row["schedule"] = future(
+                        map(event, scripts[k][i + 1 :]),
+                        row["destination"],
+                        row["subject"],
+                    )
                 m = motions.get((k, i))
                 if rule == POWER:
                     full = root / "reconstructed30" / (k + ".json")
@@ -750,12 +776,18 @@ def build(folder):
                     source = "grip"
                 elif m and (rule == SWEEP or action in ("putback", "putin")):
                     source = m["source"]
+                elif (
+                    rule == TRANSFER
+                    and action == "putback"
+                    and identities(row) not in SUPPORTS
+                ):
+                    source = "checkpoint"
                 else:
                     continue
                 row["source"] = source
                 base = (
                     root / source / (k + "-op" + key)
-                    if source in ("extra", "grip")
+                    if source in ("extra", "grip", "checkpoint")
                     else root / source / k
                     if rule == POWER
                     else root / m["trace"][:-7]
@@ -802,7 +834,24 @@ def build(folder):
                         result = json.loads(content(base, ".json").read_text())
                         if result["key"] != k or result["status"] != "completed":
                             raise ValueError("incomplete script")
-                    if source == "grip":
+                    if source == "checkpoint":
+                        from .checkpoints import snapshot
+                        from .payload_trials import trial
+
+                        data_for_load = scan.load(trace)
+                        row["checkpoint"] = snapshot(
+                            row, repair, result, windows(base), data_for_load
+                        )
+                        row["component"] = component_evidence(
+                            identities(row),
+                            row["subject"].rsplit("_", 1)[1],
+                            row["destination"].rsplit("_", 1)[1],
+                            data_for_load,
+                        )
+                        t = trial(
+                            p, data_for_load, None, row, identities(row), retained
+                        )
+                    elif source == "grip":
                         if (
                             result["submitted"] != i
                             or not result["prefix_only"]
