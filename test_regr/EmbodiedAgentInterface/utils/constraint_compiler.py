@@ -613,6 +613,35 @@ def _goal_literals(goal):
     return tuple(visit(goal.ast, {}))
 
 
+def _goal_choices(goal):
+    """Finite positive candidate lists for conjunction, temporal order and alternatives."""
+    from itertools import islice, product
+    from ..reward import _And, _Or, _Then, _Quantifier, _Not, _Atom, _normalize_name
+    from ..observed_reward import _quantifier_domain
+
+    def visit(node, bindings):
+        if isinstance(node, (_And, _Then)):
+            groups = [visit(x, bindings) for x in node.args]
+        elif isinstance(node, _Or):
+            return list(islice((p for x in node.args for p in visit(x, bindings)), 8))
+        elif isinstance(node, _Quantifier):
+            if node.kind == "exists":
+                return visit(node.arg, bindings)
+            if node.kind != "forall":
+                return []
+            domain, body = _quantifier_domain(node, goal)
+            groups = [visit(body, {**bindings, node.variable: x}) for x in sorted(domain)]
+        else:
+            atom = node.arg if isinstance(node, _Not) else node
+            if not isinstance(atom, _Atom):
+                return []
+            args = tuple(_normalize_name(bindings.get(x, x)) for x in atom.args)
+            return [((node is atom, _normalize_name(atom.name), args),)]
+        return [sum(choice, ()) for choice in islice(product(*groups), 8)]
+
+    return visit(goal.ast, {})
+
+
 def bind_eai_policy(dfa, vocabulary, context):
     from test_regr.embodied_runtime import bind_native, require_world, reuse_bound
     if find_predicate_monitor(dfa) is not None:
@@ -642,9 +671,12 @@ def bind_eai_policy(dfa, vocabulary, context):
     grammar = with_initial_completion(dfa, eos, enabled=allow_noop and not dfa.requires_nonempty_plan, repeat=True)
     grammar = bind_contextual_dfa(grammar, dfa.generation_graph, context)
     policy = PredicateMonitorDFA(grammar, dfa.constraint_program, adapter)
-    if adapter.goal is not None and not adapter.trace_goal and not adapter.goal.unresolved:
+    if adapter.goal is not None and not adapter.goal.unresolved:
         from domiknows.embodiedAgent.completion import CompletionGuide, ManipulationGoals
-        planner = ManipulationGoals(vocabulary, _goal_literals(adapter.goal))
+        planner = ManipulationGoals(vocabulary, _goal_literals(adapter.goal),
+                                    alternatives=_goal_choices(adapter.goal), entities=adapter.goal.types,
+                                    aliases=adapter.aliases)
         policy.decision_guide = CompletionGuide(policy, vocabulary, lambda s: planner(policy, s))
-        policy._reachability.witness_proposal = policy.decision_guide.witness
+        if not adapter.trace_goal:
+            policy._reachability.witness_proposal = policy.decision_guide.witness
     return bind_native("eai", policy, vocabulary, dfa.world_constraint_bundle, context)

@@ -1,0 +1,10 @@
+joint 11456
+standalone 21196
+capture 20624
+capture 34932
+repeat 36212
+paired 3096
+full 28036
+controlled-repeat 17436
+operations 18648
+full 51616

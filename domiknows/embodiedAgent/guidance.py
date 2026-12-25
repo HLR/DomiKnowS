@@ -94,7 +94,7 @@ def ranked_logits(policy, state, logits, step, prefix=()):
             and guide.stationary_choice(state, best, prefix)
         ):
             reason = "unchanged world"
-        if reason == "unchanged world" or preference == getattr(guide, "eos", None):
+        if reason in {"unchanged world", "explicit role", "task variant"} or preference == getattr(guide, "eos", None):
             result[preference] = logits[best] + 1
         else:
             result[preference] += 3.0
@@ -158,15 +158,61 @@ def placement_receipts(previous, before, after, operation):
     return tuple(sorted(records.items()))
 
 
+def role_hints(instruction, entities):
+    """Resolve unique mentions by role, leaving ambiguous pointers to the model."""
+    def words(text):
+        return " ".join(re.findall(r"[a-z0-9]+", str(text).lower()))
+
+    text = words(instruction)
+    if re.search(r"\b(not|without|avoid|except|instead|or)\b", text):
+        return {}
+    parts = re.split(r"\b(?:into|onto|to|on)\b", text)
+    result = {}
+    for role, phrase in (("target_entity_name", parts[0]),
+                         ("target_container_name", parts[-1] if len(parts) > 1 else "")):
+        candidates = []
+        for i, raw in entities.items():
+            name = words(raw)
+            inside = name.endswith(" inside")
+            noun = name.removesuffix(" inside")
+            if not noun or f" {noun} " not in f" {phrase} ":
+                continue
+            if inside and not re.search(rf"\b{re.escape(noun)} (in|inside)\b", phrase):
+                continue
+            candidates.append((len(noun.split()) + int(inside), i))
+        if candidates:
+            best = max(score for score, _ in candidates)
+            ids = [i for score, i in candidates if score == best]
+            if len(ids) == 1:
+                result[role] = ids[0]
+    return result
+
+
 class PointerGuide:
     domain = "vlabench"
 
-    def __init__(self, vocabulary, hint):
+    def __init__(self, vocabulary, hint, *, roles=None, sequence=()):
         self.vocab = vocabulary
         self.name = vocabulary.token_for_label
         self.hint = hint
+        self.roles = roles or {}
+        self.sequence = sequence
 
     def __call__(self, state):
+        sem = state.semantic
+        role = getattr(sem, "pending_argument", None)
+        if role in self.roles and (role != "target_entity_name" or sem.skill == "pick"):
+            token = "obj:" + str(self.roles[role])
+            if token in self.vocab.tokens:
+                return self.vocab.label_for_token(token), "explicit role"
+        if self.sequence and not role:
+            index = sem.semantic.completed_operations + int(sem.skill is not None)
+            if index == len(self.sequence):
+                return self.vocab.eos_label, "task variant"
+            if index < len(self.sequence):
+                token = "skill:" + self.sequence[index]
+                if token in self.vocab.tokens:
+                    return self.vocab.label_for_token(token), "task variant"
         if (
             self.hint is not None
             and getattr(state.semantic, "skill", None) == "pick"

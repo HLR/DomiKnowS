@@ -1,0 +1,85 @@
+{
+  "standalone": {
+    "previous": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "prior_probe": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed_vs_previous": 0,
+    "changed_vs_prior_probe": 0,
+    "lost_passes": 0
+  },
+  "joint": {
+    "previous": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "prior_probe": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed_vs_previous": 0,
+    "changed_vs_prior_probe": 0,
+    "lost_passes": 0
+  },
+  "mode_disagreements": 0
+}

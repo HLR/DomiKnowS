@@ -103,12 +103,20 @@ public sealed partial class Observer {
         Audit((match?"child-switch":"missing-switch")+"\t"+Clean(target.name));
         return match?match:root;
     }
+    static bool Planner { get { return Environment.GetEnvironmentVariable("VH_PLANNER")=="1"; } }
+    static IEnumerable<Vector3> SightTargets(Bounds bounds,Vector3 start){
+        yield return bounds.center;
+        yield return Vector3.Lerp(bounds.ClosestPoint(start),bounds.center,.1f);
+        if(!Planner)yield break;
+        foreach(float x in new[]{-.75f,.75f})
+            foreach(float y in new[]{-.75f,.75f})
+                foreach(float z in new[]{-.75f,.75f})
+                    yield return bounds.center+Vector3.Scale(bounds.extents,new Vector3(x,y,z));
+    }
     static bool Visible(Transform target,Vector3 start,int allowed) {
         foreach(var c in target.GetComponentsInChildren<Collider>()){
             if(!c.enabled || c.isTrigger)continue;
-            var center=c.bounds.center;
-            var near=c.bounds.ClosestPoint(start);
-            foreach(var aim in new[]{center,Vector3.Lerp(near,center,.1f)}) {
+            foreach(var aim in SightTargets(c.bounds,start)) {
                 var ray=aim-start;
                 if(ray.magnitude>1.3f || ray.magnitude<.001f)continue;
                 if(Mounted){
@@ -197,7 +205,9 @@ public sealed partial class Observer {
                 p.y=agent.nextPosition.y;
                 NavMeshHit hit;
                 if(!NavMesh.SamplePosition(p,out hit,.15f,agent.areaMask))continue;
-                if(!Visible(target,hit.position+Vector3.up*1.35f,-1))continue;
+                if(!Visible(target,hit.position+Vector3.up*1.35f,-1) &&
+                   (!Planner || (!Visible(target,hit.position+Vector3.up*1.1f,-1) &&
+                                 !Visible(target,hit.position+Vector3.up*1.6f,-1))))continue;
                 var route=new NavMeshPath();
                 if(!agent.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
                 var pts=route.corners;
@@ -228,13 +238,98 @@ public sealed partial class Observer {
         Audit("wrap\t"+line);
         return Boundary(action,line,recorder);
     }
+    // A fitted low-voltage socket or a short drawer/chair pull, at a completed approach.
+    static IEnumerator Actuate(int line, Recorder recorder) {
+        if(!Mounted || !File.Exists(path+".drives"))yield break;
+        foreach(var spec in File.ReadAllLines(path+".drives")){
+            var f=spec.Split(' ');
+            if(int.Parse(f[0])!=line)continue;
+            var target=Instance(int.Parse(f[2]));
+            var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+            bool seen=false;
+            if(target && agent)foreach(float height in new[]{1.25f,1.1f,1.6f}){
+                if(Visible(target,agent.transform.position+Vector3.up*height,-1)){seen=true;break;}
+            }
+            if(!seen){
+                recorder.Error=new ExecutionError("No line of sight to actuator");yield break;
+            }
+            var delta=agent.transform.position-target.position;delta.y=0f;
+            if(delta.magnitude<.15f || delta.magnitude>1.3f){
+                recorder.Error=new ExecutionError("Actuator outside reach");yield break;
+            }
+            var axis=delta.normalized;
+            if(f[1]=="face"){
+                var desired=Quaternion.LookRotation(-axis);
+                bool turning=agent.updateRotation;
+                agent.updateRotation=false;
+                try {
+                    for(int j=0;j<90 && Quaternion.Angle(agent.transform.rotation,desired)>.5f;j++){
+                        agent.transform.rotation=Quaternion.RotateTowards(agent.transform.rotation,desired,3f);
+                        yield return null;
+                    }
+                    float error=Quaternion.Angle(agent.transform.rotation,desired);
+                    if(error>.5f){recorder.Error=new ExecutionError("Target bearing unavailable");yield break;}
+                    Audit("drive-complete\t"+spec+"\t"+error);
+                } finally {agent.updateRotation=turning;}
+            } else if(f[1]=="pull"){
+                var cols=target.GetComponentsInChildren<Collider>();
+                var start=target.position;
+                bool clear=false;
+                foreach(var c in cols){
+                    if(!c.enabled || c.isTrigger)continue;
+                    clear=true;
+                    var size=c.bounds.extents;
+                    if(size.y<.01f)continue;
+                    foreach(var hit in Physics.BoxCastAll(c.bounds.center,size-Vector3.up*.003f,axis,
+                            Quaternion.identity,.04f,~0,QueryTriggerInteraction.Ignore)){
+                        if(hit.transform==target || hit.transform.IsChildOf(target))continue;
+                        Audit("pull-blocked\t"+Clean(hit.transform.name));
+                        recorder.Error=new ExecutionError("Chair pull obstructed");yield break;
+                    }
+                }
+                if(!clear){recorder.Error=new ExecutionError("Missing pull geometry");yield break;}
+                for(int j=1;j<=20;j++){
+                    target.position=start+axis*(.002f*j);Physics.SyncTransforms();yield return null;
+                }
+                float moved=Vector3.Distance(start,target.position);
+                if(Mathf.Abs(moved-.04f)>.001f){recorder.Error=new ExecutionError("Pull failed");yield break;}
+                Audit("drive-complete\t"+spec+"\t"+moved);
+            } else if(f[1]=="plug"){
+                // Socket and plug are isolated components of the reconstruction.
+                var anchor=target.position+axis*.05f;
+                var socket=new GameObject("CalibratedSocket").AddComponent<BoxCollider>();
+                socket.transform.position=anchor;socket.size=Vector3.one*.008f;socket.isTrigger=true;
+                var tip=new GameObject("CalibratedTip").AddComponent<SphereCollider>();
+                tip.radius=.002f;tip.isTrigger=true;
+                bool connected=false;bool failed=false;
+                for(int j=0;j<=20;j++){
+                    tip.transform.position=anchor+axis*((20-j)*.001f);
+                    Physics.SyncTransforms();
+                    bool contact=socket.bounds.Contains(tip.transform.position);
+                    if((j==0 && contact) || (connected && !contact))failed=true;
+                    connected=contact;yield return null;
+                }
+                UnityEngine.Object.Destroy(tip.gameObject);UnityEngine.Object.Destroy(socket.gameObject);
+                if(failed || !connected){recorder.Error=new ExecutionError("Plug failed");yield break;}
+                Audit("drive-complete\t"+spec+"\tengaged");
+            } else {recorder.Error=new ExecutionError("Unknown actuator");yield break;}
+        }
+    }
     static IEnumerator Boundary(IEnumerator action,int line,Recorder recorder){
+        if(Planner && line>=0 && commands!=null && line<commands.Length &&
+           commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
+            int id;
+            if(int.TryParse(commands[line].Split('\t')[1],out id) && deferred.Contains(id))
+                yield return RouteToVisible(id);
+        }
         if(line>=0 && commands!=null && line<commands.Length &&
            commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
             recorder.Error=new ExecutionError("No line of sight after opening");
             yield break;
         }
         yield return action;
+        if(!recorder.BreakExecution() && Mounted)yield return Actuate(line,recorder);
+        if(recorder.BreakExecution())yield break;
         if(!active || active.writer==null || recorder.BreakExecution())yield break;
         if(deferred.Count>0 && Environment.GetEnvironmentVariable("VH_REAPPROACH")=="1")
             yield return Reapproach(line);

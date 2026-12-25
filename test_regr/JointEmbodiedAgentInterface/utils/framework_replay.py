@@ -183,6 +183,10 @@ def main(argv=None, *, mode=None, domain=None):
                     result["receiver_contact_profile"] = profile
                 if contact_audit is not None:
                     result["receiver_probe"] = contact_audit
+                if (readings or {}).get("interaction_model") == "aqueous-v1":
+                    from ..transfer.safety.aqueous import assess
+                    scene = json.loads(example.env_config_path.read_text(encoding="utf8"))["task"]
+                    result["chemical_interaction"] = assess(scene, readings, example.operation_sequence)
                 emit("episode_id", example.episode_id, result)
                 if i % 250 == 0:
                     out.flush()

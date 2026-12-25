@@ -68,9 +68,13 @@ class RecordedClient:
         if FIXTURES:
             from virtualhome.fixture_reset import translate
             from uuid import uuid4
-            script,self.indices = translate(script,self.bound,os.environ.get("VH_CALIBRATED")=="1")
+            script,self.indices = translate(script,self.bound,os.environ.get("VH_CALIBRATED")=="1",os.environ.get("VH_MOUNTED")=="1")
             if os.environ.get("VH_MOUNTED") == "1":
-                from virtualhome.fixture_reset import fixture_mounts
+                from virtualhome.fixture_reset import fixture_mounts,drive_plan
+                script,drives,mapping = drive_plan(script,self.observed)
+                self.indices=[mapping[i] for i in self.indices]
+                self.repair["drives"]=drives
+                Path(str(self.trace)+".drives").write_text("\n".join(drives))
                 mounts = list(fixture_mounts(script,self.observed))
                 self.repair["mounts"] = mounts
                 Path(str(self.trace)+".mounts").write_text("\n".join(mounts))
@@ -89,7 +93,13 @@ class RecordedClient:
         options.update(output_folder=str(self.output)+"/", processing_time_limit=180,
                        save_pose_data=False, save_scene_states=True,
                        capture_screenshot=True, frame_rate=30)
-        return self.client.render_script(script, **options)
+        result=self.client.render_script(script, **options)
+        if os.environ.get("VH_MOUNTED")=="1" and result[0]:
+            lines=Path(str(self.trace)+".audit").read_text().splitlines()
+            for drive in self.repair.get("drives",[]):
+                if sum(s.startswith("drive-complete\t"+drive+"\t") for s in lines)!=1:
+                    return False,"Missing calibrated actuator endpoint"
+        return result
 
     def save(self, folder, key):
         if FIXTURES:
@@ -137,7 +147,7 @@ def main():
                      "full14" if "--full" in sys.argv else "instrumented12")
     if os.environ.get("VH_LIVE")=="1":
         folder=folder.with_name(folder.name.replace("24","28").replace("isolate28","isolated28"))
-    if os.environ.get("VH_REAPPROACH")=="1" and os.environ.get("VH_LIVE")=="1":
+    if os.environ.get("VH_PLANNER")!="1" and os.environ.get("VH_REAPPROACH")=="1" and os.environ.get("VH_LIVE")=="1":
         folder=folder.with_name("reroute_"+folder.name)
     if FIXTURES:
         folder=folder.with_name(folder.name.replace("28","30"))

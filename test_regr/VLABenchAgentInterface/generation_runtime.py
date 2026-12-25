@@ -288,8 +288,21 @@ def bind_vlabench_contextual_dfa(base_dfa, vocabulary, context):
     policy=WorldConstraintDFA(grammar, vocabulary, world, base_dfa.constraint_program, entities,
                               requirements=requirements, rule_revision=get("rule_revision"))
     from test_regr.VLABenchAgentInterface.planner_context import planner_context
-    from domiknows.embodiedAgent.guidance import PointerGuide
-    policy.decision_guide = PointerGuide(vocabulary, requirements.instruction_hint)
+    from domiknows.embodiedAgent.guidance import PointerGuide, role_hints
+    from .semantics import entity_mapping
+    from .knowledge import DEFAULT_TASK_KNOWLEDGE
+    import re
+    task = requirements.task or ""
+    base = re.sub(r"_(common_sense|semantic|spatial)$", "", task)
+    base = {"insert_bloom_flower": "insert_flower", "select_nth_largest_poker": "select_poker"}.get(base, base)
+    variant = ()
+    if task and not requirements.expected_skills and not requirements.schema and not requirements.chosen_patterns:
+        knowledge = getattr(world, "task_knowledge", None) or DEFAULT_TASK_KNOWLEDGE
+        variant = knowledge.expected(base, "compact") or ()
+        if base == "select_billiards" and knowledge is DEFAULT_TASK_KNOWLEDGE:
+            variant = ("pick", "place")
+    roles = role_hints(get("instruction", ""), entity_mapping(entities)) if task and not requirements.schema else {}
+    policy.decision_guide = PointerGuide(vocabulary, requirements.instruction_hint, roles=roles, sequence=variant)
     policy.research_context=planner_context("vlabench",context)
     if getattr(getattr(world,"research_config",None),"enabled",False):
         policy.research_context.setdefault("research_config",world.research_config.as_dict())

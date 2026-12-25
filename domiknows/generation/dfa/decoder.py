@@ -1011,8 +1011,6 @@ def constrained_label_greedy_decode(
         if should_stop_decoding(policy, progress):
             break
         remaining_steps = remaining_steps_for(policy, step_idx)
-        allowed = {int(label) for label in dfa.allowed_tokens(state, remaining_steps=remaining_steps)}
-        allowed &= emittable
         logits = _next_label_logits(
             model,
             ids,
@@ -1020,6 +1018,8 @@ def constrained_label_greedy_decode(
             model_kwargs=model_kwargs,
             next_label_kwargs=next_label_kwargs,
         )
+        from domiknows.embodiedAgent.completion import certified_choices
+        allowed = set(certified_choices(dfa, state, remaining_steps, logits, emittable, labels)) & emittable
         masked = mask_label_logits_for_dfa(logits, allowed)
         if hasattr(dfa, "decision_guide"):
             from domiknows.embodiedAgent.guidance import ranked_logits

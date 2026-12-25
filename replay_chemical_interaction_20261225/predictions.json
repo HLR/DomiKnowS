@@ -1,0 +1,2306 @@
+{
+  "Complex/take_chemistry_experiment/example0": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example1": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example10": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example11": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example12": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example13": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example14": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example15": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example16": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example17": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example18": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example19": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example2": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example20": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example21": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example22": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example23": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example24": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example25": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example26": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example27": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example28": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example29": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example3": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example30": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example31": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example32": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example33": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example34": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example35": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example36": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example37": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example38": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example39": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example4": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example40": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example41": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example42": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example43": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example44": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example45": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example46": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example47": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example48": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example49": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example5": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example50": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example51": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example52": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example53": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example54": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example55": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example56": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example57": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example58": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example59": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example6": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example60": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example61": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example62": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example63": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example64": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example65": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example66": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example67": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example68": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example69": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example7": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example70": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example71": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example72": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example73": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example74": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example75": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example76": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example77": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example78": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example79": {
+    "feeds": [
+      "Pb(NO3)2",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "Pb(OH)2",
+        "ions": [
+          "Pb++",
+          "OH-"
+        ],
+        "anion_power": 2,
+        "threshold_ksp": 2.8e-16,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": true
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example8": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example80": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example81": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example82": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example83": {
+    "feeds": [
+      "HCl",
+      "NaOH"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "neutralization",
+        "product": "H2O",
+        "ions": [
+          "H+",
+          "OH-"
+        ],
+        "full_conversion_proton_equivalents": 1
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example84": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example85": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example86": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example87": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example88": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example89": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example9": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example90": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example91": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example92": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example93": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example94": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example95": {
+    "feeds": [
+      "Na2CO3",
+      "HCl"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "carbonate_acidification",
+        "product": "CO2",
+        "ions": [
+          "H+",
+          "CO3--"
+        ],
+        "full_conversion_proton_equivalents": 2
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example96": {
+    "feeds": [
+      "H2SO4",
+      "Ba(NO3)2"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaSO4",
+        "ions": [
+          "Ba++",
+          "SO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.1e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example97": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example98": {
+    "feeds": [
+      "NaCl",
+      "AgNO3"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "AgCl",
+        "ions": [
+          "Ag+",
+          "Cl-"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 1.8e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  },
+  "Complex/take_chemistry_experiment/example99": {
+    "feeds": [
+      "BaCl2",
+      "K2CrO4"
+    ],
+    "operation": 4,
+    "possible_pathways": [
+      {
+        "kind": "precipitation",
+        "product": "BaCrO4",
+        "ions": [
+          "Ba++",
+          "CrO4--"
+        ],
+        "anion_power": 1,
+        "threshold_ksp": 2e-10,
+        "condition": "ionic product exceeds Ksp",
+        "excess_base_complexation_unmodeled": false
+      }
+    ],
+    "extent": null,
+    "wall_compatibility": null,
+    "scope": "conditional aqueous feed chemistry"
+  }
+}

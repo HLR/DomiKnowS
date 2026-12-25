@@ -2972,6 +2972,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                 bounded[6] = 0.0
                         command = None
                         last_ik_error = None
+                        refresh_pose = False
                         direct_pour = (
                             task_type.__module__.startswith("VLABench.")
                             and operation_cursor > 0
@@ -3015,14 +3016,10 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         # it as recovery creates long no-op loops that look
                         # executable while providing no controller progress.
                         if command is None:
-                            for recovery_scale in (1.0, 0.5, 0.25, 0.125):
-                                recovered = np.asarray(bounded, dtype=np.float64).copy()
-                                recovered[:3] = current[:3] + recovery_scale * (recovered[:3] - current[:3])
-                                angle_delta = np.arctan2(
-                                    np.sin(recovered[3:6] - current[3:6]),
-                                    np.cos(recovered[3:6] - current[3:6]),
-                                )
-                                recovered[3:6] = current[3:6] + recovery_scale * angle_delta
+                            from domiknows.embodiedAgent.controller import pose_retries
+                            for attempt, (recovery_scale, recovered) in enumerate(pose_retries(
+                                current, bounded, independent=not assistance_enabled
+                            )):
                                 ik_tol = (
                                     self.ik_tolerance
                                     if recovery_scale >= 0.5
@@ -3037,7 +3034,10 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                         ik_tolerance=ik_tol,
                                         ik_max_steps=self.ik_max_steps,
                                     )
-                                    if recovery_scale < 1.0:
+                                    if attempt:
+                                        # After a projected move, the remaining open-loop
+                                        # targets were predicted for a different pose.
+                                        refresh_pose = not assistance_enabled
                                         ik_recoveries += 1
                                         self._report_progress(
                                             f"VLABench IK recovered task={descriptor.get('task', 'unknown')} "
@@ -3511,7 +3511,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     if _last(timestep):
                         termination_reason = "terminal"
                         break
-                    if measured_completion or (revision_dispatch and chunk_advanced):
+                    if refresh_pose or measured_completion or (revision_dispatch and chunk_advanced):
                         break
                     if steps >= self.max_steps:
                         break

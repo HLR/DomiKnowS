@@ -80,7 +80,7 @@ def classify(gaps, bounds, margin):
     return "bounded"
 
 
-def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=None):
+def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=None, drift=None):
     """Drop a calibrated rigid payload on an isolated Y-up clone and observe final support."""
     if not (0<mass<1e4 and 0<=friction<=10 and .25<=duration<=5):
         raise ValueError("Invalid release setup")
@@ -102,6 +102,10 @@ def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=N
             a,b = map(np.asarray,p.getAABB(body))
             if np.any(a<np.asarray(bounds[0])-.001) or np.any(b>np.asarray(bounds[1])+.001):
                 return False
+        if drift is not None:
+            # Vertical settling is already checked by the support and bounds tests.
+            delta = np.subtract(p.getBasePositionAndOrientation(body)[0],pose[:3])
+            drift.append(float(np.linalg.norm(delta[[0,2]])))
         return stable>=25
     finally:
         p.removeBody(body)

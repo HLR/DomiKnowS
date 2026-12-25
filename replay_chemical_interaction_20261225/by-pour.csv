@@ -1,0 +1,201 @@
+episode,op,feed,old_contacts,old_max_overlap_mm,new_contacts,stream_margin_mm,pair_possible_product,goal_match
+Complex/take_chemistry_experiment/example0,1,Na2CO3,50,31.748652702041024,0,33.61221803684609,CO2,product
+Complex/take_chemistry_experiment/example0,4,HCl,50,31.748652702041024,0,33.61221803684609,CO2,product
+Complex/take_chemistry_experiment/example1,1,Pb(NO3)2,57,27.80313309458139,0,33.612188393485404,Pb(OH)2,product
+Complex/take_chemistry_experiment/example1,4,NaOH,57,27.8031330945814,0,33.612188393485404,Pb(OH)2,product
+Complex/take_chemistry_experiment/example10,1,Na2CO3,54,27.919824924003585,0,33.61217119399321,CO2,product
+Complex/take_chemistry_experiment/example10,4,HCl,54,27.919824924003585,0,33.61217119399321,CO2,product
+Complex/take_chemistry_experiment/example11,1,H2SO4,56,27.840810791292544,0,33.612185687443606,BaSO4,class only
+Complex/take_chemistry_experiment/example11,4,Ba(NO3)2,56,27.840810791292554,0,33.612185687443606,BaSO4,class only
+Complex/take_chemistry_experiment/example12,1,NaCl,54,31.73481151208292,0,33.612202188858035,AgCl,product
+Complex/take_chemistry_experiment/example12,4,AgNO3,54,31.73481151208292,0,33.612202188858035,AgCl,product
+Complex/take_chemistry_experiment/example13,1,Na2CO3,56,27.816663673568854,0,33.612187801756534,CO2,product
+Complex/take_chemistry_experiment/example13,4,HCl,56,27.816663673568854,0,33.612187801756534,CO2,product
+Complex/take_chemistry_experiment/example14,1,NaCl,52,31.732132472762984,0,33.612202179570055,AgCl,product
+Complex/take_chemistry_experiment/example14,4,AgNO3,52,31.73213247276299,0,33.612202179570055,AgCl,product
+Complex/take_chemistry_experiment/example15,1,H2SO4,57,27.593693038371224,0,33.612204661889606,BaSO4,class only
+Complex/take_chemistry_experiment/example15,4,Ba(NO3)2,57,27.593693038371214,0,33.612204661889606,BaSO4,class only
+Complex/take_chemistry_experiment/example16,1,H2SO4,57,27.803717235579906,0,33.612173296092095,BaSO4,class only
+Complex/take_chemistry_experiment/example16,4,Ba(NO3)2,57,27.803717235579906,0,33.612173296092095,BaSO4,class only
+Complex/take_chemistry_experiment/example17,1,NaCl,51,31.745343800896,0,33.612203537685694,AgCl,product
+Complex/take_chemistry_experiment/example17,4,AgNO3,51,31.745343800896006,0,33.612203537685694,AgCl,product
+Complex/take_chemistry_experiment/example18,1,NaCl,53,27.951472948770565,0,33.61217362947499,AgCl,product
+Complex/take_chemistry_experiment/example18,4,AgNO3,53,27.951472948770565,0,33.61217362947499,AgCl,product
+Complex/take_chemistry_experiment/example19,1,BaCl2,50,28.77778250666615,0,33.61218007690996,BaCrO4,product
+Complex/take_chemistry_experiment/example19,4,K2CrO4,50,28.77778250666617,0,33.61218007690996,BaCrO4,product
+Complex/take_chemistry_experiment/example2,1,BaCl2,51,31.687851416748334,0,33.612186906124116,BaCrO4,product
+Complex/take_chemistry_experiment/example2,4,K2CrO4,51,31.687851416748334,0,33.612186906124116,BaCrO4,product
+Complex/take_chemistry_experiment/example20,1,Pb(NO3)2,53,31.704488515415303,0,33.612205328342796,Pb(OH)2,product
+Complex/take_chemistry_experiment/example20,4,NaOH,53,31.704488515415303,0,33.612205328342796,Pb(OH)2,product
+Complex/take_chemistry_experiment/example21,1,BaCl2,53,31.71933209661032,0,33.61221268362649,BaCrO4,product
+Complex/take_chemistry_experiment/example21,4,K2CrO4,53,31.719332096610312,0,33.61221268362649,BaCrO4,product
+Complex/take_chemistry_experiment/example22,1,Na2CO3,56,27.611499980211505,0,33.612213100654266,CO2,product
+Complex/take_chemistry_experiment/example22,4,HCl,56,27.611499980211512,0,33.612213100654266,CO2,product
+Complex/take_chemistry_experiment/example23,1,HCl,52,31.698905658162122,0,33.61220287481092,H2O,product
+Complex/take_chemistry_experiment/example23,4,NaOH,52,31.698905658162122,0,33.61220287481092,H2O,product
+Complex/take_chemistry_experiment/example24,1,BaCl2,57,27.702314161776027,0,33.61220549251319,BaCrO4,product
+Complex/take_chemistry_experiment/example24,4,K2CrO4,57,27.702314161776016,0,33.61220549251319,BaCrO4,product
+Complex/take_chemistry_experiment/example25,1,NaCl,57,27.591972587771135,0,33.61217604006444,AgCl,product
+Complex/take_chemistry_experiment/example25,4,AgNO3,57,27.591972587771128,0,33.61217604006444,AgCl,product
+Complex/take_chemistry_experiment/example26,1,HCl,55,31.717750733815205,0,33.61220828964364,H2O,product
+Complex/take_chemistry_experiment/example26,4,NaOH,55,31.717750733815205,0,33.61220828964364,H2O,product
+Complex/take_chemistry_experiment/example27,1,HCl,54,31.71847070725222,0,33.61220622324895,H2O,product
+Complex/take_chemistry_experiment/example27,4,NaOH,54,31.718470707252212,0,33.61220622324895,H2O,product
+Complex/take_chemistry_experiment/example28,1,Pb(NO3)2,56,27.745996801194163,0,33.612174869838945,Pb(OH)2,product
+Complex/take_chemistry_experiment/example28,4,NaOH,56,27.745996801194174,0,33.612174869838945,Pb(OH)2,product
+Complex/take_chemistry_experiment/example29,1,H2SO4,56,27.673349328661963,0,33.61219752094576,BaSO4,class only
+Complex/take_chemistry_experiment/example29,4,Ba(NO3)2,56,27.67334932866198,0,33.61219752094576,BaSO4,class only
+Complex/take_chemistry_experiment/example3,1,BaCl2,52,31.71237761427229,0,33.61219821624979,BaCrO4,product
+Complex/take_chemistry_experiment/example3,4,K2CrO4,52,31.7123776142723,0,33.61219821624979,BaCrO4,product
+Complex/take_chemistry_experiment/example30,1,Pb(NO3)2,57,27.80724647806403,0,33.6121955114942,Pb(OH)2,product
+Complex/take_chemistry_experiment/example30,4,NaOH,57,27.80724647806403,0,33.6121955114942,Pb(OH)2,product
+Complex/take_chemistry_experiment/example31,1,H2SO4,52,31.72733735903202,0,33.61221077993445,BaSO4,class only
+Complex/take_chemistry_experiment/example31,4,Ba(NO3)2,52,31.72733735903202,0,33.61221077993445,BaSO4,class only
+Complex/take_chemistry_experiment/example32,1,BaCl2,56,27.75190122002529,0,33.61218661628358,BaCrO4,product
+Complex/take_chemistry_experiment/example32,4,K2CrO4,56,27.75190122002531,0,33.61218661628358,BaCrO4,product
+Complex/take_chemistry_experiment/example33,1,H2SO4,53,31.74378156623496,0,33.612206175224195,BaSO4,class only
+Complex/take_chemistry_experiment/example33,4,Ba(NO3)2,53,31.74378156623496,0,33.612206175224195,BaSO4,class only
+Complex/take_chemistry_experiment/example34,1,NaCl,55,27.711171411075767,0,33.61217532107072,AgCl,product
+Complex/take_chemistry_experiment/example34,4,AgNO3,55,27.71117141107578,0,33.61217532107072,AgCl,product
+Complex/take_chemistry_experiment/example35,1,HCl,52,31.72750880077941,0,33.612206983360906,H2O,product
+Complex/take_chemistry_experiment/example35,4,NaOH,52,31.727508800779404,0,33.612206983360906,H2O,product
+Complex/take_chemistry_experiment/example36,1,H2SO4,56,27.700601059984475,0,33.61218417367398,BaSO4,class only
+Complex/take_chemistry_experiment/example36,4,Ba(NO3)2,56,27.700601059984457,0,33.61218417367398,BaSO4,class only
+Complex/take_chemistry_experiment/example37,1,Na2CO3,53,31.71278781360532,0,33.612210722299245,CO2,product
+Complex/take_chemistry_experiment/example37,4,HCl,53,31.712787813605313,0,33.612210722299245,CO2,product
+Complex/take_chemistry_experiment/example38,1,NaCl,51,27.974794893358975,0,33.61218506654706,AgCl,product
+Complex/take_chemistry_experiment/example38,4,AgNO3,51,27.97479489335897,0,33.61218506654706,AgCl,product
+Complex/take_chemistry_experiment/example39,1,H2SO4,52,31.70924688178392,0,33.61220200248545,BaSO4,class only
+Complex/take_chemistry_experiment/example39,4,Ba(NO3)2,52,31.709246881783912,0,33.61220200248545,BaSO4,class only
+Complex/take_chemistry_experiment/example4,1,Pb(NO3)2,52,31.739622229786704,0,33.61220283032757,Pb(OH)2,product
+Complex/take_chemistry_experiment/example4,4,NaOH,52,31.739622229786704,0,33.61220283032757,Pb(OH)2,product
+Complex/take_chemistry_experiment/example40,1,H2SO4,50,31.75172204722551,0,33.61219645233245,BaSO4,class only
+Complex/take_chemistry_experiment/example40,4,Ba(NO3)2,50,31.751722047225517,0,33.61219645233245,BaSO4,class only
+Complex/take_chemistry_experiment/example41,1,Pb(NO3)2,52,31.731644554027653,0,33.612198080025806,Pb(OH)2,product
+Complex/take_chemistry_experiment/example41,4,NaOH,52,31.731644554027653,0,33.612198080025806,Pb(OH)2,product
+Complex/take_chemistry_experiment/example42,1,Pb(NO3)2,50,31.685046951709246,0,33.61227905033603,Pb(OH)2,product
+Complex/take_chemistry_experiment/example42,4,NaOH,50,31.685046951709253,0,33.61227905033603,Pb(OH)2,product
+Complex/take_chemistry_experiment/example43,1,Pb(NO3)2,51,31.689607106727344,0,33.612268021860224,Pb(OH)2,product
+Complex/take_chemistry_experiment/example43,4,NaOH,51,31.689607106727344,0,33.612268021860224,Pb(OH)2,product
+Complex/take_chemistry_experiment/example44,1,HCl,56,28.798780143820192,0,33.61219620451477,H2O,product
+Complex/take_chemistry_experiment/example44,4,NaOH,56,28.798780143820192,0,33.61219620451477,H2O,product
+Complex/take_chemistry_experiment/example45,1,Na2CO3,56,26.90041978199539,0,33.61229234350168,CO2,product
+Complex/take_chemistry_experiment/example45,4,HCl,56,26.90041978199539,0,33.61229234350168,CO2,product
+Complex/take_chemistry_experiment/example46,1,NaCl,56,27.85284264928868,0,33.61218339725092,AgCl,product
+Complex/take_chemistry_experiment/example46,4,AgNO3,56,27.852842649288657,0,33.61218339725092,AgCl,product
+Complex/take_chemistry_experiment/example47,1,NaCl,52,31.73115709644813,0,33.61220225062598,AgCl,product
+Complex/take_chemistry_experiment/example47,4,AgNO3,52,31.731157096448122,0,33.61220225062598,AgCl,product
+Complex/take_chemistry_experiment/example48,1,HCl,52,31.739052430994676,0,33.61219689628984,H2O,product
+Complex/take_chemistry_experiment/example48,4,NaOH,52,31.739052430994676,0,33.61219689628984,H2O,product
+Complex/take_chemistry_experiment/example49,1,NaCl,51,27.992588190174096,0,33.612165901888254,AgCl,product
+Complex/take_chemistry_experiment/example49,4,AgNO3,51,27.992588190174082,0,33.612165901888254,AgCl,product
+Complex/take_chemistry_experiment/example5,1,Na2CO3,50,31.682681055642274,0,33.612280451850886,CO2,product
+Complex/take_chemistry_experiment/example5,4,HCl,50,31.682681055642274,0,33.612280451850886,CO2,product
+Complex/take_chemistry_experiment/example50,1,HCl,54,31.718141203723885,0,33.612203091945624,H2O,product
+Complex/take_chemistry_experiment/example50,4,NaOH,54,31.718141203723878,0,33.612203091945624,H2O,product
+Complex/take_chemistry_experiment/example51,1,Na2CO3,52,31.695514852066253,0,33.61220579041894,CO2,product
+Complex/take_chemistry_experiment/example51,4,HCl,52,31.69551485206626,0,33.61220579041894,CO2,product
+Complex/take_chemistry_experiment/example52,1,Na2CO3,52,31.712321385179084,0,33.612206518996985,CO2,product
+Complex/take_chemistry_experiment/example52,4,HCl,52,31.71232138517909,0,33.612206518996985,CO2,product
+Complex/take_chemistry_experiment/example53,1,Pb(NO3)2,52,31.73872601701253,0,33.612198590210504,Pb(OH)2,product
+Complex/take_chemistry_experiment/example53,4,NaOH,52,31.73872601701253,0,33.612198590210504,Pb(OH)2,product
+Complex/take_chemistry_experiment/example54,1,Na2CO3,52,31.747837426351165,0,33.612195287236936,CO2,product
+Complex/take_chemistry_experiment/example54,4,HCl,52,31.747837426351165,0,33.612195287236936,CO2,product
+Complex/take_chemistry_experiment/example55,1,Pb(NO3)2,56,27.842236006640096,0,33.61217082587184,Pb(OH)2,product
+Complex/take_chemistry_experiment/example55,4,NaOH,56,27.842236006640114,0,33.61217082587184,Pb(OH)2,product
+Complex/take_chemistry_experiment/example56,1,Pb(NO3)2,51,27.965841333179124,0,33.61217508666095,Pb(OH)2,product
+Complex/take_chemistry_experiment/example56,4,NaOH,51,27.965841333179124,0,33.61217508666095,Pb(OH)2,product
+Complex/take_chemistry_experiment/example57,1,Pb(NO3)2,50,31.749852815683017,0,33.6121949023416,Pb(OH)2,product
+Complex/take_chemistry_experiment/example57,4,NaOH,50,31.749852815683024,0,33.6121949023416,Pb(OH)2,product
+Complex/take_chemistry_experiment/example58,1,Na2CO3,55,27.87872458166191,0,33.61216083302116,CO2,product
+Complex/take_chemistry_experiment/example58,4,HCl,55,27.87872458166191,0,33.61216083302116,CO2,product
+Complex/take_chemistry_experiment/example59,1,H2SO4,51,31.687290499646032,0,33.612183135881374,BaSO4,class only
+Complex/take_chemistry_experiment/example59,4,Ba(NO3)2,51,31.687290499646025,0,33.612183135881374,BaSO4,class only
+Complex/take_chemistry_experiment/example6,1,NaCl,55,27.896812470413405,0,33.61217433379964,AgCl,product
+Complex/take_chemistry_experiment/example6,4,AgNO3,55,27.896812470413415,0,33.61217433379964,AgCl,product
+Complex/take_chemistry_experiment/example60,1,Pb(NO3)2,57,27.54292839157156,0,33.61228684049776,Pb(OH)2,product
+Complex/take_chemistry_experiment/example60,4,NaOH,57,27.542928391571532,0,33.61228684049776,Pb(OH)2,product
+Complex/take_chemistry_experiment/example61,1,BaCl2,57,27.76184934269201,0,33.61219638591091,BaCrO4,product
+Complex/take_chemistry_experiment/example61,4,K2CrO4,57,27.76184934269199,0,33.61219638591091,BaCrO4,product
+Complex/take_chemistry_experiment/example62,1,Na2CO3,54,31.736794676264225,0,33.612200196764675,CO2,product
+Complex/take_chemistry_experiment/example62,4,HCl,54,31.73679467626424,0,33.612200196764675,CO2,product
+Complex/take_chemistry_experiment/example63,1,NaCl,51,27.97614350720244,0,33.6121702442801,AgCl,product
+Complex/take_chemistry_experiment/example63,4,AgNO3,51,27.97614350720244,0,33.6121702442801,AgCl,product
+Complex/take_chemistry_experiment/example64,1,Pb(NO3)2,57,27.776306247886307,0,33.61218638059245,Pb(OH)2,product
+Complex/take_chemistry_experiment/example64,4,NaOH,57,27.776306247886318,0,33.61218638059245,Pb(OH)2,product
+Complex/take_chemistry_experiment/example65,1,BaCl2,56,27.86049081719539,0,33.612187982386715,BaCrO4,product
+Complex/take_chemistry_experiment/example65,4,K2CrO4,56,27.86049081719539,0,33.612187982386715,BaCrO4,product
+Complex/take_chemistry_experiment/example66,1,Na2CO3,51,27.96944849747414,0,33.61217150428799,CO2,product
+Complex/take_chemistry_experiment/example66,4,HCl,51,27.9694484974741,0,33.61217150428799,CO2,product
+Complex/take_chemistry_experiment/example67,1,H2SO4,52,31.711553814286614,0,33.612208999289074,BaSO4,class only
+Complex/take_chemistry_experiment/example67,4,Ba(NO3)2,52,31.711553814286614,0,33.612208999289074,BaSO4,class only
+Complex/take_chemistry_experiment/example68,1,HCl,52,31.727324670118698,0,33.61219190114889,H2O,product
+Complex/take_chemistry_experiment/example68,4,NaOH,52,31.727324670118705,0,33.61219190114889,H2O,product
+Complex/take_chemistry_experiment/example69,1,Na2CO3,57,27.579762725962365,0,33.612187454078914,CO2,product
+Complex/take_chemistry_experiment/example69,4,HCl,57,27.579762725962343,0,33.612187454078914,CO2,product
+Complex/take_chemistry_experiment/example7,1,H2SO4,51,31.69041086289317,0,33.61227607949487,BaSO4,class only
+Complex/take_chemistry_experiment/example7,4,Ba(NO3)2,51,31.69041086289317,0,33.61227607949487,BaSO4,class only
+Complex/take_chemistry_experiment/example70,1,Na2CO3,57,27.779851393088627,0,33.61216756679641,CO2,product
+Complex/take_chemistry_experiment/example70,4,HCl,57,27.779851393088606,0,33.61216756679641,CO2,product
+Complex/take_chemistry_experiment/example71,1,NaCl,52,31.729524756413554,0,33.612204363930154,AgCl,product
+Complex/take_chemistry_experiment/example71,4,AgNO3,52,31.729524756413547,0,33.612204363930154,AgCl,product
+Complex/take_chemistry_experiment/example72,1,Na2CO3,56,27.73128049700486,0,33.612200052710286,CO2,product
+Complex/take_chemistry_experiment/example72,4,HCl,56,27.73128049700487,0,33.612200052710286,CO2,product
+Complex/take_chemistry_experiment/example73,1,Na2CO3,52,31.73559940143015,0,33.612203222878804,CO2,product
+Complex/take_chemistry_experiment/example73,4,HCl,52,31.735599401430143,0,33.612203222878804,CO2,product
+Complex/take_chemistry_experiment/example74,1,BaCl2,54,31.716925181690094,0,33.61221083451964,BaCrO4,product
+Complex/take_chemistry_experiment/example74,4,K2CrO4,54,31.716925181690094,0,33.61221083451964,BaCrO4,product
+Complex/take_chemistry_experiment/example75,1,Pb(NO3)2,55,27.868630047985434,0,33.61217808557732,Pb(OH)2,product
+Complex/take_chemistry_experiment/example75,4,NaOH,55,27.868630047985413,0,33.61217808557732,Pb(OH)2,product
+Complex/take_chemistry_experiment/example76,1,NaCl,56,27.83980994650272,0,33.61217071306198,AgCl,product
+Complex/take_chemistry_experiment/example76,4,AgNO3,56,27.83980994650272,0,33.61217071306198,AgCl,product
+Complex/take_chemistry_experiment/example77,1,NaCl,52,31.747862004803235,0,33.61220312761154,AgCl,product
+Complex/take_chemistry_experiment/example77,4,AgNO3,52,31.747862004803235,0,33.61220312761154,AgCl,product
+Complex/take_chemistry_experiment/example78,1,Na2CO3,52,31.721503162355244,0,33.61219679180737,CO2,product
+Complex/take_chemistry_experiment/example78,4,HCl,52,31.72150316235525,0,33.61219679180737,CO2,product
+Complex/take_chemistry_experiment/example79,1,Pb(NO3)2,57,28.07662100821263,0,33.61217346167366,Pb(OH)2,product
+Complex/take_chemistry_experiment/example79,4,NaOH,57,28.076621008212623,0,33.61217346167366,Pb(OH)2,product
+Complex/take_chemistry_experiment/example8,1,Na2CO3,52,31.71581386994156,0,33.61218326597602,CO2,product
+Complex/take_chemistry_experiment/example8,4,HCl,52,31.71581386994156,0,33.61218326597602,CO2,product
+Complex/take_chemistry_experiment/example80,1,BaCl2,52,31.692945154263448,0,33.61229042717643,BaCrO4,product
+Complex/take_chemistry_experiment/example80,4,K2CrO4,52,31.692945154263448,0,33.61229042717643,BaCrO4,product
+Complex/take_chemistry_experiment/example81,1,Na2CO3,55,27.859104655101884,0,33.61217296263734,CO2,product
+Complex/take_chemistry_experiment/example81,4,HCl,55,27.859104655101884,0,33.61217296263734,CO2,product
+Complex/take_chemistry_experiment/example82,1,HCl,59,27.62557516510408,0,33.612196622277864,H2O,product
+Complex/take_chemistry_experiment/example82,4,NaOH,59,27.62557516510408,0,33.612196622277864,H2O,product
+Complex/take_chemistry_experiment/example83,1,HCl,52,31.709787136211997,0,33.61220261030905,H2O,product
+Complex/take_chemistry_experiment/example83,4,NaOH,52,31.70978713621201,0,33.61220261030905,H2O,product
+Complex/take_chemistry_experiment/example84,1,BaCl2,55,27.87010660485078,0,33.612179329703814,BaCrO4,product
+Complex/take_chemistry_experiment/example84,4,K2CrO4,55,27.870106604850776,0,33.612179329703814,BaCrO4,product
+Complex/take_chemistry_experiment/example85,1,NaCl,53,31.71626345740013,0,33.61220604543266,AgCl,product
+Complex/take_chemistry_experiment/example85,4,AgNO3,53,31.71626345740014,0,33.61220604543266,AgCl,product
+Complex/take_chemistry_experiment/example86,1,H2SO4,52,31.70998602671554,0,33.61220295073799,BaSO4,class only
+Complex/take_chemistry_experiment/example86,4,Ba(NO3)2,52,31.709986026715534,0,33.61220295073799,BaSO4,class only
+Complex/take_chemistry_experiment/example87,1,BaCl2,58,27.656270141618048,0,33.61217573304085,BaCrO4,product
+Complex/take_chemistry_experiment/example87,4,K2CrO4,58,27.656270141618055,0,33.61217573304085,BaCrO4,product
+Complex/take_chemistry_experiment/example88,1,BaCl2,52,31.69789905436547,0,33.61220424298309,BaCrO4,product
+Complex/take_chemistry_experiment/example88,4,K2CrO4,52,31.69789905436548,0,33.61220424298309,BaCrO4,product
+Complex/take_chemistry_experiment/example89,1,Na2CO3,51,31.746062933816578,0,33.61220343830814,CO2,product
+Complex/take_chemistry_experiment/example89,4,HCl,51,31.746062933816578,0,33.61220343830814,CO2,product
+Complex/take_chemistry_experiment/example9,1,BaCl2,60,26.932923786688892,0,33.61219289089642,BaCrO4,product
+Complex/take_chemistry_experiment/example9,4,K2CrO4,60,26.932923786688892,0,33.61219289089642,BaCrO4,product
+Complex/take_chemistry_experiment/example90,1,H2SO4,57,27.593976286107786,0,33.61221042090505,BaSO4,class only
+Complex/take_chemistry_experiment/example90,4,Ba(NO3)2,57,27.593976286107786,0,33.61221042090505,BaSO4,class only
+Complex/take_chemistry_experiment/example91,1,H2SO4,59,27.660496480407105,0,33.61218411295778,BaSO4,class only
+Complex/take_chemistry_experiment/example91,4,Ba(NO3)2,59,27.660496480407083,0,33.61218411295778,BaSO4,class only
+Complex/take_chemistry_experiment/example92,1,H2SO4,53,31.71646795941343,0,33.612202902454456,BaSO4,class only
+Complex/take_chemistry_experiment/example92,4,Ba(NO3)2,53,31.71646795941343,0,33.612202902454456,BaSO4,class only
+Complex/take_chemistry_experiment/example93,1,BaCl2,53,31.74210696139374,0,33.612192223062564,BaCrO4,product
+Complex/take_chemistry_experiment/example93,4,K2CrO4,53,31.74210696139375,0,33.612192223062564,BaCrO4,product
+Complex/take_chemistry_experiment/example94,1,BaCl2,54,31.705822582929333,0,33.61220511761396,BaCrO4,product
+Complex/take_chemistry_experiment/example94,4,K2CrO4,54,31.705822582929333,0,33.61220511761396,BaCrO4,product
+Complex/take_chemistry_experiment/example95,1,Na2CO3,52,31.722624232844858,0,33.612203552169916,CO2,product
+Complex/take_chemistry_experiment/example95,4,HCl,52,31.722624232844858,0,33.612203552169916,CO2,product
+Complex/take_chemistry_experiment/example96,1,H2SO4,57,27.75637974517208,0,33.61218797651347,BaSO4,class only
+Complex/take_chemistry_experiment/example96,4,Ba(NO3)2,57,27.75637974517206,0,33.61218797651347,BaSO4,class only
+Complex/take_chemistry_experiment/example97,1,BaCl2,57,26.848371731756796,0,33.61219874299133,BaCrO4,product
+Complex/take_chemistry_experiment/example97,4,K2CrO4,57,26.848371731756796,0,33.61219874299133,BaCrO4,product
+Complex/take_chemistry_experiment/example98,1,NaCl,56,27.82740653044881,0,33.61218124030411,AgCl,product
+Complex/take_chemistry_experiment/example98,4,AgNO3,56,27.827406530448826,0,33.61218124030411,AgCl,product
+Complex/take_chemistry_experiment/example99,1,BaCl2,55,27.693891169269993,0,33.61221137698578,BaCrO4,product
+Complex/take_chemistry_experiment/example99,4,K2CrO4,55,27.693891169270014,0,33.61221137698578,BaCrO4,product

@@ -1,0 +1,61 @@
+{
+  "standalone": {
+    "previous": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed": [],
+    "lost_passes": 0,
+    "chemistry_pending": 100
+  },
+  "joint": {
+    "previous": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed": [],
+    "lost_passes": 0,
+    "chemistry_pending": 100
+  },
+  "mode_disagreements": 0
+}

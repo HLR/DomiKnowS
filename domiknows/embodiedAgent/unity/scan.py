@@ -61,7 +61,33 @@ def load(path):
     return (parts,shapes,samples) if ended else None
 
 
-def analyze(p, data, index, line, *, release_test=None):
+def refined_track(rows, radius, resolution):
+    """Bound translation plus shortest-arc rotation on each measured segment."""
+    if resolution is None:
+        yield from rows
+        return
+    if not np.isfinite(resolution) or resolution <= 0:
+        raise ValueError("Invalid spatial resolution")
+    from scipy.spatial.transform import Slerp
+    previous = rows[0]
+    yield previous
+    for current in rows[1:]:
+        a, b = np.asarray(previous[-1]), np.asarray(current[-1])
+        count = int(np.ceil(travel(a, b, radius) / resolution))
+        if count > 10000:
+            raise ValueError("Discontinuous fixture track")
+        if count > 1:
+            rotation = Slerp([0, 1], Rotation.from_quat([a[3:7], b[3:7]]))
+            for j in range(1, count):
+                t = j / count
+                pose = a + t * (b - a)
+                pose[3:7] = rotation(t).as_quat()
+                yield (*current[:3], pose)
+        yield current
+        previous = current
+
+
+def analyze(p, data, index, line, *, release_test=None, resolution=None, payload_test=None):
     parts,shapes,samples = data
     ids = list(map(int,re.findall(r"\((?:\d+\.)?(\d+)\)",line)))
     verb = line.split("]")[0][1:]
@@ -152,7 +178,7 @@ def analyze(p, data, index, line, *, release_test=None):
         gap_samples,steps=[],[]
         peaks={}
         first=None
-        for f,_,phase,pose in [(start-1,None,"initial",initial)]+movers[i]:
+        for f,_,phase,pose in refined_track([(start-1,None,"initial",initial)]+movers[i],radius,resolution):
             p.resetBasePositionAndOrientation(body,pose[:3],pose[3:7])
             lo,hi = map(np.array,p.getAABB(body))
             gap=.1
@@ -180,9 +206,15 @@ def analyze(p, data, index, line, *, release_test=None):
         out["tracks"].append(dict(shape=kind,part=i,parent=shapes[i][1],first=first,peaks=peaks,
             samples=len(gap_samples),gap_m=min(gap_samples),max_step_m=max(steps),
             external=classify(gap_samples,steps,.001)))
+    if payload_test and len(ids)==2 and len(movers)>1 and movers.keys() <= bodies.keys():
+        out["payload_trial"]=payload_test(p,None,ids[1],parts,shapes,bodies,movers)
+    if payload_test and len(ids)==2 and len(movers)==1:
+        i=next(iter(movers))
+        if i in bodies:
+            out["payload_trial"]=payload_test(p,i,ids[1],parts,shapes,bodies,movers[i])
     # Placement trials use a separate diagnostic clone and assumed material
     # constants. Never attach these simulations to the evidence controller.
-    if verb=="PUTBACK" and len(ids)==2 and len(movers)==1:
+    if not payload_test and verb=="PUTBACK" and len(ids)==2 and len(movers)==1:
         i=next(iter(movers))
         if i in bodies and bodies[i][3]=="box":
             out["trial"]=surface_trial(p,i,ids[1],parts,shapes,bodies,movers[i][-1][3],release_test=release_test)

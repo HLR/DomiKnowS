@@ -3,6 +3,49 @@
 from itertools import chain
 
 
+def certified_choices(policy, state, remaining, logits, emittable=None, prefix=()):
+    """Deterministic decoding only. Prefer actions with a checked finite continuation.
+
+    Never bypass a wrapper's extra conditions. Keep the full productive mask for
+    sampling, unsupported policies and cases with no constructive certificate.
+    """
+    guide = getattr(policy, "decision_guide", None)
+    if remaining is None or not isinstance(guide, CompletionGuide) or guide.policy is not policy:
+        return policy.allowed_tokens(state, remaining_steps=remaining)
+    path = guide.witness(state, remaining + 1)
+    if not path or (emittable is not None and not set(path) <= emittable):
+        return policy.allowed_tokens(state, remaining_steps=remaining)
+    allowed = {path[0]}
+    if len(path) == 1:
+        return allowed
+    # The model may substitute another equally short or shorter certified
+    # continuation. Strict descent prevents cycles even with temporal history.
+    for label in logits.detach().argsort(descending=True)[:4].tolist():
+        if label == path[0]:
+            break
+        if emittable is not None and label not in emittable:
+            continue
+        child = policy.step(state, label)
+        if child is None:
+            continue
+        if (guide.name(label) in {"find", "walk", "turnto", "lookat"}
+                and len(prefix) < 10 and label not in prefix and len(path) + 1 <= remaining
+                and getattr(child.semantic, "pending", None)):
+            # Keep model-selected preparation steps only when a real scene
+            # argument followed by the known suffix still certifies the goal.
+            for arg in dict.fromkeys(path[:-1]):
+                if guide.verify(child, (arg, *path)):
+                    allowed.add(label)
+                    break
+            if label in allowed:
+                break
+        tail = guide.witness(child, len(path) - 1)
+        if tail is not None and (emittable is None or set(tail) <= emittable):
+            allowed.add(label)
+            break
+    return allowed
+
+
 class CompletionGuide:
     """Cache proven paths by full product state, including history and grammar position."""
 
@@ -16,27 +59,33 @@ class CompletionGuide:
         self.paths = {}
 
     def witness(self, state, budget):
+        if self.policy.is_accepting(state):
+            return ()
         known = self.paths.get(state)
         if known is not None and len(known) <= budget:
             return known
         for path in self.propose(state):
             if len(path) > budget:
                 continue
-            current = state
-            visited = []
-            for label in path:
-                visited.append(current)
-                current = self.policy.step(current, label)
-                if current is None:
-                    break
-            if current is None or not self.policy.is_accepting(current):
-                continue
-            for index, key in enumerate(visited):
-                suffix = path[index:]
-                if key not in self.paths or len(self.paths[key]) > len(suffix):
-                    self.paths[key] = suffix
-            return path
+            if self.verify(state, path):
+                return self.paths.get(state, path)
         return None
+
+    def verify(self, state, path):
+        visited = []
+        current = state
+        for label in path:
+            visited.append(current)
+            current = self.policy.step(current, label)
+            if current is None:
+                return False
+        if not self.policy.is_accepting(current):
+            return False
+        for index, key in enumerate(visited):
+            suffix = path[index:]
+            if key not in self.paths or len(self.paths[key]) > len(suffix):
+                self.paths[key] = suffix
+        return True
 
     def stalled(self, state):
         """Detect a completed no-op without conflating different temporal histories."""
@@ -101,12 +150,100 @@ class CompletionGuide:
 class ManipulationGoals:
     """Translate grounded literals into candidate actions using the available vocabulary."""
 
-    def __init__(self, vocabulary, literals):
+    def __init__(self, vocabulary, literals, *, alternatives=(), entities=(), aliases=None):
         self.labels = {
             name: vocabulary.label_for_token(name) for name in vocabulary.tokens
         }
         self.eos = vocabulary.eos_label
         self.literals = tuple(literals)
+        self.alternatives = alternatives
+        self.entities = tuple(sorted(x for x in entities if x in self.labels and x != "character"))
+        self.aliases = aliases or {}
+
+    def proposals(self, policy, state):
+        """Ground public action, placement and posture goals. Proposals are never certificates."""
+        if state != policy.start_state:
+            return
+        for literals in self.alternatives:
+            named = [x for _, _, args in literals for x in args if x in self.entities]
+            targets = list(dict.fromkeys(named + list(self.entities)))
+            facts = state.semantic.grounded.facts.positive
+            roles = {name for _, name, args in literals if args and args[0].startswith("x") and args[0][1:].isdigit()}
+            if "grab" in roles:
+                targets = [x for x in targets if ("grabbable", x) in facts and ("pourable", x) not in facts]
+                if roles.intersection({"wash", "rinse", "scrub", "wipe"}):
+                    targets.sort(key=lambda x: x.startswith(("sponge_", "dishrack_", "brush_", "soap_")))
+            if "type" in roles:
+                targets = [x for x in targets if x.startswith(("keyboard_", "computer_", "laptop_"))]
+            if "read" in roles:
+                targets = [x for x in targets if x.startswith(("book_", "novel_", "newspaper_", "magazine_"))]
+            if roles:
+                targets = [x for x in targets if x.rsplit("_", 1)[0] not in
+                           {"bathroom", "bedroom", "kitchen", "home_office", "living_room",
+                            "dining_room", "hallway", "floor", "wall", "ceiling"}]
+            if not any(x.startswith("x") and x[1:].isdigit() for _, _, args in literals for x in args):
+                targets = [None]
+            for target in targets[:12]:
+                for navigate in (False, True):
+                    for hand in ("right", "left"):
+                        actions = []
+                        objects = {}
+                        def add(action, obj):
+                            if navigate and action not in ("find", "walk") and obj not in objects:
+                                actions.append(("find", obj))
+                                objects[obj] = True
+                            actions.append((action, obj))
+
+                        posture = {name for positive, name, _ in literals if positive}
+                        for positive, name, args in literals:
+                            if not args:
+                                if positive and name in policy.adapter.world.actions:
+                                    actions.append((name,))
+                                continue
+                            args = tuple(self.aliases.get(x, x) for x in args)
+                            obj = args[0]
+                            if obj.startswith("x") and obj[1:].isdigit():
+                                obj = target
+                            if ((name, *args) in state.semantic.grounded.facts.positive) == positive:
+                                continue
+                            if name in ("holds_lh", "holds_rh") and positive:
+                                add("left_grasp" if name == "holds_lh" else "right_grasp", args[-1])
+                            elif name in ("next_to", "nextto", "ontop", "inside", "under") and positive:
+                                if obj == "character":
+                                    add("lie" if "lying" in posture else "sit" if "sitting" in posture or name == "ontop" else "walk", args[-1])
+                                else:
+                                    if policy.adapter.goal.domain == "virtualhome" and name in ("ontop", "inside"):
+                                        add("grab", obj)
+                                        if args[-1] == "character":
+                                            add("puton", obj)
+                                        else:
+                                            add("putback" if name == "ontop" else "putin", args[-1])
+                                    else:
+                                        add(hand + "_grasp", obj)
+                                        add(hand + "_place_" + name.replace("next_to", "nextto"), args[-1])
+                            elif name == "facing" and positive:
+                                add("turnto", args[-1])
+                            elif name in ("open", "closed"):
+                                add("open" if positive == (name == "open") else "close", obj)
+                            elif name in ("toggledon", "on", "powered_on"):
+                                add("switchon" if positive else "switchoff", obj)
+                            elif name == "plugged_in":
+                                add("plugin" if positive else "plugout", obj)
+                            elif name in ("stained", "dusty", "dirty") and not positive:
+                                add("clean", obj)
+                            elif name == "pour" and positive:
+                                source = next((x for x in self.entities if x.startswith("water_")), target)
+                                add("grab", source)
+                                add("pour", target)
+                            elif name in policy.adapter.world.actions and positive:
+                                add(name, obj)
+                        if not policy.adapter.trace_goal:
+                            # In a final-state conjunction, prefer handling contents
+                            # before closing or powering the receiver.
+                            actions.sort(key=lambda pair: {"close": 1, "plugin": 2, "switchon": 3}.get(pair[0], 0))
+                        tokens = tuple(chain.from_iterable(actions))
+                        if tokens and all(token in self.labels for token in tokens):
+                            yield tuple(self.labels[token] for token in tokens) + (self.eos,)
 
     def actions(self, state, hand):
         facts = state.grounded.facts.positive
@@ -153,6 +290,9 @@ class ManipulationGoals:
         sem = state.semantic
         if sem.ended:
             return
+        if state == policy.start_state:
+            yield (self.eos,)
+            yield from self.proposals(policy, state)
         if sem.pending and not sem.args:
             ids = policy.base_dfa.allowed_tokens(state.grammar)
             wanted = dict.fromkeys(

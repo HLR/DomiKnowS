@@ -98,6 +98,28 @@ public sealed partial class Observer {
             original.Sort((a,b)=>Mathf.Abs(Vector3.Dot(b-center,target.transform.right)).CompareTo(
                                  Mathf.Abs(Vector3.Dot(a-center,target.transform.right))));
         }
+        if(Planner && original.Count>0 && (target.name.Contains("Dishwasher") ||
+           target.name.Contains("WashingMachine") || target.name.Contains("Fridge") ||
+           target.name.Contains("KitchenCabinet"))){
+            var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+            if(nav && nav.isOnNavMesh){
+                var origin=original[0];
+                var side=target.transform.right;
+                if(Vector3.Dot(origin-target.transform.position,side)<0)side=-side;
+                float offset=target.name.Contains("KitchenCabinet")?.04f:
+                             target.name.Contains("Fridge")?.12f:.2f;
+                foreach(var shift in new[]{side,-side,Vector3.forward,Vector3.back}){
+                    NavMeshHit hit;
+                    if(!NavMesh.SamplePosition(origin+shift*offset,out hit,.03f,nav.areaMask))continue;
+                    var route=new NavMeshPath();
+                    if(!nav.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
+                    if(!Visible(target.transform,hit.position+Vector3.up*1.35f,-1))continue;
+                    original.Insert(0,hit.position);
+                    Audit("stance-candidate\t"+Clean(target.name)+"\t"+hit.position);
+                    break;
+                }
+            }
+        }
         if(original.Count!=0) return original;
         var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
         if(!agent || !agent.isOnNavMesh) return original;

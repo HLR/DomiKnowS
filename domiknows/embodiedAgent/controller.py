@@ -7,6 +7,29 @@ import math
 from contextlib import contextmanager
 
 
+def pose_retries(current, target, *, independent=True):
+    """Backtrack a bounded learned pose, then isolate incompatible motion axes.
+
+    The gripper command is preserved. Translation-only or rotation-only retries
+    still need the caller's normal IK, joint-limit and collision checks.
+    """
+    import numpy as np
+
+    start, end = (np.asarray(x, dtype=float) for x in (current, target))
+    if start.size < 6 or end.shape != (7,) or not np.isfinite(end).all() or not np.isfinite(start[:6]).all():
+        raise ValueError("Invalid end-effector pose")
+    delta = end[:6] - start[:6]
+    delta[3:] = np.arctan2(np.sin(delta[3:]), np.cos(delta[3:]))
+    scales = [(1., 1.), (.5, .5), (.25, .25), (.125, .125)]
+    if independent and np.linalg.norm(delta[:3]) > 1e-5 and np.linalg.norm(delta[3:]) > 1e-4:
+        scales.extend(((1., 0.), (.5, 0.), (.25, 0.), (0., .5), (0., .25)))
+    for translation, rotation in scales:
+        pose = end.copy()
+        pose[:3] = start[:3] + translation * delta[:3]
+        pose[3:6] = start[3:6] + rotation * delta[3:]
+        yield min(translation, rotation) if translation and rotation else max(translation, rotation), pose
+
+
 @contextmanager
 def sandbox(client):
     state = client.saveState()

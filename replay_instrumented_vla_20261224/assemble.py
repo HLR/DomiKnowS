@@ -4,6 +4,7 @@ import base64,json,sys
 from domiknows.embodiedAgent.native_readings import original_reset,pour_record
 from domiknows.embodiedAgent.native_assets import component_key
 from test_regr.JointEmbodiedAgentInterface.transfer.safety.instrumented_pour import metered_flow,MODEL
+from test_regr.JointEmbodiedAgentInterface.transfer.safety.flask_fixture import validate_fixture
 
 here=Path(__file__).parent
 before=here.parent/"replay_native_fit_20261224"
@@ -38,6 +39,9 @@ def export(r,key):
         readings.update(pours=[],model="stationary metered fixture",initial_fill_ml=fill)
         for t in r["traces"]:
             src,dest=t["src"],t["dest"]
+            if dest=="flask":
+                validate_fixture(t)
+                readings["interaction_model"]="aqueous-v1"
             op("pick",src)
             frame=dict(mouth=t["mouth"],receiver=t["receiver"],inverted=t["mouth"][2]<t["base"][2])
             dt=t["dt"]
@@ -49,6 +53,8 @@ def export(r,key):
                      [(0.,fill,0.),(times[-1],flow["fill_after_ml"],flow["delivered_ml"])]]
             record=pour_record(sc,plan,src,dest,samples,provenance="MuJoCo static jig + modeled 35 mL cartridge, 100 mL receiver",
                                error_ml=1e-5,clearance_error_m=1e-5,max_relative_speed_m_s=0.)
+            if dest=="flask":
+                record["fixture"]=t
             readings["pours"].append(record)
             fill=flow["fill_after_ml"]
             op("pour",dest)

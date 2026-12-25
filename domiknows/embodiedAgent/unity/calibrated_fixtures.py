@@ -103,7 +103,16 @@ def evaluate(row):
     t = row["measurement"]
     pair = identities(row)
     action = row["action"]
-    if row["rule"] == POWER and action == "switchon" and pair[0] == "floor_lamp":
+    if (
+        row["rule"] == POWER
+        and action == "switchon"
+        and pair[0] in ("floor_lamp", "electrical_outlet")
+    ):
+        if pair[0] == "electrical_outlet" and (
+            t.get("pilot") is not True
+            or not any(" pull " in d for d in t.get("drives", []))
+        ):
+            return None
         if (
             t["model"] != "sealed-5V"
             or t["device"] != row["subject"]
@@ -144,6 +153,11 @@ def evaluate(row):
                 or not bounded(t["slip_m"], 0, 0.002)
             ):
                 return None
+        elif action in ("putback", "putin") and pair not in SUPPORTS:
+            from .payload_trials import admissible
+
+            if not admissible(*pair, action, t):
+                return None
         elif action == "putback":
             if (
                 pair not in SUPPORTS
@@ -162,7 +176,31 @@ def evaluate(row):
         # Only the conjunction is a declared DFA predicate.
         return {"compatible_pair": True}
     if row["rule"] == SWEEP and action in ("open", "close"):
-        expected = {"cupboard": 2, "dishwasher": 4, "kitchen_cabinet": 2}
+        expected = {
+            "cupboard": 2,
+            "dishwasher": 4,
+            "kitchen_cabinet": 2,
+            "washing_machine": 4,
+            "toilet": 1,
+            "freezer": 14,
+        }
+        if pair[0] in ("freezer", "toilet"):
+            mount = {
+                "freezer": "289 PRE_APP_Fridge_01_06 -0.12",
+                "toilet": "37 PRE_FUR_Toilet_01 0.05",
+            }[pair[0]]
+            records = t.get("mount_records", [])
+            if (
+                len(records) != 1
+                or " ".join(records[0].split()[:3]) != mount
+                or action != "open"
+            ):
+                return None
+        if (
+            pair[0] == "washing_machine"
+            and t.get("washer_model") != "PRE_APP_Dishwasher_01_01"
+        ):
+            return None
         if (
             pair[0] not in expected
             or not t["endpoint"]

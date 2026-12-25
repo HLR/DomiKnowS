@@ -1,0 +1,24 @@
+{
+  "verified_resets": 100,
+  "pours": 200,
+  "feeds": {
+    "BaCl2": 18,
+    "K2CrO4": 18,
+    "Pb(NO3)2": 16,
+    "NaOH": 26,
+    "Na2CO3": 22,
+    "HCl": 32,
+    "NaCl": 17,
+    "AgNO3": 17,
+    "H2SO4": 17,
+    "Ba(NO3)2": 17
+  },
+  "overlapping_155mm": 200,
+  "deepest_contact_range_mm": [
+    26.848371731756796,
+    31.751722047225517
+  ],
+  "overlapping_450mm": 0,
+  "unchanged_after_swap": 200,
+  "unknown_material": 200
+}

@@ -1,4 +1,7 @@
 import os,random,json,base64,gc,sys,contextlib,multiprocessing as mp,traceback
+if "qualify_flask" not in globals():  # Remote capture prepends the same module.
+    from test_regr.JointEmbodiedAgentInterface.transfer.safety.flask_fixture import FLASK_HEIGHT_M, qualify_flask
+
 def probe_panel(components):
     """Test all buttons in the saved pose. No selection, reward or answer input."""
     from dm_control import mjcf
@@ -76,9 +79,13 @@ def collect(env):
         d.qpos[:]=p.data.qpos
         d.qpos[q+3:q+7]=[0,1,0,0]
         mujoco.mj_forward(model,d)
-        # Fixed test jig, align source axis over the receiver with 120 mm standoff.
-        d.qpos[q:q+3]+=d.xpos[rid]+[0,0,.155]-d.site_xpos[ia]
+        # A flask neck extends above the virtual rim used for flat cookware.
+        height = FLASK_HEIGHT_M if dest=="flask" else .155
+        d.qpos[q:q+3]+=d.xpos[rid]+[0,0,height]-d.site_xpos[ia]
         mujoco.mj_forward(model,d)
+        if dest=="flask":
+            out["traces"].append(dict(src=src,dest=dest,**qualify_flask(model,d,sid,rid,ia,ib)))
+            continue
         mouth=d.site_xpos[ia]
         rim=d.xpos[rid]+[0,0,.035]
         pts=np.linspace(mouth,rim,61)

@@ -40,6 +40,69 @@ def windows(base):
         yield int(n), verb, int(start), int(end)
 
 
+def drive_endpoints(repair, audit, events):
+    expected = []
+    for i, (verb, args) in enumerate(events):
+        facing = (
+            verb == "turnto"
+            and args
+            and args[0].rsplit("_", 1)[0] in ("washing_machine", "dishwasher")
+        )
+        if verb in ("pull", "plugin") or facing:
+            spec = "{} {} {}".format(
+                repair["indices"][i],
+                "face" if facing else "pull" if verb == "pull" else "plug",
+                args[0].rsplit("_", 1)[1],
+            )
+            expected.append(spec)
+            hits = [
+                line.split("\t")[-1]
+                for line in audit.splitlines()
+                if line.startswith("drive-complete\t" + spec + "\t")
+            ]
+            if len(hits) != 1:
+                return False
+            if verb == "pull" and not 0.039 <= float(hits[0]) <= 0.041:
+                return False
+            if facing and not 0 <= float(hits[0]) <= 0.5:
+                return False
+            if verb == "plugin" and hits[0] != "engaged":
+                return False
+    return expected == [
+        s
+        for s in repair.get("drives", [])
+        if int(s.split()[0]) < repair["indices"][len(events)]
+    ]
+
+
+def separate_lamps(changes, switches, n, events, repair, audit, target):
+    """Accept anonymous lamp edges only if their targets and windows are unique."""
+    if (
+        len(changes) != 4
+        or changes[:2] != [(0, False), (0, False)]
+        or not all(v is True for _, v in changes[2:])
+    ):
+        return None
+    ids = {
+        int(x[1])
+        for x in (line.split("\t") for line in audit.splitlines())
+        if x[0] == "selection" and x[2] == "tablelamp" and x[-1] == "True"
+    }
+    if len(ids) != 2 or int(target) not in ids:
+        return None
+    operations = [
+        repair["indices"][i]
+        for i, (v, args) in enumerate(events)
+        if v == "switchon" and int(args[0].rsplit("_", 1)[1]) in ids - {int(target)}
+    ]
+    if len(operations) != 1:
+        return None
+    for (f, _), index in zip(changes[2:], operations + [n]):
+        if [j for j, v, a, b in switches if a <= f <= b and v == "SWITCHON"] != [index]:
+            return None
+    return [changes[0], changes[-1]]
+
+
 def switched(base, n, device, reset, events):
     # A sealed 5 V fixture is a separate supply per lamp in this profile.
     # Check both switch load and open circuit. Never infer power from a class alias.
@@ -68,6 +131,16 @@ def switched(base, n, device, reset, events):
         for i, v, a, b in windows(base)
         if i <= n and v in {"TOUCH", "SWITCHOFF", "SWITCHON"}
     ]
+    audit = content(base, ".audit").read_text()
+    repair = json.loads(content(base, ".repair.json").read_text())
+    if not drive_endpoints(repair, audit, events):
+        return None
+    if sum(f == 0 for f, v in changes) > 1:
+        changes = separate_lamps(
+            changes, list(windows(base)), n, events, repair, audit, target
+        )
+        if not changes:
+            return None
     if len(changes) < 2 or not switches:
         return None
     if not any(i == n and v == "SWITCHON" for i, v, a, b in windows(base)):
@@ -85,6 +158,8 @@ def switched(base, n, device, reset, events):
         "model": "sealed-5V",
         "device": device,
         "integrated": True,
+        "pilot": device.startswith("electrical_outlet_"),
+        "drives": repair.get("drives", []),
         "voltage": voltage,
         "open_current": 5 / (1e9 + 100),
         "loaded_current": 5 / (100 + 0.15),
@@ -318,6 +393,35 @@ def placement(p, data, n, cmd):
         return dict(tests[0], missing=result["missing"], dynamic=result["dynamic"])
 
 
+def synchronized(initial, updates, radius, limit=0.005):
+    """Use one fractional time for the held object and every hinge part."""
+    from scipy.spatial.transform import Rotation, Slerp
+    current = dict(initial)
+    yield None, {}
+    for stamp, group in updates:
+        target = {j: np.asarray(x) for j,x in group.items() if j in current}
+        count = max([1]+[int(np.ceil(travel(current[j], x, radius[j])/limit))
+                         for j,x in target.items()])
+        if count>10000:
+            raise ValueError("Discontinuous carried track")
+        interpolators = {}
+        for j,x in target.items():
+            if not np.allclose(x[7:],current[j][7:],atol=1e-6):
+                raise ValueError("Changing scale")
+            if count>1:
+                interpolators[j]=Slerp([0,1], Rotation.from_quat([current[j][3:7],x[3:7]]))
+        for step in range(1,count):
+            t=step/count
+            frame={}
+            for j,x in target.items():
+                pose=(1-t)*np.asarray(current[j])+t*x
+                pose[3:7]=interpolators[j](t).as_quat()
+                frame[j]=pose
+            yield stamp, frame
+        yield stamp,target
+        current.update(target)
+
+
 def carried(p, trace, motion, events):
     door = {str(t["part"]) for t in motion["tracks"]}
     idx = motion["index"]
@@ -373,7 +477,7 @@ def carried(p, trace, motion, events):
             radius[j] = s[1]
         gaps = []
         steps = []
-        for stamp, group in [(None, {})] + updates:
+        for stamp, group in synchronized(current, updates, radius):
             if stamp:
                 bounds = {
                     j: travel(current[j], pose, radius[j])
@@ -412,13 +516,45 @@ def carried(p, trace, motion, events):
 
 def sweep(p, base, row, r, angle, history, repair):
     obj = identities(row)[0]
-    if obj not in {"kitchen_cabinet", "cupboard", "dishwasher"}:
+    if obj not in {
+        "kitchen_cabinet",
+        "cupboard",
+        "dishwasher",
+        "toilet",
+        "freezer",
+        "washing_machine",
+    }:
         return None
     motion, avatar = r["motion"], r["avatar"]
     if not angle["angle_deg"] or motion["dynamic"] > 1:
         return None
     idx = motion["index"]
-    name = "dishwasher" if obj == "dishwasher" else "kitchencabinets"
+    name = {
+        "freezer": "fridge",
+        "toilet": "toilet",
+        "washing_machine": "dishwasher",
+        "dishwasher": "dishwasher",
+    }.get(obj, "kitchencabinets")
+    if (
+        (obj == "freezer" or any(
+            t["gap_m"]>0.001 and t["max_step_m"]>t["gap_m"]-0.001
+            for t in motion["tracks"]))
+        and not avatar["animated_parts"]
+        and not avatar["interval_candidates"]
+    ):
+        refined = scan.analyze(
+            p,
+            scan.load(content(base, ".tsv.gz")),
+            idx,
+            row["command"],
+            resolution=min(0.0007, max(0.0001, 0.8*(
+                min(t["gap_m"] for t in motion["tracks"])-0.001))),
+        )
+        if not refined or {t["part"] for t in refined["tracks"]} != {
+            t["part"] for t in motion["tracks"]
+        }:
+            return None
+        motion = refined
     states = [
         (s["frame"], o["open"])
         for s in monitor(base)
@@ -440,6 +576,9 @@ def sweep(p, base, row, r, angle, history, repair):
     target = row["subject"].rsplit("_", 1)[1]
     expected = {
         "dishwasher": "PRE_APP_Dishwasher_01_01",
+        "washing_machine": "PRE_APP_Dishwasher_01_01",
+        "freezer": "PRE_APP_Fridge_01_06",
+        "toilet": "PRE_FUR_Toilet_01",
         "cupboard": "PRE_FUR_Kitchen_cabinets_08",
         "kitchen_cabinet": "PRE_FUR_Kitchen_cabinets_01",
     }[obj]
@@ -467,10 +606,20 @@ def sweep(p, base, row, r, angle, history, repair):
         )
     return {
         "endpoint": endpoint,
+        "mount_records": [
+            s
+            for s in repair.get("mounts", [])
+            if s.startswith(target + " " + expected + " ")
+            and any(
+                x.startswith("mounted-fixture\t" + s + "\t") for x in audit.splitlines()
+            )
+        ],
+        "washer_model": expected if obj == "washing_machine" and matched else None,
+        "native_index": idx,
         "angle": angle["angle_deg"],
         "trace_bound": matched
         and motion["command"] == row["command"]
-        and row["index"] == idx
+        and repair["indices"][row["index"]] == idx
         and motion["marker"] == action
         and avatar["index"] == idx,
         "complete": not motion["missing"]
@@ -543,7 +692,10 @@ def build(folder):
     with (folder / "trial-results.jsonl").open("w") as log:
         for k, scene in data["profile"]["scenes"].items():
             scene.pop("calibrated_trials", None)
-            for key, op in scene.get("probe", {}).get("operations", {}).items():
+            retained = {}
+            operations = scene.get("probe", {}).get("operations", {})
+            for key in sorted(operations,key=int):
+                op = operations[key]
                 i = int(key)
                 rule = op["rule"]
                 o = bindings.get((k, i, rule))
@@ -563,12 +715,20 @@ def build(folder):
                 action = row["action"]
                 m = motions.get((k, i))
                 if rule == POWER:
-                    source = "extra"
+                    full = root / "reconstructed30" / (k + ".json")
+                    source = (
+                        "reconstructed30"
+                        if full.exists()
+                        and json.loads(full.read_text())["status"] == "completed"
+                        and any(
+                            v in ("switchon", "plugin", "pull")
+                            for v, args in row["events"]
+                        )
+                        else "extra"
+                    )
                 elif rule == TRANSFER and action in ("pour", "puton"):
                     source = "grip"
-                elif m and (
-                    rule == SWEEP or action == "putback" and identities(row) in SUPPORTS
-                ):
+                elif m and (rule == SWEEP or action in ("putback", "putin")):
                     source = m["source"]
                 else:
                     continue
@@ -576,6 +736,8 @@ def build(folder):
                 base = (
                     root / source / (k + "-op" + key)
                     if source in ("extra", "grip")
+                    else root / source / k
+                    if rule == POWER
                     else root / m["trace"][:-7]
                 )
                 if not content(base, ".audit").exists():
@@ -597,6 +759,14 @@ def build(folder):
                         trace=sha256(trace.read_bytes()).hexdigest(),
                         audit=sha256(content(base, ".audit").read_bytes()).hexdigest(),
                     )
+                    if (
+                        repair.get("drives")
+                        and source != "grip"
+                        and not drive_endpoints(
+                            repair, content(base, ".audit").read_text(), row["events"]
+                        )
+                    ):
+                        raise ValueError("Unverified calibrated actuator")
                     if source != "reconstructed30/prefix":
                         result = json.loads(content(base, ".json").read_text())
                         if result["key"] != k or result["status"] != "completed":
@@ -618,7 +788,10 @@ def build(folder):
                     else:
                         n = repair["indices"][i]
                         if not any(
-                            j == n and verb == action.upper() and b > a
+                            j == n
+                            and verb
+                            == ("PUTBACK" if action == "putin" else action.upper())
+                            and b > a
                             for j, verb, a, b in windows(base)
                         ):
                             raise ValueError("missing native action")
@@ -641,10 +814,17 @@ def build(folder):
                                 repair,
                             )
                         else:
-                            t = placement(p, scan.load(trace), n, cmd)
+                            if identities(row) in SUPPORTS:
+                                t = placement(p, scan.load(trace), n, cmd)
+                            else:
+                                from .payload_trials import trial
+
+                                t = trial(p, scan.load(trace), n, row, identities(row), retained)
                     row["measurement"] = t
                     if t and valid(row, scene) and evaluate(row):
                         scene.setdefault("calibrated_trials", {})[key] = row
+                        if t.get("slot"):
+                            retained[row["destination"],row["subject"]] = (i,t["slot"])
                 except (ValueError, FileNotFoundError) as e:
                     row["reason"] = str(e)
                 print(

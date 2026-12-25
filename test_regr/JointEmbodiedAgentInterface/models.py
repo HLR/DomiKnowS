@@ -788,7 +788,10 @@ class JointQwenVLPlanner(nn.Module):
             remaining = remaining_steps_for(policy, step)
             observer = getattr(self, "decision_observer", None)
             allowed = None
-            if table is None or policy_trace is not None or observer is not None:
+            if deterministic and domain == "eai" and table is None and policy_trace is None and observer is None:
+                from domiknows.embodiedAgent.completion import certified_choices
+                allowed = certified_choices(dfa, state, remaining, logits, prefix=labels)
+            elif table is None or policy_trace is not None or observer is not None:
                 allowed = dfa.allowed_tokens(state, remaining_steps=remaining)
             has_allowed = bool(allowed) if allowed is not None else table.has_allowed(state, remaining)
             if not has_allowed:

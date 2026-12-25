@@ -16,7 +16,8 @@ def capture(name,source):
                        input=source.encode(),stdout=out,stderr=err,check=True)
 if __name__=="__main__":
     if len(sys.argv)!=3:raise SystemExit("capture.py HOST CONTAINER")
-    capture("batch",(here/"generate.py").read_text())
+    fixture=Path("test_regr/JointEmbodiedAgentInterface/transfer/safety/flask_fixture.py")
+    capture("batch",fixture.read_text()+"\n"+(here/"generate.py").read_text())
     prefix="import json;cases=json.loads("+repr((here/"cases.json").read_text())+")\n"
     for name in ("repair","toys"):
         capture(name,prefix+(here/(name+".py")).read_text())

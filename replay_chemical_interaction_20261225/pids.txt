@@ -1,0 +1,6 @@
+capture 38060
+prepare 25580
+joint 45452
+standalone 56128
+validate 12896
+check 25084

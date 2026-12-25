@@ -1,0 +1,36 @@
+{
+  "solubility_checks_25C": {
+    "AgCl": {
+      "predicted_mg_l": 1.9228395752116214,
+      "reference_mg_l": 1.93,
+      "relative_error": 0.0037100646571909257
+    },
+    "BaSO4": {
+      "predicted_mg_l": 2.447814970744306,
+      "reference_mg_l": 2.5,
+      "relative_error": 0.02087401170227765
+    }
+  },
+  "resets": 100,
+  "pours": 200,
+  "overlapping_before": 200,
+  "overlapping_after": 0,
+  "max_overlap_mm_before": 31.751722047225517,
+  "min_jet_margin_mm_after": 33.61216083302116,
+  "other_records_unchanged": 500,
+  "possible_products": {
+    "CO2": 22,
+    "Pb(OH)2": 16,
+    "BaSO4": 17,
+    "AgCl": 17,
+    "BaCrO4": 18,
+    "H2O": 10
+  },
+  "possible_classes": {
+    "carbonate_acidification": 22,
+    "precipitation": 68,
+    "neutralization": 10
+  },
+  "named_product_matches": 83,
+  "class_only_matches": 17
+}
