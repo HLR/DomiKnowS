@@ -94,9 +94,14 @@ def restore_pot(scene, reset):
     return True
 
 
-def translate(script, coffee):
+def translate(script, coffee, calibrated=False):
     native, indices = [], []
     for line in script:
+        # Legacy TOUCH pulses the switch. Restore the resting state before
+        # the requested actuation. The state log must confirm each edge.
+        if (calibrated and native and line.startswith("[SWITCHON] <tablelamp>")
+            and native[-1]==line.replace("[SWITCHON]", "[TOUCH]",1)):
+            native.append(line.replace("[SWITCHON]", "[SWITCHOFF]",1))
         if (
             coffee
             and line.startswith(("[OPEN]", "[CLOSE]"))

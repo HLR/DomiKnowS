@@ -64,7 +64,7 @@ class RecordedClient:
         if FIXTURES:
             from virtualhome.fixture_reset import translate
             from uuid import uuid4
-            script,self.indices = translate(script,self.bound)
+            script,self.indices = translate(script,self.bound,os.environ.get("VH_CALIBRATED")=="1")
             layout = self.repair["layout"]
             Path(str(self.trace)+".layout").write_text(" ".join([uuid4().hex]+list(map(str,layout))) if layout else "")
         if os.environ.get("VH_RECOVER") == "1":

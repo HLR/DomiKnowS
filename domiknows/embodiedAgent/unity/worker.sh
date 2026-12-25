@@ -2,6 +2,8 @@
 set -eu
 : "${R:?Set R to the VirtualHome replay root}"
 [[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+calibrated=0
+if [[ "${2:-}" == --v10 ]]; then calibrated=1;set -- "$1" --v9 "${3:-}"; fi
 historical=0
 if [[ "${2:-}" == --v9 ]]; then historical=1;set -- "$1" --v8 "${3:-}"; fi
 probe=0
@@ -35,6 +37,10 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
         if [[ "$repair" == 1 ]]; then stage="$R/vh30"; fi
         if [[ "$probe" == 1 ]]; then stage="$R/vh32"; fi
         if [[ "$historical" == 1 ]]; then stage="$R/vh34"; fi
+        if [[ "$calibrated" == 1 ]]; then
+            stage="$R/vh35"
+            mounts+=(-e VH_CALIBRATED=1)
+        fi
         code="$stage"
         extra="--reconstruct --v2 --v3 --v4 --v5"
     elif [[ "$2" == --v4 ]]; then
@@ -43,7 +49,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
         code="$stage"
         extra="--reconstruct --v2 --v3 --v4"
     fi
-    mounts=(-v "$code/validate.py":/app/virtualhome/validate12.py:ro
+    mounts+=(-v "$code/validate.py":/app/virtualhome/validate12.py:ro
             -v "$code/proxies.py":/app/virtualhome/proxies.py:ro
             -v "$code/extensions.py":/app/virtualhome/extensions.py:ro)
 fi

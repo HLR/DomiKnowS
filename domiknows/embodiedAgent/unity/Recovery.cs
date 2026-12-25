@@ -39,6 +39,17 @@ public sealed partial class Observer {
         lastLayout=raw;
     }
     public static bool Candidate(IObjectSelector selector, GameObject obj) {
+        if (obj && Environment.GetEnvironmentVariable("VH_CALIBRATED")=="1"
+            && obj.name=="PRE_FUR_Kitchen_cabinets_01") {
+            EnvironmentObject n;
+            if(nodes.TryGetValue(obj.transform.GetInstanceID(),out n) && n.transform==obj.transform
+                && n.id>=1000 && obj.GetComponent<MountHeight>()==null) {
+                obj.AddComponent<MountHeight>();
+                obj.transform.position+=Vector3.up*.014f;
+                Physics.SyncTransforms();
+                Audit("cabinet-mount\t"+n.id+"\t"+obj.name+"\t0.014");
+            }
+        }
         Layout();
         bool ok=selector.IsSelectable(obj);
         if(Recovery && obj){
@@ -161,3 +172,5 @@ public sealed partial class Observer {
         return agent.CalculatePath(goal,pathOut);
     }
 }
+
+public sealed class MountHeight : MonoBehaviour {}
