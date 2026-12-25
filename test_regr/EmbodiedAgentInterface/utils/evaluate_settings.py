@@ -127,6 +127,8 @@ def parse_args():
     parser.add_argument("--hmm-hf-weight", type=float, default=0.0)
     parser.add_argument("--hmm-lookahead-weight", type=float, default=0.0)
     parser.add_argument("--hmm-lookahead-max-steps", type=int, default=8)
+    parser.add_argument("--hmm-lookahead-backend", choices=("bounded", "horizonless_grammar"),
+                        default="bounded", help="Score future grammar completions and retain the episode monitor as a hard mask")
     parser.add_argument("--hmm-keep-rejected", action="store_true")
     parser.add_argument("--allow-empty-plan", action="store_true", help="Allow HMM+DFA to emit <eos> as the first generated token. Disabled by default for EAI success evaluation.")
     return parser.parse_args()
@@ -587,6 +589,7 @@ def _domiknows_hmm_dfa_predictions(args, dfa, bundle, generator, examples, desc=
             hf_weight=args.hmm_hf_weight,
             lookahead_weight=args.hmm_lookahead_weight,
             lookahead_max_steps=args.hmm_lookahead_max_steps,
+            lookahead_backend=getattr(args, "hmm_lookahead_backend", "bounded"),
             trace_context={
                 "example_index": index,
                 "task_id": sample.get("task_id", "task"),

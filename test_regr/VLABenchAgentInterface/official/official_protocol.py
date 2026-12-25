@@ -478,6 +478,7 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
                                perception_policy: str = 'legacy', perception_weight: float = 0.5,
                                perception_verifier: Any = None,
                                episode_policy: Callable[[list[list[Any]]], Any] | None = None,
+                               lookahead_backend: str = "bounded",
                                ) -> Callable[[list[list[Any]]], str]:
     """Greedy generation under the DomiKnowS grammar DFA, with no scene information.
 
@@ -631,9 +632,9 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
         return dfa, "bound"
 
     def lookahead_for(key, dfa):
-        slot = ("action-lookahead", operators.size, id(operators)) + key
+        slot = ("action-lookahead", lookahead_backend, operators.size, id(operators)) + key
         if slot not in planner.tables:
-            planner.tables[slot] = DFAActionLookahead(dfa, planner.tokenizer, operators)
+            planner.tables[slot] = DFAActionLookahead(dfa, planner.tokenizer, operators, lookahead_backend=lookahead_backend)
         return planner.tables[slot]
 
     @torch.no_grad()
@@ -704,11 +705,12 @@ def make_grammar_dfa_generator(planner: Any, max_new_tokens: int = 768, entity_c
                 emission = adapt_emission(hmm[0].to(operators.emission.dtype), operators.transition, operators.emission,
                                           sequences, adapt["lam"])
                 episode_hmm = (hmm[0], hmm[1], emission)
-                episode_lookahead = DFAActionLookahead(dfa, planner.tokenizer, TokenOperators(operators.transition, emission))
+                episode_lookahead = DFAActionLookahead(dfa, planner.tokenizer, TokenOperators(operators.transition, emission),
+                                                       lookahead_backend=lookahead_backend)
                 del emission
             elif steered:
                 episode_lookahead = (lookahead_for(key, dfa) if key is not None else
-                                     DFAActionLookahead(dfa, planner.tokenizer, operators))
+                                     DFAActionLookahead(dfa, planner.tokenizer, operators, lookahead_backend=lookahead_backend))
             constraint = NativeConstraintProcessor(dfa, length, max_new_tokens, hmm=episode_hmm if steered else None,
                                                    weight=weight if steered else 0, action_lookahead=episode_lookahead,
                                                    lookahead_score=lookahead_score,

@@ -142,7 +142,11 @@ class ActionLookahead:
 
     def __init__(self, operators: TokenOperators, *, groups: Sequence[int], cont: Sequence[Sequence[int]],
                  stop: Sequence[Sequence[int]], open: Sequence[int], close: Sequence[int],
-                 automaton: ActionAutomaton, max_actions: int):
+                 automaton: ActionAutomaton, max_actions: int, lookahead_backend="bounded",
+                 convergence_tolerance=1e-10, max_iterations=10000):
+        if lookahead_backend not in ("bounded", "horizonless"):
+            raise ValueError("Unknown action lookahead backend")
+        self.backend = lookahead_backend
         count = len(groups)
         if not (count == len(cont) == len(stop)):
             raise ValueError("every action needs a group and both serialisations")
@@ -165,6 +169,25 @@ class ActionLookahead:
             cont_total = torch.zeros(groups_n, self.size, self.size, dtype=dtype, device=device)
             finish_total = torch.zeros(groups_n, self.size, dtype=dtype, device=device)
         states = len(automaton.successors)
+        if self.backend == "horizonless":
+            from .horizonless import eventual
+            finish = finish_total.new_zeros(states, self.size)
+            edges = []
+            for state, successors in enumerate(automaton.successors):
+                for group, dest in successors.items():
+                    if automaton.accepting[dest]:
+                        finish[state] += finish_total[group]
+                    edges.append((state, group, dest))
+
+            def step(value):
+                result = torch.zeros_like(value)
+                for state, group, dest in edges:
+                    result[state] += cont_total[group] @ value[dest]
+                return result
+
+            self.reach, self.iterations, self.error_bound = eventual(
+                step, finish, convergence_tolerance, max_iterations)
+            return
         reach = torch.zeros(self.max_actions + 1, states, self.size, dtype=dtype, device=device)
         for budget in range(1, self.max_actions + 1):
             for state in range(states):
@@ -209,7 +232,8 @@ class ActionSpan:
                 for group, successor in owner.automaton.successors[self.state].items():
                     accepts[group] = float(owner.automaton.accepting[successor])
                     if remaining > 1:
-                        after[group] = owner.reach[remaining - 1, successor]
+                        after[group] = (owner.reach[successor] if owner.backend == "horizonless"
+                                        else owner.reach[remaining - 1, successor])
                 continued = owner.cont_trie.leaf_beliefs(belief, owner.operators)
                 ended = owner.stop_trie.leaf_beliefs(belief, owner.operators)
                 carry = (continued * after[owner.group_of]).sum(-1)

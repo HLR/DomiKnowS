@@ -786,6 +786,33 @@ def test_decode_hmm_dfa_auto_base_falls_back_to_hmm_without_backend_logits():
     assert results[0].metadata["hmm_dfa_base"] == "auto"
 
 
+def test_horizonless_controller():
+    tokenizer, vocab, dfa = _dfa_with_two_accepting_branches()
+    controller = HybridController(generator=None, vocabulary=vocab, dfa=dfa,
+                                  scorer_head=_equal_success_hmm_prefers_b(), tokenizer=tokenizer)
+    result, = controller.decode_hmm_dfa([9], search="greedy", max_new_tokens=2,
+                                        lookahead_backend="horizonless")
+    assert result.labels == [vocab.label_for_token("B"), vocab.eos_label]
+    assert result.metadata["lookahead_backend"] == "horizonless"
+    assert result.metadata["lookahead_depth"] is None
+    assert result.metadata["lookahead_error_bound"] <= 1e-10
+
+
+def test_nested_controller():
+    from domiknows.generation import NestedConstraint
+    tokenizer, vocab, _ = _dfa_with_two_accepting_branches()
+    dfa = DFA(frozenset({0, 1, 2}), frozenset(vocab.alphabet),
+              {(0, 1): 1, (0, 2): 1, (1, 2): 0, (0, 0): 2}, 0, frozenset({2}))
+    machine = NestedConstraint({"A": "pair"}, {"B": "pair"}).compile(dfa, vocab.eos_label, vocab)
+    controller = HybridController(generator=None, vocabulary=vocab, dfa=machine,
+                                  scorer_head=_equal_success_hmm_prefers_b(), tokenizer=tokenizer)
+    result, = controller.decode_hmm_dfa([9], search="greedy", max_new_tokens=3,
+                                        lookahead_backend="horizonless", trace_enabled=False)
+    # B is overwhelmingly likely but is illegal on an empty stack.
+    assert result.labels == [0]
+    assert result.metadata["lookahead_backend"] == "horizonless_nested"
+
+
 def test_decode_hmm_dfa_static_dp_matches_recursive_lookahead(monkeypatch):
     tokenizer, vocab, dfa = _dfa_with_two_accepting_branches()
     prompt_ids = torch.tensor([[9]], dtype=torch.long)

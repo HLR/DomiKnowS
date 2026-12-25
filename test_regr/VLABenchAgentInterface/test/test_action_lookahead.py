@@ -214,12 +214,14 @@ def test_decision_groups_never_include_tokens_the_dfa_forbids():
     assert seen > 0
 
 
-def test_lookahead_ranks_the_hmm_preferred_object_id_and_stop_decision():
+@pytest.mark.parametrize("backend", ["bounded", "horizonless"])
+def test_lookahead_ranks_the_hmm_preferred_object_id_and_stop_decision(backend):
     plan = [{"name": "pick", "params": {"target_entity_name": 1}}, {"name": "place", "params": {"target_container_name": 0}}]
     tokens = canonical_tokens(plan)
     dfa = character_dfa()
     hmm = chain_hmm(tokens)
-    table = table_for(dfa, hmm)
+    table = DFAActionLookahead(dfa, CharacterTokenizer(), TokenOperators(hmm[1], hmm[2]),
+                               lookahead_backend=backend)
     text = json.dumps(plan, indent=4)
 
     def processor():

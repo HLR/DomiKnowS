@@ -11,6 +11,7 @@ import torch
 
 from domiknows.utils import setup_logger
 
+from .horizonless import FiniteLookahead, build_horizonless
 from .hmm_utils import HMMRuntimeView, hmm_next_label_logits, lookahead_remaining_after_label, resolve_hmm_snapshot
 from ..dfa.core import DFA
 from ..dfa.stop_policy import (
@@ -369,6 +370,11 @@ class HMMDFADecoder:
         hmm_weight = float(kwargs.pop("hmm_weight", kwargs.pop("compact_logit_weight", 1.0)))
         hf_weight = float(kwargs.pop("hf_weight", kwargs.pop("backend_logit_weight", 1.0)))
         lookahead_weight = float(kwargs.pop("lookahead_weight", 1.0))
+        backend = kwargs.pop("lookahead_backend", "bounded")
+        tolerance = float(kwargs.pop("convergence_tolerance", 1e-10))
+        iterations = kwargs.pop("max_iterations", 10000)
+        if backend not in ("bounded", "horizonless", "horizonless_grammar"):
+            raise ValueError("Expected bounded, horizonless or horizonless_grammar lookahead")
         transition_potential = kwargs.pop("transition_potential", None)
         lookahead_max_steps = kwargs.pop("lookahead_max_steps", max_new_tokens if max_new_tokens is not None else 8)
         lookahead_max_steps = None if lookahead_max_steps is None else int(lookahead_max_steps)
@@ -387,16 +393,20 @@ class HMMDFADecoder:
         emittable = self._emittable_labels(self.scorer_head, self.vocabulary)
         eos_label = int(self.vocabulary.eos_label)
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]] = {}
-        static_lookahead = self._build_static_lookahead(
-            runtime,
-            policy=policy,
-            emittable=emittable,
-            eos_label=eos_label,
-            lookahead_weight=lookahead_weight,
-            lookahead_max_steps=lookahead_max_steps,
-            allowed_transition_cache=allowed_transition_cache,
-        )
-        lookahead_backend = "disabled" if not lookahead_weight else ("static_dp" if static_lookahead is not None else "recursive")
+        if backend != "bounded" and lookahead_weight:
+            static_lookahead = build_horizonless(
+                runtime.static_transition, runtime.static_emission, self.dfa, eos_label,
+                policy=policy, emittable=emittable, tolerance=tolerance, max_iterations=iterations,
+                project_monitor=backend == "horizonless_grammar",
+            )
+            lookahead_backend = static_lookahead.backend
+            lookahead_max_steps = None
+        else:
+            static_lookahead = self._build_static_lookahead(
+                runtime, policy=policy, emittable=emittable, eos_label=eos_label,
+                lookahead_weight=lookahead_weight, lookahead_max_steps=lookahead_max_steps,
+                allowed_transition_cache=allowed_transition_cache)
+            lookahead_backend = "disabled" if not lookahead_weight else ("static_dp" if static_lookahead is not None else "recursive")
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor] = {}
         backend_logits_cache: dict[tuple[int, ...], torch.Tensor | None] = {}
         trace = self._create_trace(bool(trace_enabled), trace_context)
@@ -498,6 +508,9 @@ class HMMDFADecoder:
             else {}
         )
         trace_metadata = {"trace_log": trace.path} if trace.path else {}
+        if isinstance(static_lookahead, FiniteLookahead):
+            lookahead_metadata.update(lookahead_iterations=static_lookahead.iterations,
+                                      lookahead_error_bound=static_lookahead.error_bound)
         selected_states = states[: int(num_return_sequences)]
         trace.log(
             "decode_summary",
@@ -563,7 +576,7 @@ class HMMDFADecoder:
         hf_weight: float,
         lookahead_weight: float,
         lookahead_max_steps: int | None,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor],
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]],
         backend_logits_cache: dict[tuple[int, ...], torch.Tensor | None],
@@ -610,7 +623,7 @@ class HMMDFADecoder:
             "mask_ms": 0.0,
             "allowed_cache_size": len(allowed_transition_cache),
             "backend_cache_size": len(backend_logits_cache),
-            "lookahead_backend": "disabled" if not lookahead_weight else ("static_dp" if static_lookahead is not None else "recursive"),
+            "lookahead_backend": "disabled" if not lookahead_weight else getattr(static_lookahead, "backend", "static_dp" if static_lookahead is not None else "recursive"),
             "lookahead_depth": getattr(static_lookahead, "max_depth", None),
             "lookahead_entries": getattr(static_lookahead, "entries_computed", None),
             "hmm_dfa_objective": hmm_dfa_objective,
@@ -711,7 +724,9 @@ class HMMDFADecoder:
                         recursive_cache=recursive_cache,
                         allowed_transition_cache=allowed_transition_cache,
                     )
-                lookahead_logits[label] = torch.log(success.clamp_min(torch.finfo(success.dtype).eps))
+                info = torch.finfo(success.dtype)
+                floor = info.tiny if isinstance(static_lookahead, FiniteLookahead) else info.eps
+                lookahead_logits[label] = torch.log(success.clamp_min(floor))
             combined = combined + lookahead_logits * float(lookahead_weight)
             stats["lookahead_ms"] = _elapsed_ms(lookahead_started)
             stats["lookahead_entries"] = getattr(static_lookahead, "entries_computed", None)
@@ -812,7 +827,7 @@ class HMMDFADecoder:
         hf_weight: float,
         lookahead_weight: float,
         lookahead_max_steps: int | None,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor],
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]],
         backend_logits_cache: dict[tuple[int, ...], torch.Tensor | None],
@@ -899,7 +914,7 @@ class HMMDFADecoder:
         hf_weight: float,
         lookahead_weight: float,
         lookahead_max_steps: int | None,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor],
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]],
         backend_logits_cache: dict[tuple[int, ...], torch.Tensor | None],
@@ -1005,7 +1020,7 @@ class HMMDFADecoder:
         hf_weight: float,
         lookahead_weight: float,
         lookahead_max_steps: int | None,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor],
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]],
         backend_logits_cache: dict[tuple[int, ...], torch.Tensor | None],
@@ -1217,7 +1232,7 @@ class HMMDFADecoder:
 
     def _static_lookahead_successes(
         self,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         next_beliefs: Mapping[int, torch.Tensor],
         allowed_pairs: Sequence[tuple[int, Any]],
         remaining_steps: int | None,
@@ -1232,7 +1247,9 @@ class HMMDFADecoder:
         labels: list[int] = []
         beliefs: list[torch.Tensor] = []
         vectors: list[torch.Tensor] = []
-        depth = static_lookahead.max_depth if remaining_steps is None else min(max(0, int(remaining_steps)), static_lookahead.max_depth)
+        depth = static_lookahead.max_depth
+        if remaining_steps is not None and depth is not None:
+            depth = min(max(0, int(remaining_steps)), depth)
         for label, next_state in allowed_pairs:
             belief = next_beliefs.get(label)
             if belief is None:
@@ -1249,8 +1266,10 @@ class HMMDFADecoder:
                 continue
             vector = static_lookahead.success_vector(next_state, depth)
             labels.append(label)
-            beliefs.append(belief)
-            vectors.append(vector.to(device=belief.device, dtype=belief.dtype))
+            # Preserve tiny completion probabilities through the log transform.
+            dtype = torch.float64 if isinstance(static_lookahead, FiniteLookahead) else belief.dtype
+            beliefs.append(belief.to(dtype=dtype))
+            vectors.append(vector.to(device=belief.device, dtype=dtype))
         if not labels:
             return immediate
         belief_matrix = torch.stack(beliefs, dim=0)
@@ -1329,7 +1348,7 @@ class HMMDFADecoder:
         *,
         policy: StopPolicy,
         eos_label: int,
-        static_lookahead: HMMDFAStaticLookahead | None,
+        static_lookahead: HMMDFAStaticLookahead | FiniteLookahead | None,
         recursive_cache: dict[tuple[tuple[int, ...], Any, int | None], torch.Tensor],
         allowed_transition_cache: dict[tuple[Any, int | None], tuple[tuple[int, Any], ...]],
     ) -> torch.Tensor:

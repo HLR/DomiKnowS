@@ -67,7 +67,7 @@ def tokenization_gaps(tokenizer, plans, arguments):
 class DFAActionLookahead:
     """Reachability table for one plan-language DFA and one HMM (shared ``TokenOperators``)."""
 
-    def __init__(self, dfa, tokenizer, operators: TokenOperators):
+    def __init__(self, dfa, tokenizer, operators: TokenOperators, *, lookahead_backend="bounded"):
         skills = list(dfa.skill_arguments)
 
         def encode(text):
@@ -83,7 +83,8 @@ class DFAActionLookahead:
         self.dfa, self.states = dfa, index
         self.core = ActionLookahead(operators, groups=groups, cont=cont, stop=stop, open=encode(PLAN_OPEN),
                                     close=encode(PLAN_CLOSE) + [dfa.eos_label],
-                                    automaton=ActionAutomaton(0, accepting, successors), max_actions=dfa.max_operations)
+                                    automaton=ActionAutomaton(0, accepting, successors), max_actions=dfa.max_operations,
+                                    lookahead_backend=lookahead_backend)
         self._tensors = {}
 
     def session(self, belief: torch.Tensor, score: str = "joint") -> "LookaheadSession":

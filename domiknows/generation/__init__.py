@@ -1,5 +1,6 @@
 """Utilities for constraint-aware text generation with DomiKnowS."""
 
+from .pushdown import NestedConstraint, NestedAutomaton
 from .dfa import (
     DFACompletionBounds,
     ProductiveDFA,
@@ -319,6 +320,8 @@ __all__ = [
     "ConstraintHMMCompilation",
     "ConstraintHMMState",
     "DFA",
+    "NestedConstraint",
+    "NestedAutomaton",
     "DFATrace",
     "DFATraceStep",
     "DiscreteHMM",

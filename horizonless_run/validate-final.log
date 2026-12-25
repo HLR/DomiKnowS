@@ -1,0 +1,110 @@
+loaded standalone eai 438
+loaded standalone vlabench 1
+{
+  "eai": [
+    {
+      "bounded": {
+        "start_mass": 0.27849129543393525,
+        "max_error_to_infinite": 0.7280411649863376,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.9982902861531529,
+        "max_error_to_infinite": 9.635925390938382e-11,
+        "iterations": 439
+      },
+      "nested": {
+        "start_mass": 0.9982902862484935,
+        "max_error_to_infinite": 6.661338147750939e-16,
+        "iterations": 496
+      }
+    },
+    {
+      "bounded": {
+        "start_mass": 0.2729842769139462,
+        "max_error_to_infinite": 0.7339960552786065,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.9982901968295338,
+        "max_error_to_infinite": 9.43298772426715e-11,
+        "iterations": 451
+      },
+      "nested": {
+        "start_mass": 0.9982901969228111,
+        "max_error_to_infinite": 6.661338147750939e-16,
+        "iterations": 509
+      }
+    },
+    {
+      "bounded": {
+        "start_mass": 0.273320785482256,
+        "max_error_to_infinite": 0.733363643032444,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.9982903709839666,
+        "max_error_to_infinite": 9.746270457355877e-11,
+        "iterations": 449
+      },
+      "nested": {
+        "start_mass": 0.9982903710803638,
+        "max_error_to_infinite": 8.881784197001252e-16,
+        "iterations": 508
+      }
+    },
+    {
+      "bounded": {
+        "start_mass": 0.27698287848697367,
+        "max_error_to_infinite": 0.7288531635318445,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.9982952495232582,
+        "max_error_to_infinite": 9.392109312500452e-11,
+        "iterations": 441
+      },
+      "nested": {
+        "start_mass": 0.9982952496162606,
+        "max_error_to_infinite": 3.4416913763379853e-15,
+        "iterations": 498
+      }
+    },
+    {
+      "bounded": {
+        "start_mass": 0.2694628134552935,
+        "max_error_to_infinite": 0.736777402121606,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.9982951495691901,
+        "max_error_to_infinite": 9.948009083160514e-11,
+        "iterations": 456
+      },
+      "nested": {
+        "start_mass": 0.9982951496676125,
+        "max_error_to_infinite": 1.887379141862766e-15,
+        "iterations": 516
+      }
+    }
+  ],
+  "vlabench": [
+    {
+      "bounded": {
+        "start_mass": 0.8651993727007686,
+        "max_error_to_infinite": 0.12353118210091008,
+        "iterations": 8
+      },
+      "horizonless": {
+        "start_mass": 0.988284121355282,
+        "max_error_to_infinite": 6.442912869886186e-11,
+        "iterations": 70
+      },
+      "nested": {
+        "start_mass": 0.9882841214194785,
+        "max_error_to_infinite": 3.3306690738754696e-16,
+        "iterations": 73
+      }
+    }
+  ]
+}
