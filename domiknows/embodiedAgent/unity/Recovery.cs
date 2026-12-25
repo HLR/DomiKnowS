@@ -38,6 +38,33 @@ public sealed partial class Observer {
         Audit("fixture-placement\t"+p+"\t"+root.position+"\t"+root.rotation);
         lastLayout=raw;
     }
+    static bool Mounted {get{return Environment.GetEnvironmentVariable("VH_MOUNTED")=="1";}}
+    static string mountedRequest;
+    static void MountFixtures(){
+        if(!Mounted || !File.Exists(path+".mounts"))return;
+        var plan=Plan();
+        if(plan.Length==0 || mountedRequest==plan[0])return;
+        var lines=File.ReadAllLines(path+".mounts");
+        foreach(var line in lines){
+            var fields=line.Split(' ');
+            var root=Instance(int.Parse(fields[0]));
+            if(!root || root.name!=fields[1])return;
+            var family=new System.Collections.Generic.List<Transform>();
+            for(int i=3;i<fields.Length;i++){
+                var child=Instance(int.Parse(fields[i]));
+                if(!child)return;
+                family.Add(child);
+            }
+            var delta=Vector3.forward*float.Parse(fields[2],System.Globalization.CultureInfo.InvariantCulture);
+            foreach(var child in family)
+                if(!child.IsChildOf(root) && !family.Exists(other=>other!=child && child.IsChildOf(other)))
+                    child.position+=delta;
+            root.position+=delta;
+            Physics.SyncTransforms();
+            Audit("mounted-fixture\t"+line+"\t"+Vec27(root.position));
+        }
+        mountedRequest=plan[0];
+    }
     public static bool Candidate(IObjectSelector selector, GameObject obj) {
         if (obj && Environment.GetEnvironmentVariable("VH_CALIBRATED")=="1"
             && obj.name=="PRE_FUR_Kitchen_cabinets_01") {
@@ -50,6 +77,7 @@ public sealed partial class Observer {
                 Audit("cabinet-mount\t"+n.id+"\t"+obj.name+"\t0.014");
             }
         }
+        MountFixtures();
         Layout();
         bool ok=selector.IsSelectable(obj);
         if(Recovery && obj){
@@ -65,6 +93,11 @@ public sealed partial class Observer {
             System.Collections.Generic.List<Vector3> original, GameObject target) {
         if(!Recovery || !target || original==null) return original;
         Audit("positions\t"+Clean(target.name)+"\t"+original.Count);
+        if(Mounted && original.Count>1 && target.name.Contains("Dishwasher")){
+            var center=target.transform.position;
+            original.Sort((a,b)=>Mathf.Abs(Vector3.Dot(b-center,target.transform.right)).CompareTo(
+                                 Mathf.Abs(Vector3.Dot(a-center,target.transform.right))));
+        }
         if(original.Count!=0) return original;
         var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
         if(!agent || !agent.isOnNavMesh) return original;

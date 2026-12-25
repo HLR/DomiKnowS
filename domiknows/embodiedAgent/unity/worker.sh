@@ -2,6 +2,8 @@
 set -eu
 : "${R:?Set R to the VirtualHome replay root}"
 [[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+revision=0
+if [[ "${2:-}" == --v11 ]]; then revision=1;set -- "$1" --v10 "${3:-}"; fi
 calibrated=0
 if [[ "${2:-}" == --v10 ]]; then calibrated=1;set -- "$1" --v9 "${3:-}"; fi
 historical=0
@@ -40,6 +42,10 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
         if [[ "$calibrated" == 1 ]]; then
             stage="$R/vh35"
             mounts+=(-e VH_CALIBRATED=1)
+            if [[ "$revision" == 1 ]]; then
+                stage="$R/vh36"
+                mounts+=(-e VH_MOUNTED=1)
+            fi
         fi
         code="$stage"
         extra="--reconstruct --v2 --v3 --v4 --v5"

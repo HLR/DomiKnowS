@@ -1,0 +1,4325 @@
+{
+  "xml_sha256": "7b36cccba72b7478223417596cb4f9823f11fc8fc356e2706309fd170f781128",
+  "mujoco": "3.2.2",
+  "mesh_count": 81,
+  "collisions": 78,
+  "stock_material_ids": [
+    -1
+  ],
+  "stock_user_fields": 0,
+  "stock_text_fields": 0,
+  "stock": {
+    "spec_sha256": "7a2b2ba1fe9e3430f566d8492078c375c910017868c39cc866aca861874569d1",
+    "text": "",
+    "trials": {
+      "Complex/take_chemistry_experiment/example0": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.09520212430966796,
+              0.05342719449067743,
+              0.8049794062409317
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example1": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.18530001611539926,
+              0.15298413380258258,
+              0.8049793694323294
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example10": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.24762645614525564,
+              0.1430946414723891,
+              0.8049793486975331
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example11": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2141501059427916,
+              0.19607625263371692,
+              0.8049793624893311
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example12": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2504464638962609,
+              0.11278424697539505,
+              0.8049793805148978
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example13": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.19221604756851085,
+              0.19443450867213122,
+              0.8049793661002144
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example14": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2767969579123187,
+              0.05758373911705329,
+              0.8049793799986169
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example15": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.16232037424461546,
+              0.18351537612423252,
+              0.8049793851697873
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example16": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17382883250167447,
+              0.02633738844509492,
+              0.8049793589794618
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example17": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2704933962187603,
+              0.04906063851870798,
+              0.8049793819246098
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example18": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17751686049800497,
+              0.05127331060925852,
+              0.8049793587452387
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example19": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.3063123656777915,
+              0.03159209898898853,
+              0.8049793557503925
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example2": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23125242083036812,
+              0.03307686784247974,
+              0.8049793687224551
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example20": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21317179341611758,
+              0.0932674014786506,
+              0.8049793870642297
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example21": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.12257434293963353,
+              0.10707217996880958,
+              0.8049793985489614
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example22": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.09860680157927723,
+              0.11437199416953336,
+              0.8049793994875483
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example23": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2196699982938055,
+              0.13365435824190486,
+              0.804979382698977
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example24": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.13914660288855293,
+              0.20216684934117374,
+              0.8049793860678622
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example25": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1489719041738951,
+              0.05771983976649578,
+              0.8049793624755752
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example26": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.14208375611340404,
+              0.17336633190486067,
+              0.8049793903613566
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example27": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2337905436658004,
+              0.039488100652739146,
+              0.8049793876059747
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example28": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.14300556705526424,
+              -0.004908911194352137,
+              0.8049793622215324
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example29": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.24635284417799297,
+              0.17220556561451109,
+              0.8049793733326287
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example3": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2657459743123013,
+              0.16078465101373088,
+              0.8049793731627404
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example30": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1235905801926691,
+              0.02742246714726805,
+              0.8049793832973664
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example31": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.16093683505012998,
+              0.08224733359619175,
+              0.8049793957470852
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example32": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.20806485451895335,
+              0.18407396482000654,
+              0.8049793645610532
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example33": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2520284881197419,
+              0.022696450803933226,
+              0.8049793863812182
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example34": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17468082667065088,
+              0.10093265128921816,
+              0.8049793594372474
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example35": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.16479722200814456,
+              0.16573670378097674,
+              0.8049793883862034
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example36": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.25104186909903403,
+              0.04009250913600726,
+              0.804979364392783
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example37": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.12805426387142432,
+              0.13962197034134094,
+              0.8049793950741794
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example38": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23638884787006148,
+              0.02772347604311942,
+              0.8049793665272735
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example39": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.26512209040303336,
+              0.06776352196983558,
+              0.8049793804239422
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example4": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2416500811987685,
+              0.11918715360129215,
+              0.8049793817032485
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example40": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2772569407885453,
+              0.20496176275740718,
+              0.8049793678378053
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example41": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.29928261002911427,
+              0.10779905065105891,
+              0.804979372394864
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example42": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2301010810663477,
+              0.11762619545530331,
+              0.804979457765161
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example43": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.30849504170604425,
+              0.16692959515838166,
+              0.8049794380667736
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example44": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.26696422528235164,
+              0.1783619638154987,
+              0.8049793701995285
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example45": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1442735732644194,
+              0.03634143090027418,
+              0.8049794780661788
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example46": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.26220848423868237,
+              0.05927560641514944,
+              0.8049793625286398
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example47": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2857671346111277,
+              0.0370240614342316,
+              0.8049793794815161
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example48": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.13371647190030989,
+              0.0033540980297887472,
+              0.8049793844623064
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example49": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.13532787344628996,
+              0.16186263215754812,
+              0.8049793492361568
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example5": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17032801229500094,
+              0.20915705246801153,
+              0.8049794580821636
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example50": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2762033270999712,
+              0.02576994807185705,
+              0.8049793812670596
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example51": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.16097261024495885,
+              0.1825396304589132,
+              0.8049793865844316
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example52": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23858322971441587,
+              0.019437413796109936,
+              0.8049793877419869
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example53": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.27835217815744817,
+              0.14408631842027142,
+              0.8049793733087538
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example54": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2889395277954401,
+              0.20848447150740773,
+              0.8049793655660141
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example55": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21222973822025124,
+              0.05150700916838376,
+              0.8049793538453074
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example56": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17966319754552584,
+              0.09306781275888593,
+              0.8049793590446663
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example57": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.3014882353745039,
+              0.1889674137284466,
+              0.8049793650952881
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example58": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.10994312200570056,
+              0.05941833474447297,
+              0.8049793490982688
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example59": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.27378063413055553,
+              0.01661585299971431,
+              0.8049793617797915
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example6": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21021357801294682,
+              0.14983415576070552,
+              0.8049793543000381
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example60": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.13627444357694118,
+              0.1458043978313873,
+              0.8049794698161247
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example61": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.11473439308794268,
+              0.014231793368268216,
+              0.8049793846135491
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example62": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.24581537566392353,
+              0.17097570424414976,
+              0.8049793762018415
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example63": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.22768094280486906,
+              0.10494433163981562,
+              0.8049793508948708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example64": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23089394989262946,
+              0.05128502490722647,
+              0.8049793679305957
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example65": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2097041810579064,
+              0.036684787252532686,
+              0.8049793712157474
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example66": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23042106076735086,
+              0.11588604417521192,
+              0.8049793514333149
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example67": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.18528102368787264,
+              0.06864323768126562,
+              0.8049793929876495
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example68": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.18325418484074527,
+              0.007454077017869038,
+              0.8049793770198503
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example69": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21788182204388093,
+              0.03238360488966544,
+              0.8049793701909467
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example7": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.25377345506605087,
+              0.1279022278871065,
+              0.8049794526044644
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example70": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.26905819608195586,
+              0.11895745026375715,
+              0.8049793443914861
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example71": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2084492647986958,
+              0.14215792597105062,
+              0.8049793844270228
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example72": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.22646693225248582,
+              0.14954088514531388,
+              0.8049793786402897
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example73": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2658076232542854,
+              0.057852526982454924,
+              0.8049793819650775
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example74": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1991488923236269,
+              0.0020728159984337155,
+              0.8049793949379093
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example75": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.14216135273971514,
+              0.08046829525844586,
+              0.8049793642852999
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example76": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.22846472358302927,
+              0.08436959813285877,
+              0.8049793518413708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example77": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.20119387051020285,
+              0.20129292762516884,
+              0.8049793803738186
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example78": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2774928468339232,
+              0.17599609086302856,
+              0.804979370060088
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example79": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.17406466463564108,
+              0.045746212857383235,
+              0.8049793588729376
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example8": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.28513825881720045,
+              0.10036682198202976,
+              0.8049793592675002
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example80": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.09085823576374767,
+              0.18459790332582893,
+              0.8049794729041703
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example81": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21019221655643378,
+              0.12782216315631678,
+              0.8049793537898501
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example82": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.11640144361340996,
+              0.031760012797628454,
+              0.804979384777857
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example83": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2739435988457445,
+              0.03637278428872958,
+              0.8049793808490708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example84": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.30718991583137567,
+              0.0026147491041539715,
+              0.8049793550879201
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example85": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1925692969240442,
+              0.12535039320729185,
+              0.8049793878145055
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example86": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2827388165139967,
+              0.01098921320370034,
+              0.8049793806625263
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example87": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.15410839023531425,
+              0.06453566872701214,
+              0.8049793619165404
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example88": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.2260355992106103,
+              0.08886039074880983,
+              0.8049793851011244
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example89": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.29523537060198013,
+              0.0020490087072559124,
+              0.8049793800767744
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example9": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.30517654381156495,
+              0.17808579328641283,
+              0.8049793633347744
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example90": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.11360560252251115,
+              0.14781173984721108,
+              0.8049793949166704
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example91": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.25306934369019635,
+              0.039718289333649244,
+              0.8049793641943115
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example92": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.21820358506377135,
+              0.14877744931358106,
+              0.8049793820219716
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example93": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.18965204772052846,
+              0.009952666557790363,
+              0.804979376988297
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example94": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.1983462466514577,
+              0.12859755764984615,
+              0.8049793863862533
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example95": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.23035737030584114,
+              0.11262053970942967,
+              0.8049793833648985
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example96": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.19235611247148912,
+              0.16097835536314511,
+              0.8049793681941514
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example97": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.09247483562751424,
+              0.013330746030893126,
+              0.8049793876706699
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example98": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.287312808272921,
+              0.0466762166816473,
+              0.8049793584523233
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example99": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": null,
+            "point_m": [
+              0.13638166597079004,
+              0.07273207157757167,
+              0.8049793976844919
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "coated": {
+    "spec_sha256": "e9a7720003937286ad192a1cafd89c0f4409da5d340e944ba4e5ceff61f78937",
+    "text": "modeled-PFA",
+    "trials": {
+      "Complex/take_chemistry_experiment/example0": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.09520212430966796,
+              0.05342719449067743,
+              0.8049794062409317
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example1": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.18530001611539926,
+              0.15298413380258258,
+              0.8049793694323294
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example10": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.24762645614525564,
+              0.1430946414723891,
+              0.8049793486975331
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example11": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2141501059427916,
+              0.19607625263371692,
+              0.8049793624893311
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example12": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2504464638962609,
+              0.11278424697539505,
+              0.8049793805148978
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example13": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.19221604756851085,
+              0.19443450867213122,
+              0.8049793661002144
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example14": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2767969579123187,
+              0.05758373911705329,
+              0.8049793799986169
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example15": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.16232037424461546,
+              0.18351537612423252,
+              0.8049793851697873
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example16": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17382883250167447,
+              0.02633738844509492,
+              0.8049793589794618
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example17": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2704933962187603,
+              0.04906063851870798,
+              0.8049793819246098
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example18": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17751686049800497,
+              0.05127331060925852,
+              0.8049793587452387
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example19": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.3063123656777915,
+              0.03159209898898853,
+              0.8049793557503925
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example2": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23125242083036812,
+              0.03307686784247974,
+              0.8049793687224551
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example20": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21317179341611758,
+              0.0932674014786506,
+              0.8049793870642297
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example21": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.12257434293963353,
+              0.10707217996880958,
+              0.8049793985489614
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example22": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.09860680157927723,
+              0.11437199416953336,
+              0.8049793994875483
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example23": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2196699982938055,
+              0.13365435824190486,
+              0.804979382698977
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example24": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.13914660288855293,
+              0.20216684934117374,
+              0.8049793860678622
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example25": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1489719041738951,
+              0.05771983976649578,
+              0.8049793624755752
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example26": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.14208375611340404,
+              0.17336633190486067,
+              0.8049793903613566
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example27": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2337905436658004,
+              0.039488100652739146,
+              0.8049793876059747
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example28": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.14300556705526424,
+              -0.004908911194352137,
+              0.8049793622215324
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example29": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.24635284417799297,
+              0.17220556561451109,
+              0.8049793733326287
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example3": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2657459743123013,
+              0.16078465101373088,
+              0.8049793731627404
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example30": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1235905801926691,
+              0.02742246714726805,
+              0.8049793832973664
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example31": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.16093683505012998,
+              0.08224733359619175,
+              0.8049793957470852
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example32": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.20806485451895335,
+              0.18407396482000654,
+              0.8049793645610532
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example33": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2520284881197419,
+              0.022696450803933226,
+              0.8049793863812182
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example34": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17468082667065088,
+              0.10093265128921816,
+              0.8049793594372474
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example35": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.16479722200814456,
+              0.16573670378097674,
+              0.8049793883862034
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example36": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.25104186909903403,
+              0.04009250913600726,
+              0.804979364392783
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example37": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.12805426387142432,
+              0.13962197034134094,
+              0.8049793950741794
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example38": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23638884787006148,
+              0.02772347604311942,
+              0.8049793665272735
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example39": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.26512209040303336,
+              0.06776352196983558,
+              0.8049793804239422
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example4": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2416500811987685,
+              0.11918715360129215,
+              0.8049793817032485
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example40": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2772569407885453,
+              0.20496176275740718,
+              0.8049793678378053
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example41": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.29928261002911427,
+              0.10779905065105891,
+              0.804979372394864
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example42": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2301010810663477,
+              0.11762619545530331,
+              0.804979457765161
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example43": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.30849504170604425,
+              0.16692959515838166,
+              0.8049794380667736
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example44": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.26696422528235164,
+              0.1783619638154987,
+              0.8049793701995285
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example45": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1442735732644194,
+              0.03634143090027418,
+              0.8049794780661788
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example46": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.26220848423868237,
+              0.05927560641514944,
+              0.8049793625286398
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example47": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2857671346111277,
+              0.0370240614342316,
+              0.8049793794815161
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example48": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.13371647190030989,
+              0.0033540980297887472,
+              0.8049793844623064
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example49": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.13532787344628996,
+              0.16186263215754812,
+              0.8049793492361568
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example5": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17032801229500094,
+              0.20915705246801153,
+              0.8049794580821636
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example50": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2762033270999712,
+              0.02576994807185705,
+              0.8049793812670596
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example51": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.16097261024495885,
+              0.1825396304589132,
+              0.8049793865844316
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example52": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23858322971441587,
+              0.019437413796109936,
+              0.8049793877419869
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example53": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.27835217815744817,
+              0.14408631842027142,
+              0.8049793733087538
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example54": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2889395277954401,
+              0.20848447150740773,
+              0.8049793655660141
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example55": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21222973822025124,
+              0.05150700916838376,
+              0.8049793538453074
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example56": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17966319754552584,
+              0.09306781275888593,
+              0.8049793590446663
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example57": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.3014882353745039,
+              0.1889674137284466,
+              0.8049793650952881
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example58": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.10994312200570056,
+              0.05941833474447297,
+              0.8049793490982688
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example59": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.27378063413055553,
+              0.01661585299971431,
+              0.8049793617797915
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example6": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21021357801294682,
+              0.14983415576070552,
+              0.8049793543000381
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example60": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.13627444357694118,
+              0.1458043978313873,
+              0.8049794698161247
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example61": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.11473439308794268,
+              0.014231793368268216,
+              0.8049793846135491
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example62": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.24581537566392353,
+              0.17097570424414976,
+              0.8049793762018415
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example63": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.22768094280486906,
+              0.10494433163981562,
+              0.8049793508948708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example64": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23089394989262946,
+              0.05128502490722647,
+              0.8049793679305957
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example65": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2097041810579064,
+              0.036684787252532686,
+              0.8049793712157474
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example66": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23042106076735086,
+              0.11588604417521192,
+              0.8049793514333149
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example67": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.18528102368787264,
+              0.06864323768126562,
+              0.8049793929876495
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example68": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.18325418484074527,
+              0.007454077017869038,
+              0.8049793770198503
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example69": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21788182204388093,
+              0.03238360488966544,
+              0.8049793701909467
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example7": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.25377345506605087,
+              0.1279022278871065,
+              0.8049794526044644
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example70": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.26905819608195586,
+              0.11895745026375715,
+              0.8049793443914861
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example71": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2084492647986958,
+              0.14215792597105062,
+              0.8049793844270228
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example72": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.22646693225248582,
+              0.14954088514531388,
+              0.8049793786402897
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example73": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2658076232542854,
+              0.057852526982454924,
+              0.8049793819650775
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example74": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1991488923236269,
+              0.0020728159984337155,
+              0.8049793949379093
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example75": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.14216135273971514,
+              0.08046829525844586,
+              0.8049793642852999
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example76": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.22846472358302927,
+              0.08436959813285877,
+              0.8049793518413708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example77": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.20119387051020285,
+              0.20129292762516884,
+              0.8049793803738186
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example78": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2774928468339232,
+              0.17599609086302856,
+              0.804979370060088
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example79": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.17406466463564108,
+              0.045746212857383235,
+              0.8049793588729376
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example8": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.28513825881720045,
+              0.10036682198202976,
+              0.8049793592675002
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example80": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.09085823576374767,
+              0.18459790332582893,
+              0.8049794729041703
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example81": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21019221655643378,
+              0.12782216315631678,
+              0.8049793537898501
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example82": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.11640144361340996,
+              0.031760012797628454,
+              0.804979384777857
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example83": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2739435988457445,
+              0.03637278428872958,
+              0.8049793808490708
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example84": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.30718991583137567,
+              0.0026147491041539715,
+              0.8049793550879201
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example85": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1925692969240442,
+              0.12535039320729185,
+              0.8049793878145055
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example86": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2827388165139967,
+              0.01098921320370034,
+              0.8049793806625263
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example87": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.15410839023531425,
+              0.06453566872701214,
+              0.8049793619165404
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example88": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.2260355992106103,
+              0.08886039074880983,
+              0.8049793851011244
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example89": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.29523537060198013,
+              0.0020490087072559124,
+              0.8049793800767744
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example9": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.30517654381156495,
+              0.17808579328641283,
+              0.8049793633347744
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example90": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.11360560252251115,
+              0.14781173984721108,
+              0.8049793949166704
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example91": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.25306934369019635,
+              0.039718289333649244,
+              0.8049793641943115
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example92": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.21820358506377135,
+              0.14877744931358106,
+              0.8049793820219716
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example93": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.18965204772052846,
+              0.009952666557790363,
+              0.804979376988297
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example94": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.1983462466514577,
+              0.12859755764984615,
+              0.8049793863862533
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example95": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.23035737030584114,
+              0.11262053970942967,
+              0.8049793833648985
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example96": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.19235611247148912,
+              0.16097835536314511,
+              0.8049793681941514
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example97": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.09247483562751424,
+              0.013330746030893126,
+              0.8049793876706699
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example98": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.287312808272921,
+              0.0466762166816473,
+              0.8049793584523233
+            ]
+          }
+        ]
+      },
+      "Complex/take_chemistry_experiment/example99": {
+        "step": 574,
+        "hits": [
+          {
+            "geom": 24,
+            "mesh": "flask_collision_21",
+            "tag": 1,
+            "point_m": [
+              0.13638166597079004,
+              0.07273207157757167,
+              0.8049793976844919
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "poses": {
+    "Complex/take_chemistry_experiment/example0": {
+      "position": [
+        0.0951597256782854,
+        0.053586519140145894,
+        0.7616114149173517
+      ],
+      "orientation": [
+        0.9974051548560543,
+        -0.00033797795144419415,
+        -1.8920031471135534e-05,
+        0.07199196121448853
+      ]
+    },
+    "Complex/take_chemistry_experiment/example1": {
+      "position": [
+        0.18529689917226527,
+        0.15314897435483546,
+        0.7616113778545686
+      ],
+      "orientation": [
+        0.9988226030563411,
+        -0.0003379472333288961,
+        2.239579469847504e-05,
+        -0.04851075049770163
+      ]
+    },
+    "Complex/take_chemistry_experiment/example10": {
+      "position": [
+        0.24762877925921836,
+        0.14325949565986448,
+        0.7616113568978422
+      ],
+      "orientation": [
+        0.9978860091947263,
+        -0.0003376547440613732,
+        2.7533439217573877e-05,
+        -0.06498767486691423
+      ]
+    },
+    "Complex/take_chemistry_experiment/example11": {
+      "position": [
+        0.2141487217045253,
+        0.19624111691724347,
+        0.7616113708757009
+      ],
+      "orientation": [
+        0.9985538641995225,
+        -0.0003378444622734196,
+        2.415398217203601e-05,
+        -0.05375933007306792
+      ]
+    },
+    "Complex/take_chemistry_experiment/example12": {
+      "position": [
+        0.2504099467201807,
+        0.11294502187642096,
+        0.76161138904669
+      ],
+      "orientation": [
+        0.9985592817335149,
+        -0.000338367867624512,
+        -1.2544777707849367e-05,
+        0.05365860801086086
+      ]
+    },
+    "Complex/take_chemistry_experiment/example13": {
+      "position": [
+        0.1922135498347566,
+        0.19459935980693682,
+        0.7616113745069719
+      ],
+      "orientation": [
+        0.9987297141202863,
+        -0.0003379127155503915,
+        2.300042878118387e-05,
+        -0.05038693698953595
+      ]
+    },
+    "Complex/take_chemistry_experiment/example14": {
+      "position": [
+        0.2767614368839037,
+        0.05774473700213181,
+        0.7616113885425148
+      ],
+      "orientation": [
+        0.998720590753101,
+        -0.0003384025871982509,
+        -1.1460342773087895e-05,
+        0.050567449590867154
+      ]
+    },
+    "Complex/take_chemistry_experiment/example15": {
+      "position": [
+        0.16230802821344306,
+        0.18367978301675242,
+        0.7616113937238579
+      ],
+      "orientation": [
+        0.9997896394914417,
+        -0.0003383593072374311,
+        1.2682180122465739e-05,
+        -0.020507611214295007
+      ]
+    },
+    "Complex/take_chemistry_experiment/example16": {
+      "position": [
+        0.1738257351725377,
+        0.02650222986377458,
+        0.7616113672087771
+      ],
+      "orientation": [
+        0.9988194224891411,
+        -0.00033804439053169164,
+        2.1886662543045082e-05,
+        -0.04857619278434819
+      ]
+    },
+    "Complex/take_chemistry_experiment/example17": {
+      "position": [
+        0.270452543641299,
+        0.04922036678748163,
+        0.7616113904834692
+      ],
+      "orientation": [
+        0.9977421470745699,
+        -0.00033815627971020627,
+        -1.708921483137948e-05,
+        0.06716020629298237
+      ]
+    },
+    "Complex/take_chemistry_experiment/example18": {
+      "position": [
+        0.17752070090242528,
+        0.051438136389662825,
+        0.7616113669740946
+      ],
+      "orientation": [
+        0.9975762812008857,
+        -0.000337509271335847,
+        2.9001443062293765e-05,
+        -0.06958051761677636
+      ]
+    },
+    "Complex/take_chemistry_experiment/example19": {
+      "position": [
+        0.3062926702592401,
+        0.03175578858427417,
+        0.7616113640871651
+      ],
+      "orientation": [
+        0.9999981608885354,
+        -0.0003386806177403742,
+        5.135611761955853e-06,
+        0.0018877204802369334
+      ]
+    },
+    "Complex/take_chemistry_experiment/example2": {
+      "position": [
+        0.23123018250133848,
+        0.03324023127375523,
+        0.7616113771223059
+      ],
+      "orientation": [
+        0.999953263025942,
+        -0.00033867240361129015,
+        2.460185002914125e-06,
+        0.009662145658308044
+      ]
+    },
+    "Complex/take_chemistry_experiment/example20": {
+      "position": [
+        0.21314507829070758,
+        0.09343009239060894,
+        0.7616113956445567
+      ],
+      "orientation": [
+        0.9997263572641166,
+        -0.0003385787468155307,
+        -2.1406184727144947e-06,
+        0.023390082327101464
+      ]
+    },
+    "Complex/take_chemistry_experiment/example21": {
+      "position": [
+        0.1225431795520879,
+        0.10723407767885274,
+        0.7616114071666787
+      ],
+      "orientation": [
+        0.999312102945986,
+        -0.0003384676964555782,
+        -7.070151499865176e-06,
+        0.03708377401642439
+      ]
+    },
+    "Complex/take_chemistry_experiment/example22": {
+      "position": [
+        0.09859521445808338,
+        0.11453645611225284,
+        0.7616114081325785
+      ],
+      "orientation": [
+        0.9997396459566671,
+        -0.0003382779075311789,
+        1.3435969394895596e-05,
+        -0.022815032105383583
+      ]
+    },
+    "Complex/take_chemistry_experiment/example23": {
+      "position": [
+        0.21964483613823893,
+        0.13381729662632694,
+        0.7616113912487728
+      ],
+      "orientation": [
+        0.9998265379017883,
+        -0.00033860180939497846,
+        -5.279321872773434e-07,
+        0.01862201535444473
+      ]
+    },
+    "Complex/take_chemistry_experiment/example24": {
+      "position": [
+        0.13913895858602007,
+        0.20233154182460422,
+        0.7616113946254235
+      ],
+      "orientation": [
+        0.999394661068783,
+        -0.00033814126338178516,
+        1.7499422741229246e-05,
+        -0.034787882681608484
+      ]
+    },
+    "Complex/take_chemistry_experiment/example25": {
+      "position": [
+        0.14895948333213693,
+        0.057884241612010556,
+        0.7616113707504882
+      ],
+      "orientation": [
+        0.999794254520236,
+        -0.00033851129850059387,
+        1.2494081984171909e-05,
+        -0.020281367861320582
+      ]
+    },
+    "Complex/take_chemistry_experiment/example26": {
+      "position": [
+        0.1420530937182331,
+        0.17352832534880133,
+        0.7616113989278693
+      ],
+      "orientation": [
+        0.9993682630409818,
+        -0.0003385078930345533,
+        -6.533239078795435e-06,
+        0.03553815127680348
+      ]
+    },
+    "Complex/take_chemistry_experiment/example27": {
+      "position": [
+        0.23375965101782922,
+        0.03965005021508193,
+        0.7616113962060082
+      ],
+      "orientation": [
+        0.9993426254865946,
+        -0.0003385141142160609,
+        -6.4784655215514156e-06,
+        0.03625192755956123
+      ]
+    },
+    "Complex/take_chemistry_experiment/example28": {
+      "position": [
+        0.14299985896039136,
+        -0.004744139547347796,
+        0.7616113704675617
+      ],
+      "orientation": [
+        0.9991728204166175,
+        -0.00033819711438560774,
+        1.91724246807273e-05,
+        -0.04066399139081192
+      ]
+    },
+    "Complex/take_chemistry_experiment/example29": {
+      "position": [
+        0.24634392989625245,
+        0.17237019436716333,
+        0.7616113818218458
+      ],
+      "orientation": [
+        0.9995214075814768,
+        -0.0003382460425916093,
+        1.626165253206924e-05,
+        -0.030932848422318214
+      ]
+    },
+    "Complex/take_chemistry_experiment/example3": {
+      "position": [
+        0.26571696174174,
+        0.16094694819168656,
+        0.7616113816479229
+      ],
+      "orientation": [
+        0.9995360791477742,
+        -0.0003385946969318438,
+        -4.673244121542529e-06,
+        0.030455078618950332
+      ]
+    },
+    "Complex/take_chemistry_experiment/example30": {
+      "position": [
+        0.12358764449164508,
+        0.027587311075695082,
+        0.7616113917481974
+      ],
+      "orientation": [
+        0.9987954830991526,
+        -0.00033791157468932416,
+        2.2050668430680713e-05,
+        -0.049065958364898916
+      ]
+    },
+    "Complex/take_chemistry_experiment/example31": {
+      "position": [
+        0.16090301786174319,
+        0.08240869786156832,
+        0.7616114043555438
+      ],
+      "orientation": [
+        0.998973979545886,
+        -0.0003384083174665538,
+        -9.803177115129569e-06,
+        0.04528657167377689
+      ]
+    },
+    "Complex/take_chemistry_experiment/example32": {
+      "position": [
+        0.2080594182425896,
+        0.18423874523931555,
+        0.7616113729596014
+      ],
+      "orientation": [
+        0.9991392027267926,
+        -0.0003381092086935282,
+        2.000398855596141e-05,
+        -0.04148178945601622
+      ]
+    },
+    "Complex/take_chemistry_experiment/example33": {
+      "position": [
+        0.25198832919940134,
+        0.02285635482812182,
+        0.7616113949675433
+      ],
+      "orientation": [
+        0.9978855585942321,
+        -0.00033817516313591956,
+        -1.6372015077344435e-05,
+        0.0649945945336391
+      ]
+    },
+    "Complex/take_chemistry_experiment/example34": {
+      "position": [
+        0.17467357220537488,
+        0.1010973620149426,
+        0.761611367700463
+      ],
+      "orientation": [
+        0.9993527642849652,
+        -0.00033828054761095197,
+        1.7828187871184084e-05,
+        -0.035971346436087355
+      ]
+    },
+    "Complex/take_chemistry_experiment/example35": {
+      "position": [
+        0.16476334643022225,
+        0.16589805590311069,
+        0.7616113969444845
+      ],
+      "orientation": [
+        0.998965773247573,
+        -0.00033843364901257645,
+        -9.87071579666719e-06,
+        0.04546723265288512
+      ]
+    },
+    "Complex/take_chemistry_experiment/example36": {
+      "position": [
+        0.25103414938427165,
+        0.040257198475222716,
+        0.761611372763271
+      ],
+      "orientation": [
+        0.9994026117908404,
+        -0.0003382490908820135,
+        1.7448100487642034e-05,
+        -0.034558715670041915
+      ]
+    },
+    "Complex/take_chemistry_experiment/example37": {
+      "position": [
+        0.12802512767121746,
+        0.13978424517880922,
+        0.7616114036679043
+      ],
+      "orientation": [
+        0.9995244595895094,
+        -0.0003385187634075233,
+        -4.951356581952004e-06,
+        0.030834073082095775
+      ]
+    },
+    "Complex/take_chemistry_experiment/example38": {
+      "position": [
+        0.23639382155539626,
+        0.027888271209020734,
+        0.7616113748920503
+      ],
+      "orientation": [
+        0.9973313008147127,
+        -0.00033733099399700536,
+        3.0335925964064515e-05,
+        -0.07300795643466255
+      ]
+    },
+    "Complex/take_chemistry_experiment/example39": {
+      "position": [
+        0.26509400425017593,
+        0.06792598185176539,
+        0.7616113889792449
+      ],
+      "orientation": [
+        0.9996188340531561,
+        -0.00033858352194032353,
+        -3.5356399211422867e-06,
+        0.027605650778555722
+      ]
+    },
+    "Complex/take_chemistry_experiment/example4": {
+      "position": [
+        0.24161167708132772,
+        0.11934748823393476,
+        0.761611390239538
+      ],
+      "orientation": [
+        0.9982267391793889,
+        -0.00033828452731847724,
+        -1.4543303821291101e-05,
+        0.059525310073574346
+      ]
+    },
+    "Complex/take_chemistry_experiment/example40": {
+      "position": [
+        0.27721299345372175,
+        0.20512066755145655,
+        0.761611376314911
+      ],
+      "orientation": [
+        0.9970427501940945,
+        -0.00033803099785591976,
+        -2.0293512137182523e-05,
+        0.07684815943543315
+      ]
+    },
+    "Complex/take_chemistry_experiment/example41": {
+      "position": [
+        0.2992472674274271,
+        0.10796008788860165,
+        0.7616113808934123
+      ],
+      "orientation": [
+        0.9987484449715556,
+        -0.0003384360446430092,
+        -1.1255083778632562e-05,
+        0.050014287971195566
+      ]
+    },
+    "Complex/take_chemistry_experiment/example42": {
+      "position": [
+        0.2300795366494253,
+        0.11778964953051915,
+        0.7616114671935856
+      ],
+      "orientation": [
+        0.9999714276821753,
+        -0.00033817673151294916,
+        4.282096457584339e-06,
+        0.007551783725320285
+      ]
+    },
+    "Complex/take_chemistry_experiment/example43": {
+      "position": [
+        0.3084723329007628,
+        0.16709289176155545,
+        0.7616114473818973
+      ],
+      "orientation": [
+        0.9999381646399511,
+        -0.0003382541111244574,
+        3.099656681714528e-06,
+        0.011115415918281246
+      ]
+    },
+    "Complex/take_chemistry_experiment/example44": {
+      "position": [
+        0.2669459058458687,
+        0.17852581281752478,
+        0.7616113786779625
+      ],
+      "orientation": [
+        0.9999972677802625,
+        -0.00033857937995904446,
+        6.582810300866967e-06,
+        -0.0023129532376348714
+      ]
+    },
+    "Complex/take_chemistry_experiment/example45": {
+      "position": [
+        0.1442556379773067,
+        0.03650531997272877,
+        0.7616114876366863
+      ],
+      "orientation": [
+        0.9999939108602602,
+        -0.00033803007475972105,
+        8.00187512262682e-06,
+        -0.003473314560931023
+      ]
+    },
+    "Complex/take_chemistry_experiment/example46": {
+      "position": [
+        0.2622076536716999,
+        0.059440474582442865,
+        0.7616113708694024
+      ],
+      "orientation": [
+        0.998461957191265,
+        -0.00033782572408746754,
+        2.436041427150641e-05,
+        -0.05544010571905044
+      ]
+    },
+    "Complex/take_chemistry_experiment/example47": {
+      "position": [
+        0.2857319678189431,
+        0.037185137053038275,
+        0.7616113880304763
+      ],
+      "orientation": [
+        0.9987755963524722,
+        -0.00033841363218486275,
+        -1.1075331463792103e-05,
+        0.04946911646989725
+      ]
+    },
+    "Complex/take_chemistry_experiment/example48": {
+      "position": [
+        0.1336783020795912,
+        0.0035144887669611795,
+        0.7616113929352635
+      ],
+      "orientation": [
+        0.9982700734407203,
+        -0.00033830974913353365,
+        -1.446282452629665e-05,
+        0.058794096727457446
+      ]
+    },
+    "Complex/take_chemistry_experiment/example49": {
+      "position": [
+        0.13533371865055183,
+        0.16202739906382832,
+        0.7616113574117199
+      ],
+      "orientation": [
+        0.9971348962061803,
+        -0.0003373517816916368,
+        3.139185061320845e-05,
+        -0.07564313568472676
+      ]
+    },
+    "Complex/take_chemistry_experiment/example5": {
+      "position": [
+        0.17030706255955994,
+        0.20932058386768826,
+        0.761611467500125
+      ],
+      "orientation": [
+        0.9999835147315108,
+        -0.0003381673600116484,
+        4.7987364837852705e-06,
+        0.005732005323026698
+      ]
+    },
+    "Complex/take_chemistry_experiment/example50": {
+      "position": [
+        0.27617253863954994,
+        0.025931917521383283,
+        0.7616113898412603
+      ],
+      "orientation": [
+        0.9993542233806275,
+        -0.0003385330558312845,
+        -6.343696961919197e-06,
+        0.03593078855840721
+      ]
+    },
+    "Complex/take_chemistry_experiment/example51": {
+      "position": [
+        0.16094836452348985,
+        0.182702707703204,
+        0.7616113951511332
+      ],
+      "orientation": [
+        0.9998749416024113,
+        -0.00033858943581768503,
+        3.837733133563803e-07,
+        0.015810961786682533
+      ]
+    },
+    "Complex/take_chemistry_experiment/example52": {
+      "position": [
+        0.23855423086723584,
+        0.019599713145511365,
+        0.7616113963481365
+      ],
+      "orientation": [
+        0.9995373072385961,
+        -0.00033854339521366265,
+        -4.494881454670302e-06,
+        0.030414746528331815
+      ]
+    },
+    "Complex/take_chemistry_experiment/example53": {
+      "position": [
+        0.2783141363051493,
+        0.14424673946837824,
+        0.7616113818043546
+      ],
+      "orientation": [
+        0.9982933065959365,
+        -0.0003383278015637752,
+        -1.4124546141402426e-05,
+        0.058398281999970554
+      ]
+    },
+    "Complex/take_chemistry_experiment/example54": {
+      "position": [
+        0.28889752248912853,
+        0.20864390072654587,
+        0.7616113740214451
+      ],
+      "orientation": [
+        0.9974930774366143,
+        -0.0003381494525217148,
+        -1.8313251932109288e-05,
+        0.07076330818727063
+      ]
+    },
+    "Complex/take_chemistry_experiment/example55": {
+      "position": [
+        0.21222841368514156,
+        0.051671874402751075,
+        0.7616113620506081
+      ],
+      "orientation": [
+        0.9985438272997598,
+        -0.0003379354584785204,
+        2.374760119050953e-05,
+        -0.05394543722339341
+      ]
+    },
+    "Complex/take_chemistry_experiment/example56": {
+      "position": [
+        0.1796677334989364,
+        0.09323262084476408,
+        0.7616113672826308
+      ],
+      "orientation": [
+        0.9974272467494124,
+        -0.00033744224895909653,
+        2.972053974347359e-05,
+        -0.07168523342576397
+      ]
+    },
+    "Complex/take_chemistry_experiment/example57": {
+      "position": [
+        0.3014452451497824,
+        0.18912658014006317,
+        0.761611373562981
+      ],
+      "orientation": [
+        0.9972694532234035,
+        -0.00033809997901831153,
+        -1.9245741258812648e-05,
+        0.07384797211501067
+      ]
+    },
+    "Complex/take_chemistry_experiment/example58": {
+      "position": [
+        0.10994350131389186,
+        0.05958320500007689,
+        0.7616113572212523
+      ],
+      "orientation": [
+        0.9982518502650987,
+        -0.00033785419239400086,
+        2.5641342966534574e-05,
+        -0.059102695703113245
+      ]
+    },
+    "Complex/take_chemistry_experiment/example59": {
+      "position": [
+        0.27375853950984674,
+        0.01677923599026609,
+        0.7616113701473798
+      ],
+      "orientation": [
+        0.9999574133687471,
+        -0.0003386907980558832,
+        2.632446067161399e-06,
+        0.009222620587409034
+      ]
+    },
+    "Complex/take_chemistry_experiment/example6": {
+      "position": [
+        0.2102148089360186,
+        0.14999902163938714,
+        0.7616113625370678
+      ],
+      "orientation": [
+        0.9980958278010998,
+        -0.00033772392538266053,
+        2.6450238875923578e-05,
+        -0.06168147022382087
+      ]
+    },
+    "Complex/take_chemistry_experiment/example60": {
+      "position": [
+        0.1362599708883674,
+        0.14596862907486063,
+        0.7616114793076388
+      ],
+      "orientation": [
+        0.9999015716624688,
+        -0.00033796677126183444,
+        1.149524727701257e-05,
+        -0.01402614106743331
+      ]
+    },
+    "Complex/take_chemistry_experiment/example61": {
+      "position": [
+        0.11472939719170984,
+        0.014396587707686896,
+        0.7616113930740358
+      ],
+      "orientation": [
+        0.999082621536958,
+        -0.000338037268040651,
+        1.9928654024142908e-05,
+        -0.042822898973508404
+      ]
+    },
+    "Complex/take_chemistry_experiment/example62": {
+      "position": [
+        0.24577809751930377,
+        0.171136304472181,
+        0.7616113847042569
+      ],
+      "orientation": [
+        0.9984294362008664,
+        -0.000338351939217032,
+        -1.3359045820260272e-05,
+        0.056022729914930625
+      ]
+    },
+    "Complex/take_chemistry_experiment/example63": {
+      "position": [
+        0.2276859822647704,
+        0.10510912511377536,
+        0.7616113591062966
+      ],
+      "orientation": [
+        0.9973167356436683,
+        -0.0003374091792361203,
+        3.0425652320087813e-05,
+        -0.07320665293798802
+      ]
+    },
+    "Complex/take_chemistry_experiment/example64": {
+      "position": [
+        0.23088960793791524,
+        0.051449837933019715,
+        0.7616113762993506
+      ],
+      "orientation": [
+        0.998995761768788,
+        -0.00033804995053898524,
+        2.0726590238523653e-05,
+        -0.04480349607606167
+      ]
+    },
+    "Complex/take_chemistry_experiment/example65": {
+      "position": [
+        0.2097037060410412,
+        0.036849656752186294,
+        0.7616113795995282
+      ],
+      "orientation": [
+        0.9984015579976033,
+        -0.00033777517414237924,
+        2.4666646026785524e-05,
+        -0.05651738040150097
+      ]
+    },
+    "Complex/take_chemistry_experiment/example66": {
+      "position": [
+        0.2304257726278432,
+        0.11605084738195737,
+        0.761611359637878
+      ],
+      "orientation": [
+        0.9973888962214661,
+        -0.00033744422561590145,
+        2.9957629401716978e-05,
+        -0.0722168604140437
+      ]
+    },
+    "Complex/take_chemistry_experiment/example67": {
+      "position": [
+        0.18525225472466267,
+        0.06880557791877558,
+        0.7616114016065625
+      ],
+      "orientation": [
+        0.9995586068459987,
+        -0.00033853594873214384,
+        -4.292506818719655e-06,
+        0.029706511997774854
+      ]
+    },
+    "Complex/take_chemistry_experiment/example68": {
+      "position": [
+        0.18322037278848177,
+        0.007615442648945642,
+        0.7616113854711573
+      ],
+      "orientation": [
+        0.9989746147643918,
+        -0.0003385133984268893,
+        -9.633965628844259e-06,
+        0.04527255650172236
+      ]
+    },
+    "Complex/take_chemistry_experiment/example69": {
+      "position": [
+        0.21786888492968717,
+        0.03254796663436453,
+        0.7616113785940855
+      ],
+      "orientation": [
+        0.9998248918077606,
+        -0.0003384642928654472,
+        1.2063039923059419e-05,
+        -0.01871018487361022
+      ]
+    },
+    "Complex/take_chemistry_experiment/example7": {
+      "position": [
+        0.25375053688657256,
+        0.12806549506874912,
+        0.7616114620034352
+      ],
+      "orientation": [
+        0.9999308343482398,
+        -0.0003382087390112096,
+        2.869771336710234e-06,
+        0.0117563653500929
+      ]
+    },
+    "Complex/take_chemistry_experiment/example70": {
+      "position": [
+        0.2690540162744234,
+        0.1191222678172762,
+        0.7616113525797312
+      ],
+      "orientation": [
+        0.9989736811386167,
+        -0.00033814179130437194,
+        2.103955760194673e-05,
+        -0.04529315190871127
+      ]
+    },
+    "Complex/take_chemistry_experiment/example71": {
+      "position": [
+        0.20841468313127307,
+        0.1423191282587958,
+        0.7616113929693504
+      ],
+      "orientation": [
+        0.9988638214684478,
+        -0.0003384257395097136,
+        -1.0560675385723124e-05,
+        0.04765450154959079
+      ]
+    },
+    "Complex/take_chemistry_experiment/example72": {
+      "position": [
+        0.22646057218104332,
+        0.1497056322921285,
+        0.7616113871568525
+      ],
+      "orientation": [
+        0.9992514843167081,
+        -0.0003380945173826661,
+        1.8876407253633787e-05,
+        -0.03868276653282673
+      ]
+    },
+    "Complex/take_chemistry_experiment/example73": {
+      "position": [
+        0.2657708053185495,
+        0.05801323322661983,
+        0.7616113905179724
+      ],
+      "orientation": [
+        0.9985086287214374,
+        -0.0003383471990127043,
+        -1.283668611800163e-05,
+        0.05459307396755645
+      ]
+    },
+    "Complex/take_chemistry_experiment/example74": {
+      "position": [
+        0.19911848448556693,
+        0.002234857191303652,
+        0.7616114035869309
+      ],
+      "orientation": [
+        0.9993957581069385,
+        -0.00033849499348356105,
+        -5.985383266375121e-06,
+        0.03475635284621776
+      ]
+    },
+    "Complex/take_chemistry_experiment/example75": {
+      "position": [
+        0.142161256230784,
+        0.08063316567596407,
+        0.7616113725515574
+      ],
+      "orientation": [
+        0.9983359478322936,
+        -0.0003378107019908082,
+        2.4935316408152802e-05,
+        -0.0576647251615215
+      ]
+    },
+    "Complex/take_chemistry_experiment/example76": {
+      "position": [
+        0.22846328696089366,
+        0.08453446243188588,
+        0.761611360042945
+      ],
+      "orientation": [
+        0.9985621207989591,
+        -0.0003379457694271227,
+        2.365396081379663e-05,
+        -0.05360574725376125
+      ]
+    },
+    "Complex/take_chemistry_experiment/example77": {
+      "position": [
+        0.20115185369058403,
+        0.20145235369331052,
+        0.7616113888950331
+      ],
+      "orientation": [
+        0.9974905980851582,
+        -0.000338099578963216,
+        -1.8419211349160528e-05,
+        0.07079824913881753
+      ]
+    },
+    "Complex/take_chemistry_experiment/example78": {
+      "position": [
+        0.2774609851542866,
+        0.1761578528649097,
+        0.7616113785311253
+      ],
+      "orientation": [
+        0.9992296963200953,
+        -0.00033854949149507966,
+        -7.638836606603638e-06,
+        0.039241550911509375
+      ]
+    },
+    "Complex/take_chemistry_experiment/example79": {
+      "position": [
+        0.17404993879041764,
+        0.04591042433033801,
+        0.7616113671253824
+      ],
+      "orientation": [
+        0.9999119185375045,
+        -0.00033860353550329566,
+        1.0130151092615407e-05,
+        -0.01326802214625054
+      ]
+    },
+    "Complex/take_chemistry_experiment/example8": {
+      "position": [
+        0.2851082020284069,
+        0.10052892931892013,
+        0.7616113676106456
+      ],
+      "orientation": [
+        0.9994328807032252,
+        -0.0003386540649696589,
+        -5.788122707081673e-06,
+        0.03367198017899786
+      ]
+    },
+    "Complex/take_chemistry_experiment/example80": {
+      "position": [
+        0.0908346537753597,
+        0.18476107574219292,
+        0.7616114824200292
+      ],
+      "orientation": [
+        0.9999048843794992,
+        -0.0003381379000207504,
+        2.034350810206826e-06,
+        0.01378796042356084
+      ]
+    },
+    "Complex/take_chemistry_experiment/example81": {
+      "position": [
+        0.21019167853018667,
+        0.12798703273058115,
+        0.7616113620271907
+      ],
+      "orientation": [
+        0.99841243411642,
+        -0.0003378615174305016,
+        2.474270349261996e-05,
+        -0.05632492023180646
+      ]
+    },
+    "Complex/take_chemistry_experiment/example82": {
+      "position": [
+        0.11639045607319189,
+        0.03192451631297902,
+        0.7616113932391995
+      ],
+      "orientation": [
+        0.9996963248009395,
+        -0.0003383434645838656,
+        1.3777384321666868e-05,
+        -0.024640282331539618
+      ]
+    },
+    "Complex/take_chemistry_experiment/example83": {
+      "position": [
+        0.2739153537338293,
+        0.03653521658332239,
+        0.7616113894162561
+      ],
+      "orientation": [
+        0.999605204637648,
+        -0.00033857607611744844,
+        -3.691514702142014e-06,
+        0.028094843191245847
+      ]
+    },
+    "Complex/take_chemistry_experiment/example84": {
+      "position": [
+        0.3071898914552132,
+        0.002779619407426681,
+        0.7616113634011283
+      ],
+      "orientation": [
+        0.9983234597005468,
+        -0.000337780602115017,
+        2.5236532418531535e-05,
+        -0.057880524176213796
+      ]
+    },
+    "Complex/take_chemistry_experiment/example85": {
+      "position": [
+        0.19253909829019514,
+        0.1255124737491764,
+        0.7616113963730671
+      ],
+      "orientation": [
+        0.9994180715807394,
+        -0.00033852731028596145,
+        -5.987270687940381e-06,
+        0.034108702133729976
+      ]
+    },
+    "Complex/take_chemistry_experiment/example86": {
+      "position": [
+        0.2827105126233399,
+        0.01115163524821756,
+        0.7616113892377105
+      ],
+      "orientation": [
+        0.9996001018922389,
+        -0.0003385717905251896,
+        -3.743934088448741e-06,
+        0.0282758139078442
+      ]
+    },
+    "Complex/take_chemistry_experiment/example87": {
+      "position": [
+        0.1540987302988425,
+        0.0647002558834112,
+        0.7616113701875092
+      ],
+      "orientation": [
+        0.9995888546054844,
+        -0.0003383968738170745,
+        1.5339236870149665e-05,
+        -0.028670664463158572
+      ]
+    },
+    "Complex/take_chemistry_experiment/example88": {
+      "position": [
+        0.22601071073761425,
+        0.0890233711168112,
+        0.7616113936720632
+      ],
+      "orientation": [
+        0.9998418206119913,
+        -0.0003385912988608902,
+        -2.3315458474663908e-07,
+        0.01778255075004044
+      ]
+    },
+    "Complex/take_chemistry_experiment/example89": {
+      "position": [
+        0.29519419040290507,
+        0.0022086527961471545,
+        0.761611388645804
+      ],
+      "orientation": [
+        0.9976726996488741,
+        -0.00033813742716195394,
+        -1.7402036873134883e-05,
+        0.06818408711405854
+      ]
+    },
+    "Complex/take_chemistry_experiment/example9": {
+      "position": [
+        0.3051574978824142,
+        0.1782495594874761,
+        0.7616113717827944
+      ],
+      "orientation": [
+        0.9999999381236369,
+        -0.0003386112920214137,
+        5.853516252854861e-06,
+        -9.518850644612919e-05
+      ]
+    },
+    "Complex/take_chemistry_experiment/example90": {
+      "position": [
+        0.11359326831652646,
+        0.14797614751036411,
+        0.7616114035307616
+      ],
+      "orientation": [
+        0.9997888956108724,
+        -0.0003383247747382695,
+        1.2671257559486264e-05,
+        -0.020543845525521846
+      ]
+    },
+    "Complex/take_chemistry_experiment/example91": {
+      "position": [
+        0.2530598688928955,
+        0.03988288702725005,
+        0.7616113725646331
+      ],
+      "orientation": [
+        0.999572610109067,
+        -0.0003383373924309465,
+        1.5645563469721576e-05,
+        -0.029231530968674355
+      ]
+    },
+    "Complex/take_chemistry_experiment/example92": {
+      "position": [
+        0.21817332318024094,
+        0.14893951811700396,
+        0.7616113905492597
+      ],
+      "orientation": [
+        0.9994113871331002,
+        -0.0003385459103201179,
+        -6.02812024896952e-06,
+        0.03430400295915522
+      ]
+    },
+    "Complex/take_chemistry_experiment/example93": {
+      "position": [
+        0.1896126152719707,
+        0.010112751622573336,
+        0.7616113854219291
+      ],
+      "orientation": [
+        0.9980306450737756,
+        -0.00033827937257885343,
+        -1.573721936041866e-05,
+        0.06272732110516739
+      ]
+    },
+    "Complex/take_chemistry_experiment/example94": {
+      "position": [
+        0.1983191520405501,
+        0.12876018581350313,
+        0.7616113949577411
+      ],
+      "orientation": [
+        0.9996983964970472,
+        -0.0003385796857329804,
+        -2.5494306848956107e-06,
+        0.024556086791860703
+      ]
+    },
+    "Complex/take_chemistry_experiment/example95": {
+      "position": [
+        0.23032514134628626,
+        0.1127822288004282,
+        0.7616113919064021
+      ],
+      "orientation": [
+        0.9991845132347281,
+        -0.0003384970688028296,
+        -8.06660455841894e-06,
+        0.04037565933262278
+      ]
+    },
+    "Complex/take_chemistry_experiment/example96": {
+      "position": [
+        0.19235087739999482,
+        0.1611431422586296,
+        0.7616113766108965
+      ],
+      "orientation": [
+        0.9991136959462137,
+        -0.00033808711770293826,
+        2.022029634107927e-05,
+        -0.0420916602302369
+      ]
+    },
+    "Complex/take_chemistry_experiment/example97": {
+      "position": [
+        0.09245867373070425,
+        0.01349482193749262,
+        0.7616113961622494
+      ],
+      "orientation": [
+        0.9999603735094699,
+        -0.0003385037777186049,
+        8.484984298675747e-06,
+        -0.00889588410440525
+      ]
+    },
+    "Complex/take_chemistry_experiment/example98": {
+      "position": [
+        0.2873108003976032,
+        0.04684107474201293,
+        0.7616113667765319
+      ],
+      "orientation": [
+        0.9986535607117013,
+        -0.00033791998638320895,
+        2.3181886410490083e-05,
+        -0.05187437662780274
+      ]
+    },
+    "Complex/take_chemistry_experiment/example99": {
+      "position": [
+        0.1363736511438823,
+        0.07289674628195233,
+        0.7616114063210443
+      ],
+      "orientation": [
+        0.9994331692239452,
+        -0.00033811769588001656,
+        1.713544321834235e-05,
+        -0.03366341690590994
+      ]
+    }
+  }
+}

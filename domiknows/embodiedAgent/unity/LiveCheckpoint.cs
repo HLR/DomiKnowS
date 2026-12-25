@@ -111,6 +111,11 @@ public sealed partial class Observer {
             foreach(var aim in new[]{center,Vector3.Lerp(near,center,.1f)}) {
                 var ray=aim-start;
                 if(ray.magnitude>1.3f || ray.magnitude<.001f)continue;
+                if(Mounted){
+                    RaycastHit first;
+                    if(Physics.Raycast(start,ray.normalized,out first,ray.magnitude+.001f,~0,QueryTriggerInteraction.Ignore)
+                        && (first.collider==c || first.transform.IsChildOf(target)))return true;
+                }
                 bool hit=false,blocked=false;
                 foreach(var h in Physics.RaycastAll(start,ray.normalized,ray.magnitude+.001f,~0,QueryTriggerInteraction.Ignore)){
                     var n=Identify(h.transform);

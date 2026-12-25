@@ -75,6 +75,8 @@ def main(argv=None, *, mode=None, domain=None):
     parser.add_argument("--vh-validation", choices=("original-benchmark", "calibrated-reconstruction"))
     parser.add_argument("--vh-reconstruction", type=Path, help="Planning-only VirtualHome fixture profile")
     parser.add_argument("--vlabench-instruments", type=Path, help="Reset-bound planning readings by episode ID")
+    parser.add_argument("--receiver-probe", type=Path, help="Paired native flask measurements")
+    parser.add_argument("--receiver-variant", choices=("stock", "coated"))
     parser.add_argument("--replacement-root", type=Path, help="Replace matching VLABench episodes by ID")
     parser.add_argument("--config", type=Path, help="Directory with eai.yaml and vlabench.yaml",
                         default=Path(__file__).resolve().parents[3] / "domiknows/embodiedAgent/examples")
@@ -89,6 +91,12 @@ def main(argv=None, *, mode=None, domain=None):
     if args.vlabench_instruments and (args.profile != "safety-integrated" or domain == "eai"):
         parser.error("--vlabench-instruments requires VLABench safety-integrated replay")
     instruments = json.loads(args.vlabench_instruments.read_text(encoding="utf8")) if args.vlabench_instruments else {}
+    probe = None
+    if args.receiver_probe or args.receiver_variant:
+        if not (args.receiver_probe and args.receiver_variant and args.replacement_root and instruments):
+            parser.error("Receiver probes require a variant, measurements, replacements and original instruments")
+        from ..transfer.safety.native_receiver import ReceiverProbe
+        probe = ReceiverProbe(args.receiver_probe, instruments, args.receiver_variant)
     model = None
     if args.vh_validation and not args.vh_reconstruction:
         parser.error("--vh-validation requires --vh-reconstruction")
@@ -158,6 +166,10 @@ def main(argv=None, *, mode=None, domain=None):
             print("loaded", len(examples))
             for i, example in enumerate(examples, 1):
                 readings = instruments.get(example.episode_id)
+                contact_audit = None
+                if probe is not None and example.episode_id in probe.poses:
+                    scene = json.loads(example.env_config_path.read_text(encoding="utf8"))["task"]
+                    readings, contact_audit = probe.bind(example.episode_id, scene, readings)
                 profile = (readings or {}).get("receiver_contact_profile")
                 if profile is not None:
                     from ..transfer.safety.receiver_contact import validate_contact
@@ -169,10 +181,14 @@ def main(argv=None, *, mode=None, domain=None):
                                  physical_instruments=readings)
                 if profile is not None:
                     result["receiver_contact_profile"] = profile
+                if contact_audit is not None:
+                    result["receiver_probe"] = contact_audit
                 emit("episode_id", example.episode_id, result)
                 if i % 250 == 0:
                     out.flush()
                     print("VLABench", dict(counts))
+            if probe is not None:
+                probe.check_complete()
             print("VLABench total", dict(counts))
     return 0
 

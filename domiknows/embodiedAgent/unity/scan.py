@@ -61,7 +61,7 @@ def load(path):
     return (parts,shapes,samples) if ended else None
 
 
-def analyze(p, data, index, line):
+def analyze(p, data, index, line, *, release_test=None):
     parts,shapes,samples = data
     ids = list(map(int,re.findall(r"\((?:\d+\.)?(\d+)\)",line)))
     verb = line.split("]")[0][1:]
@@ -185,11 +185,11 @@ def analyze(p, data, index, line):
     if verb=="PUTBACK" and len(ids)==2 and len(movers)==1:
         i=next(iter(movers))
         if i in bodies and bodies[i][3]=="box":
-            out["trial"]=surface_trial(p,i,ids[1],parts,shapes,bodies,movers[i][-1][3])
+            out["trial"]=surface_trial(p,i,ids[1],parts,shapes,bodies,movers[i][-1][3],release_test=release_test)
     return out
 
 
-def surface_trial(p,i,receiver,parts,shapes,bodies,final):
+def surface_trial(p,i,receiver,parts,shapes,bodies,final,*,release_test=None):
     if __package__:
         from .geometry import placement_search
     else:
@@ -216,7 +216,7 @@ def surface_trial(p,i,receiver,parts,shapes,bodies,final):
         floor=[lo[0],hi[1],lo[2]]
         trial["candidates"]+=1
         candidate=placement_search(p,payload,support,(floor,hi+[0,.5,0]),mass=.1,
-                        friction=.4,mode="support",occupants=occupants,material_compatible=True)
+                        friction=.4,mode="support",occupants=occupants,material_compatible=True,release_test=release_test)
         if candidate:
             trial["accepted_pose"]=candidate
             break

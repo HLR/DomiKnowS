@@ -1,0 +1,27 @@
+{
+  "archive_matches": true,
+  "total_faces": 284044,
+  "total_vertices": 147675,
+  "catalog_entries": 798759,
+  "catalog_shards": 160,
+  "same_assembly_face_count": 0,
+  "same_assembly_vertex_count": 0,
+  "selected_glb_metadata": 312,
+  "same_vessel_primitive_count": 0,
+  "same_all_visual_labels": 0,
+  "same_support_face_counts": [
+    "TOWER_MESA_DSGNSelo Light lab"
+  ],
+  "candidate": {
+    "name": "flask",
+    "viewerUrl": "https://sketchfab.com/3d-models/flask-5710704e171340db8d69de4dfa912aec",
+    "faceCount": 266496,
+    "vertexCount": 137261,
+    "description": "",
+    "createdAt": "2025-05-30T09:35:07.443604",
+    "publishedAt": "2025-05-30T09:39:11.966360",
+    "author": "ap-school",
+    "tags": []
+  },
+  "conclusion": "Creator and wetted material unverified. No new compatibility ratings."
+}

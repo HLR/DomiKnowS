@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Rebuild planning profiles from completed --v9 Unity traces on gpu2.
-# Run from the vh34 stage with its package tree and immutable input files.
+# Default to the historical profile. Use --v10 for the calibrated vh35 stage.
+# Run in the stage root with its package tree and immutable inputs.
 set -euo pipefail
+case "${1:-}" in
+    --v10) test -s calibration/standalone.jsonl && test -d batch/virtualhome/grip || exit 2 ;;
+    "") ;;
+    *) echo "Expected --v10 or no arguments" >&2; exit 2 ;;
+esac
 V=batch/virtualhome
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python - <<'PY'
@@ -29,3 +34,6 @@ python transfer_inventory.py "$V" probes.json > transfer.jsonl
 python coverage_audit.py "$V" items.json --v7 | sed '/^argv\[0\]=$/d' > coverage.jsonl
 python motion_audit.py "$V" coverage.jsonl > angles.jsonl
 python -m domiknows.embodiedAgent.unity.validation_profiles .
+if [[ "${1:-}" == --v10 ]]; then
+    python -m domiknows.embodiedAgent.unity.fixture_trials .
+fi

@@ -111,7 +111,13 @@ class Reconstruction:
         self.validation = payload.get("validation")
         if "validation" in payload and (self.validation not in PROFILES or self.version!=AUDITED):
             raise ValueError("Invalid physical validation scope")
+        from .calibrated_fixtures import valid, evaluate
+        from .validation_profiles import CALIBRATED
         for key,scene in payload["scenes"].items():
+            for index,row in scene.get("calibrated_trials",{}).items():
+                if (self.validation!=CALIBRATED or row["plan"]!=key or str(row["index"])!=index
+                        or not valid(row,scene) or not evaluate(row)):
+                    raise ValueError("Invalid calibrated fixture measurement")
             for index,row in scene.get("cabinet",{}).items():
                 if self.validation is None or row["history"]["plan"]!=key:
                     raise ValueError("Unbound cabinet evidence")
@@ -184,6 +190,14 @@ class Fixtures:
         if self.validation == ORIGINAL:
             # Keep independent benchmark observations supplied by the normal evidence provider.
             return None
+        extra = None
+        if self.validation == CALIBRATED:
+            from .calibrated_fixtures import reading
+            extra = reading(self.scene,self.events,rule,index,prefix,action,subject,destination,state_hash)
+            if extra and rule!="power_connection_ready":
+                return dict(operation=index,prefix_sha256=prefix,action=action,subject=subject,
+                            destination=destination,state_sha256=state_hash,rule=rule,facts=extra,
+                            source=self.validation+" "+self.fingerprint+" calibrated fixture")
         if self.validation == CALIBRATED and rule=="necessary_sweep_clear":
             row=self.scene.get("cabinet",{}).get(str(index))
             if not row or not qualifies(self.scene,index,row):
@@ -210,6 +224,9 @@ class Fixtures:
             values = circuit([4.95,5.05],[.1,.2],[95,105],[0,.01])
             facts = power(subject,dict(values,ratings={subject:dict(allowed_v=[4.75,5.25],dry_limit=.02)}))
             source = "modeled isolated control circuit"
+            if extra and subject not in self.plug_changes:
+                facts.update(extra)
+                source += " with tested integrated supply"
             if (self.version in ("vh-reconstruction-v2",AUDITED) and device.get("fixed_supply") is True
                     and action != "plugin" and all(
                         device.get("circuit") and devices.get(other,{}).get("circuit")

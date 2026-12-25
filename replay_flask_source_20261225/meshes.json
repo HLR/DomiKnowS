@@ -1,0 +1,38 @@
+[
+  {
+    "mesh": 0,
+    "vertices": 8534,
+    "unique": 8134,
+    "dimensions": [
+      0.253329,
+      0.373704,
+      0.35168000000000005
+    ],
+    "faces": 16256,
+    "sha256": "fc9b4ecd974a9d5f9e88ba7fd81c3b2a5b31925322c79d7cdbf518eed33b402f"
+  },
+  {
+    "mesh": 1,
+    "vertices": 844,
+    "unique": 650,
+    "dimensions": [
+      0.064319,
+      0.27938,
+      0.48817900000000003
+    ],
+    "faces": 1292,
+    "sha256": "31d4c593653028a4517e13e631d62898bcd47b4164c689c3f7dce7dcd33fb1df"
+  },
+  {
+    "mesh": 2,
+    "vertices": 138297,
+    "unique": 133249,
+    "dimensions": [
+      0.266806,
+      0.245806,
+      0.40366500000000005
+    ],
+    "faces": 266496,
+    "sha256": "08ee44ec1cf3db45fb0837b5d0cca8632fac20b747347e58c51ef7d37b7dd315"
+  }
+]

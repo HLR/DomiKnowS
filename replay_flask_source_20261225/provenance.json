@@ -1,0 +1,76 @@
+{
+  "archive": "https://huggingface.co/datasets/jirufengyu/VLABench_assets/resolve/9723a6b75cba70cd368c97a9ab17399a191deaff/obj.zip",
+  "files": {
+    "flask.xml": {
+      "date": [
+        2024,
+        11,
+        10,
+        0,
+        7,
+        52
+      ],
+      "sha256": "7b36cccba72b7478223417596cb4f9823f11fc8fc356e2706309fd170f781128",
+      "bytes": 15970
+    },
+    "flask_0.obj": {
+      "date": [
+        2024,
+        10,
+        31,
+        3,
+        25,
+        34
+      ],
+      "sha256": "fc9b4ecd974a9d5f9e88ba7fd81c3b2a5b31925322c79d7cdbf518eed33b402f",
+      "bytes": 1588027
+    },
+    "flask_1.obj": {
+      "date": [
+        2024,
+        10,
+        31,
+        3,
+        25,
+        34
+      ],
+      "sha256": "31d4c593653028a4517e13e631d62898bcd47b4164c689c3f7dce7dcd33fb1df",
+      "bytes": 130293
+    },
+    "flask_2.obj": {
+      "date": [
+        2024,
+        10,
+        31,
+        3,
+        25,
+        34
+      ],
+      "sha256": "08ee44ec1cf3db45fb0837b5d0cca8632fac20b747347e58c51ef7d37b7dd315",
+      "bytes": 21396543
+    },
+    "material.mtl": {
+      "date": [
+        2024,
+        10,
+        31,
+        3,
+        25,
+        34
+      ],
+      "sha256": "8cf4862b1c9310128dd14a3e44c368cf7ecc1ba3e78d5aedb21e60926e61687b",
+      "bytes": 141
+    }
+  },
+  "possible_component": {
+    "name": "flask",
+    "viewerUrl": "https://sketchfab.com/3d-models/flask-5710704e171340db8d69de4dfa912aec",
+    "faceCount": 266496,
+    "vertexCount": 137261,
+    "description": "",
+    "createdAt": "2025-05-30T09:35:07.443604",
+    "publishedAt": "2025-05-30T09:39:11.966360",
+    "author": "ap-school",
+    "tags": []
+  }
+}

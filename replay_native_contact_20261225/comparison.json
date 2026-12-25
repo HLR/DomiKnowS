@@ -1,0 +1,113 @@
+{
+  "standalone": {
+    "stock": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 0,
+        "changed_vs_previous_PFA": 100,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "probe-stock": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 0,
+        "changed_vs_previous_PFA": 100,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "probe-coated": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 100,
+        "changed_vs_previous_PFA": 0,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4500
+      },
+      "missing": {}
+    }
+  },
+  "joint": {
+    "stock": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 0,
+        "changed_vs_previous_PFA": 100,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "probe-stock": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 0,
+        "changed_vs_previous_PFA": 100,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "probe-coated": {
+      "counts": {
+        "total": 4500,
+        "selected": 4500,
+        "checked": 4500,
+        "changed_vs_baseline": 100,
+        "changed_vs_previous_PFA": 0,
+        "changed_outside_chemistry": 0,
+        "lost_passes": 0,
+        "policy_changes": 0,
+        "violations": 0,
+        "passed": 4500
+      },
+      "missing": {}
+    }
+  },
+  "mode_differences": {
+    "stock": 0,
+    "probe-stock": 0,
+    "probe-coated": 0
+  }
+}

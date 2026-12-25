@@ -69,6 +69,55 @@ def prepare(original, script):
     }
 
 
+def fixture_mounts(script, reset):
+    """Move the entire pinned fixture and independently parented contents together."""
+    targets = {int(REF.findall(s)[0]) for s in script
+               if s.startswith(("[OPEN]", "[CLOSE]")) and REF.findall(s)}
+    for ident, model, shift in ((37, "PRE_FUR_Toilet_01", 0.05),
+                                (289, "PRE_APP_Fridge_01_06", -0.12)):
+        if ident not in targets or not any(n["id"] == ident and n.get("prefab_name") == model
+                                           for n in reset["nodes"]):
+            continue
+        family = {ident}
+        while True:
+            children = {e["from_id"] for e in reset["edges"] if e["to_id"] in family
+                        and e["relation_type"] in ("INSIDE", "ON")} - family
+            if not children:
+                break
+            family.update(children)
+        yield " ".join(map(str, [ident, model, shift, *sorted(family - {ident})]))
+
+
+def calibrated_shells(scene, text):
+    """Use a hinged appliance for washer access and a pilot light for the outlet."""
+    substitutions = {}
+    for node in scene["nodes"]:
+        name = node["class_name"].lower().replace("_", "")
+        ident = node["id"]
+        if ident < 1000 or str(ident) not in REF.findall(text):
+            continue
+        proxy = {"washingmachine": "dishwasher", "electricaloutlet": "tablelamp"}.get(name)
+        if name == "washingmachine":
+            # Room-specific placement is keyed by the original class. Keep it
+            # in bathrooms, overriding only the access shell in the prefab map.
+            if any(e["from_id"] == ident and e["to_id"] == 1 and
+                   e["relation_type"] == "INSIDE" for e in scene["edges"]):
+                continue
+            scene["edges"] = [e for e in scene["edges"] if not
+                (e["from_id"] == ident and e["relation_type"] == "ON"
+                 and any(x["id"] == e["to_id"] and x["class_name"] == "basket_for_clothes"
+                         for x in scene["nodes"]))]
+        if name == "light" and "<floor_lamp>" in text:
+            proxy = "tablelamp"
+        if proxy:
+            substitutions[ident] = dict(original=node["class_name"], proxy=proxy)
+            node["class_name"] = proxy
+    def rename(m):
+        change = substitutions.get(int(m[2]))
+        return "<" + change["proxy"] + ">" + m[1] if change else m[0]
+    return re.sub(r"<[^>]+>(\s*\((?:\d+\.)?(\d+)\))", rename, text), substitutions
+
+
 def restore_pot(scene, reset):
     pots = [n for n in reset["nodes"] if n["id"] == 291]
     if (

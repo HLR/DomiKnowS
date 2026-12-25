@@ -39,7 +39,11 @@ class RecordedClient:
             ok, baseline = self.client.environment_graph()
             self.bound = ok and restore_pot(scene, baseline)
         options["random_seed"] = getattr(self,"seed",42)
-        return self.client.expand_scene(scene, prefabs_map=self.mapping, **options)
+        mapping=self.mapping
+        if os.environ.get("VH_MOUNTED")=="1" and any(n["class_name"]=="washing_machine" for n in scene["nodes"]):
+            mapping=dict(mapping or self.catalog, washingmachine=self.catalog["dishwasher"][:1])
+            self.repair["washer_shell"]="dishwasher"
+        return self.client.expand_scene(scene, prefabs_map=mapping, **options)
 
     def environment_graph(self):
         ok, scene = self.client.environment_graph()
@@ -65,6 +69,11 @@ class RecordedClient:
             from virtualhome.fixture_reset import translate
             from uuid import uuid4
             script,self.indices = translate(script,self.bound,os.environ.get("VH_CALIBRATED")=="1")
+            if os.environ.get("VH_MOUNTED") == "1":
+                from virtualhome.fixture_reset import fixture_mounts
+                mounts = list(fixture_mounts(script,self.observed))
+                self.repair["mounts"] = mounts
+                Path(str(self.trace)+".mounts").write_text("\n".join(mounts))
             layout = self.repair["layout"]
             Path(str(self.trace)+".layout").write_text(" ".join([uuid4().hex]+list(map(str,layout))) if layout else "")
         if os.environ.get("VH_RECOVER") == "1":
@@ -171,6 +180,10 @@ def main():
             scene,client.repair=prepare(scene,[s.strip() for s in text.splitlines() if s.strip().startswith("[")])
             client.bound=False
             client.indices=[]
+        shells = {}
+        if os.environ.get("VH_MOUNTED") == "1":
+            from virtualhome.fixture_reset import calibrated_shells
+            text,shells = calibrated_shells(scene,text)
         client.output = Path("/tmp/recording") / label
         client.mapping = None
         print("start",key,flush=True)
@@ -257,7 +270,7 @@ def main():
                                 attempt[field]["modified"]=True
                         record,revised,commands,changes=attempt,extra,code,proxies
             record.update(profile="vh-reconstruction-v2" if revise else "vh-reconstruction-v1",
-                          diagnostic_only=True, proxies=changes)
+                          diagnostic_only=True, proxies={**changes, **shells})
         if FIXTURES and (client.bound or client.repair["layout"] or client.repair["removed"]):
             record["modified"]=True
             for field in ("snapshot","geometry"):

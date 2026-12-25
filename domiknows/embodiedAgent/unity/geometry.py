@@ -108,7 +108,7 @@ def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=N
 
 
 def placement_search(p, shape, support, bounds, *, mass, friction, mode, occupants,
-                     material_compatible, aperture=None, margin=.002):
+                     material_compatible, aperture=None, margin=.002, release_test=None):
     """Search an observed empty region in a disposable, static Y-up receiver clone.
 
     The return value is a proposal. A controller must still approach, release
@@ -151,6 +151,6 @@ def placement_search(p, shape, support, bounds, *, mass, friction, mode, occupan
         finally:
             p.removeBody(probe)
         for pose in proposals:
-            if release_trial(p,shape,pose,support,mass,friction,bounds=bounds):
+            if (release_test or release_trial)(p,shape,pose,support,mass,friction,bounds=bounds):
                 return pose
     return None
