@@ -1,0 +1,458 @@
+plan,index,rule,command,baseline,calibrated,trial_passed
+1003_2,2,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+1004_2,4,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+1004_2,5,transfer_compatible,[PUTIN] <food_food> (1.1000) <freezer> (1.289),passed,passed,True
+101_2,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+1049_1,5,power_connection_ready,[SWITCHON] <dvd_player> (1.1000),passed,passed,False
+1057_1,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+1068_1,3,power_connection_ready,[SWITCHON] <computer> (2.417),passed,passed,False
+1073_1,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+1083_2,8,pour_setup_ready,[POUR] <water> (5.1002) <pot> (3.1000),passed,passed,False
+1083_2,8,transfer_compatible,[POUR] <water> (5.1002) <pot> (3.1000),unknown,unknown,False
+1083_2,11,transfer_compatible,[PUTBACK] <pot> (1.1003) <oven> (2.295),unknown,unknown,False
+1083_2,12,power_connection_ready,[SWITCHON] <oven> (2.295),passed,passed,False
+113_1,1,power_connection_ready,[SWITCHON] <cd_player> (1.1000),passed,passed,False
+115_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+117_1,11,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+11_1,4,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+120_1,3,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+120_1,7,power_connection_ready,[SWITCHON] <light> (2.411),passed,passed,False
+120_1,9,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+125_2,3,power_connection_ready,[PLUGIN] <light> (1.411),passed,passed,False
+125_2,4,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+134_1,3,power_connection_ready,[PLUGIN] <television> (1.410),passed,passed,False
+134_1,4,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+150_2,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+152_2,5,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+152_2,6,transfer_compatible,[PUTIN] <food_food> (1.1000) <freezer> (1.289),passed,passed,True
+153_2,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+156_1,6,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,passed,True
+160_1,5,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+160_1,7,power_connection_ready,[SWITCHON] <light> (2.1002),passed,passed,False
+161_1,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+170_1,2,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+171_2,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+171_2,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,unknown,False
+171_2,13,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,unknown,False
+173_1,6,power_connection_ready,[PLUGIN] <cd_player> (1.1000),passed,passed,False
+173_1,7,power_connection_ready,[SWITCHON] <cd_player> (1.1000),passed,passed,False
+180_1,4,power_connection_ready,[PLUGIN] <phone> (1.247),passed,passed,False
+180_2,4,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+181_2,5,necessary_sweep_clear,[OPEN] <freezer> (1.289),passed,unknown,False
+181_2,9,pour_setup_ready,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,False
+181_2,9,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,unknown,False
+181_2,10,necessary_sweep_clear,[CLOSE] <freezer> (1.289),unknown,unknown,False
+183_2,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),unknown,unknown,False
+183_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),unknown,unknown,False
+183_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),unknown,unknown,False
+183_2,13,pour_setup_ready,[POUR] <water> (1.1002) <coffe_maker> (1.290),passed,passed,False
+183_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),unknown,unknown,False
+183_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),unknown,unknown,False
+183_2,15,power_connection_ready,[SWITCHON] <coffe_maker> (1.290),passed,passed,False
+188_1,3,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+190_1,5,necessary_sweep_clear,[OPEN] <dishwasher> (1.1001),passed,passed,True
+190_1,6,transfer_compatible,[PUTBACK] <bowl> (1.1000) <dishwasher> (1.1001),unknown,unknown,False
+190_1,10,transfer_compatible,[PUTBACK] <plate> (1.1002) <dishwasher> (1.1001),unknown,unknown,False
+190_1,14,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1001),unknown,unknown,False
+190_1,15,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1001),passed,passed,True
+190_1,16,power_connection_ready,[SWITCHON] <dishwasher> (1.1001),passed,passed,False
+196_2,7,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+197_2,8,power_connection_ready,[SWITCHON] <electrical_outlet> (1.1001),passed,passed,True
+197_2,10,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+198_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+201_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+201_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+201_1,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
+201_1,10,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+201_1,11,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+201_2,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+205_1,3,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+208_2,3,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+21_2,10,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+222_1,2,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+223_2,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+223_2,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+223_2,9,transfer_compatible,[PUTBACK] <plate> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
+223_2,12,transfer_compatible,[PUTBACK] <plate> (2.1003) <dishwasher> (1.1000),unknown,unknown,False
+223_2,13,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+223_2,14,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+225_2,14,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+229_1,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),unknown,unknown,False
+229_1,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),unknown,unknown,False
+229_1,10,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),unknown,unknown,False
+229_1,14,pour_setup_ready,[POUR] <water> (1.1002) <coffe_maker> (1.290),passed,passed,False
+229_1,14,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),unknown,unknown,False
+229_1,15,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),unknown,unknown,False
+229_1,16,power_connection_ready,[SWITCHON] <coffe_maker> (1.290),passed,passed,False
+232_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+232_2,5,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+232_2,7,power_connection_ready,[SWITCHON] <light> (2.1000),passed,passed,False
+232_2,9,power_connection_ready,[SWITCHON] <light> (3.1001),passed,passed,False
+234_1,2,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+23_1,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+259_1,9,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+263_1,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+268_1,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+26_1,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,unknown,False
+27_2,7,necessary_sweep_clear,[OPEN] <washing_machine> (1.1001),unknown,unknown,False
+27_2,8,transfer_compatible,[PUTBACK] <soap> (1.1002) <washing_machine> (1.1001),unknown,unknown,False
+27_2,11,transfer_compatible,[PUTBACK] <clothes_jacket> (1.1003) <washing_machine> (1.1001),unknown,unknown,False
+27_2,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),unknown,unknown,False
+27_2,13,power_connection_ready,[SWITCHON] <washing_machine> (1.1001),passed,passed,False
+286_2,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+286_2,7,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+286_2,11,pour_setup_ready,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,False
+286_2,11,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,unknown,False
+291_1,5,pour_setup_ready,[POUR] <water> (1.1000) <water_glass> (1.1001),passed,passed,False
+291_1,5,transfer_compatible,[POUR] <water> (1.1000) <water_glass> (1.1001),passed,passed,True
+297_2,14,transfer_compatible,[PUTBACK] <pillow> (1.405) <couch> (1.352),passed,passed,True
+298_2,5,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+298_2,6,transfer_compatible,[PUTIN] <food_food> (1.1000) <freezer> (1.289),passed,passed,True
+305_2,3,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+305_2,8,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+307_2,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+310_1,3,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+310_2,5,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),unknown,unknown,False
+310_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),unknown,unknown,False
+310_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),unknown,unknown,False
+310_2,13,pour_setup_ready,[POUR] <water> (1.1002) <coffe_maker> (1.290),passed,passed,False
+310_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),unknown,unknown,False
+310_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),unknown,unknown,False
+310_2,15,power_connection_ready,[SWITCHON] <coffe_maker> (1.290),passed,passed,False
+311_1,3,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+317_2,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),passed,unknown,False
+317_2,11,transfer_compatible,[PUTBACK] <cup> (1.1001) <sink> (1.231),unknown,unknown,False
+31_1,8,pour_setup_ready,[POUR] <dish_soap> (1.1000) <sink> (1.231),passed,passed,False
+31_1,8,transfer_compatible,[POUR] <dish_soap> (1.1000) <sink> (1.231),passed,passed,True
+31_1,16,transfer_compatible,[PUTBACK] <bowl> (1.1001) <dishrack> (1.1003),unknown,unknown,False
+31_1,21,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishrack> (1.1003),unknown,unknown,False
+323_2,3,necessary_sweep_clear,[OPEN] <toilet> (1.37),unknown,unknown,False
+327_2,2,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+327_2,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+327_2,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
+327_2,10,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+327_2,11,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+329_1,4,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+331_2,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+341_1,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,True
+341_1,4,transfer_compatible,[PUTBACK] <plate> (1.1000) <cupboard> (1.229),unknown,unknown,False
+342_2,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+343_2,1,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+345_1,5,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+363_2,8,power_connection_ready,[SWITCHON] <dvd_player> (1.1001),passed,passed,False
+373_1,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+377_2,3,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+383_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+383_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+383_1,9,transfer_compatible,[PUTBACK] <plate> (2.1002) <dishwasher> (1.1000),unknown,unknown,False
+383_1,12,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1000),unknown,unknown,False
+383_1,13,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+383_1,14,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+383_2,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+384_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+385_2,2,power_connection_ready,[SWITCHON] <cd_player> (1.1000),passed,passed,False
+392_1,2,power_connection_ready,[SWITCHON] <light> (1.64),passed,passed,False
+392_2,2,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+392_2,10,transfer_compatible,[PUTBACK] <pot> (1.1001) <oven> (1.295),unknown,unknown,False
+392_2,11,power_connection_ready,[SWITCHON] <oven> (1.295),passed,passed,False
+394_2,1,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+397_1,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,unknown,False
+403_1,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+406_2,3,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+407_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+409_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+411_1,9,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+415_1,4,transfer_compatible,[PUTON] <headset> (1.1000),unknown,unknown,False
+417_1,1,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),unknown,unknown,False
+417_1,4,transfer_compatible,[PUTBACK] <clothes_pants> (1.1001) <washing_machine> (1.1000),unknown,unknown,False
+417_1,7,transfer_compatible,[PUTBACK] <clothes_pants> (2.1002) <washing_machine> (1.1000),unknown,unknown,False
+417_1,10,transfer_compatible,[PUTBACK] <clothes_shirt> (1.1003) <washing_machine> (1.1000),unknown,unknown,False
+417_1,13,transfer_compatible,[PUTBACK] <clothes_shirt> (2.1004) <washing_machine> (1.1000),unknown,unknown,False
+417_1,16,transfer_compatible,[PUTBACK] <soap> (1.1005) <washing_machine> (1.1000),unknown,unknown,False
+417_1,17,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),unknown,unknown,False
+417_1,18,power_connection_ready,[SWITCHON] <washing_machine> (1.1000),passed,passed,False
+417_2,1,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+417_2,4,transfer_compatible,[PUTBACK] <drinking_glass> (1.1001) <dishwasher> (1.1000),passed,passed,True
+417_2,7,transfer_compatible,[PUTBACK] <drinking_glass> (2.1002) <dishwasher> (1.1000),passed,passed,True
+417_2,10,transfer_compatible,[PUTBACK] <plate> (1.1003) <dishwasher> (1.1000),passed,passed,True
+417_2,13,transfer_compatible,[PUTBACK] <fork> (1.1004) <dishwasher> (1.1000),passed,passed,True
+417_2,16,transfer_compatible,[PUTBACK] <dish_soap> (1.1005) <dishwasher> (1.1000),unknown,unknown,False
+417_2,17,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+417_2,18,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+419_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+419_2,6,transfer_compatible,[PUTBACK] <cloth_napkin> (1.1001) <table> (1.226),passed,passed,True
+419_2,9,transfer_compatible,[PUTBACK] <plate> (1.1002) <table> (1.226),passed,passed,True
+419_2,12,transfer_compatible,[PUTBACK] <knife> (1.1003) <table> (1.226),passed,passed,True
+419_2,15,transfer_compatible,[PUTBACK] <fork> (1.1004) <table> (1.226),passed,passed,True
+419_2,18,transfer_compatible,[PUTBACK] <cup> (1.1005) <table> (1.226),passed,passed,True
+429_2,8,transfer_compatible,[PUTBACK] <dish_soap> (1.1001) <sink> (1.231),unknown,unknown,False
+430_1,8,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+431_1,6,power_connection_ready,[SWITCHON] <phone> (1.1000),passed,passed,False
+432_1,2,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+433_1,3,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+437_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+440_1,6,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+443_2,3,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+445_1,2,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+445_1,7,power_connection_ready,[SWITCHON] <light> (2.1000),passed,passed,False
+446_2,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+446_2,11,transfer_compatible,[PUTBACK] <plate> (1.1000) <table> (1.226),unknown,unknown,False
+446_2,12,transfer_compatible,[PUTBACK] <plate> (2.1001) <table> (1.226),unknown,unknown,False
+449_1,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+453_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+454_2,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+459_1,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+462_2,4,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+462_2,7,transfer_compatible,[PUTON] <headset> (1.1001),passed,passed,True
+463_2,2,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+46_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+473_1,4,transfer_compatible,[PUTBACK] <sheets> (1.1000) <couch> (1.352),passed,passed,True
+475_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+481_2,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+481_2,7,necessary_sweep_clear,[OPEN] <mail> (1.1000),unknown,unknown,False
+481_2,11,necessary_sweep_clear,[CLOSE] <mail> (1.1000),unknown,unknown,False
+487_1,5,necessary_sweep_clear,[OPEN] <dishwasher> (1.1001),passed,passed,True
+487_1,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),unknown,unknown,False
+487_1,9,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1001),unknown,unknown,False
+487_1,12,transfer_compatible,[PUTBACK] <cup> (1.1003) <dishwasher> (1.1001),unknown,unknown,False
+487_1,15,transfer_compatible,[PUTBACK] <spoon> (1.1004) <dishwasher> (1.1001),unknown,unknown,False
+487_1,18,transfer_compatible,[PUTBACK] <dish_soap> (1.1005) <dishwasher> (1.1001),unknown,unknown,False
+487_1,20,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1001),passed,passed,True
+487_1,21,power_connection_ready,[SWITCHON] <dishwasher> (1.1001),passed,passed,False
+488_2,8,pour_setup_ready,[POUR] <water> (1.1001) <cup> (1.1000),passed,passed,False
+488_2,8,transfer_compatible,[POUR] <water> (1.1001) <cup> (1.1000),unknown,unknown,False
+491_2,7,pour_setup_ready,[POUR] <tooth_paste> (1.1001) <toothbrush> (1.1000),passed,passed,False
+491_2,7,transfer_compatible,[POUR] <tooth_paste> (1.1001) <toothbrush> (1.1000),passed,passed,True
+503_1,6,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+503_2,1,power_connection_ready,[SWITCHON] <cd_player> (1.1000),passed,passed,False
+509_2,12,transfer_compatible,[PUTON] <clothes_shirt> (2.1002),unknown,unknown,False
+509_2,15,transfer_compatible,[PUTON] <clothes_pants> (2.1003),unknown,unknown,False
+510_1,5,pour_setup_ready,[POUR] <water> (1.1000) <drinking_glass> (1.1001),passed,passed,False
+510_1,5,transfer_compatible,[POUR] <water> (1.1000) <drinking_glass> (1.1001),passed,passed,True
+511_1,1,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+528_1,3,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,passed,True
+532_1,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),unknown,passed,True
+532_1,6,necessary_sweep_clear,[CLOSE] <kitchen_cabinet> (1.1000),unknown,unknown,False
+532_1,11,transfer_compatible,[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231),unknown,unknown,False
+548_2,3,power_connection_ready,[SWITCHON] <television> (1.248),passed,passed,False
+553_2,6,transfer_compatible,[PUTBACK] <soap> (1.1001) <plate> (1.1000),unknown,unknown,False
+553_2,10,necessary_sweep_clear,[OPEN] <cupboard> (1.229),unknown,unknown,False
+553_2,11,transfer_compatible,[PUTBACK] <plate> (1.1000) <cupboard> (1.229),unknown,unknown,False
+562_1,7,pour_setup_ready,[POUR] <water> (1.1000) <hands_both> (1.1001),passed,passed,False
+562_1,7,transfer_compatible,[POUR] <water> (1.1000) <hands_both> (1.1001),passed,passed,True
+567_2,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+567_2,5,power_connection_ready,[PLUGIN] <stereo> (1.1000),passed,passed,False
+567_2,6,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+585_1,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+585_1,7,power_connection_ready,[SWITCHON] <light> (2.1000),passed,passed,False
+585_1,9,power_connection_ready,[SWITCHON] <floor_lamp> (1.1001),passed,passed,True
+585_1,13,power_connection_ready,[SWITCHON] <light> (3.245),passed,passed,False
+589_1,7,pour_setup_ready,[POUR] <water> (1.1001) <cup> (1.1000),passed,passed,False
+589_1,7,transfer_compatible,[POUR] <water> (1.1001) <cup> (1.1000),passed,passed,True
+594_2,4,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,unknown,False
+595_1,7,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+595_1,9,transfer_compatible,[PUTBACK] <remote_control> (1.1000) <coffee_table> (1.1001),passed,passed,True
+59_1,6,transfer_compatible,[PUTON] <headset> (1.1001),passed,passed,True
+600_1,3,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+604_2,2,power_connection_ready,[SWITCHON] <light> (1.64),passed,passed,False
+604_2,5,power_connection_ready,[SWITCHON] <light> (2.1000),passed,passed,False
+609_2,3,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+609_2,6,transfer_compatible,[PUTIN] <food_food> (1.1000) <freezer> (1.289),passed,passed,True
+60_1,6,power_connection_ready,[SWITCHON] <laptop> (1.1000),passed,passed,False
+616_1,1,power_connection_ready,[SWITCHON] <light> (1.64),passed,passed,False
+617_2,3,necessary_sweep_clear,[OPEN] <nightstand> (1.100),unknown,unknown,False
+622_1,5,power_connection_ready,[PLUGIN] <keyboard> (1.415),passed,passed,False
+622_1,7,power_connection_ready,[PLUGIN] <mouse> (1.413),passed,passed,False
+622_1,9,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+650_2,5,necessary_sweep_clear,[OPEN] <dishwasher> (1.1001),unknown,unknown,False
+650_2,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),unknown,unknown,False
+650_2,11,transfer_compatible,[PUTBACK] <pot> (1.1002) <dishwasher> (1.1001),unknown,unknown,False
+650_2,12,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1001),unknown,unknown,False
+650_2,15,necessary_sweep_clear,[OPEN] <dishwasher> (1.1001),unknown,unknown,False
+650_2,16,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1001),unknown,unknown,False
+650_2,17,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1001),unknown,unknown,False
+650_2,18,power_connection_ready,[SWITCHON] <dishwasher> (1.1001),passed,passed,False
+662_1,7,pour_setup_ready,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,False
+662_1,7,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,True
+670_2,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+670_2,7,necessary_sweep_clear,[OPEN] <desk> (1.357),unknown,unknown,False
+670_2,8,transfer_compatible,[PUTBACK] <keyboard> (1.415) <desk> (1.357),unknown,unknown,False
+670_2,12,transfer_compatible,[PUTBACK] <mouse> (1.413) <mousepad> (1.414),unknown,unknown,False
+670_2,13,power_connection_ready,[PLUGIN] <keyboard> (1.415),passed,passed,False
+670_2,14,power_connection_ready,[PLUGIN] <mouse> (1.413),passed,passed,False
+670_2,16,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+684_2,6,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+688_1,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+688_1,6,necessary_sweep_clear,[CLOSE] <cupboard> (1.229),unknown,unknown,False
+688_1,8,transfer_compatible,[PUTBACK] <water_glass> (1.1000) <sink> (1.231),unknown,unknown,False
+688_1,13,transfer_compatible,[PUTBACK] <water_glass> (1.1000) <sink> (1.231),unknown,unknown,False
+688_2,6,transfer_compatible,[PUTON] <spectacles> (1.1001),passed,passed,True
+688_2,8,power_connection_ready,[PLUGIN] <light> (1.411),passed,passed,False
+688_2,9,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+699_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+699_1,9,necessary_sweep_clear,[OPEN] <mail> (1.1000),unknown,unknown,False
+6_1,3,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+703_2,5,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+703_2,6,transfer_compatible,[PUTIN] <food_food> (1.1000) <freezer> (1.289),passed,passed,True
+705_1,2,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+708_1,3,power_connection_ready,[SWITCHON] <light> (3.411),passed,passed,False
+708_1,7,power_connection_ready,[SWITCHON] <light> (2.169),passed,passed,False
+710_2,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),passed,passed,True
+710_2,7,transfer_compatible,[PUTBACK] <plate> (1.1001) <table> (1.226),unknown,unknown,False
+715_2,3,power_connection_ready,[PLUGIN] <light> (1.169),passed,passed,False
+715_2,5,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+715_2,8,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+719_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+71_2,2,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+721_2,1,power_connection_ready,[PLUGIN] <coffe_maker> (1.290),passed,passed,False
+721_2,2,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),unknown,unknown,False
+721_2,6,pour_setup_ready,[POUR] <water> (1.1000) <coffe_maker> (1.290),passed,passed,False
+721_2,6,transfer_compatible,[POUR] <water> (1.1000) <coffe_maker> (1.290),unknown,unknown,False
+721_2,9,transfer_compatible,[PUTBACK] <coffee_filter> (1.1001) <coffe_maker> (1.290),unknown,unknown,False
+721_2,12,transfer_compatible,[PUTBACK] <ground_coffee> (1.1002) <coffe_maker> (1.290),unknown,unknown,False
+721_2,13,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),unknown,unknown,False
+721_2,14,power_connection_ready,[SWITCHON] <coffe_maker> (1.290),passed,passed,False
+737_1,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+737_2,3,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+746_1,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <sink> (1.231),unknown,unknown,False
+74_1,5,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+750_2,7,pour_setup_ready,[POUR] <water> (1.1001) <hands_both> (1.1002),passed,passed,False
+750_2,7,transfer_compatible,[POUR] <water> (1.1001) <hands_both> (1.1002),unknown,unknown,False
+755_2,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),passed,unknown,False
+755_2,9,pour_setup_ready,[POUR] <water> (1.1002) <sauce_pan> (1.1003),passed,passed,False
+755_2,9,transfer_compatible,[POUR] <water> (1.1002) <sauce_pan> (1.1003),unknown,unknown,False
+755_2,11,power_connection_ready,[SWITCHON] <oven> (1.295),passed,passed,False
+755_2,12,transfer_compatible,[PUTBACK] <pasta> (1.1001) <sauce_pan> (1.1003),unknown,unknown,False
+755_2,15,transfer_compatible,[PUTBACK] <sauce_pan> (1.1003) <oven> (1.295),unknown,unknown,False
+757_2,1,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+764_2,3,necessary_sweep_clear,[OPEN] <coffe_maker> (1.290),unknown,unknown,False
+764_2,6,transfer_compatible,[PUTBACK] <coffee_filter> (1.1000) <coffe_maker> (1.290),unknown,unknown,False
+764_2,9,transfer_compatible,[PUTBACK] <ground_coffee> (1.1001) <coffe_maker> (1.290),unknown,unknown,False
+764_2,13,pour_setup_ready,[POUR] <water> (1.1002) <coffe_maker> (1.290),passed,passed,False
+764_2,13,transfer_compatible,[POUR] <water> (1.1002) <coffe_maker> (1.290),unknown,unknown,False
+764_2,14,necessary_sweep_clear,[CLOSE] <coffe_maker> (1.290),unknown,unknown,False
+764_2,15,power_connection_ready,[SWITCHON] <coffe_maker> (1.290),passed,passed,False
+772_1,3,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+772_1,6,transfer_compatible,[PUTIN] <milk> (1.1000) <freezer> (1.289),passed,passed,True
+772_1,9,transfer_compatible,[PUTIN] <food_turkey> (1.1001) <freezer> (1.289),unknown,unknown,False
+772_1,13,transfer_compatible,[PUTIN] <food_egg> (1.1003) <freezer> (1.289),unknown,unknown,False
+772_1,17,transfer_compatible,[PUTIN] <food_egg> (2.1004) <freezer> (1.289),unknown,unknown,False
+772_1,18,transfer_compatible,[PUTIN] <food_egg> (4.1002) <freezer> (1.289),unknown,unknown,False
+772_1,21,transfer_compatible,[PUTIN] <food_fish> (1.1005) <freezer> (1.289),unknown,unknown,False
+772_1,24,transfer_compatible,[PUTIN] <food_chicken> (1.1006) <freezer> (1.289),unknown,unknown,False
+773_1,1,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+780_1,3,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+780_1,7,power_connection_ready,[SWITCHON] <light> (2.411),passed,passed,False
+780_1,11,power_connection_ready,[SWITCHON] <light> (3.1000),passed,passed,False
+783_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+783_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+783_1,9,transfer_compatible,[PUTBACK] <plate> (2.1002) <dishwasher> (1.1000),unknown,unknown,False
+783_1,12,transfer_compatible,[PUTBACK] <plate> (3.1003) <dishwasher> (1.1000),unknown,unknown,False
+783_1,15,transfer_compatible,[PUTBACK] <plate> (4.1004) <dishwasher> (1.1000),unknown,unknown,False
+783_1,18,transfer_compatible,[PUTBACK] <plate> (5.1005) <dishwasher> (1.1000),unknown,unknown,False
+783_1,21,transfer_compatible,[PUTBACK] <cup> (1.1006) <dishwasher> (1.1000),unknown,unknown,False
+783_1,24,transfer_compatible,[PUTBACK] <dish_soap> (1.1007) <dishwasher> (1.1000),unknown,unknown,False
+783_1,25,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+783_1,26,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+787_1,8,transfer_compatible,[PUTBACK] <water_glass> (1.1000) <sink> (1.231),unknown,passed,True
+787_2,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+788_1,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),unknown,passed,True
+788_1,9,transfer_compatible,[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231),unknown,unknown,False
+788_1,12,transfer_compatible,[PUTBACK] <drinking_glass> (1.1001) <sink> (1.231),unknown,unknown,False
+793_2,3,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+795_1,5,power_connection_ready,[SWITCHON] <computer> (1.170),passed,passed,False
+7_1,6,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+803_2,7,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+806_1,11,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+812_1,4,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+812_1,6,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+814_1,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+814_1,9,pour_setup_ready,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,False
+814_1,9,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,unknown,False
+815_2,5,necessary_sweep_clear,[OPEN] <dishwasher> (1.1001),unknown,unknown,False
+815_2,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishwasher> (1.1001),unknown,unknown,False
+815_2,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1001),unknown,unknown,False
+815_2,10,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1001),unknown,unknown,False
+815_2,11,power_connection_ready,[SWITCHON] <dishwasher> (1.1001),passed,passed,False
+819_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+824_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+826_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+826_1,8,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
+826_1,9,transfer_compatible,[PUTBACK] <fork> (3.1001) <dishwasher> (1.1000),unknown,unknown,False
+826_1,13,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishwasher> (1.1000),unknown,unknown,False
+826_1,17,transfer_compatible,[PUTBACK] <plate> (2.1005) <dishwasher> (1.1000),unknown,unknown,False
+826_1,20,transfer_compatible,[PUTBACK] <plate> (3.1006) <dishwasher> (1.1000),unknown,unknown,False
+826_1,21,transfer_compatible,[PUTBACK] <plate> (5.1003) <dishwasher> (1.1000),unknown,unknown,False
+826_1,25,transfer_compatible,[PUTBACK] <cup> (1.1008) <dishwasher> (1.1000),unknown,unknown,False
+826_1,29,transfer_compatible,[PUTBACK] <cup> (2.1009) <dishwasher> (1.1000),unknown,unknown,False
+826_1,32,transfer_compatible,[PUTBACK] <cup> (3.1010) <dishwasher> (1.1000),unknown,unknown,False
+826_1,33,transfer_compatible,[PUTBACK] <cup> (5.1007) <dishwasher> (1.1000),unknown,unknown,False
+826_1,38,transfer_compatible,[PUTBACK] <knife> (1.1012) <dishwasher> (1.1000),unknown,unknown,False
+826_1,39,transfer_compatible,[PUTBACK] <knife> (3.1011) <dishwasher> (1.1000),unknown,unknown,False
+826_1,43,transfer_compatible,[PUTBACK] <spoon> (1.1014) <dishwasher> (1.1000),unknown,unknown,False
+826_1,47,transfer_compatible,[PUTBACK] <spoon> (2.1015) <dishwasher> (1.1000),unknown,unknown,False
+826_1,48,transfer_compatible,[PUTBACK] <spoon> (4.1013) <dishwasher> (1.1000),unknown,unknown,False
+826_1,51,transfer_compatible,[PUTBACK] <dish_soap> (1.1016) <dishwasher> (1.1000),unknown,unknown,False
+826_1,52,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+826_1,53,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+835_2,2,power_connection_ready,[SWITCHON] <floor_lamp> (1.1000),passed,passed,True
+837_2,5,transfer_compatible,[PUTBACK] <food_food> (1.1000) <kitchen_counter> (1.230),passed,passed,True
+837_2,9,necessary_sweep_clear,[OPEN] <freezer> (1.289),unknown,unknown,False
+837_2,10,transfer_compatible,[PUTIN] <food_cheese> (1.1001) <freezer> (1.289),unknown,unknown,False
+837_2,13,transfer_compatible,[PUTIN] <milk> (1.1002) <freezer> (1.289),unknown,unknown,False
+837_2,16,transfer_compatible,[PUTIN] <food_vegetable> (1.1003) <freezer> (1.289),unknown,unknown,False
+837_2,19,transfer_compatible,[PUTIN] <food_egg> (1.1004) <freezer> (1.289),unknown,unknown,False
+850_1,3,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),unknown,unknown,False
+850_1,6,transfer_compatible,[PUTBACK] <clothes_pants> (1.1001) <washing_machine> (1.1000),unknown,unknown,False
+850_1,7,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),unknown,unknown,False
+850_1,10,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),unknown,unknown,False
+850_1,11,transfer_compatible,[PUTBACK] <laundry_detergent> (1.1002) <washing_machine> (1.1000),unknown,unknown,False
+850_1,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),unknown,unknown,False
+850_1,13,power_connection_ready,[SWITCHON] <washing_machine> (1.1000),passed,passed,False
+850_2,3,necessary_sweep_clear,[OPEN] <kitchen_cabinet> (1.1000),passed,passed,True
+856_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+856_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+856_1,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
+856_1,10,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+856_1,11,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+85_2,3,power_connection_ready,[SWITCHON] <light> (1.245),passed,passed,False
+861_2,7,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,passed,True
+874_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+874_2,3,power_connection_ready,[SWITCHON] <light> (1.169),passed,passed,False
+875_1,7,transfer_compatible,[PUTBACK] <pillow> (1.182) <bed> (1.105),unknown,unknown,False
+878_2,3,necessary_sweep_clear,[OPEN] <cupboard> (1.229),passed,passed,False
+878_2,10,pour_setup_ready,[POUR] <water> (1.1001) <water_glass> (1.1000),passed,passed,False
+878_2,10,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,unknown,False
+87_2,3,power_connection_ready,[SWITCHON] <laptop> (1.1000),passed,passed,False
+896_2,8,transfer_compatible,[PUTBACK] <bookmark> (1.1001) <novel> (1.1000),unknown,unknown,False
+897_2,5,power_connection_ready,[SWITCHON] <light> (1.411),passed,passed,False
+897_2,11,transfer_compatible,[PUTBACK] <novel> (1.1000) <table> (1.355),passed,passed,True
+910_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+910_2,3,power_connection_ready,[SWITCHON] <stereo> (1.1000),passed,passed,False
+911_1,1,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),unknown,unknown,False
+911_1,4,transfer_compatible,[PUTBACK] <cup> (1.1001) <dishwasher> (1.1000),passed,passed,True
+911_1,7,transfer_compatible,[PUTBACK] <plate> (1.1002) <dishwasher> (1.1000),passed,passed,True
+911_1,10,transfer_compatible,[PUTBACK] <dish_soap> (1.1003) <dishwasher> (1.1000),unknown,unknown,False
+911_1,11,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),unknown,unknown,False
+911_1,12,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
+91_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+93_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+953_1,5,power_connection_ready,[SWITCHON] <cd_player> (1.1001),passed,passed,False
+954_2,4,necessary_sweep_clear,[OPEN] <washing_machine> (1.1001),unknown,unknown,False
+954_2,7,transfer_compatible,[PUTBACK] <clothes_dress> (1.1002) <washing_machine> (1.1001),unknown,unknown,False
+954_2,10,transfer_compatible,[PUTBACK] <clothes_pants> (1.1003) <washing_machine> (1.1001),unknown,unknown,False
+954_2,13,transfer_compatible,[PUTBACK] <clothes_shirt> (1.1004) <washing_machine> (1.1001),unknown,unknown,False
+954_2,16,transfer_compatible,[PUTBACK] <clothes_underwear> (1.1005) <washing_machine> (1.1001),unknown,unknown,False
+954_2,19,transfer_compatible,[PUTBACK] <soap> (1.1006) <washing_machine> (1.1001),unknown,unknown,False
+954_2,20,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),unknown,unknown,False
+954_2,21,power_connection_ready,[SWITCHON] <washing_machine> (1.1001),passed,passed,False
+960_2,5,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+961_1,6,transfer_compatible,[PUTBACK] <plate> (1.1000) <sink> (1.231),unknown,passed,True
+961_1,14,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishrack> (1.1002),unknown,unknown,False
+962_1,3,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+986_2,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
+988_1,15,necessary_sweep_clear,[OPEN] <cupboard> (1.229),unknown,unknown,False
+988_1,16,transfer_compatible,[PUTBACK] <bowl> (1.1001) <cupboard> (1.229),unknown,unknown,False
+988_1,17,necessary_sweep_clear,[CLOSE] <cupboard> (1.229),unknown,unknown,False
+98_1,5,power_connection_ready,[SWITCHON] <television> (1.410),passed,passed,False
+996_2,5,power_connection_ready,[SWITCHON] <computer> (1.1001),passed,passed,False
