@@ -100,13 +100,33 @@ public sealed partial class Observer {
         }
         if(Planner && original.Count>0 && (target.name.Contains("Dishwasher") ||
            target.name.Contains("WashingMachine") || target.name.Contains("Fridge") ||
-           target.name.Contains("KitchenCabinet"))){
+           target.name.Contains("Kitchen_cabinets"))){
+            if(Environment.GetEnvironmentVariable("VH_SIDE_APPROACH")=="1"){
+                // Sample alternate floor positions. Native path planning, IK,
+                // action completion and the skin-contact audit still apply.
+                var offset=target.name.Contains("Fridge") ? Vector3.back*.19f :
+                    target.name.Contains("Kitchen_cabinets") ? Vector3.forward*.05f :
+                    Vector3.left*.21f;
+                var alternatives=new System.Collections.Generic.List<Vector3>();
+                foreach(var origin in original){
+                    NavMeshHit hit;
+                    var trial=origin+offset;
+                    trial.y=target.transform.position.y;
+                    if(!NavMesh.SamplePosition(trial,out hit,1f,NavMesh.AllAreas))continue;
+                    trial.y=hit.position.y;
+                    if(Vector3.Distance(trial,hit.position)>.04f)continue;
+                    if(!Visible(target.transform,hit.position+Vector3.up*1.35f,-1))continue;
+                    alternatives.Add(hit.position);
+                    Audit("stance-candidate\t"+Clean(target.name)+"\t"+origin+"\t"+hit.position);
+                }
+                if(alternatives.Count>0)return alternatives;
+            }
             var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
             if(nav && nav.isOnNavMesh){
                 var origin=original[0];
                 var side=target.transform.right;
                 if(Vector3.Dot(origin-target.transform.position,side)<0)side=-side;
-                float offset=target.name.Contains("KitchenCabinet")?.04f:
+                float offset=target.name.Contains("Kitchen_cabinets")?.04f:
                              target.name.Contains("Fridge")?.12f:.2f;
                 foreach(var shift in new[]{side,-side,Vector3.forward,Vector3.back}){
                     NavMeshHit hit;

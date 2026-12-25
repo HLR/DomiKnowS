@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.spatial.transform import Rotation
+
 from .geometry import release_trial, solid, vector
 from .scan import refined_track
 
@@ -57,7 +58,25 @@ def compound(p, tracks, bodies, shapes):
     return root, tracks[root], shape
 
 
-def extend(p, dest, parts, shapes, bodies, samples):
+def panel_seam(parts, shapes, upper, lower, dest, contacts, initial):
+    """The two box panels share a vertical tolerance at the horizontal seam."""
+    if any(
+        parts[j][0] != str(dest) or parts[j][2] != "Collider" or shapes[j][4] != "box"
+        for j in (upper, lower)
+    ):
+        return False
+    if (shapes[upper][1], shapes[lower][1]) != (
+        "MOD_APP_Fridge_door_01",
+        "MOD_APP_Fridge_door_02",
+    ):
+        return False
+    return bool(contacts) and all(
+        c[7][1] > 0.99999 and -0.001 <= c[8] <= 0 and abs(c[8] - initial) < 1e-6
+        for c in contacts
+    )
+
+
+def extend(p, dest, parts, shapes, bodies, samples, result):
     """Fit the observed hinge and test the extra 15 degrees in the clone only."""
     moving = {}
     for j, (body, pose, radius, _) in bodies.items():
@@ -100,6 +119,8 @@ def extend(p, dest, parts, shapes, bodies, samples):
             / 0.001
         )
     )
+    owners = {v[0]: j for j, v in bodies.items()}
+    seam = {}
     for angle in np.linspace(50, 65, steps + 1):
         for body, (pivot, arm, axis, q, _) in moving.items():
             turn = Rotation.from_rotvec(axis * (angle / 50))
@@ -108,8 +129,24 @@ def extend(p, dest, parts, shapes, bodies, samples):
             )
             l, h = map(np.asarray, p.getAABB(body))
             for o, _ in p.getOverlappingObjects(l - 0.0021, h + 0.0021) or ():
-                if o not in moving and p.getClosestPoints(body, o, 0.0021):
+                if o in moving:
+                    continue
+                contacts = p.getClosestPoints(body, o, 0.0021)
+                if not contacts:
+                    continue
+                if angle == 50:
+                    seam[body, o] = contacts[0][8]
+                if (body, o) not in seam or not panel_seam(
+                    parts,
+                    shapes,
+                    owners[body],
+                    owners[o],
+                    dest,
+                    contacts,
+                    seam[body, o],
+                ):
                     return False
+    result.update(hinge_samples=steps + 1, panel_depths=list(seam.values()))
     return True
 
 
@@ -168,7 +205,20 @@ def clear_path(p, body, fixed, radius, route, support, result):
 def load_payload(
     p, i, dest, parts, shapes, bodies, track, receiver, required, samples, result
 ):
+    for identifier, slot in required.items():
+        if slot.get("compound"):
+            keys = [j for j in bodies if parts[j][0] == identifier]
+            labels = [shapes[j][1] for j in keys]
+            if sorted(labels) != sorted(slot["compound"]) or len(set(labels)) != len(
+                keys
+            ):
+                return dict(result, blocker="ambiguous retained compound")
+            compound(
+                p, {keys[labels.index(x)]: [] for x in slot["compound"]}, bodies, shapes
+            )
+    components = []
     if i is None:
+        components = [shapes[j][1] for j in track]
         i, track, shape = compound(p, track, bodies, shapes)
     else:
         fields = shapes[i][4:]
@@ -210,6 +260,11 @@ def load_payload(
 
     def candidates():
         for support, a, b in sorted(floors, key=lambda x: -x[2][1]):
+            # The appliance roof can also settle a carton, but is outside the compartment.
+            if receiver == "freezer":
+                names = [parts[j][2] for j, v in bodies.items() if v[0] == support]
+                if names != ["Collider 7"]:
+                    continue
             top = b[1] + 0.5
             if receiver in (
                 "dishwasher",
@@ -243,31 +298,46 @@ def load_payload(
                 span = high - low - (h - l)
                 if min(span) < 0.005:
                     continue
-                if n == 0 and np.all(l[axes] >= low[axes]) and np.all(h <= high):
-                    if 0 <= l[1] - b[1] <= 0.004:
-                        yield (
-                            support,
-                            a,
-                            b,
-                            (low, high),
-                            [init] + [x[-1] for x in track],
-                            "measured",
-                        )
-                    if receiver == "freezer":
+                if (
+                    n == 0
+                    and np.all(l[axes] >= low[axes])
+                    and np.all(h[axes] <= high[axes])
+                    and h[1] - l[1] + 0.004 <= high[1] - low[1]
+                    and 0 <= l[1] - b[1] <= 0.004
+                ):
+                    yield (
+                        support,
+                        a,
+                        b,
+                        (low, high),
+                        [init] + [x[-1] for x in track],
+                        "measured",
+                    )
+                if receiver == "freezer" and n == 0:
+                    centers = [np.zeros(3)]
+                    if angle == 65:
+                        for x in (0, -0.25, 0.25, -0.4, 0.4):
+                            centers.append((low + high - l - h) / 2 + span * [x, 0, 0])
+                    for center in centers:
                         target = end.copy()
-                        target[1] += b[1] - l[1] + 0.004
+                        target[:3] += center
+                        target[1] = end[1] + b[1] - l[1] + 0.004
+                        if np.any(l[axes] + center[axes] < low[axes]) or np.any(
+                            h[axes] + center[axes] > high[axes]
+                        ):
+                            continue
                         yield support, a, b, (low, high), [init, target], "direct"
-                        for dx in [0, -0.12, -0.2]:
+                        for dx in (0, -0.12, -0.2):
                             at = target.copy()
                             at[0] += dx
                             at[1] += 0.025
                             entry = at.copy()
                             entry[2] = a[2] - 0.26
-                            for z in [a[2] - 0.85, a[2] - 1.15, -3.9, -4.2]:
+                            for depth in (1.3, 1.6):
                                 near = np.array(init)
-                                near[2] = z
+                                near[2] = a[2] - depth
                                 far = entry.copy()
-                                far[2] = z
+                                far[2] = near[2]
                                 yield (
                                     support,
                                     a,
@@ -290,7 +360,7 @@ def load_payload(
     for angle in [50, 65] if receiver == "freezer" else [None]:
         if angle == 65:
             p.resetBasePositionAndOrientation(body, init[:3], init[3:7])
-            if not extend(p, dest, parts, shapes, bodies, samples):
+            if not extend(p, dest, parts, shapes, bodies, samples, result):
                 result["extension_blocked"] = True
                 break
         for support, a, b, bounds, route, mode in candidates():
@@ -330,8 +400,12 @@ def load_payload(
                 for s in slots
             ):
                 continue
+            slot["compound"] = components
             slot["floor"] = [a.tolist(), b.tolist()]
             trial.pop("blocker", None)
+            trial["support_part"] = next(
+                parts[j][2] for j, v in bodies.items() if v[0] == support
+            )
             trial.update(
                 inside=True,
                 settled=9,

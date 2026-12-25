@@ -1,7 +1,5 @@
 """Calibrated scene and actuator evidence stays bound to its native movement."""
 
-import itertools
-
 import numpy as np
 import pytest
 
@@ -122,7 +120,10 @@ def test_rigid_interpolation():
         for r in refined_track([(0, None, "pose", a), (1, None, "pose", b)], 0.1, 0.001)
     ]
     assert np.allclose(points[0], a) and np.allclose(points[-1], b)
-    assert max(travel(x, y, 0.1) for x, y in itertools.pairwise(points)) <= 0.001000001
+    assert (
+        max(travel(points[i - 1], points[i], 0.1) for i in range(1, len(points)))
+        <= 0.001000001
+    )
     with pytest.raises(ValueError):
         list(refined_track([], 1, -1))
 

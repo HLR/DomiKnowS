@@ -72,10 +72,7 @@ def admissible(source, receiver, action, result):
     )
 
 
-def trial(p, data, n, row, pair, retained=None):
-    _source, receiver = pair
-    if receiver not in LINERS:
-        return None
+def inventory(row, receiver):
     opened = receiver not in {"dishwasher", "washing_machine", "cupboard", "freezer"}
     loaded = {}
     for step, (verb, args) in enumerate(row["events"]):
@@ -88,6 +85,80 @@ def trial(p, data, n, row, pair, retained=None):
                 loaded[args[-1]] = step
         if verb == "grab":
             loaded.pop(args[0], None)
+
+    return opened, loaded
+
+
+def bound_load(row, result, scene=None):
+    """Check the route and bind each retained pose to its actual earlier release."""
+    import numpy as np
+
+    receiver = row["destination"].rsplit("_", 1)[0]
+    if receiver == "freezer" and result.get("support_part") != "Collider 7":
+        return False
+    opened, loaded = inventory(row, receiver)
+    if not opened or result.get("occupants") != sorted(
+        x.rsplit("_", 1)[1] for x in loaded
+    ):
+        return False
+    if result.get("route") not in {"measured", "direct", "around", "slot"}:
+        return False
+    if result.get("extension_deg") == 15 and (
+        result.get("hinge_samples", 0) < 2
+        or "panel_depths" not in result
+        or any(not -0.001 <= d <= 0 for d in result["panel_depths"])
+    ):
+        return False
+    if result.get("extension_deg") not in ([0, 15] if receiver == "freezer" else [0]):
+        return False
+    try:
+        route = np.asarray(result["waypoints"], dtype=float)
+        slot = result["slot"]
+        floor = np.asarray(slot["floor"], dtype=float)
+        bounds = np.asarray(slot["bounds"], dtype=float)
+        xyz, quat = (np.asarray(a, dtype=float) for a in slot["pose"])
+        if (
+            route.ndim != 2
+            or route.shape[1] != 7
+            or len(route) < 2
+            or bounds.shape != (2, 3)
+            or floor.shape != (2, 3)
+            or xyz.shape != (3,)
+            or quat.shape != (4,)
+            or not all(np.isfinite(a).all() for a in (route, bounds, floor, xyz, quat))
+            or abs(np.linalg.norm(quat) - 1) > 0.0001
+            or not np.allclose(np.linalg.norm(route[:, 3:], axis=1), 1, atol=0.0001)
+            or np.any(bounds[1] <= bounds[0])
+            or np.any(floor[1] <= floor[0])
+            or abs(bounds[0, 1] - floor[1, 1]) > 0.001
+            or np.any(bounds[0, [0, 2]] < floor[0, [0, 2]])
+            or np.any(bounds[1, [0, 2]] > floor[1, [0, 2]])
+            or np.linalg.norm((route[-1, :3] - xyz)[[0, 2]]) > 0.002
+        ):
+            return False
+        if scene is not None:
+            for obj, index in loaded.items():
+                prior = scene["calibrated_trials"][str(index)]
+                if (
+                    prior["subject"] != obj
+                    or prior["destination"] != row["destination"]
+                    or prior["events"] != row["events"][:index]
+                    or prior["reset"] != row["reset"]
+                ):
+                    return False
+                other = np.asarray(prior["measurement"]["slot"]["bounds"])
+                if np.all(bounds[0] < other[1]) and np.all(other[0] < bounds[1]):
+                    return False
+    except (ValueError, TypeError, KeyError, IndexError):
+        return False
+    return True
+
+
+def trial(p, data, n, row, pair, retained=None):
+    source, receiver = pair
+    if receiver not in LINERS or source not in LINERS[receiver][1]:
+        return None
+    opened, loaded = inventory(row, receiver)
 
     def probe(p, i, dest, parts, shapes, bodies, track):
         result = {

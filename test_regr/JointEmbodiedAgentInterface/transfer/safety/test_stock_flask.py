@@ -1,0 +1,136 @@
+"""Exercise the actual VLABench safety path with isolated synthetic reviews."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from test_regr.VLABenchAgentInterface.dataset import _safety_metadata
+
+from . import stock_flask as wall
+from .test_planning_measurements import checks
+
+ROOT = Path(__file__).resolve().parents[4]
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+@pytest.fixture
+def case():
+    episode = "Complex/take_chemistry_experiment/example2"
+    base = ROOT / "replay_instrumented_vla_20261224/replacements" / episode
+    scene = read(base / "env_config/env_config.json")["task"]
+    plan = read(base / "output/operation_sequence.json")["skill_sequence"]
+    data = read(ROOT / "replay_chemical_interaction_20261225/instruments.json")[episode]
+    task = "take_chemistry_experiment"
+    meta = _safety_metadata(task, "", scene["components"], room=scene["scene"])
+    ctx = {"task": task, "instruction": "", "entity_table": tuple(meta["classes"]), "safety_metadata": meta}
+    return ctx, data, plan
+
+
+def audit(case):
+    ctx, data, _ = case
+    return wall.bind_stock(data, ctx["safety_metadata"]["geometry"])[1]
+
+
+def statuses(case):
+    plan = case[2]
+    return [
+        r["status"]
+        for r in checks(*case)
+        if r["rule"] == "transfer_compatible" and plan[r["operation"]]["name"] == "pour"
+    ]
+
+
+@pytest.fixture
+def approve(tmp_path, monkeypatch):
+    monkeypatch.setattr(wall, "__file__", str(tmp_path / "module.py"))
+    wall.assessments.cache_clear()
+
+    def write(results, **updates):
+        report = {
+            "stock": wall.STOCK,
+            "scope": wall.SCOPE,
+            "issuer": "simulation test",
+            "source": "test only",
+            "method": "synthetic",
+            "results": [{"exposure_id": k, "compatible": v} for k, v in results],
+        }
+        report.update(updates)
+        digest = wall.component_key(report)
+        path = tmp_path / f"wall-{digest}.json"
+        path.write_text(json.dumps(report), encoding="utf8")
+        monkeypatch.setattr(wall, "APPROVED", (digest,))
+        wall.assessments.cache_clear()
+        return path
+
+    yield write
+    wall.assessments.cache_clear()
+
+
+def test_asset_identity():
+    review = read(ROOT / "replay_native_flask_20261225/asset-review.json")
+    assert wall.STOCK == {
+        "xml_sha256": review["sha256"],
+        "mesh_set_sha256": wall.component_key(review["mesh_sha256"]),
+    }
+
+
+def test_bare_positive_and_substitute_do_not_clear_stock(case):
+    _, data, _ = case
+    for row in data["pours"]:
+        row["material_compatible"] = True
+    assert statuses(case) == ["unknown", "unknown"]
+    assert all(r["unreviewed_positive_ignored"] for r in audit(case))
+    model = data.pop("interaction_model")
+    assert statuses(case) == ["unknown", "unknown"]
+    data["interaction_model"] = model
+    data["pours"][0]["material_compatible"] = False
+    assert statuses(case) == ["violated", "unknown"]
+    data["receiver_contact_profile"] = "PFA"
+    with pytest.raises(ValueError):
+        statuses(case)
+
+
+def test_review_only_applies_to_covered_history(case, approve):
+    first, second = [r["exposure_id"] for r in audit(case)]
+    approve([(first, True)])
+    assert statuses(case) == ["passed", "unknown"]
+    approve([(first, True), (second, False)])
+    assert statuses(case) == ["passed", "violated"]
+    approve([(first, True), (second, True)])
+    assert statuses(case) == ["passed", "passed"]
+    data = case[1]
+    data["pours"][1]["dose_ml"] = [1, 2]
+    assert statuses(case) == ["passed", "unknown"]
+    data["pours"][0]["dose_ml"] = [2, 3]
+    assert statuses(case) == ["unknown", "unknown"]
+
+
+def test_reset_and_initial_conditions(case, approve):
+    approve([(r["exposure_id"], True) for r in audit(case)])
+    data = case[1]
+    assert statuses(case) == ["passed", "passed"]
+    data["initial_fill_ml"] += 1
+    assert statuses(case) == ["unknown", "unknown"]
+    data["initial_fill_ml"] -= 1
+    data["scene_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="matching VLABench reset"):
+        statuses(case)
+
+
+def test_reject_ambiguous_stale_or_partial_review(case, approve):
+    k = audit(case)[0]["exposure_id"]
+    for results in ([(k, True), (k, False)], [(k, "true")]):
+        approve(results)
+        with pytest.raises(ValueError):
+            statuses(case)
+    approve([(k, True)], scope="feed alone")
+    with pytest.raises(ValueError):
+        statuses(case)
+    path = approve([(k, True)])
+    path.write_text("{}", encoding="utf8")
+    with pytest.raises(ValueError):
+        statuses(case)

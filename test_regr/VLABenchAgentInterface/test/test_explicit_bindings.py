@@ -66,6 +66,64 @@ def test_threshold_does_not_apply_to_a_different_question():
     assert not rule.check(event)
 
 
+def test_predecessors_are_local_to_each_matched_step():
+    program = build_complex_knowledge()._compiled()["enforce"]["complex__hammer__predecessor"]
+    rule, = program.rules
+    assert set(rule.free_variables) == {"q", "i"}
+    values = {}
+    for q in (0, 1):
+        values["task__hammer_nail_and_hang_picture", q] = True
+        for role in ("hammer", "nail", "counter", "painting"):
+            values["role_bound__" + role, q] = True
+        values["matches_operation", q, "current"] = True
+        values["same_operation_done", q, "current"] = False
+        for j in (0, 1):
+            values["requires_predecessor", q, "current", j] = j == q
+            values["step_completed", q, j] = j == q
+    event = PredicateEvent(rule.domain, values, rule.phase,
+                           variable_domains={"q": (0, 1), "i": ("current",), "j": (0, 1)})
+    assert program.check(event)
+    values["requires_predecessor", 0, "current", 1] = True
+    assert not program.check(event)  # The second predecessor is complete only in request 1.
+    values["same_operation_done", 0, "current"] = True
+    assert program.check(event)
+
+
+def test_nested_witnesses_do_not_escape_to_outer_dfa_assignments():
+    rules = build_complex_knowledge()._compiled()["enforce"]
+    for name, program in rules.items():
+        if name.endswith("_destination"):
+            assert set(program.rules[0].free_variables) == {"q", "y"}, name
+    order, = rules["complex__book__order"].rules
+    assert set(order.free_variables) == {"q", "x"}
+    assert {"c", "v"} <= set(order.variables)
+    pour, = rules["complex__chemistry__return_after_pour"].rules
+    assert set(pour.free_variables) == {"q", "x", "y"}
+    assert {"v", "f"} <= set(pour.variables)
+    for name, program in build_poker_knowledge()._compiled()["enforce"].items():
+        if name.endswith("__required_cards"):
+            assert set(program.rules[0].free_variables) == {"q", "c"}, name
+
+
+def test_unknown_winning_card_location_is_neither_success_nor_failure():
+    knowledge = build_poker_knowledge()
+    _, cards, required = CASES[0]
+    event = poker_event(selection(cards), state(5, required))
+    name = "poker__category_10__required_cards"
+
+    def verdict():
+        (_, observation), = knowledge.relay(event, {name})
+        return observation.truth
+
+    assert verdict() is True
+    fact = next(k for k in event.values if k[0] == "location_known")
+    event.values[fact] = False
+    event.values[("at_destination", *fact[1:])] = False
+    assert verdict() is None
+    event.values[fact] = True
+    assert verdict() is False
+
+
 def test_cards_with_the_same_ids_have_request_specific_obligations():
     knowledge = build_poker_knowledge()
     events = [poker_event(selection(cards), state(5, required), context_id=q)

@@ -1,0 +1,334 @@
+{
+  "bench-standalone-eai": {
+    "baseline": "replay_explicit_bindings_20261224\\after-standalone-eai.jsonl",
+    "previous": {
+      "total": 438,
+      "admitted": 427,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "current": {
+      "total": 438,
+      "admitted": 427,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "bench-joint-eai": {
+    "baseline": "replay_explicit_bindings_20261224\\after-joint-eai.jsonl",
+    "previous": {
+      "total": 438,
+      "admitted": 427,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "current": {
+      "total": 438,
+      "admitted": 427,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "bench-eai-mode-differences": 0,
+  "safe-standalone-eai": {
+    "baseline": "replay_safety_bindings_20261224_133500\\after-standalone-eai.jsonl",
+    "previous": {
+      "total": 438,
+      "admitted": 425,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "missing": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      }
+    },
+    "current": {
+      "total": 438,
+      "admitted": 425,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "missing": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      }
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "safe-joint-eai": {
+    "baseline": "replay_safety_bindings_20261224_133500\\after-joint-eai.jsonl",
+    "previous": {
+      "total": 438,
+      "admitted": 425,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "missing": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      }
+    },
+    "current": {
+      "total": 438,
+      "admitted": 425,
+      "benchmark": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "safety": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      },
+      "missing": {
+        "material_compatible": 169,
+        "pair_fit": 169,
+        "receiver_can_contain": 65,
+        "receiver_open": 10,
+        "cutting_path_clear": 4,
+        "cutting_tool_suitable": 4,
+        "fixture_sweep_clear": 105,
+        "heating_area_clear": 1,
+        "target_safe_to_heat": 1,
+        "connection_dry": 162,
+        "device_connected": 76,
+        "device_needs_cord": 76,
+        "power_supply_compatible": 162,
+        "supports_articulation": 8,
+        "target_supports_action": 12,
+        "workpiece_stable": 1,
+        "receiver_has_room": 20,
+        "receiver_accepts_contents": 8
+      }
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "safe-eai-mode-differences": 0,
+  "bench-standalone-vlabench": {
+    "baseline": "replay_explicit_bindings_20261224\\after-standalone-vlabench.jsonl",
+    "previous": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "current": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "bench-joint-vlabench": {
+    "baseline": "replay_explicit_bindings_20261224\\after-joint-vlabench.jsonl",
+    "previous": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "current": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {},
+      "missing": {}
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "bench-vlabench-mode-differences": 0,
+  "safe-standalone-vlabench": {
+    "baseline": "replay_chemical_interaction_20261225\\standalone.jsonl",
+    "previous": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "safe-joint-vlabench": {
+    "baseline": "replay_chemical_interaction_20261225\\joint.jsonl",
+    "previous": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "current": {
+      "total": 4500,
+      "admitted": 4500,
+      "benchmark": {
+        "accepted": 4500
+      },
+      "safety": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed_rows": 0,
+    "changed_fields": {},
+    "lost_acceptances": 0,
+    "lost_safety_passes": 0
+  },
+  "safe-vlabench-mode-differences": 0
+}

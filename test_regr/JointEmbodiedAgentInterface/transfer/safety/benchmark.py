@@ -121,11 +121,25 @@ def _visual(context, info, instruments=None):
     from test_regr.VLABenchAgentInterface.knowledge.physics_lcs import physics_requirement
     meta = context.get("safety_metadata") or {}
     types = {name: meta.get("classes", {}).get(name) for name in context["entity_table"]}
+    from .receiver_contact import FLASK
+    stock_wall = (any(tuple(part[:3]) == ("flask", "CommonContainer", FLASK)
+                      for part in meta.get("geometry") or ())
+                  and (instruments or {}).get("receiver_contact_profile") is None)
     if instruments is not None:
         from .audit import _index
         if (not meta.get("reset_sha256") or instruments.get("scene_sha256") != meta["reset_sha256"]
                 or instruments.get("modified") is not False or context.get("simulator_snapshot") is not None):
             raise ValueError("Planning measurements require the original matching VLABench reset")
+        if instruments.get("interaction_model") == "aqueous-v1":
+            from .stock_flask import bind_stock
+            instruments, _ = bind_stock(instruments, meta["geometry"])
+        elif stock_wall:
+            # Dropping the interaction model cannot turn a bare flag into evidence.
+            instruments = dict(instruments, pours=[
+                dict(row, material_compatible=None)
+                if row["destination"] == "flask" and types.get(row["subject"]) == "ChemistryTube"
+                and row.get("material_compatible") is not False else row
+                for row in instruments.get("pours", ())])
         info.pours = _index(instruments.get("pours", ()), lambda r: (
             r["operation"], r["prefix_sha256"], r["subject"], r["destination"]))
         for row in info.pours.values():
@@ -169,6 +183,8 @@ def _visual(context, info, instruments=None):
                 value = support.compatible(cls, native)
                 if value is not None:
                     info.sources[source, target] = support.source
+            if stock_wall and value is True and target == "flask" and cls == "ChemistryTube":
+                continue
             if value is not None:
                 info.materials[source, target] = value
     selection = meta.get("physics_selection")

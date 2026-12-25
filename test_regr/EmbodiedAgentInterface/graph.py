@@ -135,7 +135,7 @@ def _add_contextual_generation_constraints(
         if guarded_objects and entity_actions:
             # Entity types come from the task's transition-model object list.
             # Navigation landmarks remain permitted outside that list.
-            entity_available = Concept(name="eai_task_entity_available")
+            entity_available = bundle.token(name="eai_task_entity_available")
             edge_variable = "task_entity_edge"
             action_predicate = _disjunction(
                 [
@@ -165,7 +165,9 @@ def _add_contextual_generation_constraints(
                 ctx.is_before_rel(edge_variable),
                 ifL(
                     action_predicate,
-                    argument_checks((object_predicate, entity_available("task_entity_object"))),
+                    argument_checks((object_predicate, entity_available(
+                        "task_entity_object", path=(edge_variable, bundle.second_token)
+                    ))),
                 ),
                 active=False,
                 name="generated_object_exists_in_task_world",

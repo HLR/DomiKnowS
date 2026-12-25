@@ -67,10 +67,16 @@ def declare_poker(rules):
                         notL(existsL(andL(hand_for("q", "d"), orL(*superior)))))
 
         member_kind = {8: "count4", 4: "count3", 3: "count2", 2: "count2", 1: "largest"}.get(rank, "member")
+        def all_placed(m=member_kind, *, strict=False):
+            # A missing location is undecided. Only a known wrong location
+            # defeats the permissive view, while strict needs every witness.
+            wrong = notL(placed("q", "e"))
+            known_location = location_known("q", "e")
+            failure = (orL(notL(known_location), wrong),) if strict else (known_location, wrong)
+            return notL(existsL(andL(members[m]("q", "c", "e"), *failure)))
+
         rules.rule(f"poker__category_{rank}__required_cards", "goal_completion",
-                   lambda w=winner, m=member_kind: andL(w(), members[m]("q", "c", "e")),
-                   lambda: orL(notL(location_known("q", "e")), placed("q", "e")),
-                   lambda: andL(location_known("q", "e"), placed("q", "e")))
+                   winner, all_placed, lambda check=all_placed: check(strict=True))
     rows = [(known, "observations_known"), (ending, "at_completion"), (hand_for, "candidate"),
             (earlier, "earlier"), (placed, "at_destination"), (location_known, "location_known")]
     rows += [(c, n) for n, c in members.items()]

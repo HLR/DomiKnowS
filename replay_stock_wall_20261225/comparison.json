@@ -1,0 +1,58 @@
+{
+  "standalone": {
+    "before": {
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "admitted": 4500,
+      "violations": 0
+    },
+    "after": {
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "admitted": 4500,
+      "violations": 0
+    },
+    "changed": [],
+    "pending": {
+      "material_compatible": 100
+    }
+  },
+  "joint": {
+    "before": {
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "admitted": 4500,
+      "violations": 0
+    },
+    "after": {
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "admitted": 4500,
+      "violations": 0
+    },
+    "changed": [],
+    "pending": {
+      "material_compatible": 100
+    }
+  },
+  "mode_differences": [],
+  "wall_results": {
+    "None": 200
+  },
+  "feed_sequences": {
+    "Na2CO3 then HCl": 22,
+    "Pb(NO3)2 then NaOH": 16,
+    "H2SO4 then Ba(NO3)2": 17,
+    "NaCl then AgNO3": 17,
+    "BaCl2 then K2CrO4": 18,
+    "HCl then NaOH": 10
+  }
+}

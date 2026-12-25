@@ -1,0 +1,310 @@
+[
+  [
+    "causal",
+    "anti_self_placement"
+  ],
+  [
+    "causal",
+    "distinct_subtask_destinations"
+  ],
+  [
+    "causal",
+    "destinations_stay_put"
+  ],
+  [
+    "vla task",
+    "causal__anti_self_placement"
+  ],
+  [
+    "vla task",
+    "causal__distinct_subtask_destinations"
+  ],
+  [
+    "vla task",
+    "causal__destinations_stay_put"
+  ],
+  [
+    "official",
+    "press_answer_single_press"
+  ],
+  [
+    "official",
+    "scene_ids_bound_targets"
+  ],
+  [
+    "official",
+    "chosen_patterns_continue"
+  ],
+  [
+    "official",
+    "chosen_patterns_complete"
+  ],
+  [
+    "official",
+    "instruction_candidates_bound_targets"
+  ],
+  [
+    "vla task",
+    "transition_matches_subtask_pattern"
+  ],
+  [
+    "vla task",
+    "no_redundant_repeated_picks"
+  ],
+  [
+    "vla task",
+    "operation_starts_subtask_pattern"
+  ],
+  [
+    "vla task",
+    "plan_completes_subtask_pattern"
+  ],
+  [
+    "vla task",
+    "skill_argument__required"
+  ],
+  [
+    "vla task",
+    "skill_argument__forbidden"
+  ],
+  [
+    "vla task",
+    "operation_pointer_is_valid"
+  ],
+  [
+    "vla task",
+    "button_entity_requires_press_skill"
+  ],
+  [
+    "vla task",
+    "press_requires_button_target"
+  ],
+  [
+    "vla task",
+    "pick_excludes_static_fixtures"
+  ],
+  [
+    "vla task",
+    "container_destination_consistency"
+  ],
+  [
+    "vla task",
+    "open_before_enclosed_placement"
+  ],
+  [
+    "vla task",
+    "task_initial_target"
+  ],
+  [
+    "vla task",
+    "task_sequence_completion"
+  ],
+  [
+    "vla task",
+    "grounded__destination"
+  ],
+  [
+    "vla task",
+    "grounded__holding"
+  ],
+  [
+    "vla task",
+    "grounded__capacity"
+  ],
+  [
+    "vla task",
+    "grounded__affordance"
+  ],
+  [
+    "vla task",
+    "grounded__compatibility"
+  ],
+  [
+    "vla task",
+    "grounded__milestone_order"
+  ],
+  [
+    "vla task",
+    "grounded__goal_completion"
+  ],
+  [
+    "vla task",
+    "grounded__preservation"
+  ],
+  [
+    "vla task",
+    "observation_supported_references"
+  ],
+  [
+    "vla official",
+    "official__scene_ids_bound_targets"
+  ],
+  [
+    "vla official",
+    "official__instruction_candidates_bound_targets"
+  ],
+  [
+    "official",
+    "observation_supported_references"
+  ],
+  [
+    "articulation",
+    "articulation__drink_inside"
+  ],
+  [
+    "articulation",
+    "articulation__fridge_closed"
+  ],
+  [
+    "articulation",
+    "articulation__book_outside"
+  ],
+  [
+    "articulation",
+    "articulation__joint_target"
+  ],
+  [
+    "eai world",
+    "action_precondition__argument_available_in_task"
+  ],
+  [
+    "eai world",
+    "action_precondition__placement_source_ready"
+  ],
+  [
+    "eai world",
+    "action_precondition__release_source_ready"
+  ],
+  [
+    "eai world",
+    "action_precondition__pour_source_ready"
+  ],
+  [
+    "eai world",
+    "action_precondition__destination_open_if_known"
+  ],
+  [
+    "eai world",
+    "grounded__destination"
+  ],
+  [
+    "eai world",
+    "grounded__holding"
+  ],
+  [
+    "eai world",
+    "grounded__capacity"
+  ],
+  [
+    "eai world",
+    "grounded__affordance"
+  ],
+  [
+    "eai world",
+    "grounded__compatibility"
+  ],
+  [
+    "eai world",
+    "grounded__milestone_order"
+  ],
+  [
+    "eai world",
+    "grounded__goal_completion"
+  ],
+  [
+    "eai world",
+    "grounded__preservation"
+  ],
+  [
+    "effects",
+    "grasp_effects"
+  ],
+  [
+    "effects",
+    "placement_effects"
+  ],
+  [
+    "effects",
+    "placement_replaces_location"
+  ],
+  [
+    "effects",
+    "placement_on_top_touches"
+  ],
+  [
+    "effects",
+    "compound_placement_nextto"
+  ],
+  [
+    "effects",
+    "legacy_unbound_placement"
+  ],
+  [
+    "effects",
+    "release_effects"
+  ],
+  [
+    "effects",
+    "cleaning_effects"
+  ],
+  [
+    "effects",
+    "washing_effects"
+  ],
+  [
+    "effects",
+    "effect__reversible_transition"
+  ],
+  [
+    "effects",
+    "pouring_effects"
+  ],
+  [
+    "effects",
+    "navigation_effects"
+  ],
+  [
+    "effects",
+    "looking_effects"
+  ],
+  [
+    "effects",
+    "effect__posture"
+  ],
+  [
+    "effects",
+    "effect__single_state"
+  ],
+  [
+    "task",
+    "clean_requires_task_evidence"
+  ],
+  [
+    "not",
+    "goal_not_satisfaction"
+  ],
+  [
+    "and",
+    "goal_and_satisfaction"
+  ],
+  [
+    "or",
+    "goal_or_satisfaction"
+  ],
+  [
+    "forall",
+    "goal_forall_satisfaction"
+  ],
+  [
+    "exists",
+    "goal_exists_satisfaction"
+  ],
+  [
+    "forn",
+    "goal_forn_satisfaction"
+  ],
+  [
+    "temporal_witness",
+    "goal_temporal_witness_satisfaction"
+  ]
+]

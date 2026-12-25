@@ -89,6 +89,11 @@ def valid(row, scene):
         for s in op["sources"]
     ):
         raise ValueError("Wrong movement source")
+    if row["rule"] == TRANSFER and (row.get("measurement") or {}).get("slot"):
+        from .payload_trials import bound_load
+
+        if not bound_load(row, row["measurement"], scene):
+            return False
     return not (
         row["rule"] == SWEEP and any(s["contact_samples"] for s in op["sources"])
     )
@@ -154,9 +159,9 @@ def evaluate(row):
             ):
                 return None
         elif action in ("putback", "putin") and pair not in SUPPORTS:
-            from .payload_trials import admissible
+            from .payload_trials import admissible, bound_load
 
-            if not admissible(*pair, action, t):
+            if not admissible(*pair, action, t) or not bound_load(row, t):
                 return None
         elif action == "putback":
             if (

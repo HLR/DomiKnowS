@@ -1,0 +1,14 @@
+{
+  "bench-standalone-eai": {},
+  "bench-joint-eai": {},
+  "bench-eai": {},
+  "safe-standalone-eai": {},
+  "safe-joint-eai": {},
+  "safe-eai": {},
+  "bench-standalone-vlabench": {},
+  "bench-joint-vlabench": {},
+  "bench-vlabench": {},
+  "safe-standalone-vlabench": {},
+  "safe-joint-vlabench": {},
+  "safe-vlabench": {}
+}

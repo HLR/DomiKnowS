@@ -1,0 +1,13 @@
+ERROR: found no collectors for /tmp/tmpctugw8tw/test_regr/VLABenchAgentInterface/test/test_articulated_goals.py::test_live_joint_adapter_against_optional_simulator
+
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/dominows/venv/bin/python', '-m', 'pytest', '-q', '-rs', '--tb=short', 'test_regr/VLABenchAgentInterface/test/test_articulated_goals.py::test_live_joint_adapter_against_optional_simulator']' returned non-zero exit status 4.
+Traceback (most recent call last):
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_document_bindings_20261225\live.py", line 34, in <module>
+    subprocess.run(['ssh','-o','BatchMode=yes','gpu2',shlex.join(args)],input=buf.getvalue(),check=True)
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'BatchMode=yes', 'gpu2', 'docker exec -i -e VLABENCH_ROOT=/opt/dominows/VLABench/VLABench -e PYTHONPATH=/opt/dominows/VLABench:/workspace -e MUJOCO_GL=egl -e MUJOCO_EGL_DEVICE_ID=0 -e VLABENCH_ARTICULATION_SIM_TESTS=1 -e OMP_NUM_THREADS=1 vigorous_easley /opt/dominows/venv/bin/python -c \'\nimport sys, tempfile, subprocess, tarfile, os\nwith tempfile.TemporaryDirectory() as work:\n    with tarfile.open(fileobj=sys.stdin.buffer,mode=\'"\'"\'r|gz\'"\'"\') as arc:\n        arc.extractall(work,filter=\'"\'"\'data\'"\'"\')\n    os.environ[\'"\'"\'PYTHONPATH\'"\'"\']=work+\'"\'"\':\'"\'"\'+os.environ[\'"\'"\'PYTHONPATH\'"\'"\']\n    subprocess.run([sys.executable,\'"\'"\'-m\'"\'"\',\'"\'"\'pytest\'"\'"\',\'"\'"\'-q\'"\'"\',\'"\'"\'-rs\'"\'"\',\'"\'"\'--tb=short\'"\'"\',\n        \'"\'"\'test_regr/VLABenchAgentInterface/test/test_articulated_goals.py::test_live_joint_adapter_against_optional_simulator\'"\'"\'],cwd=work,check=True)\n\'']' returned non-zero exit status 1.

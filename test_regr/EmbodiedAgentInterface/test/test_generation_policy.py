@@ -69,6 +69,27 @@ def test_every_eai_policy_is_a_supported_graph_constraint():
     assert graph.findConcept("eai_task_action_permitted") is not None
 
 
+def test_contextual_availability_uses_the_guarded_object_endpoint():
+    from domiknows.graph.logicalConstrain import V
+
+    graph, bundle, _, _ = _synthetic_policy()
+    rule, = (lc for lc in graph.logicalConstrains.values()
+             if lc.name == "generated_object_exists_in_task_world")
+
+    def variables(lc):
+        for item in lc.e:
+            if isinstance(item, V):
+                yield item
+            elif hasattr(item, "e"):
+                yield from variables(item)
+
+    paths = {v.name: v.v for v in variables(rule)}
+    endpoint = ("task_entity_edge", bundle.second_token)
+    assert paths["task_entity_object"] == endpoint
+    assert paths["task_entity_object_0"] == endpoint
+    assert paths["task_entity_action_0"] == ("task_entity_edge", bundle.first_token)
+
+
 def test_eai_policy_language_semantics():
     _graph, _bundle, dfa, label = _synthetic_policy()
     eos = label("<eos>")

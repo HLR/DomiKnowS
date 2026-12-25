@@ -49,7 +49,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                 mounts+=(-e VH_MOUNTED=1)
                 if [[ "$planner" == 1 ]]; then
                     stage="$R/vh37"
-                    mounts+=(-e VH_PLANNER=1 -e VH_REAPPROACH=1)
+                    mounts+=(-e VH_PLANNER=1 -e VH_REAPPROACH=1 -e VH_SIDE_APPROACH="${VH_SIDE_APPROACH:-0}")
                 fi
             fi
         fi

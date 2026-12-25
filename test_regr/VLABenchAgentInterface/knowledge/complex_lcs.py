@@ -60,6 +60,12 @@ def declare_complex(rules):
     def guard(task):
         return [tasks[task]("q"), *(bound[role]("q") for role in COMPLEX_TASK_ROLES[task])]
 
+    def destination_guard(role):
+        # Only the destination escapes this test. The subject must belong
+        # to the same operation and satisfy its role in the same request.
+        return (destination_of("q", "y"),
+                existsL(andL(subject_of("q", "x"), roles[role]("q", "x"))))
+
     def placed(e, skill, role, local):
         """``e`` was taken to the entity bound to ``role`` by ``skill``."""
         return existsL(andL(roles[role]("q", local), done[skill]("q", e, local)))
@@ -79,7 +85,7 @@ def declare_complex(rules):
     rules.rule("complex__cook__pick", "affordance",
                lambda: andL(*cook(), ops["pick"]("q"), subject_of("q", "x")), lambda: ingredient("q", "x"))
     rules.rule("complex__cook__destination", "destination",
-               lambda: andL(*cook(), subject_of("q", "x"), destination_of("q", "y"), ingredient("q", "x")), lambda: roles["plate"]("q", "y"))
+               lambda: andL(*cook(), *destination_guard("ingredient")), lambda: roles["plate"]("q", "y"))
     completion(rules, "complex__cook__placed",
                lambda: andL(*cook(), ending("q"), ingredient("q", "e")),
                lambda: placed("e", "place", "plate", "c"))
@@ -93,14 +99,16 @@ def declare_complex(rules):
         return orL(andL(notL(flags["asks_reverse"]("q")), earlier("q", a, b)), andL(flags["asks_reverse"]("q"), earlier("q", b, a)))
     rules.rule("complex__book__pick", "affordance", lambda: andL(*books(), ops["pick"]("q"), subject_of("q", "x")), lambda: roles["book"]("q", "x"))
     rules.rule("complex__book__destination", "destination",
-               lambda: andL(*books(), subject_of("q", "x"), destination_of("q", "y"), roles["book"]("q", "x")), lambda: roles["shelf"]("q", "y"))
+               lambda: andL(*books(), *destination_guard("book")), lambda: roles["shelf"]("q", "y"))
     predecessor(rules, "complex__book__order",
-                lambda: [*books(), ops["pick"]("q"), subject_of("q", "x"), roles["book"]("q", "x"),
-                         roles["book"]("q", "c"), precedes("c", "x")],
-                lambda: placed("c", "push", "shelf", "v"), repeated=lambda: done_pick("q", "x"))
-    predecessor(rules, "complex__book__shelve_after_pick",
-                lambda: [*books(), ops["push"]("q"), subject_of("q", "x"), destination_of("q", "y"), roles["book"]("q", "x"), roles["shelf"]("q", "y")],
-                lambda: done_pick("q", "x"), repeated=lambda: done["push"]("q", "x", "y"))
+                lambda: [*books(), ops["pick"]("q"), subject_of("q", "x"), roles["book"]("q", "x")],
+                lambda: notL(existsL(andL(roles["book"]("q", "c"), precedes("c", "x"),
+                                          notL(placed("c", "push", "shelf", "v"))))),
+                repeated=lambda: done_pick("q", "x"))
+    rules.rule("complex__book__shelve_after_pick", "milestone_order",
+               lambda: andL(*books(), ops["push"]("q"), subject_of("q", "x"), destination_of("q", "y"),
+                            roles["book"]("q", "x"), roles["shelf"]("q", "y")),
+               lambda: orL(done["push"]("q", "x", "y"), done_pick("q", "x")))
     completion(rules, "complex__book__shelved",
                lambda: andL(*books(), ending("q"), roles["book"]("q", "e")),
                lambda: andL(done_pick("q", "e"), placed("e", "push", "shelf", "c")))
@@ -113,14 +121,15 @@ def declare_complex(rules):
                lambda: andL(*chemistry(), ops["pick"]("q"), subject_of("q", "x")), lambda: roles["reagent"]("q", "x"))
     for skill, role, past in (("pour", "flask", "poured"), ("place", "table", "placed")):
         rules.rule(f"complex__chemistry__{skill}_destination", "destination",
-                   lambda s=skill: andL(*chemistry(), ops[s]("q"), subject_of("q", "x"), destination_of("q", "y"), roles["reagent"]("q", "x")),
+                   lambda s=skill: andL(*chemistry(), ops[s]("q"), *destination_guard("reagent")),
                    lambda r=role: roles[r]("q", "y"))
         completion(rules, f"complex__chemistry__{past}",
                    lambda: andL(*chemistry(), ending("q"), roles["reagent"]("q", "e")),
                    lambda s=skill, r=role: placed("e", s, r, "c"))
-    predecessor(rules, "complex__chemistry__return_after_pour",
-                lambda: [*chemistry(), ops["place"]("q"), subject_of("q", "x"), destination_of("q", "y"), roles["reagent"]("q", "x"), roles["table"]("q", "y")],
-                lambda: placed("x", "pour", "flask", "v"), repeated=lambda: done["place"]("q", "x", "y"))
+    rules.rule("complex__chemistry__return_after_pour", "milestone_order",
+               lambda: andL(*chemistry(), ops["place"]("q"), subject_of("q", "x"), destination_of("q", "y"),
+                            roles["reagent"]("q", "x"), roles["table"]("q", "y")),
+               lambda: orL(done["place"]("q", "x", "y"), placed("x", "pour", "flask", "f")))
     open_goal("complex__chemistry__poured_into", "poured_into", lambda: roles["reagent"]("q", "e"), "flask", chemistry)
     open_goal("complex__chemistry__at", "at", lambda: roles["reagent"]("q", "e"), "table", chemistry)
 
@@ -137,7 +146,7 @@ def declare_complex(rules):
                lambda: orL(roles["hammer"]("q", "x"), roles["painting"]("q", "x")))
     for skill, subject, destination in dict.fromkeys(step for step in HAMMER_CHAIN if step[2] is not None):
         rules.rule(f"complex__hammer__{skill}_{subject}_destination", "destination",
-                   lambda s=skill, r=subject: andL(*hammer(), ops[s]("q"), subject_of("q", "x"), destination_of("q", "y"), roles[r]("q", "x")),
+                   lambda s=skill, r=subject: andL(*hammer(), ops[s]("q"), *destination_guard(r)),
                    lambda d=destination: roles[d]("q", "y"))
     step = Concept(name="chain_step")
     current = scoped_relation("matches_operation", request, step=step)
@@ -145,8 +154,9 @@ def declare_complex(rules):
     completed = scoped_relation("step_completed", request, step=step)
     requires = scoped_relation("requires_predecessor", request, successor=step, predecessor=step)
     predecessor(rules, "complex__hammer__predecessor",
-                lambda: [*hammer(), current("q", "i"), requires("q", "i", "j")],
-                lambda: completed("q", "j"), repeated=lambda: repeated("q", "i"))
+                lambda: [*hammer(), current("q", "i")],
+                lambda: notL(existsL(andL(requires("q", "i", "j"), notL(completed("q", "j"))))),
+                repeated=lambda: repeated("q", "i"))
     completion(rules, "complex__hammer__steps_done",
                lambda: andL(*hammer(), ending("q")),
                lambda: andL(*(step_done(i, "v", "w") for i in range(len(HAMMER_CHAIN)))))
@@ -213,7 +223,7 @@ def complex_event(task, block, state, op=None, *, context_id="request"):
     # The guards also enforce these joins when domains contain other operations.
     domains = {"q": (context_id,), "x": () if subject is None else (subject,),
                "y": () if destination is None else (destination,),
-               "e": entities, "c": entities, "v": entities, "w": entities}
+               "e": entities, "c": entities, "v": entities, "w": entities, "f": entities}
     if task == "hammer_nail_and_hang_picture" and op is not None:
         steps = tuple(f"step_{i}" for i in range(len(HAMMER_CHAIN)))
         domains.update(i=steps, j=steps)

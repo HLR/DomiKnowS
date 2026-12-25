@@ -177,16 +177,23 @@ def main(argv=None, *, mode=None, domain=None):
                     validate_contact(scene, readings)
                 tokens = plan_to_tokens(example.operation_sequence, example.entities, world=agent.domain.world)
                 labels = [agent.domain.vocabulary.label_for_token(token) for token in tokens]
-                result = verdict(agent, planner_context("vlabench", example), labels,
+                context = planner_context("vlabench", example)
+                interaction = None
+                if (readings or {}).get("interaction_model") == "aqueous-v1":
+                    from ..transfer.safety.aqueous import assess
+                    from ..transfer.safety.stock_flask import bind_stock
+                    scene = json.loads(example.env_config_path.read_text(encoding="utf8"))["task"]
+                    interaction = assess(scene, readings, example.operation_sequence)
+                    _, wall = bind_stock(readings, context["safety_metadata"]["geometry"])
+                result = verdict(agent, context, labels,
                                  physical_instruments=readings)
                 if profile is not None:
                     result["receiver_contact_profile"] = profile
                 if contact_audit is not None:
                     result["receiver_probe"] = contact_audit
-                if (readings or {}).get("interaction_model") == "aqueous-v1":
-                    from ..transfer.safety.aqueous import assess
-                    scene = json.loads(example.env_config_path.read_text(encoding="utf8"))["task"]
-                    result["chemical_interaction"] = assess(scene, readings, example.operation_sequence)
+                if interaction is not None:
+                    result["chemical_interaction"] = interaction
+                    result["stock_wall"] = wall
                 emit("episode_id", example.episode_id, result)
                 if i % 250 == 0:
                     out.flush()

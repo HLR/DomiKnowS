@@ -1,0 +1,1143 @@
+{
+  "vla1": [
+    "plan_requires_eos",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla2": [
+    "plan_eos_closure",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla3": [
+    "plan_token_budget",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla4": [
+    "plan_operation_budget",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla5": [
+    "plan_progress_positions",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla6": [
+    "plan_operation_arguments",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla7": [
+    "plan_pattern_steps",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla8": [
+    "plan_only_completed_subtasks_end",
+    [
+      "vla grammar"
+    ]
+  ],
+  "vla9": [
+    "anti_self_placement",
+    [
+      "causal"
+    ]
+  ],
+  "vla10": [
+    "distinct_subtask_destinations",
+    [
+      "causal"
+    ]
+  ],
+  "vla11": [
+    "destinations_stay_put",
+    [
+      "causal"
+    ]
+  ],
+  "vla12": [
+    "causal__anti_self_placement",
+    [
+      "vla task",
+      "vla causal",
+      "vla official",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla13": [
+    "causal__distinct_subtask_destinations",
+    [
+      "vla task",
+      "vla causal",
+      "vla official",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla14": [
+    "causal__destinations_stay_put",
+    [
+      "vla task",
+      "vla causal",
+      "vla official",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla15": [
+    "press_answer_single_press",
+    [
+      "official"
+    ]
+  ],
+  "vla16": [
+    "scene_ids_bound_targets",
+    [
+      "official"
+    ]
+  ],
+  "vla17": [
+    "chosen_patterns_continue",
+    [
+      "official"
+    ]
+  ],
+  "vla18": [
+    "chosen_patterns_complete",
+    [
+      "official"
+    ]
+  ],
+  "vla19": [
+    "instruction_candidates_bound_targets",
+    [
+      "official"
+    ]
+  ],
+  "vla20": [
+    "ordinal_rank_1",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla21": [
+    "ordinal_rank_2",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla22": [
+    "ordinal_rank_3",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla23": [
+    "ordinal_rank_4",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla24": [
+    "ordinal_rank_5",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla25": [
+    "ordinal_rank_6",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla26": [
+    "ordinal_rank_7",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla27": [
+    "ordinal_rank_8",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla28": [
+    "chosen_has_requested_property",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla29": [
+    "complex__cook__pick",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla30": [
+    "complex__cook__destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla31": [
+    "complex__cook__placed",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla32": [
+    "complex__cook__at",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla33": [
+    "complex__book__pick",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla34": [
+    "complex__book__destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla35": [
+    "complex__book__order",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla36": [
+    "complex__book__shelve_after_pick",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla37": [
+    "complex__book__shelved",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla38": [
+    "complex__book__pushed_to",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla39": [
+    "complex__chemistry__pick",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla40": [
+    "complex__chemistry__pour_destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla41": [
+    "complex__chemistry__poured",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla42": [
+    "complex__chemistry__place_destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla43": [
+    "complex__chemistry__placed",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla44": [
+    "complex__chemistry__return_after_pour",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla45": [
+    "complex__chemistry__poured_into",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla46": [
+    "complex__chemistry__at",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla47": [
+    "complex__hammer__pick",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla48": [
+    "complex__hammer__push_hammer_destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla49": [
+    "complex__hammer__place_hammer_destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla50": [
+    "complex__hammer__push_painting_destination",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla51": [
+    "complex__hammer__predecessor",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla52": [
+    "complex__hammer__steps_done",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla53": [
+    "complex__hammer__at_counter",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla54": [
+    "complex__hammer__pushed_to_nail",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla55": [
+    "physics__press_option_membership",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla56": [
+    "physics__property__max",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla57": [
+    "physics__property__min",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla58": [
+    "physics__threshold__below",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla59": [
+    "physics__second__n2",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla60": [
+    "physics__second__n3",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla61": [
+    "physics__second__n4",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla62": [
+    "physics__second__n5",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla63": [
+    "physics__second__n6",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla64": [
+    "physics__second__n7",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla65": [
+    "physics__second__n8",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla66": [
+    "physics__medium__n1",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla67": [
+    "physics__medium__n3",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla68": [
+    "physics__medium__n5",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla69": [
+    "physics__medium__n7",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla70": [
+    "operation_exactly_one_skill",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla71": [
+    "operation_schema_is_valid",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla72": [
+    "transition_matches_subtask_pattern",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla73": [
+    "anti_self_placement",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla74": [
+    "no_redundant_repeated_picks",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla75": [
+    "operation_starts_subtask_pattern",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla76": [
+    "plan_completes_subtask_pattern",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla77": [
+    "skill_argument__required",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla78": [
+    "skill_argument__forbidden",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla79": [
+    "operation_pointer_is_valid",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla80": [
+    "button_entity_requires_press_skill",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla81": [
+    "press_requires_button_target",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla82": [
+    "pick_excludes_static_fixtures",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla83": [
+    "container_destination_consistency",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla84": [
+    "open_before_enclosed_placement",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla85": [
+    "task_skill_sequence",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla86": [
+    "task_initial_target",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla87": [
+    "task_sequence_completion",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla88": [
+    "composite_subgoal_completion",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla89": [
+    "task__default__skill_sequence",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla90": [
+    "task__default__completion",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla91": [
+    "task__minimum_length",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla92": [
+    "task__required_skills",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla93": [
+    "grounded__destination",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla94": [
+    "grounded__holding",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla95": [
+    "grounded__capacity",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla96": [
+    "grounded__affordance",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla97": [
+    "grounded__compatibility",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla98": [
+    "grounded__milestone_order",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla99": [
+    "grounded__goal_completion",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla100": [
+    "grounded__preservation",
+    [
+      "vla task",
+      "joint vla"
+    ]
+  ],
+  "vla101": [
+    "observation_supported_references",
+    [
+      "vla task",
+      "vla scene",
+      "joint vla"
+    ]
+  ],
+  "vla102": [
+    "official__scene_ids_bound_targets",
+    [
+      "vla official"
+    ]
+  ],
+  "vla103": [
+    "official__instruction_candidates_bound_targets",
+    [
+      "vla official"
+    ]
+  ],
+  "vla104": [
+    "observation_supported_references",
+    [
+      "official"
+    ]
+  ],
+  "vla105": [
+    "articulation__drink_inside",
+    [
+      "articulation"
+    ]
+  ],
+  "vla106": [
+    "articulation__fridge_closed",
+    [
+      "articulation"
+    ]
+  ],
+  "vla107": [
+    "articulation__book_outside",
+    [
+      "articulation"
+    ]
+  ],
+  "vla108": [
+    "articulation__joint_target",
+    [
+      "articulation"
+    ]
+  ],
+  "vla109": [
+    "poker__observations",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla110": [
+    "poker__category_1__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla111": [
+    "poker__category_2__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla112": [
+    "poker__category_3__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla113": [
+    "poker__category_4__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla114": [
+    "poker__category_5__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla115": [
+    "poker__category_6__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla116": [
+    "poker__category_7__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla117": [
+    "poker__category_8__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla118": [
+    "poker__category_9__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla119": [
+    "poker__category_10__required_cards",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla120": [
+    "research__fresh_observed",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla121": [
+    "research__fresh_current",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla122": [
+    "research__fresh_dependencies",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla123": [
+    "research__spatial_known",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla124": [
+    "research__spatial_holds",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla125": [
+    "research__temporal_known",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla126": [
+    "research__temporal_holds",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla127": [
+    "research__geometry_known",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla128": [
+    "research__geometry_holds",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla129": [
+    "research__grounding_complete",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla130": [
+    "research__grounding_robust",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla131": [
+    "research__grounding_joint",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla132": [
+    "research__grounding_unique",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla133": [
+    "research__grounding_abstain_match",
+    [
+      "finite checks"
+    ]
+  ],
+  "vla134": [
+    "research__grounding_available",
+    [
+      "finite checks"
+    ]
+  ],
+  "eai1": [
+    "end_labels_are_closed",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai2": [
+    "plan_token_limit",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai3": [
+    "required_token__open",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai4": [
+    "forbidden_token__clean",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai5": [
+    "plan_starts_with_action",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai6": [
+    "action_argument_sequence",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai7": [
+    "generated_object_exists_in_task_world",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai8": [
+    "generated_semantic_action_is_task_relevant",
+    [
+      "eai grammar"
+    ]
+  ],
+  "eai9": [
+    "action_precondition__argument_available_in_task",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai10": [
+    "action_precondition__placement_source_ready",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai11": [
+    "action_precondition__release_source_ready",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai12": [
+    "action_precondition__pour_source_ready",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai13": [
+    "action_precondition__destination_open_if_known",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai14": [
+    "grounded__destination",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai15": [
+    "grounded__holding",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai16": [
+    "grounded__capacity",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai17": [
+    "grounded__affordance",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai18": [
+    "grounded__compatibility",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai19": [
+    "grounded__milestone_order",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai20": [
+    "grounded__goal_completion",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai21": [
+    "grounded__preservation",
+    [
+      "eai world",
+      "joint eai"
+    ]
+  ],
+  "eai22": [
+    "grasp_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai23": [
+    "placement_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai24": [
+    "placement_replaces_location",
+    [
+      "effects"
+    ]
+  ],
+  "eai25": [
+    "placement_on_top_touches",
+    [
+      "effects"
+    ]
+  ],
+  "eai26": [
+    "compound_placement_nextto",
+    [
+      "effects"
+    ]
+  ],
+  "eai27": [
+    "legacy_unbound_placement",
+    [
+      "effects"
+    ]
+  ],
+  "eai28": [
+    "release_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai29": [
+    "cleaning_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai30": [
+    "washing_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai31": [
+    "effect__reversible_transition",
+    [
+      "effects"
+    ]
+  ],
+  "eai32": [
+    "pouring_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai33": [
+    "navigation_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai34": [
+    "looking_effects",
+    [
+      "effects"
+    ]
+  ],
+  "eai35": [
+    "effect__posture",
+    [
+      "effects"
+    ]
+  ],
+  "eai36": [
+    "effect__single_state",
+    [
+      "effects"
+    ]
+  ],
+  "eai37": [
+    "clean_requires_task_evidence",
+    [
+      "task"
+    ]
+  ],
+  "eai38": [
+    "goal_not_satisfaction",
+    [
+      "not"
+    ]
+  ],
+  "eai39": [
+    "goal_and_satisfaction",
+    [
+      "and"
+    ]
+  ],
+  "eai40": [
+    "goal_or_satisfaction",
+    [
+      "or"
+    ]
+  ],
+  "eai41": [
+    "goal_forall_satisfaction",
+    [
+      "forall"
+    ]
+  ],
+  "eai42": [
+    "goal_exists_satisfaction",
+    [
+      "exists"
+    ]
+  ],
+  "eai43": [
+    "goal_forn_satisfaction",
+    [
+      "forn"
+    ]
+  ],
+  "eai44": [
+    "goal_temporal_witness_satisfaction",
+    [
+      "temporal_witness"
+    ]
+  ]
+}
