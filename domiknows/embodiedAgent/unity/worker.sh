@@ -2,6 +2,8 @@
 set -eu
 : "${R:?Set R to the VirtualHome replay root}"
 [[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+historical=0
+if [[ "${2:-}" == --v9 ]]; then historical=1;set -- "$1" --v8 "${3:-}"; fi
 probe=0
 if [[ "${2:-}" == --v8 ]]; then probe=1;set -- "$1" --v7 "${3:-}"; fi
 repair=0
@@ -32,6 +34,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
         if [[ "$live" == 1 ]]; then stage="$R/vh28"; fi
         if [[ "$repair" == 1 ]]; then stage="$R/vh30"; fi
         if [[ "$probe" == 1 ]]; then stage="$R/vh32"; fi
+        if [[ "$historical" == 1 ]]; then stage="$R/vh34"; fi
         code="$stage"
         extra="--reconstruct --v2 --v3 --v4 --v5"
     elif [[ "$2" == --v4 ]]; then

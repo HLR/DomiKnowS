@@ -1,0 +1,25 @@
+WARNING:absl:Nan, Inf or huge value in QACC at DOF 39. The simulation is unstable. Time = 0.0080.
+Traceback (most recent call last):
+  File "<stdin>", line 40, in <module>
+  File "<stdin>", line 31, in repair
+  File "/workspace/test_regr/VLABenchAgentInterface/simulation/environment.py", line 476, in create_environment
+    return load_env(task, robot=robot, time_limit=time_limit, **deepcopy(kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/dominows/VLABench/VLABench/envs/__init__.py", line 54, in load_env
+    env.reset()
+  File "/opt/dominows/VLABench/VLABench/envs/dm_env.py", line 25, in reset
+    self.step()
+  File "/opt/dominows/VLABench/VLABench/envs/dm_env.py", line 39, in step
+    return super().step(action)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/dominows/venv/lib/python3.12/site-packages/dm_control/composer/environment.py", line 421, in step
+    self._substep(action)
+  File "/opt/dominows/venv/lib/python3.12/site-packages/dm_control/composer/environment.py", line 462, in _substep
+    self._physics.step()
+  File "/opt/dominows/venv/lib/python3.12/site-packages/dm_control/mujoco/engine.py", line 172, in step
+    with self.check_invalid_state():
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/dominows/venv/lib/python3.12/site-packages/dm_control/mujoco/engine.py", line 344, in check_invalid_state
+    raise _control.PhysicsError(message)
+dm_control.rl.control.PhysicsError: Physics state is invalid. Warning(s) raised: mjWARN_BADQACC

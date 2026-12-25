@@ -142,7 +142,19 @@ def _visual(context, info, instruments=None):
     support = table(MaterialProfile, "planning_materials")
     info.sources["materials"] = material.source
     from domiknows.embodiedAgent.simulator import bind_assets
-    bind_assets(info, meta, types, table(dict, "native_catalog"))
+    catalog = table(dict, "native_catalog")
+    if instruments is not None and "panel_probe" in instruments:
+        from domiknows.embodiedAgent.simulator import finite_vector
+        probe = instruments["panel_probe"]
+        buttons = {k for k, kind in types.items() if kind == "Button"}
+        readings = probe.get("readings")
+        if (not meta.get("panel") or probe.get("panel") != meta["panel"] or not buttons
+                or not isinstance(readings, dict) or readings.keys() != buttons
+                or any(not finite_vector(v, 3) or type(v[0]) is not int or v[0] < 0 or v[1] > v[2]
+                       for v in readings.values())):
+            raise ValueError("Invalid native touch probe for this panel")
+        catalog = dict(catalog, panels={meta["panel"]: readings})
+    bind_assets(info, meta, types, catalog)
     from domiknows.embodiedAgent.placement import bind_scene
     if context.get("simulator_snapshot") is None:
         info.placement = bind_scene(meta, types, table(dict, "placement_catalog"))

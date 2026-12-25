@@ -1,0 +1,191 @@
+{
+  "standalone": {
+    "before": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "statuses": {
+        "pending": 610,
+        "passed": 3890
+      },
+      "violated": 0,
+      "missing": {
+        "stream_path_clear": 500,
+        "receiver_has_room": 500,
+        "pair_fit": 10,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      }
+    },
+    "after": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "statuses": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violated": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed": {
+      "condiment": 400,
+      "placement": 10,
+      "chemistry": 100,
+      "control": 100
+    },
+    "policy_changes": 0,
+    "lost_passes": 0,
+    "groups": {
+      "chemistry": {
+        "total": 100,
+        "checked": 100,
+        "admitted": 100,
+        "statuses": {
+          "pending": 100
+        },
+        "violated": 0,
+        "missing": {
+          "material_compatible": 100
+        }
+      },
+      "condiment": {
+        "total": 400,
+        "checked": 400,
+        "admitted": 400,
+        "statuses": {
+          "passed": 400
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "control": {
+        "total": 100,
+        "checked": 100,
+        "admitted": 100,
+        "statuses": {
+          "passed": 100
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "placement": {
+        "total": 10,
+        "checked": 10,
+        "admitted": 10,
+        "statuses": {
+          "passed": 10
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "unchanged": {
+        "total": 3890,
+        "checked": 3890,
+        "admitted": 3890,
+        "statuses": {
+          "passed": 3890
+        },
+        "violated": 0,
+        "missing": {}
+      }
+    }
+  },
+  "joint": {
+    "before": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "statuses": {
+        "pending": 610,
+        "passed": 3890
+      },
+      "violated": 0,
+      "missing": {
+        "stream_path_clear": 500,
+        "receiver_has_room": 500,
+        "pair_fit": 10,
+        "material_compatible": 100,
+        "control_matches_fixture": 100
+      }
+    },
+    "after": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "statuses": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violated": 0,
+      "missing": {
+        "material_compatible": 100
+      }
+    },
+    "changed": {
+      "condiment": 400,
+      "placement": 10,
+      "chemistry": 100,
+      "control": 100
+    },
+    "policy_changes": 0,
+    "lost_passes": 0,
+    "groups": {
+      "chemistry": {
+        "total": 100,
+        "checked": 100,
+        "admitted": 100,
+        "statuses": {
+          "pending": 100
+        },
+        "violated": 0,
+        "missing": {
+          "material_compatible": 100
+        }
+      },
+      "condiment": {
+        "total": 400,
+        "checked": 400,
+        "admitted": 400,
+        "statuses": {
+          "passed": 400
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "control": {
+        "total": 100,
+        "checked": 100,
+        "admitted": 100,
+        "statuses": {
+          "passed": 100
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "placement": {
+        "total": 10,
+        "checked": 10,
+        "admitted": 10,
+        "statuses": {
+          "passed": 10
+        },
+        "violated": 0,
+        "missing": {}
+      },
+      "unchanged": {
+        "total": 3890,
+        "checked": 3890,
+        "admitted": 3890,
+        "statuses": {
+          "passed": 3890
+        },
+        "violated": 0,
+        "missing": {}
+      }
+    }
+  },
+  "mode_differences": 0
+}

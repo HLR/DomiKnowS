@@ -107,6 +107,15 @@ class Reconstruction:
         self.version = payload["version"]
         if self.version not in (VERSION, "vh-reconstruction-v2", AUDITED) or envelope["sha256"] != digest(payload):
             raise ValueError("Wrong reconstruction profile or damaged payload")
+        from .validation_profiles import PROFILES, qualifies
+        self.validation = payload.get("validation")
+        if "validation" in payload and (self.validation not in PROFILES or self.version!=AUDITED):
+            raise ValueError("Invalid physical validation scope")
+        for key,scene in payload["scenes"].items():
+            for index,row in scene.get("cabinet",{}).items():
+                if self.validation is None or row["history"]["plan"]!=key:
+                    raise ValueError("Unbound cabinet evidence")
+                qualifies(scene,int(index),row)
         cal = payload["calibration"]
         if cal["grams"] != [10,50,100,250] or len(cal["force_n"])!=4:
             raise ValueError("Missing scale references")
@@ -146,11 +155,12 @@ class Reconstruction:
         scene = self.scenes[key]
         if scene["scene"] != scene_hash or not scene.get("graph"):
             raise ValueError("Wrong reconstruction reset")
-        return Fixtures(scene, self.sha256, self.version)
+        return Fixtures(scene, self.sha256, self.version, self.validation)
 
 
 class Fixtures:
-    def __init__(self, scene, fingerprint, version=VERSION):
+    def __init__(self, scene, fingerprint, version=VERSION, validation=None):
+        self.validation = validation
         self.version = version
         self.scene, self.fingerprint = deepcopy(scene), fingerprint
         self.prefix = None
@@ -161,6 +171,7 @@ class Fixtures:
         return deepcopy(record) if record and record["rule"]==rule else None
 
     def begin_operation(self, prefix_hash, prefix):
+        self.events = [[name,list(args)] for name,args in prefix]
         self.plug_changes = [args[0] if len(args)==1 else None
                              for name,args in prefix if name in {"plugin","plugout","unplug"}]
         self.prefix = (prefix_hash,len(prefix),any(name=="pour" for name,_ in prefix))
@@ -169,6 +180,22 @@ class Fixtures:
         if (not self.scene.get("geometry") or not state_hash or self.prefix is None
                 or self.prefix[:2]!=(prefix,index)):
             return None
+        from .validation_profiles import ORIGINAL, CALIBRATED, qualifies, simple_event
+        if self.validation == ORIGINAL:
+            # Keep independent benchmark observations supplied by the normal evidence provider.
+            return None
+        if self.validation == CALIBRATED and rule=="necessary_sweep_clear":
+            row=self.scene.get("cabinet",{}).get(str(index))
+            if not row or not qualifies(self.scene,index,row):
+                return None
+            expected=[simple_event(line) for line in row["commands"]]
+            if (self.events!=expected[:-1] or digest(self.events)!=prefix or
+                    [action,[subject]]!=expected[-1] or destination is not None):
+                return None
+            return dict(operation=index,prefix_sha256=prefix,action=action,subject=subject,
+                        destination=destination,state_sha256=state_hash,rule=rule,
+                        facts={"fixture_sweep_clear":True},
+                        source=self.validation+" "+self.fingerprint+" reconstructed cabinet only")
         devices = self.scene["bindings"]
         device = devices.get(subject)
         if not device:

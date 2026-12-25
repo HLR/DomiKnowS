@@ -57,6 +57,8 @@ def verdict(agent, observation, labels, **resources):
     if "vh_reconstruction" in resources:
         result["reconstruction_sha256"] = resources["vh_reconstruction"].sha256
         result["simulation_profile"] = resources["vh_reconstruction"].version
+        if resources["vh_reconstruction"].validation:
+            result["validation_profile"] = resources["vh_reconstruction"].validation
     return result
 
 
@@ -70,8 +72,10 @@ def main(argv=None, *, mode=None, domain=None):
     parser.add_argument("--root", type=Path, default=Path("test_regr/VLABenchAgentInterface/data/planning"))
     parser.add_argument("--limit", type=int)
     parser.add_argument("--vh-commands", type=Path, help="Explicit command scripts keyed by replay ID")
+    parser.add_argument("--vh-validation", choices=("original-benchmark", "calibrated-reconstruction"))
     parser.add_argument("--vh-reconstruction", type=Path, help="Planning-only VirtualHome fixture profile")
     parser.add_argument("--vlabench-instruments", type=Path, help="Reset-bound planning readings by episode ID")
+    parser.add_argument("--replacement-root", type=Path, help="Replace matching VLABench episodes by ID")
     parser.add_argument("--config", type=Path, help="Directory with eai.yaml and vlabench.yaml",
                         default=Path(__file__).resolve().parents[3] / "domiknows/embodiedAgent/examples")
     parser.add_argument("--profile",
@@ -79,16 +83,22 @@ def main(argv=None, *, mode=None, domain=None):
     args = parser.parse_args(argv)
     mode = mode or args.mode
     domain = domain or args.domain
+    if args.replacement_root and (domain == "eai" or args.limit is not None):
+        parser.error("--replacement-root requires a full VLABench replay")
     scripts = json.loads(args.vh_commands.read_text()) if args.vh_commands else {}
     if args.vlabench_instruments and (args.profile != "safety-integrated" or domain == "eai"):
         parser.error("--vlabench-instruments requires VLABench safety-integrated replay")
     instruments = json.loads(args.vlabench_instruments.read_text(encoding="utf8")) if args.vlabench_instruments else {}
     model = None
+    if args.vh_validation and not args.vh_reconstruction:
+        parser.error("--vh-validation requires --vh-reconstruction")
     if args.vh_reconstruction:
         if args.profile != "safety-integrated" or domain != "eai":
             parser.error("--vh-reconstruction requires --domain eai --profile safety-integrated")
         from domiknows.embodiedAgent.unity.reconstruction import Reconstruction
         model = Reconstruction.load(args.vh_reconstruction)
+        if model.validation != args.vh_validation:
+            parser.error("--vh-validation must match the reconstruction envelope")
 
     from test_regr.embodied_runtime import build_agent
 
@@ -138,6 +148,13 @@ def main(argv=None, *, mode=None, domain=None):
         if domain != "eai":
             agent = build(runtime or build_constraint_runtime(), "vlabench")
             examples = load_planning_examples(args.root, limit=args.limit)
+            if args.replacement_root:
+                variants = load_planning_examples(args.replacement_root)
+                by_id = {x.episode_id: x for x in variants}
+                if not variants or len(by_id) != len(variants) or by_id.keys() - {x.episode_id for x in examples}:
+                    parser.error("Expected nonempty replacements with unique existing episode IDs")
+                examples = [by_id.get(x.episode_id, x) for x in examples]
+                print("replaced", len(variants))
             print("loaded", len(examples))
             for i, example in enumerate(examples, 1):
                 tokens = plan_to_tokens(example.operation_sequence, example.entities, world=agent.domain.world)

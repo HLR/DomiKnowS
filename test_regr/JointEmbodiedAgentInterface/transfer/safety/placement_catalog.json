@@ -642,6 +642,14 @@
    ],
    "xml_sha256": "6e63890cec596e9ae641bbd84f6a2456d552b6b8fd020578ce9075669cfb8027"
   },
+  "obj/meshes/containers/tray/tray_0/model.xml": {
+   "bounds": [
+    [-0.133378, -0.2212, -0.035693],
+    [0.133397, 0.2212, 0.035693]
+   ],
+   "kind": "FlatContainer",
+   "xml_sha256": "c89eb25d83958ec2d7dbd28d3f9eec0e7a2aa10d9017a0c3dd4a72d0f344b4b0"
+  },
   "obj/meshes/containers/vases/vase_0/vase.xml": {
    "bounds": [
     [

@@ -97,6 +97,21 @@ def test_reject_modified_scene_bad_units_and_dispatch():
         checks(ctx, data, plan)
 
 
+def test_fresh_panel_requires_bound_touch_and_separate_reflectance():
+    parts = [{"class": "Button", "name": f"button{i}"} for i in range(3)]
+    parts.append({"class": "Mirrors", "name": "mirrors"})
+    ctx, data = readings("reflection_qa", parts, "Choose the mirror with smallest reflection ratio.")
+    plan = [{"name": "press", "params": {"target_entity_name": 1}}]
+    data["panel_probe"] = dict(panel=ctx["safety_metadata"]["panel"],
+                               readings={f"button{i}": [106, .49, .491] for i in range(3)})
+    assert checks(ctx, data, plan)[0]["missing_evidence"] == ["control_matches_fixture"]
+    data["reflectance"] = {"button1": .25, "button2": .6, "button0": .9}
+    assert checks(ctx, data, plan)[0]["status"] == "passed"
+    data["panel_probe"]["panel"] = "stale"
+    with pytest.raises(ValueError, match="touch probe"):
+        checks(ctx, data, plan)
+
+
 def test_reflection_probe_does_not_decide_the_answer():
     path = Path(__file__).resolve().parents[3] / "VLABenchAgentInterface/data/planning/PhysicsLaw/reflection_qa/example0"
     components = json.loads(next((path / "env_config").rglob("*.json")).read_bytes())["task"]["components"]
