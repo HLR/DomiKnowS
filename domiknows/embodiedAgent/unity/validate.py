@@ -73,6 +73,10 @@ class RecordedClient:
                 from virtualhome.fixture_reset import fixture_mounts,drive_plan
                 script,drives,mapping = drive_plan(script,self.observed)
                 self.indices=[mapping[i] for i in self.indices]
+                if os.environ.get("VH_CONTROLLER")=="1":
+                    from virtualhome.fixture_reset import receiver_commands
+                    script,self.repair["insertions"]=receiver_commands(script,self.observed)
+                    self.repair["controller"]=True
                 self.repair["drives"]=drives
                 Path(str(self.trace)+".drives").write_text("\n".join(drives))
                 mounts = list(fixture_mounts(script,self.observed))

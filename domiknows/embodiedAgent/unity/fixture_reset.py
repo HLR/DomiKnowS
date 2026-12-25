@@ -398,3 +398,20 @@ def drive_plan(script, reset):
         mapping.append(len(commands))
         commands.append(line)
     return commands, drives, mapping
+
+
+def receiver_commands(script, reset):
+    """Use a native insertion only for explicitly modeled interior receivers."""
+    nodes = {n["id"]: n for n in reset["nodes"]}
+    commands, receipts = [], []
+    for index, line in enumerate(script):
+        ids = [int(x) for x in REF.findall(line)]
+        if len(ids) == 2 and line.startswith("[PUTBACK]"):
+            obj, receiver = (nodes.get(i, {}) for i in ids)
+            pair = (obj.get("class_name"), receiver.get("class_name"))
+            if pair in {("napkin", "coffemaker"), ("plate", "cupboard"),
+                       ("bowl", "cupboard")} and "CONTAINERS" in receiver.get("properties", ()):
+                receipts.append([index, line, ids[0], ids[1]])
+                line = line.replace("[PUTBACK]", "[PUTIN]", 1)
+        commands.append(line)
+    return commands, receipts

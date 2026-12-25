@@ -103,6 +103,21 @@ public sealed partial class Observer {
         Audit((match?"child-switch":"missing-switch")+"\t"+Clean(target.name));
         return match?match:root;
     }
+    static bool Controller { get { return Environment.GetEnvironmentVariable("VH_CONTROLLER")=="1"; } }
+
+    static void Stance(int line,string verb){
+        if(!Controller || (verb!="OPEN" && verb!="CLOSE"))return;
+        foreach(var actor in UnityEngine.Object.FindObjectsOfType<Animator>()){
+            if(!actor.isHuman)continue;
+            var hips=actor.GetBoneTransform(HumanBodyBones.Hips);
+            var left=actor.GetBoneTransform(HumanBodyBones.LeftFoot);
+            var right=actor.GetBoneTransform(HumanBodyBones.RightFoot);
+            if(!hips || !left || !right)continue;
+            Audit("stance-observed\t"+line+"\t"+verb+"\t"+hips.position.ToString("F6")+
+                  "\t"+left.position.ToString("F6")+"\t"+right.position.ToString("F6"));
+        }
+    }
+
     static bool Planner { get { return Environment.GetEnvironmentVariable("VH_PLANNER")=="1"; } }
     static IEnumerable<Vector3> SightTargets(Bounds bounds,Vector3 start){
         yield return bounds.center;
@@ -220,7 +235,9 @@ public sealed partial class Observer {
         Audit("reroute\t"+id+"\t"+(best==null?"blocked":cost.ToString()));
         if(best==null || agent.hasPath || !agent.updatePosition)yield break;
         bool stopped=agent.isStopped;
+        float stop=agent.stoppingDistance;
         try{
+            if(Controller)agent.stoppingDistance=Mathf.Min(.015f,stop);
             if(!agent.SetPath(best))yield break;
             agent.isStopped=false;
             for(int i=0;i<180 && agent.isOnNavMesh && agent.hasPath;i++){
@@ -228,7 +245,7 @@ public sealed partial class Observer {
                 yield return null;
             }
         }finally{
-            if(agent && agent.isOnNavMesh){agent.ResetPath();agent.isStopped=stopped;}
+            if(agent && agent.isOnNavMesh){agent.ResetPath();agent.isStopped=stopped;agent.stoppingDistance=stop;}
         }
     }
     // Yield to the same MonoBehaviour enumerator. No scene reload, cloned
@@ -249,6 +266,12 @@ public sealed partial class Observer {
             bool seen=false;
             if(target && agent)foreach(float height in new[]{1.25f,1.1f,1.6f}){
                 if(Visible(target,agent.transform.position+Vector3.up*height,-1)){seen=true;break;}
+            }
+            if(!seen && Controller && target && agent){
+                yield return RouteToVisible(int.Parse(f[2]));
+                Physics.SyncTransforms();
+                foreach(float h in new[]{1.1f,1.35f,1.6f})
+                    if(Visible(target,agent.transform.position+Vector3.up*h,-1))seen=true;
             }
             if(!seen){
                 recorder.Error=new ExecutionError("No line of sight to actuator");yield break;
@@ -333,6 +356,12 @@ public sealed partial class Observer {
         if(!active || active.writer==null || recorder.BreakExecution())yield break;
         if(deferred.Count>0 && Environment.GetEnvironmentVariable("VH_REAPPROACH")=="1")
             yield return Reapproach(line);
+        if(Controller && deferred.Count>0 && line>=0 && commands!=null &&
+           line<commands.Length && !commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
+            int id;
+            if(int.TryParse(commands[line].Split('\t')[1],out id) && deferred.Contains(id))
+                yield return RouteToVisible(id);
+        }
         float speed=Time.timeScale;
         int before=active.tick;
         try{

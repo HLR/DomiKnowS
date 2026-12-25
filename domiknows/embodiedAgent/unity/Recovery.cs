@@ -101,12 +101,22 @@ public sealed partial class Observer {
         if(Planner && original.Count>0 && (target.name.Contains("Dishwasher") ||
            target.name.Contains("WashingMachine") || target.name.Contains("Fridge") ||
            target.name.Contains("Kitchen_cabinets"))){
-            if(Environment.GetEnvironmentVariable("VH_SIDE_APPROACH")=="1"){
+            if(Controller || Environment.GetEnvironmentVariable("VH_SIDE_APPROACH")=="1"){
                 // Sample alternate floor positions. Native path planning, IK,
                 // action completion and the skin-contact audit still apply.
                 var offset=target.name.Contains("Fridge") ? Vector3.back*.19f :
                     target.name.Contains("Kitchen_cabinets") ? Vector3.forward*.05f :
                     Vector3.left*.21f;
+                if(Controller){
+                    var local=target.transform;
+                    if(target.name.Contains("Fridge"))offset=-local.forward*.23f;
+                    else if(target.name.Contains("Kitchen_cabinets"))offset=local.forward*.08f;
+                    else{
+                        var sign=Vector3.Dot(original[0]-local.position,local.right)<0?-1f:1f;
+                        offset=local.right*sign*.24f;
+                    }
+                    offset.y=0f;
+                }
                 var alternatives=new System.Collections.Generic.List<Vector3>();
                 foreach(var origin in original){
                     NavMeshHit hit;

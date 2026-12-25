@@ -94,6 +94,7 @@ public sealed partial class Observer : MonoBehaviour {
                 Clean(owner == null ? "" : owner.class_name) + "\t" + Clean(c.name) + "\t" +
                 c.GetType().Name + "\t" + c.isTrigger + "\t" + c.gameObject.layer);
         }
+        Stance(line,((InteractionType)action).ToString());
         StartProbe(line);
         if(controls!=null) controls.Test(writer);
         Sample("boundary");
