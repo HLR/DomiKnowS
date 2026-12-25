@@ -1,0 +1,100 @@
+{
+  "standalone": {
+    "previous": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      },
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    },
+    "original": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      },
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    },
+    "modeled": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4500
+      },
+      "violations": 0,
+      "missing": {},
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    }
+  },
+  "joint": {
+    "previous": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      },
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    },
+    "original": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4400,
+        "pending": 100
+      },
+      "violations": 0,
+      "missing": {
+        "material_compatible": 100
+      },
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    },
+    "modeled": {
+      "total": 4500,
+      "checked": 4500,
+      "admitted": 4500,
+      "status": {
+        "passed": 4500
+      },
+      "violations": 0,
+      "missing": {},
+      "changed_elsewhere": 0,
+      "policy_changes": 0,
+      "lost_passes": 0
+    }
+  },
+  "mode_disagreements": {
+    "original": 0,
+    "modeled": 0
+  }
+}

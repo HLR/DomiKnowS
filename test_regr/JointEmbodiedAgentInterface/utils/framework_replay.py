@@ -157,10 +157,18 @@ def main(argv=None, *, mode=None, domain=None):
                 print("replaced", len(variants))
             print("loaded", len(examples))
             for i, example in enumerate(examples, 1):
+                readings = instruments.get(example.episode_id)
+                profile = (readings or {}).get("receiver_contact_profile")
+                if profile is not None:
+                    from ..transfer.safety.receiver_contact import validate_contact
+                    scene = json.loads(example.env_config_path.read_text(encoding="utf8"))["task"]
+                    validate_contact(scene, readings)
                 tokens = plan_to_tokens(example.operation_sequence, example.entities, world=agent.domain.world)
                 labels = [agent.domain.vocabulary.label_for_token(token) for token in tokens]
                 result = verdict(agent, planner_context("vlabench", example), labels,
-                                 physical_instruments=instruments.get(example.episode_id))
+                                 physical_instruments=readings)
+                if profile is not None:
+                    result["receiver_contact_profile"] = profile
                 emit("episode_id", example.episode_id, result)
                 if i % 250 == 0:
                     out.flush()
