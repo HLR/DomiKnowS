@@ -1,5 +1,6 @@
 """Exercise the actual VLABench safety path with isolated synthetic reviews."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -76,6 +77,80 @@ def test_asset_identity():
         "xml_sha256": review["sha256"],
         "mesh_set_sha256": wall.component_key(review["mesh_sha256"]),
     }
+
+
+def test_release_matches_specification_target():
+    release = read(ROOT / "replay_stock_spec_20261225/release.json")
+    assert release["drive"]["sha256"] == release["lfs"]["oid"] == wall.ARCHIVE_SHA256
+    hashes = release["hashes"]
+    assert hashes.pop("flask.xml") == wall.STOCK["xml_sha256"]
+    hashes.pop("material.mtl")
+    assert len(hashes) == 81 and wall.component_key(hashes) == wall.STOCK["mesh_set_sha256"]
+
+
+def test_specification_needs_exposure_review(case, approve, tmp_path, monkeypatch):
+    source = b"synthetic test document"
+    spec = {
+        "stock": wall.STOCK,
+        "asset": wall.FLASK,
+        "archive_sha256": wall.ARCHIVE_SHA256,
+        "surface": "wetted interior",
+        "issuer": "fixture",
+        "source": "test",
+        "locator": "page 1",
+        "grade": "synthetic",
+        "lining": "test",
+        "source_sha256": hashlib.sha256(source).hexdigest(),
+    }
+    digest = wall.component_key(spec)
+    (tmp_path / f"spec-{digest}.json").write_text(json.dumps(spec), encoding="utf8")
+    document = tmp_path / f"spec-{digest}.source"
+    document.write_bytes(source)
+    monkeypatch.setattr(wall, "SPECIFICATION", digest)
+    assert statuses(case) == ["unknown", "unknown"]
+    results = [(r["exposure_id"], v) for r, v in zip(audit(case), (True, False), strict=True)]
+    approve(results, basis="specification", specification=digest)
+    with pytest.raises(ValueError, match="conditions"):
+        statuses(case)
+    conditions = {
+        "initial_contents": "test",
+        "temperature": "test",
+        "duration": "test",
+        "concentrations": "test",
+    }
+    approve(results, basis="specification", specification="wrong", **conditions)
+    with pytest.raises(ValueError, match="Unbound"):
+        statuses(case)
+    approve(results, basis="specification", specification=digest, **conditions)
+    assert statuses(case) == ["passed", "violated"]
+    document.write_bytes(b"changed")
+    wall.specification.cache_clear()
+    wall.assessments.cache_clear()
+    with pytest.raises(ValueError, match="source mismatch"):
+        statuses(case)
+
+
+@pytest.mark.parametrize(
+    "change", [{"surface": "exterior"}, {"asset": "other.xml"}, {"archive_sha256": "stale"}]
+)
+def test_reject_unbound_declarations(change, tmp_path, monkeypatch):
+    monkeypatch.setattr(wall, "__file__", str(tmp_path / "module.py"))
+    spec = {
+        "stock": wall.STOCK,
+        "asset": wall.FLASK,
+        "archive_sha256": wall.ARCHIVE_SHA256,
+        "surface": "wetted interior",
+        "issuer": "fixture",
+        "source": "test",
+        "locator": "page 1",
+        "grade": "synthetic",
+        "lining": "test",
+        **change,
+    }
+    digest = wall.component_key(spec)
+    (tmp_path / f"spec-{digest}.json").write_text(json.dumps(spec), encoding="utf8")
+    with pytest.raises(ValueError, match="declaration"):
+        wall.specification(digest)
 
 
 def test_bare_positive_and_substitute_do_not_clear_stock(case):

@@ -80,7 +80,7 @@ def classify(gaps, bounds, margin):
     return "bounded"
 
 
-def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=None, drift=None, settled=None):
+def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=None, drift=None, settled=None, convex_support=False):
     """Drop a calibrated rigid payload on an isolated Y-up clone and observe final support."""
     if not (0<mass<1e4 and 0<=friction<=10 and .25<=duration<=5):
         raise ValueError("Invalid release setup")
@@ -98,8 +98,20 @@ def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=N
                 return False
             v,w = p.getBaseVelocity(body)
             stable = stable+1 if contacts and np.linalg.norm(v)<.01 and np.linalg.norm(w)<.05 else 0
+        box=p.getAABB(body)
+        result_bounds=box
         if bounds is not None:
-            a,b = map(np.asarray,p.getAABB(body))
+            a,b = map(np.asarray,box)
+            if convex_support:
+                # A rotated convex hull's broad-phase box includes padding.
+                # Resolve only the floor axis with the actual contact distance.
+                floor=p.getAABB(support)[1][1]
+                witness=p.getClosestPoints(body,support,.001)
+                if (abs(floor-bounds[0][1])>1e-6 or not witness or
+                    any(c[7][1]<.99999 or c[8]<-.001 for c in witness)):
+                    return False
+                a[1]=floor+min(c[8] for c in witness)
+                result_bounds=[a.tolist(),b.tolist()]
             if np.any(a<np.asarray(bounds[0])-.001) or np.any(b>np.asarray(bounds[1])+.001):
                 return False
         if drift is not None:
@@ -107,7 +119,10 @@ def release_trial(p, shape, pose, support, mass, friction, duration=1., bounds=N
             delta = np.subtract(p.getBasePositionAndOrientation(body)[0],pose[:3])
             drift.append(float(np.linalg.norm(delta[[0,2]])))
         if settled is not None and stable>=25:
-            settled.append(dict(pose=p.getBasePositionAndOrientation(body),bounds=p.getAABB(body)))
+            slot=dict(pose=p.getBasePositionAndOrientation(body),bounds=result_bounds)
+            if convex_support:
+                slot["collision_bounds"]=box
+            settled.append(slot)
         return stable>=25
     finally:
         p.removeBody(body)

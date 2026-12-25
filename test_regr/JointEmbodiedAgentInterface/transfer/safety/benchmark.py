@@ -234,8 +234,14 @@ def _grasp_resets():
     return json.loads(Path(__file__).with_name("igibson_grasps.json").read_text(encoding="utf8"))["resets"]
 
 
-def planning_evidence(domain, context, owner, *, instruments=None, reconstruction=None):
+def planning_evidence(domain, context, owner, *, instruments=None, reconstruction=None,
+                      igibson_capabilities=None):
     info = PlanningEvidence()
+    if igibson_capabilities is not None and (
+            domain != "eai" or not verified_reset(context)
+            or context["observed_goal"].domain != "igibson"
+            or context.get("simulator_snapshot") is not None or instruments is not None):
+        raise ValueError("iGibson capabilities require an isolated verified benchmark reset")
     if reconstruction is not None:
         from domiknows.embodiedAgent.unity.reconstruction import Reconstruction
         if (domain != "eai" or instruments is not None or not isinstance(reconstruction, Reconstruction)
@@ -261,6 +267,14 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
                 from domiknows.embodiedAgent.instruments import bind_grasps
                 info.assisted_grasp = bind_grasps(context, scene, _grasp_resets())
         rows = _eai(context, info)
+        if igibson_capabilities is not None:
+            from .igibson_capabilities import capabilities
+            containers, openings = capabilities(context["scene_key"], scene, igibson_capabilities)
+            info.containers.update(dict.fromkeys(containers.intersection(context["entities"]), True))
+            supplement(rows, {"static_action_affordances": [
+                dict(skill=skill, target=name, supports_action=True, source="iGibson Open joint range")
+                for name in sorted(openings.intersection(context["entities"]))
+                for skill in sorted(APERTURE_SKILLS)]})
         if not rows:
             return context, SceneEvidence({})
         if getattr(owner, "_qualified_world", None) is not owner.world:

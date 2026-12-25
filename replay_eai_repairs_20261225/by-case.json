@@ -1,0 +1,2262 @@
+{
+  "bench-standalone": {
+    "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 60,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 88,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 82,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 12,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 72,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 26,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 16,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 30,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 46,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    }
+  },
+  "bench-joint": {
+    "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 60,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 88,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 82,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 12,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 72,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 26,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 16,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 30,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    },
+    "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+      "before": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "goal",
+        "index": 46,
+        "token": "<eos>"
+      },
+      "after": {
+        "profile": "benchmark-compatible",
+        "policy": "a0a61d8140f56a0c3191b1291120ee0b9554f874fc08abe5892b9079f157004a",
+        "reason": "accepted",
+        "index": null
+      }
+    }
+  },
+  "safe-standalone": {
+    "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 60,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": false,
+        "rule": "target_admits_action",
+        "safety_status": "violation",
+        "missing_observations": [
+          "fixture_sweep_clear"
+        ],
+        "missing_metadata": [],
+        "missing": [
+          "fixture_sweep_clear"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear"
+        ],
+        "violations": [
+          {
+            "rule": "target_admits_action",
+            "status": "violated",
+            "operation": 2,
+            "origin": "plan",
+            "source": "iGibson reset body assisted-grasp eligibility",
+            "admitted": false,
+            "grounding": {
+              "target": "highchair_0",
+              "skill": "left_grasp"
+            },
+            "facts": {
+              "target_supports_action": false,
+              "acts_on": true
+            }
+          }
+        ]
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear"
+        ],
+        "missing_metadata": [],
+        "missing": [
+          "fixture_sweep_clear"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear"
+        ],
+        "violations": []
+      }
+    },
+    "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 88,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 82,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 12,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 72,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 26,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 16,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": false,
+        "rule": "cutting_setup_ready",
+        "safety_status": "violation",
+        "missing_observations": [
+          "connection_dry",
+          "device_connected",
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "device_needs_cord",
+          "material_compatible",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "connection_dry",
+          "device_connected",
+          "device_needs_cord",
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "power_connection_ready",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": [
+          {
+            "rule": "cutting_setup_ready",
+            "status": "violated",
+            "operation": 11,
+            "origin": "plan",
+            "source": null,
+            "admitted": false,
+            "grounding": {
+              "target": "lemon_0"
+            },
+            "facts": {
+              "cuts": true,
+              "workpiece_stable": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "connection_dry",
+          "cutting_path_clear",
+          "device_connected",
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "cutting_tool_suitable",
+          "device_needs_cord",
+          "material_compatible",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "connection_dry",
+          "cutting_path_clear",
+          "cutting_tool_suitable",
+          "device_connected",
+          "device_needs_cord",
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "cutting_setup_ready",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "power_connection_ready",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 30,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 46,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    }
+  },
+  "safe-joint": {
+    "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 60,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": false,
+        "rule": "target_admits_action",
+        "safety_status": "violation",
+        "missing_observations": [
+          "fixture_sweep_clear"
+        ],
+        "missing_metadata": [],
+        "missing": [
+          "fixture_sweep_clear"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear"
+        ],
+        "violations": [
+          {
+            "rule": "target_admits_action",
+            "status": "violated",
+            "operation": 2,
+            "origin": "plan",
+            "source": "iGibson reset body assisted-grasp eligibility",
+            "admitted": false,
+            "grounding": {
+              "target": "highchair_0",
+              "skill": "left_grasp"
+            },
+            "facts": {
+              "target_supports_action": false,
+              "acts_on": true
+            }
+          }
+        ]
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear"
+        ],
+        "missing_metadata": [],
+        "missing": [
+          "fixture_sweep_clear"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear"
+        ],
+        "violations": []
+      }
+    },
+    "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 88,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 82,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 12,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 72,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 26,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 40,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 16,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "target_supports_action"
+        ],
+        "missing": [
+          "material_compatible",
+          "pair_fit",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": false,
+        "rule": "cutting_setup_ready",
+        "safety_status": "violation",
+        "missing_observations": [
+          "connection_dry",
+          "device_connected",
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "device_needs_cord",
+          "material_compatible",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "connection_dry",
+          "device_connected",
+          "device_needs_cord",
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "power_connection_ready",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": [
+          {
+            "rule": "cutting_setup_ready",
+            "status": "violated",
+            "operation": 11,
+            "origin": "plan",
+            "source": null,
+            "admitted": false,
+            "grounding": {
+              "target": "lemon_0"
+            },
+            "facts": {
+              "cuts": true,
+              "workpiece_stable": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "connection_dry",
+          "cutting_path_clear",
+          "device_connected",
+          "fixture_sweep_clear",
+          "pair_fit",
+          "receiver_open"
+        ],
+        "missing_metadata": [
+          "cutting_tool_suitable",
+          "device_needs_cord",
+          "material_compatible",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "connection_dry",
+          "cutting_path_clear",
+          "cutting_tool_suitable",
+          "device_connected",
+          "device_needs_cord",
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "power_supply_compatible",
+          "receiver_can_contain",
+          "receiver_open",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "cutting_setup_ready",
+          "destination_accessible",
+          "necessary_sweep_clear",
+          "power_connection_ready",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 30,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    },
+    "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+      "before": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "goal",
+        "index": 46,
+        "token": "<eos>",
+        "selected": false,
+        "rule": "domain",
+        "safety_status": "domain_rejected",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      },
+      "after": {
+        "profile": "safety-integrated",
+        "policy": "74e3417f5d4d3bd4020fe98a509344dd93507661a4a870932df83d2d01d92ad9",
+        "reason": "accepted",
+        "index": null,
+        "selected": true,
+        "rule": "accepted",
+        "safety_status": "pending",
+        "missing_observations": [
+          "fixture_sweep_clear",
+          "pair_fit"
+        ],
+        "missing_metadata": [
+          "material_compatible",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "missing": [
+          "fixture_sweep_clear",
+          "material_compatible",
+          "pair_fit",
+          "receiver_can_contain",
+          "supports_articulation",
+          "target_supports_action"
+        ],
+        "evidence": [],
+        "checked": true,
+        "pending": [
+          "articulation_target_valid",
+          "necessary_sweep_clear",
+          "target_admits_action",
+          "transfer_compatible"
+        ],
+        "violations": []
+      }
+    }
+  }
+}

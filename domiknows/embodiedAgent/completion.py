@@ -12,15 +12,18 @@ def certified_choices(policy, state, remaining, logits, emittable=None, prefix=(
     guide = getattr(policy, "decision_guide", None)
     if remaining is None or not isinstance(guide, CompletionGuide) or guide.policy is not policy:
         return policy.allowed_tokens(state, remaining_steps=remaining)
+    if (emittable is None or guide.eos in emittable) and guide.verify(state, (guide.eos,)):
+        return {guide.eos}
     path = guide.witness(state, remaining + 1)
     if not path or (emittable is not None and not set(path) <= emittable):
         return policy.allowed_tokens(state, remaining_steps=remaining)
     allowed = {path[0]}
     if len(path) == 1:
         return allowed
-    # The model may substitute another equally short or shorter certified
-    # continuation. Strict descent prevents cycles even with temporal history.
-    for label in logits.detach().argsort(descending=True)[:4].tolist():
+    # Allow a bounded approach to the goal, then require strict suffix descent.
+    # A hand-written witness must not decide which room the model walks to.
+    approach = {"find", "walk", "turnto", "lookat"}
+    for label in logits.detach().argsort(descending=True)[:12].tolist():
         if label == path[0]:
             break
         if emittable is not None and label not in emittable:
@@ -28,21 +31,35 @@ def certified_choices(policy, state, remaining, logits, emittable=None, prefix=(
         child = policy.step(state, label)
         if child is None:
             continue
-        if (guide.name(label) in {"find", "walk", "turnto", "lookat"}
-                and len(prefix) < 10 and label not in prefix and len(path) + 1 <= remaining
-                and getattr(child.semantic, "pending", None)):
-            # Keep model-selected preparation steps only when a real scene
-            # argument followed by the known suffix still certifies the goal.
+        if (getattr(state, "semantic", None) is not None and
+                getattr(state.semantic, "pending", None) in approach and prefix):
+            if label not in guide.scene_labels or (prefix[-1], label) in zip(prefix, prefix[1:]):
+                continue
+            if guide.verify(child, path[1:]):
+                allowed.add(label)
+                break
+        if (guide.name(label) in approach and len(prefix) < 10 and len(path) + 1 <= remaining
+                and getattr(getattr(child, "semantic", None), "pending", None)):
             for arg in dict.fromkeys(path[:-1]):
-                if guide.verify(child, (arg, *path)):
+                if (label, arg) not in zip(prefix, prefix[1:]) and guide.verify(child, (arg, *path)):
                     allowed.add(label)
                     break
+            if label not in allowed:
+                # The goal may name only the destination while its room is an
+                # observation. Never substitute unobserved vocabulary entities.
+                for arg in guide.scene_labels:
+                    if emittable is not None and arg not in emittable:
+                        continue
+                    if (label, arg) not in zip(prefix, prefix[1:]) and guide.verify(child, (arg, *path)):
+                        allowed.add(label)
+                        break
             if label in allowed:
                 break
         tail = guide.witness(child, len(path) - 1)
         if tail is not None and (emittable is None or set(tail) <= emittable):
             allowed.add(label)
             break
+    guide.ranked_state = state
     return allowed
 
 
@@ -57,6 +74,10 @@ class CompletionGuide:
         self.eos = vocabulary.eos_label
         self.propose = propose
         self.paths = {}
+        self.ranked_state = None
+        goal = getattr(getattr(policy, "adapter", None), "goal", None)
+        self.scene_labels = tuple(i for i, token in enumerate(getattr(vocabulary, "tokens", ()))
+                                  if token in getattr(goal, "types", {}))
 
     def witness(self, state, budget):
         if self.policy.is_accepting(state):

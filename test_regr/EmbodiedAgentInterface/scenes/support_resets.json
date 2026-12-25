@@ -1,0 +1,30 @@
+{
+  "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+    "scene_sha256": "a3b38d6959ac00858a6210a978802b2dfc929cfffb1d69197edfa355a8ad1e1c",
+    "key": "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08",
+    "target": "coffee_table_4",
+    "category": "coffee_table",
+    "floor": "room_floor_living_room_0",
+    "onfloor": true,
+    "scoped": true,
+    "position": [
+      -9.610901832580566,
+      -0.3540853261947632,
+      0.2841224670410156
+    ]
+  },
+  "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48": {
+    "scene_sha256": "65a91814c61de44a42679bf69b19737a7dbe9f1e60b7808e08e089ed33a4407a",
+    "key": "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48",
+    "target": "breakfast_table_44",
+    "category": "breakfast_table",
+    "floor": "room_floor_kitchen_0",
+    "onfloor": true,
+    "scoped": false,
+    "position": [
+      2.1189889907836914,
+      10.815069198608398,
+      0.5462483763694763
+    ]
+  }
+}

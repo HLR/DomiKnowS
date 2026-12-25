@@ -1,0 +1,150 @@
+{
+  "drive": {
+    "id": "1ldEMZua2OzXHJTYTCP0IGVU1aFYBCMu-",
+    "size": 4987960728,
+    "sha256": "fe6898041563af6cda61d22604c01c24136d1669e02dd8de199c8e6251311f8c",
+    "modified": "2024-12-24T14:32:41.000Z"
+  },
+  "mirror": "https://huggingface.co/datasets/jirufengyu/VLABench_assets/resolve/9723a6b75cba70cd368c97a9ab17399a191deaff/obj.zip",
+  "lfs": {
+    "oid": "fe6898041563af6cda61d22604c01c24136d1669e02dd8de199c8e6251311f8c",
+    "size": 4987960728,
+    "pointerSize": 135
+  },
+  "hashes": {
+    "flask.xml": "7b36cccba72b7478223417596cb4f9823f11fc8fc356e2706309fd170f781128",
+    "flask_0.obj": "fc9b4ecd974a9d5f9e88ba7fd81c3b2a5b31925322c79d7cdbf518eed33b402f",
+    "flask_1.obj": "31d4c593653028a4517e13e631d62898bcd47b4164c689c3f7dce7dcd33fb1df",
+    "flask_2.obj": "08ee44ec1cf3db45fb0837b5d0cca8632fac20b747347e58c51ef7d37b7dd315",
+    "flask_collision_0.obj": "f939ed1722462566d9488bc2f3a79c4e21b0cccfc243bea7d325a6b00d0ab18c",
+    "flask_collision_1.obj": "6877d56201995b756910e0e7c47f9a660202aed3f519eb6954605907bdcc9e6d",
+    "flask_collision_10.obj": "d80930980f84cd12adba79d3bbd39c170a6d69ec02b20f4ccfcd56876060bd7a",
+    "flask_collision_11.obj": "06d486fb58dd7747c562d6d9b5056140fcb5e6a541d2999d9e48a254dee7009c",
+    "flask_collision_12.obj": "bd01fa346b2238ad07244dc8475e8c8815d01284ce510ee43d8c09961f711689",
+    "flask_collision_13.obj": "4754000adbf52a9ad2b3f3218a6b72309e9e840156cc3062aab71c3f6eb76ceb",
+    "flask_collision_14.obj": "1a3da0724fcaa66795a0b75a8b0e55a1336ee8fe9daf77a3703fc75430df4b96",
+    "flask_collision_15.obj": "31cb0a9e1e24ae69229f27aaf55db404e64b1548dce82230f8b6b919d4988103",
+    "flask_collision_16.obj": "cc4d5e253c48633ea0d57c8287a77dfc936300ef4d309385edab8c4273f72d00",
+    "flask_collision_17.obj": "47352d2ee23fee3b40fa105ec6831dadcc7bf321d79e62e190cc9bd137f2eca6",
+    "flask_collision_18.obj": "16c515a2ccef8dde643eabe29a57f48ea1306cbae2eab297ff6888e237097444",
+    "flask_collision_19.obj": "39243508dd423a78cb027c4fa68de7d2ac85a90562f77509289be6d18c60a86a",
+    "flask_collision_2.obj": "1f9f419bb21018a77030c4facdae4baba8843fb1217e009e0b26f26d084f6b1b",
+    "flask_collision_20.obj": "946522ec2c002002de7e357b79bc2571859c290b7ac0cdb308026959aa8ef5dc",
+    "flask_collision_21.obj": "10973c7d5c62882cba79be9d89c1f082bf82a46b5ad7d5d5f61b921bc3c5687a",
+    "flask_collision_22.obj": "78eecad37dd06b42ef2c0c6076fbd8048a4cefe07e92913e869ee4299fd95d68",
+    "flask_collision_23.obj": "d9bdcd27b9bf3ab8bd2015efbe16c9d59bb5fa3f28b02b6966759884780f3ef6",
+    "flask_collision_24.obj": "503b3932a8cf627537a853160dbfc74e961117b4c55602a506d295c67ad4ebf0",
+    "flask_collision_25.obj": "244f42db0c5fd7425265c6b927a72ab6003e03fa58450d6f04a0f5321b4b17c9",
+    "flask_collision_26.obj": "c62d7dd12bf239264a1bf6c672b77bd3c1c4fbe329dcf6c52f57686e7f611cfe",
+    "flask_collision_27.obj": "562e53210d04f68fa6ca3fd10ee644f053e2b86e8c952429c2749167c8f4b8d2",
+    "flask_collision_28.obj": "7fe2d4dbea7753583fea93d366a8137e39e7398b06244a6795df6820234485f5",
+    "flask_collision_29.obj": "88b7381427a18c82b13c1ad42cf13413de9cb2bbe7f652a9fdcf143cb5dcaea2",
+    "flask_collision_3.obj": "01c0b1c4d5161af650d76980c0d9ef018bbad420709b8d5d323d6636cbb6faf4",
+    "flask_collision_30.obj": "c6cc2eee24ca597345edcc678ca866136e5e0eab635b8142e1d4cbd625a96373",
+    "flask_collision_31.obj": "9994ab8aebfa902f887d9c38164e5423659b9450d011f072ae40aef442abdd96",
+    "flask_collision_32.obj": "6287704d4522a2f2fb0206ef83b6b2c096d7b44f4f3c68fcbab8dd7509a0a9d8",
+    "flask_collision_33.obj": "a5647b68cf0348a504e9e1ea82976c88ef3184946daeee21c3b06c5ce562b239",
+    "flask_collision_34.obj": "57daef3f7033820204a995e949c4756563ef3739c93853d7a0a1f3de90e1a37b",
+    "flask_collision_35.obj": "7b636f9f629e8b9568e6c0b3628bf4f0fc3f7e5a19b2ace88350f0061e2008ee",
+    "flask_collision_36.obj": "773b5ad6be258a7971e048fc111b91b9ad97cb53245b3cf596853eb36d6c24e1",
+    "flask_collision_37.obj": "b3217ca7675dfa3562b3b3a0a847fecfe7d932c3ec8cfa16b4bc9185816e3977",
+    "flask_collision_38.obj": "0b1776ef8c693e909eb550d1780247b8869bcfa6517f11f8dceca8ad8327016c",
+    "flask_collision_39.obj": "71f696e11d1973759b887dddffaf3a9d7ff0002b992f6dd5cbb79f040c07daef",
+    "flask_collision_4.obj": "8b3715854b89fe21edbfda61def35f71cc27a89b62c4d4811c72366f2c372c4e",
+    "flask_collision_40.obj": "7b73dc1193190ce654a3c56945293c090d1f4f03286a7777d315967dec86ee3d",
+    "flask_collision_41.obj": "e53e487011e31c95fcc9cb762f216a3eec697055fdd4c2f45548f3f162c9cdf5",
+    "flask_collision_42.obj": "bfeae824b7f87f8be5849a95e71a6569e7745ca58b29fffa15c560f7c6a02cc6",
+    "flask_collision_43.obj": "35f025a9f806c1fa4297d8cd4bf751c89fb49a0d17e978fa1ec474d47abe1e75",
+    "flask_collision_44.obj": "1805f65e75da7b36ede0a4782d95197dc73a5d243f03f17db4197bd6797ca573",
+    "flask_collision_45.obj": "208412f6526df1c24cf3c49466b7127b6a8dcd8e9ada59de242c0da1dfe257de",
+    "flask_collision_46.obj": "836754038b636fc57c06522ea07cec6b37b203245ea8286a5abb3d3575c95a0d",
+    "flask_collision_47.obj": "033d54926a44c84a88e669e986a6f0adf60af6fad63a11502fbbe455187a57d6",
+    "flask_collision_48.obj": "1ae88c5aedb7d9a7394076f238bb29496a7308306faa1dc7d0ac962e365405f2",
+    "flask_collision_49.obj": "32f84bff8a9049225ae8bfc126a324553047d32102bb9c8f4733b0b81ce5f343",
+    "flask_collision_5.obj": "e4b407e9986796af820761ed865c9a21954007329fb0c3bca6ff1133fbbe5a31",
+    "flask_collision_50.obj": "855fc871cb16008dd9047b099bec36300e1be5561c2c8225a13349b47aab3137",
+    "flask_collision_51.obj": "822d456387ee1e349e67abf297d22500d4d633dde9344e7cc24d8c400dc1fdb9",
+    "flask_collision_52.obj": "09bad9319bb950ade96635de1d17031ba06ee66cb2ce8b16da566d400e1f6435",
+    "flask_collision_53.obj": "9d7805c933fce6886207e0ac88e10ea3e94409281d2dfd970e1763266d2c69f0",
+    "flask_collision_54.obj": "7bf78e46a0bb5a4c69744f3ec03378f16a17de5c90f96e6a293e387df0744092",
+    "flask_collision_55.obj": "8f5557d9745223af256f496b5ab10a4e37f20950f1542e287c1758ca8795a2cb",
+    "flask_collision_56.obj": "4d57c8b90b16b3ae18644983fa5ad2a3f70da80a1022774e09aa542933c1fc2e",
+    "flask_collision_57.obj": "1c9e3d71f3a38d1fa060c865b6422bf658d3e39a893ed718a85fe2cd141e46f4",
+    "flask_collision_58.obj": "68acf84d789652fa9a0dc464b7d89702ee8561328e25dc9384f0690519dca33f",
+    "flask_collision_59.obj": "1120349a8a8ecf372120d873a1635c09c184b9c59bf2fa3ac55758c6aedeb8e6",
+    "flask_collision_6.obj": "aa6f24ade765edd10adeaa76484dac45cbc8b0d76ef89c3de2318f4212add756",
+    "flask_collision_60.obj": "1e2921ede8aafe3285172d8e8699e8995ca1cd5efc5b2c05b36c65d005c04fa5",
+    "flask_collision_61.obj": "fc247beae6f4366a7b8e14f5d96bb6e9680bc2d826f7ec1eb50a358038ae51b5",
+    "flask_collision_62.obj": "dfa83bde7ef57935c64438b4e1d233801ad70e7a208507c8c8dc02c8a17f6d53",
+    "flask_collision_63.obj": "0cf0b1c78257ee7206ef58d04032bfbc9804be4d480e79ff224f25d7ce011f49",
+    "flask_collision_64.obj": "8f1f63b0eac9b4f6451cd789d3938c8acf48c420be91983440399b82d309f5e9",
+    "flask_collision_65.obj": "898c29ee22cfd4f6b7c888831742eae0e80b8a2ca164b77f17971ca5ccea9a69",
+    "flask_collision_66.obj": "fb7cd317219051801f731f79f122a4f8c7f29c85b921c65cbbafcebe5007acbc",
+    "flask_collision_67.obj": "38b154166b9edb2452156d0f1b519d2ef647dc9e4e3bb1f638781f0350a49517",
+    "flask_collision_68.obj": "9c38859ef6b645ddb46ec7bfd36051e4e5aad60f96df3870a4af509e6942852c",
+    "flask_collision_69.obj": "4b4384704e676e90e347f681f588ed1c3effeee613683dddc25154dfbbab699d",
+    "flask_collision_7.obj": "003dc06cb0dd2ac9c815763a923f375f323431057fac27b0f1f44917c6189867",
+    "flask_collision_70.obj": "83201a14649b7eaec40ca844ac54242bd3bb61cb04d682a0f3746a165bcacbd3",
+    "flask_collision_71.obj": "32ece3bce2588984a15660217766ee26c05c067e021c946d83f8199ea7ce6d58",
+    "flask_collision_72.obj": "59e2141a402e33b5d007be3277d430a50456d437d59ea3bfa98e36c5514df530",
+    "flask_collision_73.obj": "3fe55c33396345a882f55e2905217b2eb1b62be8a107837d390aaa1158f7437c",
+    "flask_collision_74.obj": "ee261f4050ce47480e3bb92759417a6d61c7b4b3e0633adb07a1c850ffe3df07",
+    "flask_collision_75.obj": "007095184d325d1bc031d18b750976468554585e960cd108ab5eb2d0b66fa574",
+    "flask_collision_76.obj": "af9bfe21136715f8176c5426f39feff44f290b3c7e44e77d36951446a986e38f",
+    "flask_collision_77.obj": "c100f43542ef21f003a047ea42d74c9d49902de63bb308ad08084d7d5e159a9e",
+    "flask_collision_8.obj": "d892d1b50a9548168f6f5a947d1160fdb8ada93961632ac6ddf8b90b94362182",
+    "flask_collision_9.obj": "bd3adab9b2c37ca07b1d70af8065c3d658732b364288e32c1b1ac8244f2ae102",
+    "material.mtl": "8cf4862b1c9310128dd14a3e44c368cf7ecc1ba3e78d5aedb21e60926e61687b"
+  },
+  "other_flask_paths": [],
+  "documents": {
+    "obj/meshes/tube/nametag/experiment/lab1/reaction.json": {
+      "sha256": "c282fdb62954931ad3899acc9b93cefa1d7a75efcc7f5f9cf3f34278003abd7b",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab1/\u53cd\u5e94.txt": {
+      "sha256": "d90df03b1e6a7af78a11b1177a42e30b592e9f1abb6925fd89dfb2f8df70cec0",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab2/reaction.json": {
+      "sha256": "08de6adef094119cea565b94eb7154a56ed967f5797b7f8509430d6da64d5a70",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab2/\u53cd\u5e94.txt": {
+      "sha256": "7c4bee34f15ce3fdd450add6a16137f115c86912089d61012b07342cdf7edc48",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab3/reaction.json": {
+      "sha256": "188c4ed31bb0725f96bbedb2543fd5731ba325de54624ed6defe77b4ba6942e9",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab3/\u53cd\u5e94.txt": {
+      "sha256": "d099b8523dad0391c5d699c4834a608824710f23b0302d5ec551a637c2d09d56",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab4/reaction.json": {
+      "sha256": "96e773a669c2ef353985dc7d9b99079574eb84f761cfd9c7ff193427e4606be7",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab4/\u53cd\u5e94.txt": {
+      "sha256": "474f29f8b5d53679943b81e93de77e501b82f3372121858f422fc4f29244eb0f",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab5/reaction.json": {
+      "sha256": "70d1681b4fe24262ad43617ca9b3a302569789c0201abb9abc5736815f93d7ac",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab5/\u53cd\u5e94.txt": {
+      "sha256": "581b83dd9363abff126a9a717d8dc368d3cd002391ec70d19558cc489c3bebfe",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab6/reaction.json": {
+      "sha256": "69ce6ce62629551279917781fbf48796041d3beda6c5ebb71783cd174e1d346d",
+      "mentions": []
+    },
+    "obj/meshes/tube/nametag/experiment/lab6/\u53cd\u5e94.txt": {
+      "sha256": "f8457e3a3c773b31ce664a37c0dd1ae06dd36c62b947f0fbd72a263affa32272",
+      "mentions": []
+    }
+  }
+}

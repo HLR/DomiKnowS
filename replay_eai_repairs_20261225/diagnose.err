@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_eai_repairs_20261225\diagnose.py", line 47, in <module>
+    assert len(result)==13 and all(not x["repaired"]["failed_clauses"] for x in result.values())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

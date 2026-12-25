@@ -486,6 +486,8 @@ def row_to_example(row, device="cpu", max_steps=8, vocab=None):
         "generation_entity_types": generation_entity_types,
         "semantic_action_permissions": semantic_action_permissions,
     }
+    if row.get("native_support_reset"):
+        policy_context["native_support_reset"] = True
     return {
         **policy_context,
         "policy_context": policy_context,
@@ -570,7 +572,8 @@ def dummy_dataset(device="cpu", max_steps=8):
     )
 
 
-def load_eai_dataset(dataset_name="all", split=None, limit=None, data_path=None, device="cpu", max_steps=8):
+def load_eai_dataset(dataset_name="all", split=None, limit=None, data_path=None, device="cpu", max_steps=8,
+                     *, repaired_references=False):
     """Load EAI rows from local parquet/csv/jsonl or Hugging Face datasets."""
     if data_path:
         rows = _load_local_rows(Path(data_path))
@@ -600,6 +603,15 @@ def load_eai_dataset(dataset_name="all", split=None, limit=None, data_path=None,
         for row in rows:
             row["scene_key"] = str(row.get("task_id", ""))
     vocab = build_generation_vocab(rows)
+    if repaired_references:
+        if data_path:
+            raise ValueError("Reviewed references require the published EAI dataset")
+        from .utils.reference_repairs import repair_references
+        rows = repair_references(rows)
+        # Preserve existing label indices when adding previously unused objects.
+        vocab = tuple(dict.fromkeys((*vocab, *build_generation_vocab(rows))))
+        for row in rows:
+            row["native_support_reset"] = True
     examples = [row_to_example(row, device=device, max_steps=max_steps, vocab=vocab) for row in rows]
     return add_action_concept_labels(examples, device=device)
 

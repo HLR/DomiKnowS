@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from . import scan
+from .appliance_bindings import component_evidence, observed_stance
 from .calibrated_fixtures import (
     POWER,
     SITES,
@@ -619,6 +620,11 @@ def sweep(p, base, row, r, angle, history, repair):
             == {str(t["part"]) for t in motion["tracks"]}
         )
     return {
+        **(
+            {"stance": observed_stance(audit, idx, action)}
+            if repair.get("controller")
+            else {}
+        ),
         "endpoint": endpoint,
         "mount_records": [
             s
@@ -781,6 +787,17 @@ def build(folder):
                         )
                     ):
                         raise ValueError("Unverified calibrated actuator")
+                    if source == "reconstructed30/prefix" and repair.get("controller"):
+                        parent = json.loads(
+                            (root / "reconstructed30" / (k + ".json")).read_text()
+                        )
+                        attempt = parent.get("prefix_attempt", {})
+                        if (
+                            parent["key"] != k
+                            or attempt.get("status") != "completed"
+                            or attempt.get("length", 0) <= i
+                        ):
+                            raise ValueError("Unverified replay prefix")
                     if source != "reconstructed30/prefix":
                         result = json.loads(content(base, ".json").read_text())
                         if result["key"] != k or result["status"] != "completed":
@@ -818,6 +835,10 @@ def build(folder):
                                 row["events"],
                             )
                         elif rule == SWEEP:
+                            if identities(row)[0] == "coffe_maker" and repair.get(
+                                "bound"
+                            ):
+                                raise ValueError("Coffee pot is not a reservoir lid")
                             t = sweep(
                                 p,
                                 base,
@@ -833,9 +854,18 @@ def build(folder):
                             else:
                                 from .payload_trials import trial
 
+                                data_for_load = scan.load(trace)
+                                if data_for_load is None:
+                                    raise ValueError("Missing complete load trace")
+                                row["component"] = component_evidence(
+                                    identities(row),
+                                    row["subject"].rsplit("_", 1)[1],
+                                    row["destination"].rsplit("_", 1)[1],
+                                    data_for_load,
+                                )
                                 t = trial(
                                     p,
-                                    scan.load(trace),
+                                    data_for_load,
                                     n,
                                     row,
                                     identities(row),

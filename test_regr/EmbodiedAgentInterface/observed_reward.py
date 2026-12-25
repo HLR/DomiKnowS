@@ -115,6 +115,26 @@ def _scene_observations():
         return dict(json.loads(line) for line in records)
 
 
+@lru_cache(maxsize=1)
+def _support_resets():
+    return json.loads((Path(__file__).parent / "scenes/support_resets.json").read_text(encoding="utf8"))
+
+
+def _with_native_support(key, scene):
+    from domiknows.embodiedAgent.instruments import reset_digest
+    reading = _support_resets().get(key)
+    if reading is None:
+        return scene
+    target, floor = reading["target"], reading["floor"]
+    if (reading["key"] != key or reset_digest(scene) != reading["scene_sha256"]
+            or reading["onfloor"] is not True or scene["types"].get(floor) != "floor_n_01"
+            or (target in scene["types"]) != reading["scoped"]):
+        raise ValueError("Unbound iGibson support observation")
+    types = dict(scene["types"])
+    types.setdefault(target, reading["category"])
+    return dict(scene, types=types, initial=[*scene["initial"], ["onfloor", target, floor]])
+
+
 @dataclass(frozen=True)
 class ObservedEAIGoal:
     domain: str
@@ -171,6 +191,9 @@ def prepare_observed_eai_goal(sample, *, world_bundle=None):
                               and kind not in {"agent", "character"}} if domain == "virtualhome" else {}
         landmarks = frozenset()
         scene = _scene_observations().get(sample["scene_key"]) if sample.get("scene_key") else None
+        if (scene and domain == "igibson" and sample.get("native_support_reset")
+                and sample.get("behavior_initial_graph") is None and sample.get("simulator_snapshot") is None):
+            scene = _with_native_support(sample["scene_key"], scene)
         if scene and ((domain == "virtualhome") == ("objects" in scene)):
             # Benchmark PDDL represents classes or a different number of
             # instances. Bind the simulator's actual initial observation.

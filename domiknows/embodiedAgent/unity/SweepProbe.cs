@@ -8,7 +8,7 @@ public sealed partial class Observer {
     static readonly bool ProbeEnabled=Environment.GetEnvironmentVariable("VH_SWEEP_PROBE")=="1";
     readonly Dictionary<BoxCollider,Matrix4x4> initialBoxes=new Dictionary<BoxCollider,Matrix4x4>();
     void StartProbe(int line) {
-        initialBoxes.Clear();
+        initialBoxes.Clear();lastSkin.Clear();
         if(!ProbeEnabled)return;
         var script=Plan();
         if(line<0 || line>=script.Length)return;
@@ -45,12 +45,57 @@ public sealed partial class Observer {
         return !Outside(Vector3.Cross(b-a,c-a),a,b,c,h) && !EdgeOutside(b-a,a,b,c,h)
             && !EdgeOutside(c-b,a,b,c,h) && !EdgeOutside(a-c,a,b,c,h);
     }
+    // In the calibrated model vertices and the box centre interpolate
+    // linearly. Enclose each moving triangle in the previous box frame.
+    sealed class SkinFrame {
+        public int frame;
+        public Vector3[] vertices;
+        public Vector3 centre, half;
+        public Quaternion rotation;
+    }
+    readonly Dictionary<long,SkinFrame> lastSkin=new Dictionary<long,SkinFrame>();
+    void Interval(BoxCollider box,SkinnedMeshRenderer skin,Vector3[] pts,int[] faces,bool moved){
+        long key=((long)box.GetInstanceID()<<32)|(uint)skin.GetInstanceID();
+        var tr=box.transform;
+        var h=Vector3.Scale(box.size*.5f,tr.lossyScale);
+        var now=new SkinFrame{vertices=pts,frame=Time.frameCount,
+             centre=tr.TransformPoint(box.center),rotation=tr.rotation,
+             half=new Vector3(Mathf.Abs(h.x),Mathf.Abs(h.y),Mathf.Abs(h.z))};
+        SkinFrame old;
+        lastSkin.TryGetValue(key,out old);
+        lastSkin[key]=now;
+        if(!moved)return;
+        int conflicts=-1;
+        if(old!=null && old.frame+1==now.frame && old.vertices.Length==pts.Length &&
+           Vector3.Distance(old.half,now.half)<.00001f && faces.Length>0){
+            float arc=Quaternion.Angle(old.rotation,now.rotation)*Mathf.Deg2Rad*old.half.magnitude;
+            var extent=old.half+Vector3.one*(arc+.0011f);
+            var inverse=Quaternion.Inverse(old.rotation);
+            conflicts=0;
+            for(int i=0;i<faces.Length;i+=3){
+                var a=inverse*(old.vertices[faces[i]]-old.centre);
+                var b=inverse*(old.vertices[faces[i+1]]-old.centre);
+                var c=inverse*(old.vertices[faces[i+2]]-old.centre);
+                var da=inverse*(pts[faces[i]]-now.centre)-a;
+                var db=inverse*(pts[faces[i+1]]-now.centre)-b;
+                var dc=inverse*(pts[faces[i+2]]-now.centre)-c;
+                var pad=new Vector3(Mathf.Max(Mathf.Abs(da.x),Mathf.Max(Mathf.Abs(db.x),Mathf.Abs(dc.x))),
+                  Mathf.Max(Mathf.Abs(da.y),Mathf.Max(Mathf.Abs(db.y),Mathf.Abs(dc.y))),
+                  Mathf.Max(Mathf.Abs(da.z),Mathf.Max(Mathf.Abs(db.z),Mathf.Abs(dc.z))));
+                if(Intersects(a,b,c,extent+pad))conflicts++;
+            }
+        }
+        Audit("skin-interval\t"+currentLine+"\t"+Time.frameCount+"\t"+box.GetInstanceID()+
+              "\t"+skin.GetInstanceID()+"\t"+conflicts);
+    }
     void SkinProbe(Vector3[] vertices,int[] triangles,SkinnedMeshRenderer skin){
         if(!ProbeEnabled || initialBoxes.Count==0)return;
         foreach(var item in initialBoxes){
             var box=item.Key;
-            if(!box || !box.enabled || !box.gameObject.activeInHierarchy ||
-               box.transform.localToWorldMatrix.Equals(item.Value))continue;
+            if(!box || !box.enabled || !box.gameObject.activeInHierarchy)continue;
+            bool moved=!box.transform.localToWorldMatrix.Equals(item.Value);
+            if(Refined)Interval(box,skin,vertices,triangles,moved);
+            if(!moved)continue;
             var world=box.bounds;
             int count=0;
             if(world.Intersects(skin.bounds)){

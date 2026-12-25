@@ -1,0 +1,34 @@
+{
+  "954_2": {
+    "status": "unsuccessful",
+    "message": "PROCESS WALK: Can not select object: washing_machine\nEXECUTION_GENERAL: Script is impossible to execute\n",
+    "observations": [
+      "missing-switch\tDark_Grey_Washing_Machine",
+      "missing-switch\tDark_Grey_Washing_Machine"
+    ]
+  },
+  "27_2": {
+    "status": "unsuccessful",
+    "message": "PROCESS WALK: Can not select object: washing_machine\nEXECUTION_GENERAL: Script is impossible to execute\n",
+    "observations": [
+      "missing-switch\tDark_Grey_Washing_Machine",
+      "missing-switch\tDark_Grey_Washing_Machine"
+    ]
+  },
+  "850_1": {
+    "status": "unsuccessful",
+    "message": "PROCESS WALK: Can not select object: washing_machine\nEXECUTION_GENERAL: Script is impossible to execute\n",
+    "observations": [
+      "missing-switch\tDark_Grey_Washing_Machine",
+      "missing-switch\tDark_Grey_Washing_Machine"
+    ]
+  },
+  "417_1": {
+    "status": "unsuccessful",
+    "message": "PROCESS WALK: Can not select object: washing_machine\nEXECUTION_GENERAL: Script is impossible to execute\n",
+    "observations": [
+      "missing-switch\tDark_Grey_Washing_Machine",
+      "missing-switch\tDark_Grey_Washing_Machine"
+    ]
+  }
+}

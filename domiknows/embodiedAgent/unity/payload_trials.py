@@ -1,5 +1,6 @@
 """Test measured loading paths in a Y-up clone. No extrapolation across loads."""
 
+from .carried_payload import complete, held_others
 from .loading import load_payload
 from .scan import analyze
 
@@ -54,12 +55,23 @@ LINERS = {
 }
 
 
+def liner(source, receiver):
+    from .appliance_bindings import COMPONENTS
+
+    if (source, receiver) in COMPONENTS:
+        return COMPONENTS[source, receiver][0]
+    if receiver in LINERS and source in LINERS[receiver][1]:
+        return LINERS[receiver][0]
+    return None
+
+
 def admissible(source, receiver, action, result):
-    if receiver not in LINERS or source not in LINERS[receiver][1]:
+    name = liner(source, receiver)
+    if not name:
         return False
     return (
         action == ("putin" if receiver == "freezer" else "putback")
-        and result.get("liner") == LINERS[receiver][0]
+        and result.get("liner") == name
         and result.get("accessible") is True
         and result.get("retained") is True
         and result.get("clear") is True
@@ -73,7 +85,13 @@ def admissible(source, receiver, action, result):
 
 
 def inventory(row, receiver):
-    opened = receiver not in {"dishwasher", "washing_machine", "cupboard", "freezer"}
+    opened = receiver not in {
+        "dishwasher",
+        "washing_machine",
+        "cupboard",
+        "freezer",
+        "coffe_maker",
+    }
     loaded = {}
     for step, (verb, args) in enumerate(row["events"]):
         if not args:
@@ -93,7 +111,18 @@ def bound_load(row, result, scene=None):
     """Check the route and bind each retained pose to its actual earlier release."""
     import numpy as np
 
+    if not complete(row, result):
+        return False
     receiver = row["destination"].rsplit("_", 1)[0]
+    from .appliance_bindings import model
+
+    if row.get("subject"):
+        requirement = model((row["subject"].rsplit("_", 1)[0], receiver))
+        if requirement and row.get("component") != {
+            "component": requirement[0],
+            "article": requirement[1],
+        }:
+            return False
     if receiver == "freezer" and result.get("support_part") != "Collider 7":
         return False
     opened, loaded = inventory(row, receiver)
@@ -101,7 +130,20 @@ def bound_load(row, result, scene=None):
         x.rsplit("_", 1)[1] for x in loaded
     ):
         return False
-    if result.get("route") not in {"measured", "direct", "around", "slot"}:
+    if result.get("route") not in {
+        "measured",
+        "direct",
+        "around",
+        "slot",
+        "lift",
+        "rack",
+    }:
+        return False
+    if result["route"] == "rack" and receiver != "dishwasher":
+        return False
+    if result["route"] in ("lift", "rack") and len(result.get("waypoints", [])) != (
+        5 if result["route"] == "lift" else 6
+    ):
         return False
     if result.get("extension_deg") == 15 and (
         result.get("hinge_samples", 0) < 2
@@ -156,13 +198,14 @@ def bound_load(row, result, scene=None):
 
 def trial(p, data, n, row, pair, retained=None):
     source, receiver = pair
-    if receiver not in LINERS or source not in LINERS[receiver][1]:
+    name = liner(source, receiver)
+    if not name:
         return None
     opened, loaded = inventory(row, receiver)
 
     def probe(p, i, dest, parts, shapes, bodies, track):
         result = {
-            "liner": LINERS[receiver][0],
+            "liner": name,
             "accessible": opened,
             "samples": 0,
             "retained": False,
@@ -187,9 +230,14 @@ def trial(p, data, n, row, pair, retained=None):
             result,
         )
 
-    motion = analyze(p, data, n, row["command"], payload_test=probe)
+    motion = analyze(
+        p, data, n, row["command"], payload_test=probe, held_ids=held_others(row)
+    )
     if not motion or not motion.get("payload_trial"):
         return None
     return dict(
-        motion["payload_trial"], dynamic=motion["dynamic"], missing=motion["missing"]
+        motion["payload_trial"],
+        held_envelopes=motion["held_envelopes"],
+        dynamic=motion["dynamic"],
+        missing=motion["missing"],
     )

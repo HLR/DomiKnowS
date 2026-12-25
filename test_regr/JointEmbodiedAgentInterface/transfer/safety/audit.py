@@ -803,7 +803,12 @@ def _audit_eai_operations(events, executor, evidence, *, complete=True):
             facts = _with_observations({"transfers": True, "inserts_inside": op.container_required},
                                        compatible_pair=compatible.get((subject, destination)),
                                        receiver_can_contain=properties.get((destination, "container")))
-            check("transfer_compatible", pair, facts)
+            if (op.container_required and evidence.planning and destination in evidence.planning.containers
+                    and facts.get("receiver_can_contain") is None):
+                facts["receiver_can_contain"] = evidence.planning.containers[destination]
+                check("transfer_compatible", pair, facts, default_source="iGibson Inside witness")
+            else:
+                check("transfer_compatible", pair, facts)
             if op.relation == "inside":
                 open_state = _access(state.facts, destination)
                 enclosed = True if open_state is not None else state.facts.truth(("can_open", destination))

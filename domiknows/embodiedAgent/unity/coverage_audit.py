@@ -12,9 +12,12 @@ else:
 
 
 def candidates(root, plan, index, line, live=False):
-    for directory, label in (("reconstructed24", plan), ("reconstructed24/prefix", plan),
+    sources=(("reconstructed24", plan), ("reconstructed24/prefix", plan),
                              ("bounded24", plan), ("isolate24", plan+"-op"+str(index)),
-                             ("appliance24", plan+"-op"+str(index))):
+                             ("appliance24", plan+"-op"+str(index)))
+    if live=="fixtures":
+        sources+=(("extra",plan+"-op"+str(index)),)
+    for directory,label in sources:
         source = directory.replace("24","28").replace("isolate28","isolated28") if live else directory
         if live=="fixtures":
             source=source.replace("28","30")
@@ -22,11 +25,13 @@ def candidates(root, plan, index, line, live=False):
         trace = folder/(label+".tsv.gz")
         if not trace.exists():
             continue
-        if directory in ("appliance24","isolate24","bounded24"):
+        if directory in ("appliance24","isolate24","bounded24","extra"):
             record = json.loads((folder/(label+".json")).read_text())
             if (record.get("key") != plan or record.get("prefix_only") is not True
                     or record.get("diagnostic_only") is not True):
                 raise ValueError("Mismatched prefix "+label)
+            if directory=="extra" and record.get("status")!="completed":
+                continue
             if record.get("submitted",0) <= index:
                 if directory=="bounded24":
                     continue

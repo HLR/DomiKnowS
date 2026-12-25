@@ -1,0 +1,151 @@
+{
+  "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+    "reason": "The table supports the floor-relative placement of the shoes. Use its measured floor relation.",
+    "ops": {},
+    "reference_sha256": "3499aea0c196ec0569d239370be6872a6e2669c8549dd145ffbc3e7b3ca7cd72",
+    "scene_sha256": "a3b38d6959ac00858a6210a978802b2dfc929cfffb1d69197edfa355a8ad1e1c"
+  },
+  "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+    "reason": "Clean the chair in place with the paper towel. The chair is ineligible for assisted grasp.",
+    "ops": {
+      "2": []
+    },
+    "reference_sha256": "761f24707163c651523ecd9aaa807e828c26f59f198fd9a4338c47e03e254dce",
+    "scene_sha256": "b44238a99a77b7e5c66f6506db51927cd26cfe3de6e22bce3fff8749b96896b1"
+  },
+  "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+    "reason": "Place the two salads beside different plates. The soup spoon, bread and cake pairings stay unchanged.",
+    "ops": {
+      "28": [
+        "right_place_nextto plate_0"
+      ],
+      "31": [
+        "left_place_nextto plate_1"
+      ]
+    },
+    "reference_sha256": "7095ba55aa2d1f6fa178b73467ead5153a0581fd49ae61416d0e56eace4bc02f",
+    "scene_sha256": "ae2f8a03fcd29b25c652a2c4ccc599614142eed17f88872c42b46c5fa048013b"
+  },
+  "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+    "reason": "Keep the first candy placement for each stocking. Remove the four duplicate transfers.",
+    "ops": {
+      "21": [],
+      "22": [],
+      "27": [],
+      "28": [],
+      "33": [],
+      "34": [],
+      "39": [],
+      "40": []
+    },
+    "reference_sha256": "8c52ba48b263ea6dd99460c050e0ab3a505b0230ff680b5e4856f72adbc3992e",
+    "scene_sha256": "380f85256c0371a2924b91f07192fca310555b53cf8512472b2cea4b463a05d8"
+  },
+  "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+    "reason": "The upstream furniture goal contains only the two lamp and one seat adjacency clauses.",
+    "ops": {},
+    "remove": "touching(chaise_longue.0, bed.11)",
+    "reference_sha256": "f35fbcb4d1595fa1293d9f2ec08636cbbddbc9d4c5f1009b7da82fff7838a55d",
+    "scene_sha256": "381cc6eb3d7fa23500a89f8dedf0ac4ec11ccf4c6b84f84cb73a35cbbe60ae18"
+  },
+  "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+    "reason": "Move the vacuum beside the bed after cleaning the cabinets.",
+    "ops": {
+      "20": [
+        "right_grasp vacuum_51",
+        "right_place_nextto bed_10"
+      ]
+    },
+    "reference_sha256": "061425409a4ac6eb91f8278a4fe8e9c8def0c5d29f28c7a984d0783ac16a143e",
+    "scene_sha256": "2eb814834c83b4ea507e5c7767c5898556411000d920dc19c7812d27eb397ac3"
+  },
+  "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+    "reason": "Use one refrigerated carrot as the neighbor for the other two.",
+    "ops": {
+      "16": [
+        "right_place_nextto carrot_0"
+      ],
+      "19": [
+        "left_place_nextto carrot_0"
+      ]
+    },
+    "reference_sha256": "b534b979dd80a65157bccc091f16d54893e2e3c203904d976c9656197e477960",
+    "scene_sha256": "2ef7717dcab10a00d7defd6a5b77df614531f8bbbee67455e7df8b46b47f3f24"
+  },
+  "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+    "reason": "Place the packed bag beside the bed.",
+    "ops": {
+      "12": [
+        "right_place_nextto bed_43"
+      ]
+    },
+    "reference_sha256": "d5b7b7715899224a72d8bb726082820c06ce2e1e87295ccea0380737e2819999",
+    "scene_sha256": "5c8e1d2608ac286897a5dea7a6d7a045eba7aa1b6997a2f30d8073852a39d6e0"
+  },
+  "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+    "reason": "Place the date container beside fish 0 as specified by the target.",
+    "ops": {
+      "15": [
+        "right_place_nextto fish_0"
+      ]
+    },
+    "reference_sha256": "87c9bf03249fe41fd2d90593b59cbb95c9eaa942cb8a9861d5c26ec551ade25e",
+    "scene_sha256": "2066ab5b5ea09faa5e281aa9113b19df9ade718116591e90da5040d9682094bc"
+  },
+  "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+    "reason": "Use two floor anchors and put one board beside each.",
+    "ops": {
+      "3": [
+        "right_place_nextto plywood_80"
+      ],
+      "7": [
+        "right_place_nextto plywood_79"
+      ]
+    },
+    "reference_sha256": "d5a8cee3fc841fbc14787972fc43328f85b81148edd365ab1da7043a926ec77c",
+    "scene_sha256": "a453ad6dc1a184ced068195b20ab178d15f15ccff5af911755e2a346cf548eb0"
+  },
+  "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48": {
+    "reason": "Set the lemon on the observed kitchen table before using the knife. Heat the tea last.",
+    "ops": {
+      "6": [],
+      "9": [
+        "right_place_ontop breakfast_table_44"
+      ],
+      "13": [
+        "toggle_on stove_88"
+      ]
+    },
+    "reference_sha256": "ee1c3506be4a55fe7734787a8a91296f6c537fde50eb2dcacbc82c1009414327",
+    "scene_sha256": "65a91814c61de44a42679bf69b19737a7dbe9f1e60b7808e08e089ed33a4407a"
+  },
+  "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+    "reason": "The upstream school goal relates the folder and book to the backpack separately.",
+    "ops": {},
+    "remove": "nextto(folder.107, hardback.106)",
+    "reference_sha256": "db106c0943de8dac8856e047f9351531379186f519f8a6168c0744750ac34da0",
+    "scene_sha256": "f2856697d66536a6e23b7567e44b01b132415c22706c2f0bf3bc4226acdd13f9"
+  },
+  "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+    "reason": "Inside each container, place the second item beside the first item of its kind.",
+    "ops": {
+      "4": [
+        "left_place_nextto cereal_0"
+      ],
+      "9": [
+        "left_place_nextto lettuce_1"
+      ],
+      "13": [
+        "left_place_nextto pork_1"
+      ],
+      "17": [
+        "left_place_nextto broccoli_1"
+      ],
+      "21": [
+        "left_place_nextto raspberry_0"
+      ]
+    },
+    "reference_sha256": "5e17f2a7f9a4985fd1e9333ed0650d259467937721605c2a9b27a16d64e99497",
+    "scene_sha256": "d49b0cff8e1aead452576d08f5333dac018ea5e330874b55d89cb6c6f8d9c7ba"
+  }
+}

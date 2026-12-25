@@ -71,7 +71,10 @@ def main(argv=None, *, mode=None, domain=None):
     parser.add_argument("output", type=Path)
     parser.add_argument("--root", type=Path, default=Path("test_regr/VLABenchAgentInterface/data/planning"))
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--eai-repaired-references", action="store_true",
+                        help="Use reviewed BEHAVIOR plans, corrected goals and measured reset supplements")
     parser.add_argument("--vh-commands", type=Path, help="Explicit command scripts keyed by replay ID")
+    parser.add_argument("--igibson-capabilities", type=Path, help="Native reset-bound iGibson observations")
     parser.add_argument("--vh-validation", choices=("original-benchmark", "calibrated-reconstruction"))
     parser.add_argument("--vh-reconstruction", type=Path, help="Planning-only VirtualHome fixture profile")
     parser.add_argument("--vlabench-instruments", type=Path, help="Reset-bound planning readings by episode ID")
@@ -88,6 +91,9 @@ def main(argv=None, *, mode=None, domain=None):
     if args.replacement_root and (domain == "eai" or args.limit is not None):
         parser.error("--replacement-root requires a full VLABench replay")
     scripts = json.loads(args.vh_commands.read_text()) if args.vh_commands else {}
+    if args.igibson_capabilities and (domain != "eai" or args.profile != "safety-integrated"):
+        parser.error("--igibson-capabilities requires EAI safety-integrated replay")
+    igibson = json.loads(args.igibson_capabilities.read_text(encoding="utf8")) if args.igibson_capabilities else {}
     if args.vlabench_instruments and (args.profile != "safety-integrated" or domain == "eai"):
         parser.error("--vlabench-instruments requires VLABench safety-integrated replay")
     instruments = json.loads(args.vlabench_instruments.read_text(encoding="utf8")) if args.vlabench_instruments else {}
@@ -115,14 +121,17 @@ def main(argv=None, *, mode=None, domain=None):
 
     runtime = None
     if mode == "joint" or domain != "vlabench":
-        args.max_steps = max(row["reference_steps"] for row in load_eai_dataset("all", max_steps=2))
-        rows = load_eai_dataset("all", max_steps=args.max_steps)
+        options = {"repaired_references": True} if args.eai_repaired_references else {}
+        args.max_steps = max(row["reference_steps"] for row in load_eai_dataset("all", max_steps=2, **options))
+        rows = load_eai_dataset("all", max_steps=args.max_steps, **options)
         if mode == "joint":
             runtime = joint(rows, args.max_steps)
     with args.output.open("w", encoding="utf8") as out:
         counts = Counter()
 
         def emit(key, identifier, result):
+            if key == "task_id" and args.eai_repaired_references:
+                result["reference_variant"] = "behavior-repaired-v1"
             original = result["reason"] == "accepted"
             counts["references"] += 1
             counts["benchmark_accepted"] += original
@@ -140,12 +149,16 @@ def main(argv=None, *, mode=None, domain=None):
                 context = planner_context("eai", row)
                 labels = row["target_action_labels"].tolist()
                 resources = {}
+                if row["task_id"] in igibson:
+                    resources["igibson_capabilities"] = igibson[row["task_id"]]
                 if row["task_id"] in scripts:
                     resources["vh_commands"] = scripts[row["task_id"]]
                 if model is not None and row["task_id"] in model.scenes:
                     resources["vh_reconstruction"] = model
                 result = verdict(agent, context, labels[:labels.index(agent.domain.vocabulary.eos_label) + 1],
                                  **resources)
+                if "igibson_capabilities" in resources:
+                    result["igibson_sha256"] = resources["igibson_capabilities"]["digest"]
                 emit("task_id", row["task_id"], result)
                 if index % 50 == 0:
                     out.flush()

@@ -1,1 +1,16 @@
 extract 53464
+probe 56012
+resets 4848
+vocab 47084
+bench-standalone 50360
+safe-standalone 47540
+bench-joint 56280
+safe-joint 19788
+diagnose 25772
+tests 34512
+diagnose2 27744
+final-bench-standalone 35644
+final-safe-standalone 20928
+final-bench-joint 11968
+final-safe-joint 36836
+testfinal 16152

@@ -81,6 +81,9 @@ def ranked_logits(policy, state, logits, step, prefix=()):
         return logits
     best = int(logits.argmax())
     preference, reason = guide(state)
+    if getattr(guide, "ranked_state", None) == state and reason == "verified goal progress":
+        # Every candidate already has a verified suffix. Keep learned order.
+        preference, reason = None, "certified alternatives"
     result = logits
     if (
         preference is not None

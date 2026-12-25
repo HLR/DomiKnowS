@@ -1,5 +1,6 @@
 """Bind reviewed stock wall assessments to individual metered exposures."""
 
+import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -18,10 +19,39 @@ SCOPE = "stock wetted wall including initial contents and all additions through 
 # Pin canonical report digests here only after independent review of the underlying evidence.
 # A replay input cannot approve itself.
 APPROVED = ()
+ARCHIVE_SHA256 = "fe6898041563af6cda61d22604c01c24136d1669e02dd8de199c8e6251311f8c"
+# Review the publisher's asset-to-material attribution before pinning this digest.
+SPECIFICATION = None
 
 
 @lru_cache
-def assessments():
+def specification(digest):
+    """Verify the reviewed declaration and original supporting document offline."""
+    if digest is None:
+        return None
+    directory = Path(__file__).parent
+    spec = json.loads((directory / f"spec-{digest}.json").read_text(encoding="utf8"))
+    if (
+        component_key(spec) != digest
+        or spec.get("archive_sha256") != ARCHIVE_SHA256
+        or spec.get("stock") != STOCK
+        or spec.get("asset") != FLASK
+        or spec.get("surface") != "wetted interior"
+        or not all(
+            isinstance(spec.get(k), str) and spec[k].strip()
+            for k in ("issuer", "source", "locator", "grade", "lining")
+        )
+    ):
+        raise ValueError("Invalid stock wetted surface declaration")
+    evidence = (directory / f"spec-{digest}.source").read_bytes()
+    if not evidence or hashlib.sha256(evidence).hexdigest() != spec.get("source_sha256"):
+        raise ValueError("Stock declaration source mismatch")
+    return spec
+
+
+@lru_cache
+def assessments(spec_digest):
+    spec = specification(spec_digest)
     index = {}
     for digest in APPROVED:
         report = json.loads(Path(__file__).with_name(f"wall-{digest}.json").read_text(encoding="utf8"))
@@ -34,6 +64,21 @@ def assessments():
             )
         ):
             raise ValueError("Invalid stock wall assessment")
+        # Existing direct observations need no inferred grade. A specification-based
+        # review must refer to the current declaration and cover the full exposure.
+        basis = report.get("basis", "direct")
+        if basis == "specification":
+            if (
+                spec is None
+                or report.get("specification") != spec_digest
+                or not all(
+                    isinstance(report.get(k), str) and report[k].strip()
+                    for k in ("initial_contents", "concentrations", "temperature", "duration")
+                )
+            ):
+                raise ValueError("Unbound specification or exposure conditions")
+        elif basis != "direct" or "specification" in report:
+            raise ValueError("Invalid assessment basis")
         for record in report["results"]:
             key = record["exposure_id"]
             if key in index or type(record["compatible"]) is not bool:
@@ -75,7 +120,7 @@ def bind_stock(data, geometry):
                 "history": history,
             }
         )
-        value, report = assessments().get(key, (None, None))
+        value, report = assessments(SPECIFICATION).get(key, (None, None))
         if flag is False:
             value = False
         row["material_compatible"] = value
@@ -89,6 +134,7 @@ def bind_stock(data, geometry):
                 "feeds": [r["subject"] for r in history],
                 "compatible": value,
                 "report": report,
+                "specification": SPECIFICATION,
                 "unreviewed_positive_ignored": flag is True,
             }
         )

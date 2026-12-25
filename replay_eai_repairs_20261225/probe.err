@@ -1,0 +1,19 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/controllers/controller_base.py:1: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  from collections import Iterable
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/external/motion/motion_planners/lazy_prm.py:5: DeprecationWarning: Please use `KDTree` from the `scipy.spatial` namespace, the `scipy.spatial.kdtree` namespace is deprecated.
+  from scipy.spatial.kdtree import KDTree
+torch is not available, falling back to rendering to memory (instead of tensor)
+scene quality check: washer_56 has joint that cannot extend for >66%.
+Robot's cached initial pose has collisions.
+Traceback (most recent call last):
+  File "<stdin>", line 14, in <module>
+AttributeError: 'EvalEnv' object has no attribute 'close'
+Traceback (most recent call last):
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_eai_repairs_20261225\probe.py", line 23, in <module>
+    subprocess.run(["ssh","-o","BatchMode=yes","gpu2","bash -c "+shlex.quote(cmd)],input=code.encode(),check=True)
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'BatchMode=yes', 'gpu2', "bash -c 'cd ~/experiments/eai_igibson_replay && source <(head -n 6 reset.sh) && python -u -'"]' returned non-zero exit status 1.

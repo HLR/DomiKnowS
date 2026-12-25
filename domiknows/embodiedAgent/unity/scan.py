@@ -87,7 +87,7 @@ def refined_track(rows, radius, resolution):
         previous = current
 
 
-def analyze(p, data, index, line, *, release_test=None, resolution=None, payload_test=None):
+def analyze(p, data, index, line, *, release_test=None, resolution=None, payload_test=None, held_ids=()):
     parts,shapes,samples = data
     ids = list(map(int,re.findall(r"\((?:\d+\.)?(\d+)\)",line)))
     verb = line.split("]")[0][1:]
@@ -101,6 +101,7 @@ def analyze(p, data, index, line, *, release_test=None, resolution=None, payload
     start = min(v[0][0] for v in movers.values())
     end = max(v[-1][0] for v in movers.values())
     bodies,missing,dynamic,inactive = {},[],[],[]
+    held_envelopes=[]
     omissions=[]
     envelopes=[]
     def omit(i,reason):
@@ -113,6 +114,15 @@ def analyze(p, data, index, line, *, release_test=None, resolution=None, payload
         before = [r for r in series if r[0]<start]
         changed = [r for r in series if start<=r[0]<=end]
         if shapes[i][4]=="empty":
+            continue
+        if payload_test and i not in movers and parts[i][0] in held_ids:
+            from .carried_payload import swept_obstacle
+            tracked = swept_obstacle(p, parts[i][0], shapes[i][4:], before, changed)
+            if tracked is not None:
+                bodies[i], envelope = tracked
+                held_envelopes.append(envelope)
+                continue
+            omit(i,"unbounded second grasp")
             continue
         if (i not in movers and before and before[-1][2]=="disabled"
                 and all(r[2]=="disabled" and r[3]==before[-1][3] for r in changed)):
@@ -206,6 +216,8 @@ def analyze(p, data, index, line, *, release_test=None, resolution=None, payload
         out["tracks"].append(dict(shape=kind,part=i,parent=shapes[i][1],first=first,peaks=peaks,
             samples=len(gap_samples),gap_m=min(gap_samples),max_step_m=max(steps),
             external=classify(gap_samples,steps,.001)))
+    if payload_test:
+        out["held_envelopes"]=held_envelopes
     if payload_test and len(ids)==2 and len(movers)>1 and movers.keys() <= bodies.keys():
         out["payload_trial"]=payload_test(p,None,ids[1],parts,shapes,bodies,movers)
     if payload_test and len(ids)==2 and len(movers)==1:

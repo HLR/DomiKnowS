@@ -9,6 +9,7 @@ public sealed partial class Observer {
     static void Audit(string text) {
         if (Recovery) File.AppendAllText(path+".audit", text+"\n");
     }
+    static readonly bool Refined=Environment.GetEnvironmentVariable("VH_REFINED")=="1";
     static string lastLayout;
     static void Layout(){
         if(Environment.GetEnvironmentVariable("VH_FIXTURES")!="1" || !File.Exists(path+".layout"))return;
@@ -93,6 +94,33 @@ public sealed partial class Observer {
             System.Collections.Generic.List<Vector3> original, GameObject target) {
         if(!Recovery || !target || original==null) return original;
         Audit("positions\t"+Clean(target.name)+"\t"+original.Count);
+        // Retain only native waypoints. Prefer reach positions with room for
+        // the loaded arm between the article and the kitchen door.
+        if(Refined && original.Count>1 && (target.name.Contains("Dish_plate") ||
+           target.name.Contains("Cutlery") || target.name.Contains("Bowl"))){
+            var door=Instance(222);
+            if(door){
+                var solids=door.GetComponentsInChildren<Collider>();
+                var safe=new System.Collections.Generic.List<Vector3>();
+                foreach(var point in original){
+                    var hand=point+Vector3.up*.92f;
+                    var aim=target.transform.position;
+                    aim.y=hand.y;
+                    bool clear=true;
+                    foreach(var solid in solids){
+                        if(!solid.enabled || solid.isTrigger)continue;
+                        var bounds=solid.bounds;
+                        bounds.Expand(.42f);
+                        float dist;
+                        if(bounds.Contains(hand) || (bounds.IntersectRay(new Ray(hand,aim-hand),out dist)
+                            && dist<=Vector3.Distance(hand,aim)))clear=false;
+                    }
+                    if(clear)safe.Add(point);
+                }
+                Audit("grasp-options\t"+Clean(target.name)+"\t"+original.Count+"\t"+safe.Count);
+                if(safe.Count>0)return safe;
+            }
+        }
         if(Mounted && original.Count>1 && target.name.Contains("Dishwasher")){
             var center=target.transform.position;
             original.Sort((a,b)=>Mathf.Abs(Vector3.Dot(b-center,target.transform.right)).CompareTo(
@@ -101,7 +129,8 @@ public sealed partial class Observer {
         if(Planner && original.Count>0 && (target.name.Contains("Dishwasher") ||
            target.name.Contains("WashingMachine") || target.name.Contains("Fridge") ||
            target.name.Contains("Kitchen_cabinets"))){
-            if(Controller || Environment.GetEnvironmentVariable("VH_SIDE_APPROACH")=="1"){
+            if((Controller && !(Refined && target.name.Contains("Fridge"))) ||
+               Environment.GetEnvironmentVariable("VH_SIDE_APPROACH")=="1"){
                 // Sample alternate floor positions. Native path planning, IK,
                 // action completion and the skin-contact audit still apply.
                 var offset=target.name.Contains("Fridge") ? Vector3.back*.19f :

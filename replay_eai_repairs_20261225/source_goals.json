@@ -1,0 +1,22 @@
+{
+  "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+    "target": "['nextto', 'table_lamp_0', 'door_29']\n['nextto', 'floor_lamp_1', 'window_27']\n['nextto', 'chaise_longue_1', 'window_27']",
+    "translated": [
+      "nextto(table_lamp.0, door.29)",
+      "nextto(floor_lamp.1, window.27)",
+      "nextto(chaise_longue.1, window.27)"
+    ]
+  },
+  "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+    "target": "['and', 'nextto', 'folder_107', 'backpack_108', 'nextto', 'hardback_106', 'backpack_108']\n['inside', 'highlighter_102', 'backpack_108']\n['inside', 'pencil_103', 'backpack_108']\n['inside', 'pen_104', 'backpack_108']\n['inside', 'calculator_105', 'backpack_108']\n['ontop', 'backpack_108', 'bed_58']",
+    "translated": [
+      "nextto(folder.107, backpack.108)",
+      "nextto(hardback.106, backpack.108)",
+      "inside(highlighter.102, backpack.108)",
+      "inside(pencil.103, backpack.108)",
+      "inside(pen.104, backpack.108)",
+      "inside(calculator.105, backpack.108)",
+      "ontop(backpack.108, bed.58)"
+    ]
+  }
+}

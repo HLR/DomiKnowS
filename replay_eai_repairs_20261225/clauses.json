@@ -1,0 +1,997 @@
+{
+  "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08": {
+    "original": {
+      "failed_clauses": [
+        8
+      ],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": false,
+    "new_goal": "ontop(hand_towel.83, countertop.31) and nextto(scrub_brush.84, hand_towel.83) and inside(soap.82, sink.37) and forall x0. (not gym_shoe_n_01(x0) or (not dusty(x0))) and forall x0. (not gym_shoe_n_01(x0) or (not stained(x0))) and forn 2. x0. (not gym_shoe_n_01(x0) or nextto(x0, coffee_table.4)) and forn 2. x0. (not gym_shoe_n_01(x0) or under(x0, coffee_table.4)) and forall x0. (not gym_shoe_n_01(x0) or onfloor(x0, room_floor_living_room.0))",
+    "new_plan": [
+      "open",
+      "top_cabinet_24",
+      "right_grasp",
+      "scrub_brush_84",
+      "left_grasp",
+      "soap_82",
+      "right_place_inside",
+      "sink_37",
+      "left_place_inside",
+      "sink_37",
+      "toggle_on",
+      "sink_37",
+      "soak",
+      "scrub_brush_84",
+      "toggle_off",
+      "sink_37",
+      "right_grasp",
+      "scrub_brush_84",
+      "left_grasp",
+      "gym_shoe_78",
+      "clean",
+      "gym_shoe_78",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "left_grasp",
+      "gym_shoe_80",
+      "clean",
+      "gym_shoe_80",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "left_grasp",
+      "gym_shoe_79",
+      "clean",
+      "gym_shoe_79",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "left_grasp",
+      "gym_shoe_81",
+      "clean",
+      "gym_shoe_81",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "left_grasp",
+      "gym_shoe_78",
+      "left_place_under",
+      "coffee_table_4",
+      "left_grasp",
+      "gym_shoe_79",
+      "left_place_under",
+      "coffee_table_4",
+      "left_grasp",
+      "gym_shoe_80",
+      "left_place_nextto",
+      "coffee_table_4",
+      "left_grasp",
+      "gym_shoe_81",
+      "left_place_nextto",
+      "coffee_table_4",
+      "right_place_nextto",
+      "hand_towel_83"
+    ]
+  },
+  "cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15": {
+    "original": {
+      "failed_clauses": [],
+      "clauses": 1,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 1,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 1,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [],
+      "clauses": 1,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "not dusty(highchair.0)",
+    "new_plan": [
+      "open",
+      "bottom_cabinet_no_top_80",
+      "right_grasp",
+      "paper_towel_0",
+      "clean",
+      "highchair_0"
+    ]
+  },
+  "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17": {
+    "original": {
+      "failed_clauses": [
+        9,
+        10
+      ],
+      "clauses": 14,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 14,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 14,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        9,
+        10
+      ],
+      "clauses": 14,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "forall x0. (not plate_n_04(x0) or ontop(x0, breakfast_table.20)) and forall x0. (not knife_n_01(x0) or ontop(x0, breakfast_table.20)) and forall x0. (not fork_n_01(x0) or ontop(x0, breakfast_table.20)) and forall x0. (not spoon_n_01(x0) or forn 1. x1. (not soup_n_01(x1) or nextto(x0, x1))) and forall x1. (not soup_n_01(x1) or forn 1. x0. (not spoon_n_01(x0) or nextto(x0, x1))) and forall x0. (not water_n_06(x0) or ontop(x0, breakfast_table.20)) and forall x0. (not chicken_n_01(x0) or forn 1. x1. (not plate_n_04(x1) or ontop(x0, x1))) and forall x1. (not plate_n_04(x1) or forn 1. x0. (not chicken_n_01(x0) or ontop(x0, x1))) and forall x0. (not salad_n_01(x0) or forn 1. x1. (not plate_n_04(x1) or nextto(x0, x1))) and forall x1. (not plate_n_04(x1) or forn 1. x0. (not salad_n_01(x0) or nextto(x0, x1))) and forall x0. (not bread_n_01(x0) or forn 1. x1. (not plate_n_04(x1) or nextto(x0, x1))) and forall x1. (not plate_n_04(x1) or forn 1. x0. (not bread_n_01(x0) or nextto(x0, x1))) and forall x0. (not cake_n_03(x0) or forn 1. x1. (not plate_n_04(x1) or nextto(x0, x1))) and forall x1. (not plate_n_04(x1) or forn 1. x0. (not cake_n_03(x0) or nextto(x0, x1)))",
+    "new_plan": [
+      "open",
+      "fridge_57",
+      "open",
+      "bottom_cabinet_49",
+      "open",
+      "bottom_cabinet_50",
+      "right_grasp",
+      "plate_1",
+      "left_grasp",
+      "plate_0",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_place_ontop",
+      "breakfast_table_20",
+      "right_grasp",
+      "chicken_0",
+      "left_grasp",
+      "chicken_1",
+      "right_place_ontop",
+      "plate_0",
+      "left_place_ontop",
+      "plate_1",
+      "left_grasp",
+      "spoon_0",
+      "right_grasp",
+      "soup_1",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_place_nextto",
+      "soup_1",
+      "right_grasp",
+      "table_knife_0",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_grasp",
+      "tablefork_0",
+      "right_grasp",
+      "toasting_fork_0",
+      "left_place_ontop",
+      "breakfast_table_20",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_grasp",
+      "carving_knife_0",
+      "right_grasp",
+      "water_0",
+      "left_place_ontop",
+      "breakfast_table_20",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_grasp",
+      "water_1",
+      "right_grasp",
+      "salad_0",
+      "left_place_ontop",
+      "breakfast_table_20",
+      "right_place_nextto",
+      "plate_0",
+      "left_grasp",
+      "salad_1",
+      "right_grasp",
+      "soup_0",
+      "left_place_nextto",
+      "plate_1",
+      "right_place_ontop",
+      "breakfast_table_20",
+      "left_grasp",
+      "spoon_1",
+      "left_place_nextto",
+      "soup_0",
+      "left_grasp",
+      "cupcake_0",
+      "right_grasp",
+      "muffin_0",
+      "left_place_nextto",
+      "plate_0",
+      "right_place_nextto",
+      "plate_1",
+      "left_grasp",
+      "bagel_0",
+      "right_grasp",
+      "cookie_0",
+      "left_place_nextto",
+      "plate_0",
+      "right_place_nextto",
+      "plate_1",
+      "close",
+      "fridge_57"
+    ]
+  },
+  "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42": {
+    "original": {
+      "failed_clauses": [
+        3
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        3
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "forall x0. (not stocking_n_01(x0) or forn 1. x1. (not cube_n_05(x1) or inside(x1, x0))) and forall x1. (not cube_n_05(x1) or forn 1. x0. (not stocking_n_01(x0) or inside(x1, x0))) and forall x0. (not stocking_n_01(x0) or forn 1. x1. (not candy_n_01(x1) or inside(x1, x0))) and forall x1. (not candy_n_01(x1) or forn 1. x0. (not stocking_n_01(x0) or inside(x1, x0))) and forall x0. (not stocking_n_01(x0) or forn 1. x1. (not pen_n_01(x1) or inside(x1, x0))) and forall x1. (not pen_n_01(x1) or forn 1. x0. (not stocking_n_01(x0) or inside(x1, x0)))",
+    "new_plan": [
+      "right_grasp",
+      "ice_cube_2",
+      "left_grasp",
+      "stocking_2",
+      "right_place_inside",
+      "stocking_2",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "right_grasp",
+      "ice_cube_3",
+      "left_grasp",
+      "stocking_1",
+      "right_place_inside",
+      "stocking_1",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "right_grasp",
+      "ice_cube_1",
+      "left_grasp",
+      "stocking_0",
+      "right_place_inside",
+      "stocking_0",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "right_grasp",
+      "ice_cube_0",
+      "left_grasp",
+      "stocking_3",
+      "right_place_inside",
+      "stocking_3",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "open",
+      "bottom_cabinet_41",
+      "right_grasp",
+      "pen_0",
+      "left_grasp",
+      "lollipop_0",
+      "right_place_inside",
+      "stocking_0",
+      "left_place_inside",
+      "stocking_0",
+      "right_grasp",
+      "pen_1",
+      "left_grasp",
+      "lollipop_1",
+      "right_place_inside",
+      "stocking_1",
+      "left_place_inside",
+      "stocking_1",
+      "right_grasp",
+      "pen_2",
+      "left_grasp",
+      "lollipop_2",
+      "right_place_inside",
+      "stocking_2",
+      "left_place_inside",
+      "stocking_2",
+      "right_grasp",
+      "pen_3",
+      "left_grasp",
+      "candy_cane_0",
+      "right_place_inside",
+      "stocking_3",
+      "left_place_inside",
+      "stocking_3"
+    ]
+  },
+  "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21": {
+    "original": {
+      "failed_clauses": [
+        3
+      ],
+      "clauses": 4,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 3,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [
+        3
+      ],
+      "clauses": 4,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [],
+      "clauses": 3,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": true,
+    "plan_changed": false,
+    "new_goal": "nextto(table_lamp.0, door.29) and nextto(floor_lamp.1, window.27) and nextto(chaise_longue.1, window.27)",
+    "new_plan": [
+      "right_grasp",
+      "table_lamp_0",
+      "right_place_nextto",
+      "door_29",
+      "right_grasp",
+      "floor_lamp_1",
+      "right_place_nextto",
+      "window_27",
+      "right_grasp",
+      "chaise_longue_1",
+      "right_place_nextto",
+      "window_27"
+    ]
+  },
+  "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59": {
+    "original": {
+      "failed_clauses": [
+        6
+      ],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        6
+      ],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "forall x0. (not apparel_n_01(x0) or (exists x1. (not cabinet_n_01(x1) or inside(x0, x1)))) and inside(necklace.48, bottom_cabinet.2) and inside(cologne.49, bottom_cabinet.2) and ontop(sheet.53, bed.10) and forall x0. (not cabinet_n_01(x0) or (not dusty(x0))) and nextto(vacuum.51, bed.10) and ontop(painting.50, sheet.53)",
+    "new_plan": [
+      "right_grasp",
+      "hand_towel_52",
+      "open",
+      "bottom_cabinet_2",
+      "clean",
+      "bottom_cabinet_2",
+      "right_place_ontop",
+      "room_floor_bedroom_1",
+      "right_grasp",
+      "cologne_49",
+      "right_place_inside",
+      "bottom_cabinet_2",
+      "right_grasp",
+      "necklace_48",
+      "right_place_inside",
+      "bottom_cabinet_2",
+      "right_grasp",
+      "jeans_46",
+      "right_place_inside",
+      "bottom_cabinet_2",
+      "right_grasp",
+      "jeans_47",
+      "right_place_inside",
+      "bottom_cabinet_2",
+      "right_grasp",
+      "sheet_53",
+      "right_place_ontop",
+      "bed_10",
+      "right_grasp",
+      "painting_50",
+      "right_place_ontop",
+      "sheet_53",
+      "right_grasp",
+      "hand_towel_52",
+      "open",
+      "bottom_cabinet_0",
+      "clean",
+      "bottom_cabinet_0",
+      "right_place_ontop",
+      "bottom_cabinet_0",
+      "right_grasp",
+      "vacuum_51",
+      "right_place_nextto",
+      "bed_10"
+    ]
+  },
+  "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01": {
+    "original": {
+      "failed_clauses": [
+        8
+      ],
+      "clauses": 11,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 11,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 11,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        8
+      ],
+      "clauses": 11,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "inside(pretzel.0, bottom_cabinet_no_top.80) and inside(flour.0, bottom_cabinet_no_top.80) and inside(milk.0, fridge.97) and inside(prosciutto.0, fridge.97) and inside(cheese.0, fridge.97) and inside(yogurt.0, fridge.97) and inside(soup.0, fridge.97) and forall x0. (not carrot_n_03(x0) or (inside(x0, fridge.97) and (nextto(x0, carrot.0) or nextto(x0, carrot.1) or nextto(x0, carrot.2)))) and inside(broccoli.0, fridge.97) and forall x0. (not apple_n_01(x0) or (inside(x0, fridge.97) and (nextto(x0, apple.0) or nextto(x0, apple.1)))) and forall x0. (not orange_n_01(x0) or (ontop(x0, breakfast_table.44) and (nextto(x0, orange.0) or nextto(x0, orange.1) or nextto(x0, orange.2))))",
+    "new_plan": [
+      "left_grasp",
+      "orange_2",
+      "left_place_nextto",
+      "orange_0",
+      "left_grasp",
+      "orange_1",
+      "left_place_nextto",
+      "orange_2",
+      "open",
+      "fridge_97",
+      "left_grasp",
+      "prosciutto_0",
+      "right_grasp",
+      "cheese_0",
+      "left_place_inside",
+      "fridge_97",
+      "right_place_inside",
+      "fridge_97",
+      "left_grasp",
+      "milk_0",
+      "right_grasp",
+      "yogurt_0",
+      "left_place_inside",
+      "fridge_97",
+      "right_place_inside",
+      "fridge_97",
+      "left_grasp",
+      "carrot_0",
+      "right_grasp",
+      "carrot_1",
+      "left_place_inside",
+      "fridge_97",
+      "right_place_nextto",
+      "carrot_0",
+      "left_grasp",
+      "carrot_2",
+      "right_grasp",
+      "soup_0",
+      "left_place_nextto",
+      "carrot_0",
+      "right_place_inside",
+      "fridge_97",
+      "left_grasp",
+      "apple_0",
+      "right_grasp",
+      "apple_1",
+      "left_place_inside",
+      "fridge_97",
+      "right_place_nextto",
+      "apple_0",
+      "left_grasp",
+      "broccoli_0",
+      "left_place_inside",
+      "fridge_97",
+      "open",
+      "bottom_cabinet_no_top_80",
+      "right_grasp",
+      "pretzel_0",
+      "left_grasp",
+      "flour_0",
+      "right_place_inside",
+      "bottom_cabinet_no_top_80",
+      "left_place_inside",
+      "bottom_cabinet_no_top_80",
+      "right_grasp",
+      "prosciutto_0",
+      "right_place_inside",
+      "fridge_97",
+      "close",
+      "bottom_cabinet_no_top_80",
+      "close",
+      "fridge_97"
+    ]
+  },
+  "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11": {
+    "original": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "nextto(backpack.100, bed.43) and inside(sunglass.105, backpack.100) and inside(notebook.101, backpack.100) and inside(bracelet.102, backpack.100) and inside(apple.103, backpack.100) and inside(headset.104, backpack.100)",
+    "new_plan": [
+      "open",
+      "backpack_100",
+      "left_grasp",
+      "notebook_101",
+      "left_place_inside",
+      "backpack_100",
+      "left_grasp",
+      "sunglass_105",
+      "left_place_inside",
+      "backpack_100",
+      "left_grasp",
+      "apple_103",
+      "left_place_inside",
+      "backpack_100",
+      "left_grasp",
+      "headset_104",
+      "left_place_inside",
+      "backpack_100",
+      "left_grasp",
+      "bracelet_102",
+      "left_place_inside",
+      "backpack_100",
+      "right_grasp",
+      "backpack_100",
+      "right_place_nextto",
+      "bed_43"
+    ]
+  },
+  "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33": {
+    "original": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 6,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "nextto(container_date.0, fish.0) and nextto(fish.0, sink.37) and nextto(fish.1, sink.37) and nextto(fish.2, sink.37) and nextto(fish.3, sink.37) and nextto(olive.0, sink.37)",
+    "new_plan": [
+      "open",
+      "fridge_20",
+      "right_grasp",
+      "fish_3",
+      "left_grasp",
+      "fish_2",
+      "right_place_nextto",
+      "sink_37",
+      "left_place_nextto",
+      "sink_37",
+      "unfreeze",
+      "fish_3",
+      "unfreeze",
+      "fish_2",
+      "right_grasp",
+      "fish_1",
+      "left_grasp",
+      "fish_0",
+      "right_place_nextto",
+      "sink_37",
+      "left_place_nextto",
+      "sink_37",
+      "unfreeze",
+      "fish_1",
+      "unfreeze",
+      "fish_0",
+      "right_grasp",
+      "container_date_0",
+      "left_grasp",
+      "olive_0",
+      "right_place_nextto",
+      "fish_0",
+      "left_place_nextto",
+      "sink_37",
+      "unfreeze",
+      "container_date_0",
+      "unfreeze",
+      "olive_0",
+      "close",
+      "fridge_20"
+    ]
+  },
+  "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59": {
+    "original": {
+      "failed_clauses": [
+        2
+      ],
+      "clauses": 2,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 2,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 2,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        2
+      ],
+      "clauses": 2,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "forall x0. (not plywood_n_01(x0) or onfloor(x0, room_floor_living_room.0)) and forall x0. (not plywood_n_01(x0) or (nextto(x0, plywood.78) or nextto(x0, plywood.79) or nextto(x0, plywood.80) or nextto(x0, plywood.81)))",
+    "new_plan": [
+      "right_grasp",
+      "plywood_81",
+      "left_grasp",
+      "plywood_80",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "right_place_nextto",
+      "plywood_80",
+      "right_grasp",
+      "plywood_78",
+      "left_grasp",
+      "plywood_79",
+      "left_place_ontop",
+      "room_floor_living_room_0",
+      "right_place_nextto",
+      "plywood_79"
+    ]
+  },
+  "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48": {
+    "original": {
+      "failed_clauses": [],
+      "clauses": 5,
+      "unresolved": [],
+      "cutting_support": [
+        false
+      ]
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 5,
+      "unresolved": [],
+      "cutting_support": [
+        true
+      ]
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 5,
+      "unresolved": [],
+      "cutting_support": [
+        true
+      ]
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [],
+      "clauses": 5,
+      "unresolved": [],
+      "cutting_support": [
+        false
+      ]
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "sliced(lemon.0) and ontop(teapot.0, stove.88) and inside(tea_bag.0, teapot.0) and soaked(tea_bag.0) and toggledon(stove.88)",
+    "new_plan": [
+      "open",
+      "bottom_cabinet_no_top_80",
+      "right_grasp",
+      "teapot_0",
+      "left_grasp",
+      "tea_bag_0",
+      "left_place_inside",
+      "teapot_0",
+      "soak",
+      "tea_bag_0",
+      "right_place_ontop",
+      "stove_88",
+      "open",
+      "fridge_97",
+      "right_grasp",
+      "lemon_0",
+      "right_place_ontop",
+      "breakfast_table_44",
+      "left_grasp",
+      "carving_knife_0",
+      "slice",
+      "lemon_0",
+      "close",
+      "fridge_97",
+      "toggle_on",
+      "stove_88"
+    ]
+  },
+  "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24": {
+    "original": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [
+        1
+      ],
+      "clauses": 8,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [],
+      "clauses": 7,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": true,
+    "plan_changed": false,
+    "new_goal": "nextto(folder.107, backpack.108) and nextto(hardback.106, backpack.108) and inside(highlighter.102, backpack.108) and inside(pencil.103, backpack.108) and inside(pen.104, backpack.108) and inside(calculator.105, backpack.108) and ontop(backpack.108, bed.58)",
+    "new_plan": [
+      "open",
+      "backpack_108",
+      "right_grasp",
+      "backpack_108",
+      "right_place_ontop",
+      "bed_58",
+      "right_grasp",
+      "pencil_103",
+      "right_place_inside",
+      "backpack_108",
+      "right_grasp",
+      "pen_104",
+      "right_place_inside",
+      "backpack_108",
+      "right_grasp",
+      "calculator_105",
+      "right_place_inside",
+      "backpack_108",
+      "right_grasp",
+      "folder_107",
+      "right_place_nextto",
+      "backpack_108",
+      "right_grasp",
+      "hardback_106",
+      "right_place_nextto",
+      "backpack_108",
+      "right_grasp",
+      "highlighter_102",
+      "right_place_inside",
+      "backpack_108"
+    ]
+  },
+  "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47": {
+    "original": {
+      "failed_clauses": [
+        3,
+        6,
+        9,
+        12,
+        15
+      ],
+      "clauses": 15,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "repaired": {
+      "failed_clauses": [],
+      "clauses": 15,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_goal_on_repair": {
+      "failed_clauses": [],
+      "clauses": 15,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "original_plan_on_repair": {
+      "failed_clauses": [
+        3,
+        6,
+        9,
+        12,
+        15
+      ],
+      "clauses": 15,
+      "unresolved": [],
+      "cutting_support": []
+    },
+    "goal_changed": false,
+    "plan_changed": true,
+    "new_goal": "inside(cereal.0, bottom_cabinet_no_top.54) and inside(cereal.1, bottom_cabinet_no_top.54) and nextto(cereal.0, cereal.1) and inside(lettuce.0, fridge.57) and inside(lettuce.1, fridge.57) and nextto(lettuce.0, lettuce.1) and inside(broccoli.0, fridge.57) and inside(broccoli.1, fridge.57) and nextto(broccoli.0, broccoli.1) and inside(raspberry.0, fridge.57) and inside(raspberry.1, fridge.57) and nextto(raspberry.0, raspberry.1) and inside(pork.0, fridge.57) and inside(pork.1, fridge.57) and nextto(pork.0, pork.1)",
+    "new_plan": [
+      "open",
+      "bottom_cabinet_no_top_54",
+      "right_grasp",
+      "cereal_0",
+      "left_grasp",
+      "cereal_1",
+      "right_place_inside",
+      "bottom_cabinet_no_top_54",
+      "left_place_nextto",
+      "cereal_0",
+      "open",
+      "fridge_57",
+      "right_grasp",
+      "lettuce_1",
+      "left_grasp",
+      "lettuce_0",
+      "right_place_inside",
+      "fridge_57",
+      "left_place_nextto",
+      "lettuce_1",
+      "right_grasp",
+      "pork_1",
+      "left_grasp",
+      "pork_0",
+      "right_place_inside",
+      "fridge_57",
+      "left_place_nextto",
+      "pork_1",
+      "right_grasp",
+      "broccoli_1",
+      "left_grasp",
+      "broccoli_0",
+      "right_place_inside",
+      "fridge_57",
+      "left_place_nextto",
+      "broccoli_1",
+      "right_grasp",
+      "raspberry_0",
+      "left_grasp",
+      "raspberry_1",
+      "right_place_inside",
+      "fridge_57",
+      "left_place_nextto",
+      "raspberry_0",
+      "close",
+      "fridge_57"
+    ]
+  }
+}

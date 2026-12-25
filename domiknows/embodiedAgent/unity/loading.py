@@ -151,6 +151,7 @@ def extend(p, dest, parts, shapes, bodies, samples, result):
 
 
 def restore(p, required, parts, bodies, supports):
+    pending = []
     for identifier, slot in required.items():
         matches = [b[0] for j, b in bodies.items() if parts[j][0] == identifier]
         floors = [
@@ -162,8 +163,12 @@ def restore(p, required, parts, bodies, supports):
             return False
         b = matches[0]
         p.resetBasePositionAndOrientation(b, *slot["pose"])
+        pending.append((b, floors, slot))
+    for b, floors, slot in pending:
         l, h = map(np.asarray, p.getAABB(b))
-        if not np.allclose([l, h], slot["bounds"], atol=0.0001, rtol=0):
+        if not np.allclose(
+            [l, h], slot.get("collision_bounds", slot["bounds"]), atol=0.0001, rtol=0
+        ):
             return False
         contacts = p.getClosestPoints(b, floors[0], 0.001)
         if not contacts or any(c[7][1] < 0.95 or c[8] < -0.001 for c in contacts):
@@ -172,6 +177,15 @@ def restore(p, required, parts, bodies, supports):
             if o not in (b, floors[0]) and p.getClosestPoints(b, o, 0.002):
                 return False
     return True
+
+
+def blocked_waypoint(p, body, fixed, pose):
+    p.resetBasePositionAndOrientation(body, pose[:3], pose[3:7])
+    lo, hi = map(np.asarray, p.getAABB(body))
+    return any(
+        o in fixed and p.getClosestPoints(body, o, 0.0021)
+        for o, _ in p.getOverlappingObjects(lo - 0.0021, hi + 0.0021) or ()
+    )
 
 
 def clear_path(p, body, fixed, radius, route, support, result):
@@ -206,6 +220,25 @@ def load_payload(
     p, i, dest, parts, shapes, bodies, track, receiver, required, samples, result
 ):
     for identifier, slot in required.items():
+        if slot.get("kind") == "mesh_hull":
+            matches = [j for j in bodies if parts[j][0] == identifier]
+            if len(matches) != 1 or shapes[matches[0]][4] != "mesh":
+                return dict(result, blocker="retained mesh mismatch")
+            j = matches[0]
+            other, pose, _, _ = bodies[j]
+            # Restore using the same convex outer hull tested at release.
+            shape_info = solid(p, ["convex", shapes[j][5]], np.asarray(pose[7:]))
+            if not shape_info:
+                return dict(result, blocker="invalid retained hull")
+            p.removeBody(other)
+            bodies[j] = (
+                p.createMultiBody(
+                    0, shape_info[0], basePosition=pose[:3], baseOrientation=pose[3:7]
+                ),
+                pose,
+                shape_info[1],
+                "mesh_hull",
+            )
         if slot.get("compound"):
             keys = [j for j in bodies if parts[j][0] == identifier]
             labels = [shapes[j][1] for j in keys]
@@ -228,11 +261,33 @@ def load_payload(
     body, init, rad, kind = bodies[i]
     fixed = {b[0]: parts[j][1] for j, b in bodies.items() if j != i}
     p.resetBasePositionAndOrientation(body, init[:3], init[3:7])
+    from .appliance_bindings import COMPONENTS, matches
+
+    compartment = result.get("liner")
+    dedicated = compartment in {v[0] for v in COMPONENTS.values()}
     floors = []
     for j, (other, pose, _, typ) in bodies.items():
         if parts[j][0] != str(dest) or typ != "box":
             continue
-        if receiver == "dishwasher" and "tray" not in shapes[j][1].lower():
+        if dedicated and not any(
+            matches(x, compartment) for x in (parts[j][2], shapes[j][1])
+        ):
+            continue
+        if (
+            not dedicated
+            and receiver == "washing_machine"
+            and not any(matches(x, "drum") for x in (parts[j][2], shapes[j][1]))
+        ):
+            continue
+        if receiver == "cupboard" and (
+            "door" in shapes[j][1].lower() or "cabinet" not in shapes[j][1].lower()
+        ):
+            continue
+        if (
+            not dedicated
+            and receiver == "dishwasher"
+            and "tray" not in shapes[j][1].lower()
+        ):
             continue
         if receiver == "freezer" and shapes[j][1] != "PRE_APP_Fridge_01_06":
             continue
@@ -242,8 +297,10 @@ def load_payload(
         ):
             continue
         a, b = map(np.asarray, p.getAABB(other))
-        if receiver == "dishwasher" and (
-            b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.25
+        if (
+            not dedicated
+            and receiver == "dishwasher"
+            and (b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.25)
         ):
             continue
         if receiver == "sink" and (b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.12):
@@ -261,11 +318,30 @@ def load_payload(
     def candidates():
         for support, a, b in sorted(floors, key=lambda x: -x[2][1]):
             # The appliance roof can also settle a carton, but is outside the compartment.
+            if receiver == "cupboard" and not any(
+                l[1] > b[1] + 0.01
+                and np.all(l[axes] < b[axes])
+                and np.all(h[axes] > a[axes])
+                for _, l, h in floors
+            ):
+                continue
             if receiver == "freezer":
                 names = [parts[j][2] for j, v in bodies.items() if v[0] == support]
                 if names != ["Collider 7"]:
                     continue
             top = b[1] + 0.5
+            if dedicated:
+                # A base without an observed upper boundary is not a storage cell.
+                caps = [
+                    l[1]
+                    for _, l, h in floors
+                    if l[1] > b[1] + 0.01
+                    and np.all(l[axes] <= a[axes])
+                    and np.all(h[axes] >= b[axes])
+                ]
+                if not caps:
+                    continue
+                top = min(caps)
             if receiver in (
                 "dishwasher",
                 "sink",
@@ -274,7 +350,8 @@ def load_payload(
                 "cupboard",
             ):
                 top = min(
-                    [
+                    [top]
+                    + [
                         l[1]
                         for _, l, h in floors
                         if l[1] > b[1] + 0.01
@@ -346,9 +423,27 @@ def load_payload(
                                     [init, near, far, entry, at, target],
                                     "around",
                                 )
-                if receiver not in ("dishwasher", "table", "kitchen_counter", "desk"):
+                if not dedicated and receiver not in (
+                    "dishwasher",
+                    "table",
+                    "kitchen_counter",
+                    "desk",
+                    "cupboard",
+                    "sink",
+                    "dishrack",
+                    "bed",
+                    "mousepad",
+                    "washing_machine",
+                ):
                     continue
-                for x, z in [(0, 0), (0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45)]:
+                offsets = [(0, 0), (0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45)]
+                if receiver == "table" and required:
+                    offsets.extend(
+                        (x, z)
+                        for x in (-0.25, 0.25, -0.42, 0.42)
+                        for z in (-0.24, 0.24, -0.42, 0.42)
+                    )
+                for x, z in offsets:
                     target = end.copy()
                     target[3:7] = q
                     target[:3] += (low + high - l - h) / 2 + span * [x, 0, z]
@@ -356,6 +451,49 @@ def load_payload(
                     above = target.copy()
                     above[1] += 0.03
                     yield support, a, b, (low, high), [init, above, target], "slot"
+                    for dh in (0.12, 0.28):
+                        highpoint = above.copy()
+                        highpoint[1] = max(above[1] + dh, init[1] + 0.08)
+                        lift = np.array(init)
+                        lift[1] = highpoint[1]
+                        yield (
+                            support,
+                            a,
+                            b,
+                            (low, high),
+                            [init, lift, highpoint, above, target],
+                            "lift",
+                        )
+                    if receiver == "dishwasher":
+                        # Enter from the observed open door side, above the tray lip.
+                        for j, (other, _, _, _) in bodies.items():
+                            if (
+                                parts[j][0] != str(dest)
+                                or parts[j][2] != "Collider"
+                                or shapes[j][1] != "MOD_APP_Dishwasher_door_01"
+                            ):
+                                continue
+                            center = np.mean(p.getAABB(other), axis=0)
+                            axis = max(
+                                (0, 2), key=lambda j: abs(center[j] - (a[j] + b[j]) / 2)
+                            )
+                            stage = above.copy()
+                            stage[axis] = center[axis]
+                            stage[1] += 0.205
+                            bridge = above.copy()
+                            bridge[1] = stage[1]
+                            over = stage.copy()
+                            over[1] = max(
+                                init[1], stage[1], p.getAABB(other)[1][1] + 0.22
+                            )
+                            yield (
+                                support,
+                                a,
+                                b,
+                                (low, high),
+                                [init, over, stage, bridge, above, target],
+                                "rack",
+                            )
 
     for angle in [50, 65] if receiver == "freezer" else [None]:
         if angle == 65:
@@ -365,6 +503,12 @@ def load_payload(
                 break
         for support, a, b, bounds, route, mode in candidates():
             trial = dict(result)
+            if mode != "measured" and any(
+                blocked_waypoint(p, body, fixed, waypoint)
+                for waypoint in reversed(route[1:])
+            ):
+                result.setdefault("blocker", "obstructed waypoint")
+                continue
             if not clear_path(p, body, fixed, rad, route, support, trial):
                 result.setdefault("blocker", trial["blocker"])
                 if trial["blocked_sample"] == 1:
@@ -386,6 +530,7 @@ def load_payload(
                         bounds=bounds,
                         drift=drift,
                         settled=slots,
+                        convex_support=kind in ("mesh_hull", "convex"),
                     ):
                         break
                 else:
@@ -400,6 +545,7 @@ def load_payload(
                 for s in slots
             ):
                 continue
+            slot["kind"] = kind
             slot["compound"] = components
             slot["floor"] = [a.tolist(), b.tolist()]
             trial.pop("blocker", None)

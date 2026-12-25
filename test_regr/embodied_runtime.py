@@ -94,7 +94,7 @@ class Benchmark:
             from test_regr.JointEmbodiedAgentInterface.transfer.safety.benchmark import planning_evidence
             episode.audit_context, episode.planning_evidence = planning_evidence(
                 self.domain, context, self, instruments=episode.resources.get("physical_instruments"),
-                reconstruction=reconstruction)
+                reconstruction=reconstruction, igibson_capabilities=episode.resources.get("igibson_capabilities"))
         context = dict(context, safety_profile=episode.config["profile"], safety_audit=partial(self.prefix, episode))
         if policy is not None:
             from domiknows.embodiedAgent.planning import bind_profile

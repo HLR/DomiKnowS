@@ -1,0 +1,106 @@
+{
+  "bench-standalone": {
+    "before": {
+      "reasons": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "admitted": 427,
+      "statuses": {}
+    },
+    "after": {
+      "reasons": {
+        "accepted": 438
+      },
+      "admitted": 438,
+      "statuses": {}
+    },
+    "changed": 11,
+    "unexpected": [],
+    "mode_delta": [],
+    "policy_changed": 0
+  },
+  "bench-joint": {
+    "before": {
+      "reasons": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "admitted": 427,
+      "statuses": {}
+    },
+    "after": {
+      "reasons": {
+        "accepted": 438
+      },
+      "admitted": 438,
+      "statuses": {}
+    },
+    "changed": 11,
+    "unexpected": [],
+    "mode_delta": [],
+    "policy_changed": 0
+  },
+  "safe-standalone": {
+    "before": {
+      "reasons": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "admitted": 425,
+      "statuses": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      }
+    },
+    "after": {
+      "reasons": {
+        "accepted": 438
+      },
+      "admitted": 438,
+      "statuses": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      }
+    },
+    "changed": 13,
+    "unexpected": [],
+    "mode_delta": [],
+    "policy_changed": 0
+  },
+  "safe-joint": {
+    "before": {
+      "reasons": {
+        "accepted": 427,
+        "goal": 11
+      },
+      "admitted": 425,
+      "statuses": {
+        "pending": 292,
+        "domain_rejected": 11,
+        "violation": 2,
+        "passed": 70,
+        "no_checks": 63
+      }
+    },
+    "after": {
+      "reasons": {
+        "accepted": 438
+      },
+      "admitted": 438,
+      "statuses": {
+        "pending": 305,
+        "passed": 70,
+        "no_checks": 63
+      }
+    },
+    "changed": 13,
+    "unexpected": [],
+    "mode_delta": [],
+    "policy_changed": 0
+  }
+}

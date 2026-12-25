@@ -1,0 +1,41 @@
+{
+  "branches": {
+    "VLMeval": {
+      "commit": "93139a52c274450d853a0ecfd6976d71ded91673",
+      "paths": [
+        "VLABench/tasks/hierarchical_tasks/composite/rearrange_chemistry_tube.py",
+        "VLABench/tasks/hierarchical_tasks/composite/take_chemistry_experiment.py",
+        "VLABench/tasks/hierarchical_tasks/primitive/select_chemistry_tube_series.py"
+      ]
+    },
+    "dev_joey": {
+      "commit": "2ab5bf1063a6ffd87ea6d73c4557dbbe1128c6e2",
+      "paths": [
+        "VLABench/tasks/hierarchical_tasks/composite/rearrange_chemistry_tube.py",
+        "VLABench/tasks/hierarchical_tasks/composite/take_chemistry_experiment.py",
+        "VLABench/tasks/hierarchical_tasks/primitive/select_chemistry_tube_series.py"
+      ]
+    },
+    "jjdev": {
+      "commit": "32aa4a05770fbd1fc704d5374699bbb507767008",
+      "paths": [
+        "VLABench/tasks/hierarchical_tasks/composite/rearrange_chemistry_tube.py",
+        "VLABench/tasks/hierarchical_tasks/composite/take_chemistry_experiment.py",
+        "VLABench/tasks/hierarchical_tasks/primitive/select_chemistry_tube_series.py"
+      ]
+    },
+    "main": {
+      "commit": "cf588fe60c0c7282174fe979f5913170cfe69017",
+      "paths": [
+        "VLABench/tasks/hierarchical_tasks/composite/rearrange_chemistry_tube.py",
+        "VLABench/tasks/hierarchical_tasks/composite/take_chemistry_experiment.py",
+        "VLABench/tasks/hierarchical_tasks/primitive/select_chemistry_tube_series.py"
+      ]
+    }
+  },
+  "issues": {
+    "flask": 0,
+    "borosilicate": 0,
+    "wetted": 0
+  }
+}
