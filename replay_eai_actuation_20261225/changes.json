@@ -1,0 +1,326 @@
+[
+  {
+    "plan": "152_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "181_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "181_2",
+    "index": 9,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[POUR] <water> (1.1001) <water_glass> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "201_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "201_1",
+    "index": 10,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "223_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "223_2",
+    "index": 13,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "27_2",
+    "index": 7,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <washing_machine> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "27_2",
+    "index": 12,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <washing_machine> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "298_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "317_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <kitchen_cabinet> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "327_2",
+    "index": 2,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "383_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "383_1",
+    "index": 13,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "392_2",
+    "index": 2,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "417_1",
+    "index": 1,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <washing_machine> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "417_1",
+    "index": 17,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <washing_machine> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "600_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "609_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "703_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "710_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <kitchen_cabinet> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "746_1",
+    "index": 6,
+    "rule": "transfer_compatible",
+    "before": false,
+    "after": true,
+    "command": "[PUTBACK] <dish_soap> (1.1000) <sink> (1.231)",
+    "reason": null
+  },
+  {
+    "plan": "755_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <kitchen_cabinet> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "772_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "783_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "815_2",
+    "index": 5,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "815_2",
+    "index": 10,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "826_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "837_2",
+    "index": 9,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <freezer> (1.289)",
+    "reason": null
+  },
+  {
+    "plan": "850_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <washing_machine> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "850_1",
+    "index": 7,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <washing_machine> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "850_1",
+    "index": 12,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <washing_machine> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "856_1",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "856_1",
+    "index": 10,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <dishwasher> (1.1000)",
+    "reason": null
+  },
+  {
+    "plan": "954_2",
+    "index": 4,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[OPEN] <washing_machine> (1.1001)",
+    "reason": null
+  },
+  {
+    "plan": "954_2",
+    "index": 20,
+    "rule": "necessary_sweep_clear",
+    "before": false,
+    "after": true,
+    "command": "[CLOSE] <washing_machine> (1.1001)",
+    "reason": null
+  }
+]

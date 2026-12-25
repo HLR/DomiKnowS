@@ -59,7 +59,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                         stage="$R/vh38"
                         if [[ "$refined" == 1 ]]; then
                             stage="$R/vh39"
-                            mounts+=(-e VH_REFINED=1)
+                            mounts+=(-e VH_REFINED=1 -e VH_SHELF_VIEW="${VH_SHELF_VIEW:-0}")
                             if [[ "$adaptive" == 1 ]]; then
                                 stage="$R/vh41"
                                 mounts+=(-e VH_ADAPTIVE=1)

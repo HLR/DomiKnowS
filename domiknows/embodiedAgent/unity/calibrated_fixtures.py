@@ -250,8 +250,14 @@ def evaluate(row):
             return None
         if pair[0] == "cupboard" and not t["historical"]:
             return None
-        if pair[0] == "dishwasher" and not t["layout"]:
-            return None
+        if pair[0] == "dishwasher":
+            if not t["layout"]:
+                return None
+            if row.get("source") == "appliance30":
+                from .recovery import check_mount
+
+                if not check_mount(row, row.get("mount_receipt")):
+                    return None
         if len(t["carried"]) != t["dynamic"]:
             return None
         for held in t["carried"]:

@@ -192,6 +192,7 @@ public sealed partial class Observer {
         bool clear=false;
         foreach(float height in new[]{1.1f,1.35f,1.6f})
             if(Visible(target,agent.transform.position+Vector3.up*height,-1))clear=true;
+        if(!clear)clear=ShelfView(target,agent.transform.position,true);
         Audit("live-sight\t"+line+"\t"+id+"\t"+clear);
         return clear;
     }
@@ -225,7 +226,8 @@ public sealed partial class Observer {
                 if(!NavMesh.SamplePosition(p,out hit,.15f,agent.areaMask))continue;
                 if(!Visible(target,hit.position+Vector3.up*1.35f,-1) &&
                    (!Planner || (!Visible(target,hit.position+Vector3.up*1.1f,-1) &&
-                                 !Visible(target,hit.position+Vector3.up*1.6f,-1))))continue;
+                                 !Visible(target,hit.position+Vector3.up*1.6f,-1))) &&
+                   !ShelfView(target,hit.position,false))continue;
                 var route=new NavMeshPath();
                 if(!agent.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
                 var pts=route.corners;
@@ -244,7 +246,7 @@ public sealed partial class Observer {
         Audit("reroute\t"+id+"\t"+(best==null?"blocked":cost.ToString()));
         if(best==null || !agent.updatePosition)yield break;
         if(agent.hasPath){
-            if(!RetryView || agent.pathPending || (!agent.isStopped && agent.velocity.sqrMagnitude>.0001f))yield break;
+            if((!RetryView && !ShelfSensors) || agent.pathPending || (!agent.isStopped && agent.velocity.sqrMagnitude>.0001f))yield break;
             agent.ResetPath();
         }
         bool stopped=agent.isStopped;
@@ -435,6 +437,7 @@ public sealed partial class Observer {
         if(!recorder.BreakExecution() && Mounted)yield return Actuate(line,recorder);
         if(recorder.BreakExecution())yield break;
         if(!active || active.writer==null || recorder.BreakExecution())yield break;
+        FinishShelfGrab(line);
         if(deferred.Count>0 && Environment.GetEnvironmentVariable("VH_REAPPROACH")=="1")
             yield return Reapproach(line);
         if(Controller && deferred.Count>0 && line>=0 && commands!=null &&

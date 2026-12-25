@@ -80,3 +80,64 @@ def hold(p, owner, fields, before):
         (handle, (*center, 0, 0, 0, 1, 1, 1, 1), float(np.linalg.norm(half)), "locked"),
         dict(e, lower=lo.tolist(), upper=hi.tolist(), mode="locked", padding=0.10),
     )
+
+
+def mounted_prefix(row, repair, audit, result):
+    """Recognize only a native one-to-one approach through the opening."""
+    if (
+        row["source"] != "appliance30"
+        or not repair.get("adaptive")
+        or row["action"] != "open"
+        or row["subject"].rsplit("_", 1)[0] != "dishwasher"
+        or not result.get("prefix_only")
+        or result.get("status") != "completed"
+        or result.get("key") != row["plan"]
+        or result.get("submitted") != row["index"] + 1
+        or repair.get("removed")
+        or repair.get("drives")
+        or repair.get("insertions")
+        or result.get("proxies")
+        or repair.get("indices") != list(range(row["index"] + 1))
+    ):
+        return None
+    if sum(s.startswith("fixture-placement\t") for s in audit.splitlines()) != 1:
+        return None
+    if "fixture-absent" in audit or "layout-skipped" in audit:
+        return None
+    receipt = {
+        "commands": repair.get("native_commands", []),
+        "layout": repair.get("layout", []),
+        "trace": row["trace"],
+        "audit": row["audit"],
+    }
+    return receipt if check_mount(row, receipt) else None
+
+
+def check_mount(row, receipt):
+    from .calibrated_fixtures import event
+
+    if not receipt or not receipt.get("layout"):
+        return False
+    if (
+        str(receipt["layout"][0]) != row["subject"].rsplit("_", 1)[1]
+        or receipt.get("trace") != row["trace"]
+        or receipt.get("audit") != row["audit"]
+    ):
+        return False
+    expected = [*row["events"], event(row["command"])]
+    if not all(v in ("find", "walk") for v, args in expected[:-1]):
+        return False
+
+    def normalize(items):
+        return [
+            (
+                v,
+                [
+                    (s.rsplit("_", 1)[0].replace("_", ""), s.rsplit("_", 1)[1])
+                    for s in args
+                ],
+            )
+            for v, args in items
+        ]
+
+    return normalize(map(event, receipt["commands"])) == normalize(expected)

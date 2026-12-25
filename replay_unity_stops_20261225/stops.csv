@@ -1,0 +1,42 @@
+plan,before,after,verb,commands,resumed_indices,last_resume,previous_prefix,prefix,last_prefix_resume,handoff,message
+1083_2,Error parsing script: Requested value 'WASH' was not found.,unsupported verb,WASH,13,0,,completed,completed,6,checkpoint_unavailable,Error parsing script: Requested value 'WASH' was not found.
+171_2,EXECUTION_GENERAL: Script is impossible to execute,native planner,,17,0,,,,,,EXECUTION_GENERAL: Script is impossible to execute
+181_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,12,0,,unsuccessful,completed,8,checkpoint_unavailable,Error parsing script: Requested value 'POUR' was not found.
+183_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,18,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+229_1,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,19,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+26_1,PROCESS WALK: Can not select object: cup EXECUTION_GENERAL: Script is impossible to execute,target selection,,16,0,,,,,,PROCESS WALK: Can not select object: cup EXECUTION_GENERAL: Script is impossible to execute
+286_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,13,0,,unsuccessful,unsuccessful,3,,Error parsing script: Requested value 'POUR' was not found.
+310_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,18,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+317_2,Error parsing script: Requested value 'PUSH' was not found.,unsupported verb,PUSH,15,0,,unsuccessful,completed,9,checkpoint_unavailable,Error parsing script: Requested value 'PUSH' was not found.
+31_1,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,24,0,,completed,completed,7,checkpoint_unavailable,Error parsing script: Requested value 'POUR' was not found.
+341_1,Post-action visibility unavailable,occluded target,,16,12,12,unsuccessful,unsuccessful,12,,Post-action visibility unavailable
+392_2,Post-action visibility unavailable,occluded target,,12,5,4,completed,completed,3,checkpoint_unavailable,Post-action visibility unavailable
+397_1,Error parsing script: Requested value 'SCRUB' was not found.,unsupported verb,SCRUB,10,0,,completed,completed,6,checkpoint_unavailable,Error parsing script: Requested value 'SCRUB' was not found.
+415_1,Error parsing script: Requested value 'PUTON' was not found.,unsupported verb,PUTON,7,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'PUTON' was not found.
+429_2,Error parsing script: Requested value 'WASH' was not found.,unsupported verb,WASH,11,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'WASH' was not found.
+446_2,Post-action visibility unavailable,occluded target,,13,3,3,,,,,Post-action visibility unavailable
+481_2,Error parsing script: Requested value 'TYPE' was not found.,unsupported verb,TYPE,13,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'TYPE' was not found.
+488_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,10,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+509_2,Error parsing script: Requested value 'PUTOFF' was not found.,unsupported verb,PUTOFF,23,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'PUTOFF' was not found.
+532_1,Post-action visibility unavailable,completed,,15,14,14,,,,,
+553_2,Error parsing script: Requested value 'RINSE' was not found.,unsupported verb,RINSE,12,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'RINSE' was not found.
+594_2,Error parsing script: Requested value 'RINSE' was not found.,unsupported verb,RINSE,8,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'RINSE' was not found.
+617_2,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute,target selection,,10,0,,unsuccessful,unsuccessful,,,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute
+670_2,Error parsing script: Requested value 'TYPE' was not found.,unsupported verb,TYPE,24,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'TYPE' was not found.
+688_1,EXECUTION_GENERAL: Script is impossible to execute,native planner,,18,0,,,,,,EXECUTION_GENERAL: Script is impossible to execute
+699_1,Error parsing script: Requested value 'READ' was not found.,unsupported verb,READ,19,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'READ' was not found.
+710_2,Post-action visibility unavailable,completed,,8,7,7,,,,,
+721_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,18,0,,completed,completed,0,checkpoint_unavailable,Error parsing script: Requested value 'POUR' was not found.
+746_1,Error parsing script: Requested value 'WASH' was not found.,unsupported verb,WASH,11,0,,completed,completed,9,checkpoint_unavailable,Error parsing script: Requested value 'WASH' was not found.
+750_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,15,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+755_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,16,0,,unsuccessful,completed,8,checkpoint_unavailable,Error parsing script: Requested value 'POUR' was not found.
+764_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,18,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'POUR' was not found.
+783_1,EXECUTION_GENERAL: Script is impossible to execute,native planner,,27,0,,,,,,EXECUTION_GENERAL: Script is impossible to execute
+788_1,Post-action visibility unavailable,completed,,15,14,14,,,,,
+814_1,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,11,0,,unsuccessful,unsuccessful,3,,Error parsing script: Requested value 'POUR' was not found.
+826_1,EXECUTION_GENERAL: Script is impossible to execute,native planner,,54,0,,,,,,EXECUTION_GENERAL: Script is impossible to execute
+875_1,Error parsing script: Requested value 'LIE' was not found.,unsupported verb,LIE,11,0,,unsuccessful,unsuccessful,,,Error parsing script: Requested value 'LIE' was not found.
+878_2,Error parsing script: Requested value 'POUR' was not found.,unsupported verb,POUR,12,0,,unsuccessful,unsuccessful,3,,Error parsing script: Requested value 'POUR' was not found.
+896_2,EXECUTION_GENERAL: Script is impossible to execute,native planner,,9,0,,completed,completed,6,checkpoint_unavailable,EXECUTION_GENERAL: Script is impossible to execute
+961_1,Error parsing script: Requested value 'SQUEEZE' was not found.,unsupported verb,SQUEEZE,15,0,,completed,completed,8,checkpoint_unavailable,Error parsing script: Requested value 'SQUEEZE' was not found.
+988_1,Error parsing script: Requested value 'SQUEEZE' was not found.,unsupported verb,SQUEEZE,18,0,,completed,completed,3,checkpoint_unavailable,Error parsing script: Requested value 'SQUEEZE' was not found.

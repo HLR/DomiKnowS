@@ -70,6 +70,23 @@ def physical_grip(record, entities):
     return len(prefix), digest([[op, [target]] for op, target in prefix]), action, subject
 
 
+def slicer_tools(scene, entry, entities):
+    """Read native Slicer states from an already validated reset catalog."""
+    records = entry["records"]
+    known = set(records[0]["instances"]).intersection(scene["types"], entities)
+    tools = set()
+    for row in records:
+        if row.get("sensor") != "slicer":
+            continue
+        bodies = row.get("bodies")
+        if (row.get("name") in known and row.get("capability") == "Slicer"
+                and isinstance(bodies, list) and bodies
+                and all(type(b) is int and b >= 0 for b in bodies)
+                and len(set(bodies)) == len(bodies)):
+            tools.add(row["name"])
+    return tools
+
+
 def capabilities(key, scene, entry):
     if (entry.get("key") != key or entry.get("reset") != reset_digest(scene)
             or entry.get("engine") != "igibson" or entry.get("modified") is not False

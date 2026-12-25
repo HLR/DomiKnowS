@@ -172,3 +172,41 @@ def test_locked_envelope_uses_actual_samples():
         assert recovery.hold(client, "3", box, history) is None
     finally:
         client.disconnect()
+
+
+def test_mounted_prefix():
+    row = {
+        "source": "appliance30",
+        "action": "open",
+        "plan": "1",
+        "index": 2,
+        "subject": "dishwasher_13",
+        "trace": "trace",
+        "audit": "audit",
+        "events": [["walk", ["dining_room_201"]], ["find", ["dishwasher_13"]]],
+        "command": "[OPEN] <dishwasher> (1.13)",
+    }
+    repair = {
+        "adaptive": True,
+        "indices": [0, 1, 2],
+        "layout": [13, 14],
+        "native_commands": [
+            "[WALK] <diningroom> (201)",
+            "[FIND] <dishwasher> (13)",
+            "[OPEN] <dishwasher> (13)",
+        ],
+    }
+    result = {"prefix_only": True, "status": "completed", "key": "1", "submitted": 3}
+    audit = "fixture-placement\tstart\tfinish"
+    receipt = recovery.mounted_prefix(row, repair, audit, result)
+    assert recovery.check_mount(row, receipt)
+    assert not recovery.mounted_prefix(
+        row, dict(repair, indices=[0, 2, 3]), audit, result
+    )
+    assert not recovery.mounted_prefix(row, dict(repair, removed=[13]), audit, result)
+    assert not recovery.mounted_prefix(row, repair, audit + "\nfixture-absent", result)
+    assert not recovery.mounted_prefix(row, repair, audit, dict(result, submitted=2))
+    assert not recovery.check_mount(dict(row, trace="wrong"), receipt)
+    assert not recovery.check_mount(row, dict(receipt, layout=[14, 13]))
+    repair["native_commands"][1] = "[FIND] <dishwasher> (14)"
+    assert not recovery.mounted_prefix(row, repair, audit, result)

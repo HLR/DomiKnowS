@@ -1,7 +1,20 @@
 import pytest
 
 from domiknows.embodiedAgent.instruments import reset_digest
-from .igibson_capabilities import capabilities
+from .igibson_capabilities import capabilities, slicer_tools
+
+
+def test_slicer_requires_native_state_and_addressable_reset_body():
+    scene = {"types": {"tool": "object"}}
+    sample = dict(sensor="slicer", name="tool", bodies=[7], capability="Slicer")
+    entry = {"records": [{"instances": ["tool"]}, sample]}
+    assert slicer_tools(scene, entry, ["tool"]) == {"tool"}
+    assert not slicer_tools(scene, entry, ["other"])
+    assert not slicer_tools({"types": {}}, entry, ["tool"])
+    for change in (dict(capability="Sliced"), dict(bodies=[]), dict(bodies=[True]),
+                   dict(bodies=[7, 7]), dict(name="knife")):
+        entry["records"][1] = dict(sample, **change)
+        assert not slicer_tools(scene, entry, ["tool"])
 
 
 def test_native_capabilities_require_bound_instances_and_distinct_bodies():

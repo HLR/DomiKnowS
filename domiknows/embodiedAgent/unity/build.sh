@@ -19,7 +19,7 @@ refs=(-nostdlib -noconfig -r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.
 mcs -target:library "${refs[@]}" -r:$M/UnityEngine.AIModule.dll -out:observation/Actions.dll ScriptController.cs Approach.cs ActionDriver.cs UnityRig.cs NativeReach.cs NativeBindings.cs NativeSignals.cs
 mcs "${refs[@]}" -r:observation/Actions.dll -out:observation/SignalControl.exe SignalControl.cs
 MONO_PATH="$MONO_PATH:$M" "$D/bin/mono-sgen" observation/SignalControl.exe
-mcs -target:library -nostdlib -noconfig -r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.dll -r:$M/UnityEngine.dll -r:$M/UnityEngine.CoreModule.dll -r:$M/UnityEngine.PhysicsModule.dll -r:$M/UnityEngine.AnimationModule.dll -r:$M/Assembly-CSharp.dll -r:$M/UnityEngine.AIModule.dll -out:observation/Observer.dll Observer.cs Recovery.cs LiveCheckpoint.cs SweepProbe.cs MaterialControls.cs
+mcs -target:library -nostdlib -noconfig -r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.dll -r:$M/UnityEngine.dll -r:$M/UnityEngine.CoreModule.dll -r:$M/UnityEngine.PhysicsModule.dll -r:$M/UnityEngine.AnimationModule.dll -r:$M/Assembly-CSharp.dll -r:$M/UnityEngine.AIModule.dll -out:observation/Observer.dll Observer.cs Recovery.cs LiveCheckpoint.cs ShelfView.cs SweepProbe.cs MaterialControls.cs
 out=$(mktemp -d)
 "$D/bin/mono-sgen" BuildObserver.exe "$M/Assembly-CSharp.dll" observation/Observer.dll "$out/Assembly-CSharp.dll"
 cp "$out/Assembly-CSharp.dll" observation/Assembly-CSharp.dll

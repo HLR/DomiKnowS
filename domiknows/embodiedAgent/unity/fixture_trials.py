@@ -690,7 +690,7 @@ def sweep(p, base, row, r, angle, history, repair):
         "mount": ("cabinet-mount\t" + target + "\t" + expected + "\t0.014")
         in audit.splitlines(),
         "layout": bool(
-            row["source"] == "reconstructed30"
+            (row["source"] == "reconstructed30" or bool(row.get("mount_receipt")))
             and repair["layout"]
             and str(repair["layout"][0]) == target
             and "fixture-absent" not in audit
@@ -894,6 +894,15 @@ def build(folder):
                                 "bound"
                             ):
                                 raise ValueError("Coffee pot is not a reservoir lid")
+                            if source == "appliance30":
+                                from .recovery import mounted_prefix
+
+                                row["mount_receipt"] = mounted_prefix(
+                                    row,
+                                    repair,
+                                    content(base, ".audit").read_text(),
+                                    result,
+                                )
                             t = sweep(
                                 p,
                                 base,

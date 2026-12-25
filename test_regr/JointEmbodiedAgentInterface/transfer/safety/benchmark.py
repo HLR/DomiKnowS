@@ -279,7 +279,8 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
         rows = _eai(context, info)
         if igibson_capabilities is not None:
             info.containers.update(dict.fromkeys(containers.intersection(context["entities"]), True))
-            from .igibson_capabilities import fixed_mouth
+            from .igibson_capabilities import fixed_mouth, slicer_tools
+            info.tools.update(slicer_tools(scene, igibson_capabilities, context["entities"]))
             present = {row["entity"] for row in rows["static_entity_facts"]}
             for record in igibson_capabilities["records"]:
                 name = record.get("receiver")
