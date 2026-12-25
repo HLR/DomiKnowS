@@ -1,0 +1,92 @@
+[
+  {
+    "file": "configs/constant.py",
+    "sha256": "5fee10945957fcabaffa14a58ba04be7e89c0aace34f311f700dbba3497bf18c",
+    "matches": [
+      [
+        57,
+        "\"basket\":[components.CommonContainer, get_object_list(os.path.join(xml_root, \"obj/meshes/containers/basket\"))],"
+      ],
+      [
+        70,
+        "\"giftbox\": [components.CommonContainer, get_object_list(os.path.join(xml_root, \"obj/meshes/containers/boxes/giftbox\"))],"
+      ],
+      [
+        136,
+        "\"flask\": [components.CommonContainer, \"obj/meshes/tube/flask/flask.xml\"],"
+      ],
+      [
+        164,
+        "\"knifeholder\":[components.CommonContainer, get_object_list(os.path.join(xml_root, \"obj/meshes/tablewares/holders/knifeholder\"))],"
+      ],
+      [
+        165,
+        "\"knifeholder_seen\":[components.CommonContainer, get_object_list(os.path.join(xml_root, \"obj/meshes/tablewares/holders/knifeholder\"), all=False)],"
+      ],
+      [
+        166,
+        "\"knifeholder_unseen\":[components.CommonContainer, get_object_list(os.path.join(xml_root, \"obj/meshes/tablewares/holders/knifeholder\"), all=False, seen=False)],"
+      ],
+      [
+        296,
+        "\"seesaw\": [components.CommonContainer, \"obj/meshes/tools/seesaw_machine/seesaw_machine.xml\"],"
+      ]
+    ]
+  },
+  {
+    "file": "configs/task_config.json",
+    "sha256": "c1009c7bd09d55b72892a6f2db0a685b23848613846961ba6028ed595ecf5f10",
+    "matches": [
+      [
+        775,
+        "\"seen_container\": [\"flask\"],"
+      ],
+      [
+        776,
+        "\"unseen_container\": [\"flask\"],"
+      ]
+    ]
+  },
+  {
+    "file": "configs/task_related/experiment.json",
+    "sha256": "e9137598a919cdedfb2b5797c2eb82585e6a786a12cdab040af8fafc95f4eaa7",
+    "matches": []
+  },
+  {
+    "file": "tasks/components/container.py",
+    "sha256": "1db8269a56f15ddd0f61dd4cb82008fd0cb3af9ea8dc70f50cb31c94c6789a96",
+    "matches": [
+      [
+        34,
+        "@register.add_entity(\"CommonContainer\")"
+      ],
+      [
+        35,
+        "class CommonContainer(Entity, ContainerMiXin):"
+      ],
+      [
+        120,
+        "class ContainerWithDoor(CommonContainer):"
+      ],
+      [
+        197,
+        "class ContainerWithDrawer(CommonContainer):"
+      ]
+    ]
+  },
+  {
+    "file": "tasks/components/entity.py",
+    "sha256": "654c882dc0274882b8b4ae2bdd0caad87483268e4fda87492739f830b9a2e024",
+    "matches": []
+  },
+  {
+    "file": "tasks/hierarchical_tasks/composite/take_chemistry_experiment.py",
+    "sha256": "5a8cbbc92096461bf1653021b51c958e16f9b4d76ef6b7763a73d55d35bff189",
+    "matches": []
+  },
+  {
+    "file": "tasks/components/specific_entities/common_entities.py",
+    "sha256": "40e924f823752649169a0582e7e082edd03f78401b15d9a05058c2f1b03e4dba",
+    "matches": []
+  }
+]
