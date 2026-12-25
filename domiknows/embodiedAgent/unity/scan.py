@@ -123,7 +123,11 @@ def analyze(p, data, index, line, *, release_test=None, resolution=None, payload
             continue
         if payload_test and i not in movers and parts[i][0] in held_ids:
             from .carried_payload import swept_obstacle
-            tracked = swept_obstacle(p, parts[i][0], shapes[i][4:], before, changed)
+            if snapshot:
+                from .recovery import hold
+                tracked=hold(p,parts[i][0],shapes[i][4:],before)
+            else:
+                tracked = swept_obstacle(p, parts[i][0], shapes[i][4:], before, changed)
             if tracked is not None:
                 bodies[i], envelope = tracked
                 held_envelopes.append(envelope)

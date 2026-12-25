@@ -279,6 +279,15 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
         rows = _eai(context, info)
         if igibson_capabilities is not None:
             info.containers.update(dict.fromkeys(containers.intersection(context["entities"]), True))
+            from .igibson_capabilities import fixed_mouth
+            present = {row["entity"] for row in rows["static_entity_facts"]}
+            for record in igibson_capabilities["records"]:
+                name = record.get("receiver")
+                if (record.get("sensor") == "rigid_mouth" and name in info.containers
+                        and name not in openings and name not in present and fixed_mouth(record)):
+                    rows["static_entity_facts"].append(dict(
+                        entity=name, encloses=False, source="iGibson fixed open cavity, no closure joints"))
+                    present.add(name)
             supplement(rows, {"static_action_affordances": [
                 dict(skill=skill, target=name, supports_action=True, source="iGibson Open joint range")
                 for name in sorted(openings.intersection(context["entities"]))
@@ -307,6 +316,11 @@ def planning_evidence(domain, context, owner, *, instruments=None, reconstructio
                     raise ValueError("Expected state-bound physical measurements only")
             scene_data["observations"] = instruments.get("observations", ())
         evidence = SceneEvidence(scene_data)
+        if igibson_capabilities is not None:
+            from .igibson_capabilities import physical_grip
+            for record in igibson_capabilities["records"]:
+                if record.get("sensor") == "physical_hand":
+                    evidence.friction_grasps.add(physical_grip(record, context["entities"]))
         if reconstruction is not None:
             evidence.controller = reconstruction.bind(context["scene_key"], evidence.scene_hash)
             evidence.has_state_bound_measurements = True

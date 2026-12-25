@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from . import scan
-from .appliance_bindings import component_evidence, observed_stance
+from .appliance_bindings import observed_stance
 from .calibrated_fixtures import (
     POWER,
     SITES,
@@ -23,6 +23,7 @@ from .calibrated_fixtures import (
     valid,
 )
 from .geometry import classify, release_trial, solid, travel
+from .load_basket import identify as component_evidence
 from .reconstruction import Reconstruction, circuit
 from .session import digest
 
@@ -731,6 +732,8 @@ def build(folder):
         for k, scene in data["profile"]["scenes"].items():
             scene.pop("calibrated_trials", None)
             retained = {}
+            cache = {}
+            ledger = []
             operations = scene.get("probe", {}).get("operations", {})
             for key in sorted(operations, key=int):
                 op = operations[key]
@@ -792,6 +795,9 @@ def build(folder):
                     if rule == POWER
                     else root / m["trace"][:-7]
                 )
+                from .recovery import recover
+
+                base = recover(root, base, row)
                 if not content(base, ".audit").exists():
                     continue
                 try:
@@ -921,6 +927,25 @@ def build(folder):
                                     retained,
                                 )
                     row["measurement"] = t
+                    if (
+                        rule == TRANSFER
+                        and action in ("putin", "putback")
+                        and identities(row) not in SUPPORTS
+                    ):
+                        from .load_search import alternate
+
+                        cache[i] = (trace, None if source == "checkpoint" else n)
+
+                        def rerun(r, item, prior):
+                            path_, native = item
+                            return trial(
+                                p, scan.load(path_), native, r, identities(r), prior
+                            )
+
+                        retry = alternate(scene, row, retained, cache, rerun)
+                        if retry:
+                            t = retry
+                            row["measurement"] = t
                     if t and valid(row, scene) and evaluate(row):
                         scene.setdefault("calibrated_trials", {})[key] = row
                         if t.get("slot"):
@@ -930,6 +955,8 @@ def build(folder):
                             )
                 except (ValueError, FileNotFoundError) as e:
                     row["reason"] = str(e)
+                ledger.append((key, row))
+            for key, row in ledger:
                 print(
                     json.dumps(
                         dict(row, passed=key in scene.get("calibrated_trials", {}))

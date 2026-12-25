@@ -1,0 +1,11 @@
+[
+  {
+    "plan": "710_2",
+    "index": 3,
+    "rule": "necessary_sweep_clear",
+    "before": true,
+    "after": false,
+    "command": "[OPEN] <kitchen_cabinet> (1.1000)",
+    "reason": null
+  }
+]

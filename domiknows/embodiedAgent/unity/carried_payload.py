@@ -68,6 +68,17 @@ def complete(row, result):
     if len(evidence) != len(held) or {e["owner"] for e in evidence} != held:
         return False
     for e in evidence:
+        if e.get("mode") == "locked":
+            if (
+                row.get("source") != "checkpoint"
+                or e.get("padding") != 0.10
+                or e.get("step", 1) > 0.001
+                or e.get("samples") != 2
+                or e["owner"] not in row.get("checkpoint", {}).get("other_grasps", [])
+            ):
+                return False
+        elif row.get("source") == "checkpoint":
+            return False
         box = np.asarray([e["lower"], e["upper"]])
         if (
             box.shape != (2, 3)

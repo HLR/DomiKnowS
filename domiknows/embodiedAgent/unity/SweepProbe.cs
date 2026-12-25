@@ -82,13 +82,28 @@ public sealed partial class Observer {
                 var pad=new Vector3(Mathf.Max(Mathf.Abs(da.x),Mathf.Max(Mathf.Abs(db.x),Mathf.Abs(dc.x))),
                   Mathf.Max(Mathf.Abs(da.y),Mathf.Max(Mathf.Abs(db.y),Mathf.Abs(dc.y))),
                   Mathf.Max(Mathf.Abs(da.z),Mathf.Max(Mathf.Abs(db.z),Mathf.Abs(dc.z))));
-                if(Intersects(a,b,c,extent+pad))conflicts++;
+                if(Intersects(a,b,c,extent+pad)){
+                    bool hit=false;
+                    if(!Adaptive){conflicts++;continue;}
+                    const int steps=256;
+                    var size=old.half+Vector3.one*(arc/steps+.0011f);
+                    for(int j=0;j<steps;j++){
+                        float f=(float)j/steps;
+                        var rot=Quaternion.Inverse(Quaternion.Slerp(old.rotation,now.rotation,f))*old.rotation;
+                        var delta=Mathf.Max(da.magnitude,Mathf.Max(db.magnitude,dc.magnitude))/steps;
+                        if(Intersects(rot*(a+da*f),rot*(b+db*f),rot*(c+dc*f),size+Vector3.one*delta)){
+                            hit=true;break;
+                        }
+                    }
+                    if(hit) conflicts++;
+                    Audit("fine-test\t"+currentLine+"\t"+Time.frameCount+"\t"+box.GetInstanceID()+"\t"+hit);
+                }
             }
         }
         Audit("skin-interval\t"+currentLine+"\t"+Time.frameCount+"\t"+box.GetInstanceID()+
               "\t"+skin.GetInstanceID()+"\t"+conflicts);
     }
-    void SkinProbe(Vector3[] vertices,int[] triangles,SkinnedMeshRenderer skin){
+    void SkinProbe(Vector3[] vertices,int[] triangles,SkinnedMeshRenderer skin,int[] group){
         if(!ProbeEnabled || initialBoxes.Count==0)return;
         foreach(var item in initialBoxes){
             var box=item.Key;
@@ -106,7 +121,10 @@ public sealed partial class Observer {
                     var a=inv.MultiplyPoint3x4(vertices[triangles[i]])-box.center;
                     var b=inv.MultiplyPoint3x4(vertices[triangles[i+1]])-box.center;
                     var c=inv.MultiplyPoint3x4(vertices[triangles[i+2]])-box.center;
-                    if(Intersects(a,b,c,h))count++;
+                    if(Intersects(a,b,c,h)){
+                        if(Adaptive && count==0)Audit("region\t"+currentLine+"\t"+Time.frameCount+"\t"+box.GetInstanceID()+"\t"+landmarks[group[triangles[i]]]);
+                        count++;
+                    }
                 }
             }
             Audit("skin-box\t"+currentLine+"\t"+tick+"\t"+Time.frameCount+"\t"+box.GetInstanceID()+

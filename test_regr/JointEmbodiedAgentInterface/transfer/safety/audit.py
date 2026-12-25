@@ -132,6 +132,7 @@ class SceneEvidence:
         # be tried when the instance is not named. Nothing is stripped for a benchmark that names
         # its entities the same way on both sides.
         self.domain = scene.get("domain")
+        self.friction_grasps = set()
         self.transfer_pairs = self._static_pairs(scene.get("static_transfer_pairs", []))
         self.action_affordances = self._static_affordances(scene.get("static_action_affordances", []))
         self.entity_facts = self._static_entity_facts(scene.get("static_entity_facts", []))
@@ -343,8 +344,18 @@ class SceneEvidence:
             raise ValueError("operation evidence contradicts an invariant transfer fact")
         return row
 
-    def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
+    def _selected_capability(self, rule, index, prefix, action, subject, destination):
         static, source = self._invariant(rule, action, subject, destination)
+        # Assisted eligibility only governs assisted grasp. A selected physical
+        # grasp must have a separate measured hold on the exact action prefix.
+        if (rule == "target_admits_action" and destination is None
+                and source == "iGibson reset body assisted-grasp eligibility"
+                and (index, prefix, action, subject) in self.friction_grasps):
+            return {"target_supports_action": True}, "iGibson friction lift, planning only"
+        return static, source
+
+    def observe(self, rule, index, prefix, action, subject, destination, state_hash=None):
+        static, source = self._selected_capability(rule, index, prefix, action, subject, destination)
         row = self._reading(static, rule, index, prefix, action, subject, destination, state_hash)
         if row is None:
             return static, source
@@ -358,7 +369,7 @@ class SceneEvidence:
         An invariant declaration and a reading of one instant answer different questions and
         are trusted differently, so a guard asks each of them rather than one merged answer.
         """
-        static, source = self._invariant(rule, action, subject, destination)
+        static, source = self._selected_capability(rule, index, prefix, action, subject, destination)
         row = self._reading(static, rule, index, prefix, action, subject, destination, state_hash)
         if row is None:
             return static, source, {}, None

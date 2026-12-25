@@ -1,0 +1,10 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/controllers/controller_base.py:1: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  from collections import Iterable
+/home/auszok/experiments/eai_igibson_replay/iGibson/igibson/external/motion/motion_planners/lazy_prm.py:5: DeprecationWarning: Please use `KDTree` from the `scipy.spatial` namespace, the `scipy.spatial.kdtree` namespace is deprecated.
+  from scipy.spatial.kdtree import KDTree
+torch is not available, falling back to rendering to memory (instead of tensor)
+scene quality check: bottom_cabinet_41 has joint that cannot extend for >66%.
+Robot's cached initial pose has collisions.

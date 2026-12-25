@@ -41,6 +41,41 @@ def snapshot(row, repair, result, windows, data):
         or not data
     ):
         raise ValueError("No complete checkpoint")
+    windows = list(windows)
+    from .carried_payload import held_others
+
+    other_grasps = sorted(held_others(row))
+    for other in other_grasps:
+        matches = {
+            args[0]
+            for verb, args in row["events"]
+            if verb == "grab" and args[0].endswith("_" + other)
+        }
+        if len(matches) != 1:
+            raise ValueError("Ambiguous second grasp")
+        step = grasp(dict(row, subject=next(iter(matches))))
+        marker = repair["indices"][step]
+        if (
+            not re.fullmatch(
+                r"\[GRAB\] <[^>]+> \(" + other + r"\)",
+                repair["native_commands"][marker],
+            )
+            or sum(j == marker and v == "GRAB" and b > a for j, v, a, b in windows) != 1
+        ):
+            raise ValueError("Unbound second grasp")
+        parts, shapes, series = data
+        ids = [
+            j
+            for j in parts
+            if parts[j][0] == other
+            and parts[j][4] == "False"
+            and shapes[j][4] != "empty"
+        ]
+        if not ids or not all(
+            any(r[1] == (marker, "GRAB") and r[2] == "disabled" for r in series[j])
+            for j in ids
+        ):
+            raise ValueError("Second gripper did not hold article")
     i = grasp(row)
     n = repair["indices"][i]
     owner = row["subject"].rsplit("_", 1)[1]
@@ -68,6 +103,7 @@ def snapshot(row, repair, result, windows, data):
             raise ValueError("Unverified held state")
     return {
         "grab": i,
+        "other_grasps": other_grasps,
         "native": n,
         "owner": owner,
         "prefix": row["prefix"],

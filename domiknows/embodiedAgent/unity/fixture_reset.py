@@ -69,6 +69,39 @@ def prepare(original, script):
     }
 
 
+def pinned_layout(script, reset):
+    """Only reposition the complete shell at the known kitchen table mount."""
+    nodes = {n["id"]: n["class_name"].replace("_", "").lower() for n in reset["nodes"]}
+    if nodes.get(226) != "table":
+        return []
+    ids = {
+        int(REF.findall(s)[0])
+        for s in script
+        if s.startswith(("[OPEN]", "[CLOSE]")) and REF.findall(s)
+    }
+    roots = [i for i in ids if nodes.get(i) in ("dishwasher", "washingmachine")]
+    if len(roots) != 1:
+        return []
+    root = roots[0]
+    family = {root}
+    edges = reset["edges"]
+    if not any(
+        e["from_id"] == root and e["to_id"] == 201 and e["relation_type"] == "INSIDE"
+        for e in edges
+    ):
+        return []
+    while True:
+        extra = {
+            e["from_id"]
+            for e in edges
+            if e["to_id"] in family and e["relation_type"] in ("INSIDE", "ON")
+        } - family
+        if not extra:
+            break
+        family.update(extra)
+    return [root, *sorted(family - {root})]
+
+
 def fixture_mounts(script, reset):
     """Move the entire pinned fixture and independently parented contents together."""
     targets = {
@@ -409,8 +442,11 @@ def receiver_commands(script, reset):
         if len(ids) == 2 and line.startswith("[PUTBACK]"):
             obj, receiver = (nodes.get(i, {}) for i in ids)
             pair = (obj.get("class_name"), receiver.get("class_name"))
-            if pair in {("napkin", "coffemaker"), ("plate", "cupboard"),
-                       ("bowl", "cupboard")} and "CONTAINERS" in receiver.get("properties", ()):
+            if pair in {
+                ("napkin", "coffemaker"),
+                ("plate", "cupboard"),
+                ("bowl", "cupboard"),
+            } and "CONTAINERS" in receiver.get("properties", ()):
                 receipts.append([index, line, ids[0], ids[1]])
                 line = line.replace("[PUTBACK]", "[PUTIN]", 1)
         commands.append(line)

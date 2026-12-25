@@ -266,7 +266,7 @@ public sealed partial class Observer : MonoBehaviour {
                         if(score<best){best=score;group[j]=k;}
                     }
                 }
-                SkinProbe(pts,triangles,skin);
+                SkinProbe(pts,triangles,skin,group);
                 for(int j=0;j<triangles.Length;j+=3){
                     int k=group[triangles[j]];
                     if(!used[k]){bounds[k]=new Bounds(pts[triangles[j]],Vector3.zero);used[k]=true;}

@@ -59,6 +59,10 @@ def identities(row):
 
 
 def valid(row, scene):
+    from .recovery import verified
+
+    if not verified(row):
+        return False
     i = row["index"]
     op = scene["probe"]["operations"][str(i)]
     action, args = event(op["command"])

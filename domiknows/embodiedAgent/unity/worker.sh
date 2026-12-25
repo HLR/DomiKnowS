@@ -2,6 +2,8 @@
 set -eu
 : "${R:?Set R to the VirtualHome replay root}"
 [[ "$1" =~ ^([0-9]|1[01])$ ]] || exit 2
+adaptive=0
+if [[ "${2:-}" == --v15 ]]; then adaptive=1;set -- "$1" --v14 "${3:-}"; fi
 refined=0
 if [[ "${2:-}" == --v14 ]]; then refined=1;set -- "$1" --v13 "${3:-}"; fi
 controller=0
@@ -58,6 +60,10 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                         if [[ "$refined" == 1 ]]; then
                             stage="$R/vh39"
                             mounts+=(-e VH_REFINED=1)
+                            if [[ "$adaptive" == 1 ]]; then
+                                stage="$R/vh41"
+                                mounts+=(-e VH_ADAPTIVE=1)
+                            fi
                         fi
                         mounts+=(-e VH_CONTROLLER=1 -e VH_NATIVE_APPLIANCES="${VH_NATIVE_APPLIANCES:-0}")
                     fi

@@ -79,3 +79,44 @@ def test_assisted_grasp_rejection_and_partial_containment_evidence():
     transfer = next(c for c in checks if c["rule"] == "transfer_compatible")
     assert transfer["facts"]["receiver_can_contain"] is True
     assert transfer["status"] == "unknown"
+
+
+def test_friction_hold_is_action_specific_and_rejects_assistance():
+    from .igibson_capabilities import physical_grip
+    from .audit import SceneEvidence
+    from ..protocol import digest
+
+    record = dict(action="left_grasp", subject="bag", initial_gap=.002,
+                  prefix=[["open", "cabinet"]], dt=1/240,
+                  wrist=[0., 0., 0.], rotation=[0., 0., 0., 1.],
+                  motors=[[j, -1, .5, 1] for j in range(1, 11)],
+                  ticks=[[i, [0, 0, min(i, 450)*.0001], [1, 8], [], [], False] for i in range(600)])
+    entities = {"bag", "cabinet"}
+    evidence = SceneEvidence({})
+    source = "iGibson reset body assisted-grasp eligibility"
+    evidence.action_affordances["left_grasp", "bag"] = ({"target_supports_action": False}, source)
+    evidence.friction_grasps.add(physical_grip(record, entities))
+    args = ("target_admits_action", 1, digest([["open", ["cabinet"]]]), "left_grasp", "bag", None)
+    assert evidence.observe(*args)[0]["target_supports_action"]
+    assert not evidence.observe(*args[:2], "wrong", *args[3:])[0]["target_supports_action"]
+    assert not evidence.observe(args[0], 0, *args[2:])[0]["target_supports_action"]
+    for column, value in [(0, 590), (1, [0, 0, .002]), (2, [1]), (3, [23]), (4, [-.001]), (5, True)]:
+        tick = record["ticks"][-1]
+        old, tick[column] = tick[column], value
+        with pytest.raises(ValueError):
+            physical_grip(record, entities)
+        tick[column] = old
+
+
+def test_mouth_requires_rigid_body_and_unobstructed_interior():
+    import math
+    from .igibson_capabilities import fixed_mouth
+    offsets = [(0, 0)] + [(.006*math.cos(i*math.pi/4), .006*math.sin(i*math.pi/4)) for i in range(8)]
+    reading = dict(bodies=[7], constraints=[], opening_joints=0, joints=[], box=[[-1]*3, [1]*3],
+                   witness=dict(point=[0, 0, 0], down=[[7, [x, y, -.05], 1] for x, y in offsets],
+                                side=[[7, .05] for _ in range(32)]))
+    assert fixed_mouth(reading)
+    assert not fixed_mouth(dict(reading, joints=[0]))
+    assert not fixed_mouth(dict(reading, opening_joints=1))
+    reading["witness"]["side"][2][0] = 8
+    assert not fixed_mouth(reading)

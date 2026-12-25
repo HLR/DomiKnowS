@@ -270,6 +270,13 @@ def load_payload(
             fields = ["convex", fields[1]]
         shape = solid(p, fields, np.asarray(bodies[i][1][7:]))[0]
     body, init, rad, kind = bodies[i]
+    from . import bottle
+
+    dims = None
+    if result.get("liner") == "sealed-bottle":
+        dims = bottle.dimensions(shapes[i], init)
+        if dims is None:
+            return dict(result, blocker="unbound bottle")
     fixed = {b[0]: parts[j][1] for j, b in bodies.items() if j != i}
     p.resetBasePositionAndOrientation(body, init[:3], init[3:7])
     from .appliance_bindings import COMPONENTS, matches
@@ -281,6 +288,13 @@ def load_payload(
 
     schedule = schedule or {"loads": [], "grabs": []}
     floors = []
+    from . import load_basket
+
+    if schedule.get("insert") == load_basket.MODEL:
+        floor, result["basket"] = load_basket.install(
+            p, dest, parts, shapes, bodies, fixed
+        )
+        floors.append(floor)
     if receiver == "sink":
         measured = basin(p, dest, parts, shapes, bodies)
         if measured:
@@ -375,7 +389,7 @@ def load_payload(
                 names = [parts[j][2] for j, v in bodies.items() if v[0] == support]
                 if names != ["Collider 7"]:
                     continue
-            top = b[1] + 0.5
+            top = b[1] + (0.19 if "basket" in result else 0.5)
             if dedicated:
                 # A base without an observed upper boundary is not a storage cell.
                 caps = [
@@ -404,7 +418,13 @@ def load_payload(
                         and np.all(l[axes] < b[axes])
                         and np.all(h[axes] > a[axes])
                     ]
-                    + [b[1] + {"dishwasher": 0.195, "sink": 0.15}.get(receiver, 0.5)]
+                    + [
+                        b[1]
+                        + {
+                            "dishwasher": 0.195,
+                            "sink": 0.32 if dims is not None else 0.15,
+                        }.get(receiver, 0.5)
+                    ]
                 )
             inset = 0.035 if receiver == "dishwasher" else 0.003
             low = np.array([a[0] + inset, b[1], a[2] + inset])
@@ -414,6 +434,14 @@ def load_payload(
                     end[3:7],
                     [0, 0, 0, 1],
                     Rotation.from_euler("y", 90, degrees=True).as_quat(),
+                    *(
+                        [
+                            Rotation.from_euler(axis, 90, degrees=True).as_quat()
+                            for axis in ("x", "z")
+                        ]
+                        if "basket" in result
+                        else []
+                    ),
                 ]
             ):
                 p.resetBasePositionAndOrientation(body, end[:3], q)
@@ -554,6 +582,11 @@ def load_payload(
                 result["extension_blocked"] = True
                 break
         for support, a, b, bounds, route, mode in candidates():
+            if any(
+                np.linalg.norm(np.subtract(route[-1][:3], point)) < 0.035
+                for point in schedule.get("exclude", [])
+            ):
+                continue
             trial = dict(result)
             if reserved:
                 p.resetBasePositionAndOrientation(body, route[-1][:3], route[-1][3:7])
@@ -577,6 +610,12 @@ def load_payload(
             slots = []
             for mass in (0.025, 0.1, 0.5):
                 for mu in (0.2, 0.4, 0.8):
+                    if dims is not None:
+                        if not bottle.release(
+                            p, dims, final, support, mass, mu, bounds, drift, slots
+                        ):
+                            break
+                        continue
                     if not release_trial(
                         p,
                         shape,
@@ -607,9 +646,13 @@ def load_payload(
             slot["kind"] = kind
             slot["compound"] = components
             slot["floor"] = [a.tolist(), b.tolist()]
+            if dims is not None:
+                trial.update(bottle_model=bottle.MODEL, mass_trials=len(drift))
             trial.pop("blocker", None)
-            trial["support_part"] = next(
-                parts[j][2] for j, v in bodies.items() if v[0] == support
+            trial["support_part"] = (
+                load_basket.MODEL
+                if "basket" in result
+                else next(parts[j][2] for j, v in bodies.items() if v[0] == support)
             )
             trial.update(
                 inside=True,

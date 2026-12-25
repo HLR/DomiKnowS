@@ -79,12 +79,16 @@ class RecordedClient:
                     self.repair["controller"]=True
                     if os.environ.get("VH_REFINED")=="1":
                         self.repair["refined"]=True
+                        self.repair["adaptive"]=os.environ.get("VH_ADAPTIVE")=="1"
                         self.repair["native_commands"]=list(script)
                 self.repair["drives"]=drives
                 Path(str(self.trace)+".drives").write_text("\n".join(drives))
                 mounts = list(fixture_mounts(script,self.observed))
                 self.repair["mounts"] = mounts
                 Path(str(self.trace)+".mounts").write_text("\n".join(mounts))
+            if self.repair.get("adaptive") and not self.repair["layout"]:
+                from virtualhome.fixture_reset import pinned_layout
+                self.repair["layout"]=pinned_layout(script,self.observed)
             layout = self.repair["layout"]
             Path(str(self.trace)+".layout").write_text(" ".join([uuid4().hex]+list(map(str,layout))) if layout else "")
         if os.environ.get("VH_RECOVER") == "1":

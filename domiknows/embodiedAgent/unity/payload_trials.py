@@ -58,6 +58,8 @@ LINERS = {
 def liner(source, receiver):
     from .appliance_bindings import COMPONENTS
 
+    if (source, receiver) == ("dish_soap", "sink"):
+        return "sealed-bottle"
     if (source, receiver) in COMPONENTS:
         return COMPONENTS[source, receiver][0]
     if receiver in LINERS and source in LINERS[receiver][1]:
@@ -107,10 +109,21 @@ def inventory(row, receiver):
     return opened, loaded
 
 
+def receiver_pair(row):
+    return tuple(
+        (row.get(k) or "").rsplit("_", 1)[0] for k in ("subject", "destination")
+    )
+
+
 def bound_load(row, result, scene=None):
     """Check the route and bind each retained pose to its actual earlier release."""
     import numpy as np
 
+    if receiver_pair(row) == ("dish_soap", "sink"):
+        from .bottle import verified
+
+        if not verified(row, result):
+            return False
     if not complete(row, result):
         return False
     receiver = row["destination"].rsplit("_", 1)[0]
@@ -118,7 +131,21 @@ def bound_load(row, result, scene=None):
 
     if row.get("subject"):
         requirement = model((row["subject"].rsplit("_", 1)[0], receiver))
-        if requirement and row.get("component") != {
+        from . import load_basket
+
+        if requirement and (row.get("component") or {}).get("insert"):
+            if (
+                requirement[0] != "drum"
+                or row["component"]
+                != {
+                    "insert": load_basket.MODEL,
+                    "component": "drum",
+                    "article": requirement[1],
+                }
+                or not load_basket.verified(result)
+            ):
+                return False
+        elif requirement and row.get("component") != {
             "component": requirement[0],
             "article": requirement[1],
         }:
@@ -249,7 +276,10 @@ def trial(p, data, n, row, pair, retained=None):
             required,
             data[2],
             result,
-            row.get("schedule"),
+            dict(
+                row.get("schedule") or {"loads": [], "grabs": []},
+                insert=(row.get("component") or {}).get("insert"),
+            ),
         )
 
     motion = analyze(

@@ -207,6 +207,7 @@ public sealed partial class Observer {
         return RouteToVisible(id);
     }
     static IEnumerator Empty(){yield break;}
+    static bool RetryView {get{return Environment.GetEnvironmentVariable("VH_RETRY_VIEW")=="1";}}
     static IEnumerator RouteToVisible(int id){
         var target=Instance(id);
         var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
@@ -215,8 +216,10 @@ public sealed partial class Observer {
         float cost=float.PositiveInfinity;
         foreach(var c in target.GetComponentsInChildren<Collider>()){
             if(!c.enabled || c.isTrigger)continue;
-            for(int j=0;j<36;j++)foreach(float radius in new[]{.5f,.7f,.9f,1.1f}){
-                var p=c.bounds.center+Quaternion.Euler(0,10*j,0)*Vector3.forward*radius;
+            int rays=RetryView?72:36;
+            for(int j=0;j<rays;j++)
+            foreach(float radius in (RetryView?new[]{.45f,.55f,.65f,.75f,.85f,.95f,1.05f,1.15f}:new[]{.5f,.7f,.9f,1.1f})){
+                var p=c.bounds.center+Quaternion.Euler(0,360f*j/rays,0)*Vector3.forward*radius;
                 p.y=agent.nextPosition.y;
                 NavMeshHit hit;
                 if(!NavMesh.SamplePosition(p,out hit,.15f,agent.areaMask))continue;
@@ -229,11 +232,21 @@ public sealed partial class Observer {
                 if(pts.Length<2 || Vector3.Distance(pts[pts.Length-1],hit.position)>.05f)continue;
                 float length=0;
                 for(int i=1;i<pts.Length;i++)length+=Vector3.Distance(pts[i-1],pts[i]);
+                if(RetryView){
+                    // Prefer a second view with head-height visibility and
+                    // enough baseline to leave the previously occluded pose.
+                    if(length<.12f)continue;
+                    if(!Visible(target,hit.position+Vector3.up*1.35f,-1))length+=1f;
+                }
                 if(length<cost){best=route;cost=length;}
             }
         }
         Audit("reroute\t"+id+"\t"+(best==null?"blocked":cost.ToString()));
-        if(best==null || agent.hasPath || !agent.updatePosition)yield break;
+        if(best==null || !agent.updatePosition)yield break;
+        if(agent.hasPath){
+            if(!RetryView || agent.pathPending || (!agent.isStopped && agent.velocity.sqrMagnitude>.0001f))yield break;
+            agent.ResetPath();
+        }
         bool stopped=agent.isStopped;
         float stop=agent.stoppingDistance;
         try{
@@ -338,6 +351,72 @@ public sealed partial class Observer {
             } else {recorder.Error=new ExecutionError("Unknown actuator");yield break;}
         }
     }
+    // A planning clearance only. Certification still uses the animated skin.
+    static readonly bool Adaptive=Environment.GetEnvironmentVariable("VH_ADAPTIVE")=="1";
+    static IEnumerator StandOff(int line){
+        if(!Adaptive || commands==null || line<0 || line>=commands.Length)yield break;
+        var cmd=commands[line].Split('\t');
+        int id;
+        if(cmd.Length<2 || cmd[0]!="OPEN" || !int.TryParse(cmd[1],out id))yield break;
+        var target=Instance(id);
+        var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!target || !nav || !nav.isOnNavMesh)yield break;
+        var animator=nav.GetComponentInChildren<Animator>();
+        if(!animator || !animator.isHuman)yield break;
+        var hip=animator.GetBoneTransform(HumanBodyBones.Hips);
+        if(!hip)yield break;
+        float best=10f, goal=0f;
+        Vector3 normal=Vector3.zero;
+        foreach(var c in target.GetComponentsInChildren<BoxCollider>()){
+            if(!c.enabled || c.isTrigger)continue;
+            var part=c.transform.parent;
+            if(!part)continue;
+            var name=part.name;
+            bool fridge=name.Contains("Fridge_door_01");
+            bool washer=name.Contains("Dishwasher_door");
+            if(!washer && !fridge && !name.Contains("Kitchen_cabinet_door"))continue;
+            var b=c.bounds;
+            if(b.size.y<.45f || Mathf.Max(b.size.x,b.size.z)<.45f)continue;
+            var delta=hip.position-b.ClosestPoint(hip.position);delta.y=0f;
+            if(delta.magnitude>=best || delta.magnitude<.001f)continue;
+            best=delta.magnitude;normal=delta.normalized;
+            goal=fridge?.90f:washer?1.00f:.80f;
+        }
+        if(goal==0f)yield break;
+        var start=hip.position;
+        Audit("preflight\t"+line+"\t"+best+"\t"+goal+"\t"+nav.updatePosition);
+        if(best>=goal || !nav.updatePosition || nav.pathPending)yield break;
+        // A stopped NavMeshAgent may still report its completed path.
+        if(nav.hasPath && !nav.isStopped && nav.velocity.sqrMagnitude>.0001f)yield break;
+        foreach(float side in new[]{0f,.12f,-.12f}){
+            var end=nav.nextPosition+normal*Mathf.Min(.34f,goal-best)+Vector3.Cross(normal,Vector3.up)*side;
+            NavMeshHit hit;
+            if(!NavMesh.SamplePosition(end,out hit,.14f,nav.areaMask) ||
+               Vector3.Dot(hit.position-nav.nextPosition,normal)<.025f)continue;
+            if(!Visible(target,hit.position+Vector3.up*1.1f,-1) &&
+               !Visible(target,hit.position+Vector3.up*.85f,-1) &&
+               !Visible(target,hit.position+Vector3.up*1.35f,-1))continue;
+            var route=new NavMeshPath();
+            if(!nav.CalculatePath(hit.position,route)||route.status!=NavMeshPathStatus.PathComplete ||
+               route.corners.Length!=2)continue;
+            if(nav.hasPath)nav.ResetPath();
+            var stopped=nav.isStopped;var turn=nav.updateRotation;var stop=nav.stoppingDistance;
+            try{
+                nav.stoppingDistance=.005f;nav.updateRotation=false;
+                if(!nav.SetPath(route))continue;
+                nav.isStopped=false;
+                for(int t=0;t<90 && nav.isOnNavMesh && nav.hasPath;t++){
+                    if(!nav.pathPending && nav.remainingDistance<.015f)break;
+                    yield return null;
+                }
+            }finally{
+                if(nav && nav.isOnNavMesh){nav.ResetPath();nav.updateRotation=turn;nav.isStopped=stopped;nav.stoppingDistance=stop;}
+            }
+            Physics.SyncTransforms();
+            Audit("stand-off\t"+line+"\t"+Vector3.Dot(hip.position-start,normal)+"\t"+Vec27(hip.position));
+            yield break;
+        }
+    }
     static IEnumerator Boundary(IEnumerator action,int line,Recorder recorder){
         if(Planner && line>=0 && commands!=null && line<commands.Length &&
            commands[line].StartsWith("GRAB\t") && !CheckSight(line)){
@@ -350,6 +429,8 @@ public sealed partial class Observer {
             recorder.Error=new ExecutionError("No line of sight after opening");
             yield break;
         }
+        if(RetryView)Audit("view-retry\t"+line);
+        if(Adaptive)yield return StandOff(line);
         yield return action;
         if(!recorder.BreakExecution() && Mounted)yield return Actuate(line,recorder);
         if(recorder.BreakExecution())yield break;
