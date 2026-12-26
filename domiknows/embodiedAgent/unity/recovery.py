@@ -110,6 +110,10 @@ def verified(row):
     receipt = row.get("recovery")
     if receipt is None:
         return True
+    if receipt.get("method") == "basin-reach":
+        from .basin_reach import bound
+
+        return bound(row, receipt)
     return (
         row.get("source") in ("checkpoint", "grip")
         and (

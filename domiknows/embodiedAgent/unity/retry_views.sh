@@ -2,6 +2,7 @@
 # From an activated vh41 stage. Keep the primary results immutable.
 set -euo pipefail
 version=41
+if [[ "${1:-}" == --v19 ]]; then version=45; fi
 if [[ "${1:-}" == --v18 ]]; then version=44; fi
 if [[ "${1:-}" == --v17 ]]; then version=43; fi
 if [[ "${1:-}" == --v16 ]]; then version=42; fi
@@ -30,7 +31,7 @@ bash build.sh >build.log 2>&1
 seq 0 5 | xargs -P6 -I% bash worker.sh % "${1:---v15}" --isolated >retry.log 2>&1
 # A lateral sensor can select a shorter approach that later occludes a grasp.
 # Keep this replay separate from head-height view retries and live actions.
-if [[ "$version" == 43 || "$version" == 44 ]]; then
+if [[ "$version" == 43 || "$version" == 44 || "$version" == 45 ]]; then
     cd "$R/vh${version}"
     export center="$R/vh${version}center"
     mkdir -p "$center"

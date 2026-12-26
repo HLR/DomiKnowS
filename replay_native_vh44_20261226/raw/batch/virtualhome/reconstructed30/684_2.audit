@@ -1,0 +1,50 @@
+selection	2004	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2018	shoes	Slippers_1	True	1	False
+selection	2003	oil	Condiment_bottle_1	True	1	False
+selection	2017	foodsalt	Condiment_shaker_1	True	1	False
+selection	2019	detergent	DishWashingLiquid_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+selection	2004	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2018	shoes	Slippers_1	True	1	False
+selection	2003	oil	Condiment_bottle_1	True	1	False
+selection	2017	foodsalt	Condiment_shaker_1	True	1	False
+selection	2019	detergent	DishWashingLiquid_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	2004	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2018	shoes	Slippers_1	True	1	False
+selection	2003	oil	Condiment_bottle_1	True	1	False
+selection	2017	foodsalt	Condiment_shaker_1	True	1	False
+selection	2019	detergent	DishWashingLiquid_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	1000	1112116	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	1	336
+wrap	2
+physical-part	2	1000	1112116	-	-	-	-
+resume	2	416
+wrap	3
+resume	3	421
+wrap	4
+physical-part	4	410	1111474	-	-	-	-
+physical-part	4	410	1111650	-	-	-	-
+physical-part	4	410	1111846	-	-	-	-
+resume	4	448
+wrap	5
+physical-part	5	410	1111474	-	-	-	-
+physical-part	5	410	1111650	-	-	-	-
+physical-part	5	410	1111846	-	-	-	-
+resume	5	453
+wrap	6
+physical-part	6	410	1111474	-	-	-	-
+physical-part	6	410	1111650	-	-	-	-
+physical-part	6	410	1111846	-	-	-	-
+resume	6	538
+wrap	7
+physical-part	7	410	1111474	-	-	-	-
+physical-part	7	410	1111650	-	-	-	-
+physical-part	7	410	1111846	-	-	-	-
+physical-part	7	410	-2272690	-	-	-	-
+resume	7	603

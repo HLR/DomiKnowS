@@ -1,0 +1,7 @@
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	184	True
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2000	phone	Cellphone_1b	True	1	False
+selection	2002	controller	Remote_control_1	True	1	False
+selection	1000	amplifier	Amplifier	True	1	True
+positions	Amplifier	20

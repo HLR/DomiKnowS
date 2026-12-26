@@ -86,6 +86,27 @@ class BuildObserver {
             gate.InsertBefore(at,afterLine);
             gate.InsertBefore(at,gate.Create(OpCodes.Ldfld,executor.Fields.Single(f=>f.Name=="recorder")));
             gate.InsertBefore(at,gate.Create(OpCodes.Call,code.ImportReference(observer.Methods.Single(m=>m.Name=="Wrap"))));
+            var putBack=executor.NestedTypes.Single(t=>t.Name=="<ProcessPutBack>d__65")
+                .Methods.Single(m=>m.Name=="MoveNext").Body;
+            var release=putBack.Instructions.Single(i=>i.Offset==0x17e);
+            if(((MethodReference)release.Previous.Previous.Operand).Name!="AddScriptGameObject" ||
+               putBack.Variables[6].VariableType!=stateType ||
+               putBack.Variables[5].VariableType.FullName!="UnityEngine.GameObject")
+                throw new InvalidDataException("Unexpected PUTOBJBACK successor");
+            var fix=putBack.GetILProcessor();
+            fix.InsertBefore(release,fix.Create(OpCodes.Ldloc,putBack.Variables[6]));
+            fix.InsertBefore(release,fix.Create(OpCodes.Ldloc,putBack.Variables[5]));
+            fix.InsertBefore(release,fix.Create(OpCodes.Call,code.ImportReference(
+                observer.Methods.Single(m=>m.Name=="RestoreHand"))));
+            var recursion=executor.NestedTypes.Single(t=>t.Name=="<ProcessRec>d__91")
+                .Methods.Single(m=>m.Name=="MoveNext").Body;
+            var atAction=recursion.Instructions.Single(i=>i.Offset==0xc7);
+            if(((MethodReference)atAction.Operand).Name!="get_Action")throw new InvalidDataException();
+            var tracer=recursion.GetILProcessor();
+            var copyAction=tracer.Create(OpCodes.Dup);
+            tracer.InsertAfter(atAction,copyAction);
+            tracer.InsertAfter(copyAction,tracer.Create(OpCodes.Call,code.ImportReference(
+                observer.Methods.Single(m=>m.Name=="TracePlanning"))));
             var walk=executor.NestedTypes.Single(t=>t.Name=="<ProcessWalkAction>d__48")
                 .Methods.Single(m=>m.Name=="MoveNext").Body;
             foreach(var pair in new[]{new[]{0x89,0},new[]{0x122,1}}){

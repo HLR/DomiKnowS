@@ -1,0 +1,12 @@
+selection	1000	cdplayer	Radio_1	True	1	True
+selection	1000	cdplayer	Radio_1	True	1	True
+wrap	0
+physical-part	0	1000	-1952592	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-7.8, 1.0, 0.8)	-1	PathComplete	2
+resume	0	139
+wrap	1
+physical-part	1	1000	-1952592	-	-	-	-
+resume	1	224
+wrap	2
+physical-part	2	1000	-1952592	-	-	-	-
+resume	2	309

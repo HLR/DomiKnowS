@@ -1,0 +1,65 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+selection	1000	check	Paper_3	True	1	True
+selection	1001	paper	Paper_2	True	1	False
+selection	1000	check	Paper_3	True	1	True
+positions	Paper_3	7
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	True
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	True
+positions	Paper_2	8
+wrap	0
+wrap	1
+physical-part	1	357	898668	-	-	-	-
+physical-part	1	357	898738	-	-	-	-
+physical-part	1	357	898274	-	-	-	-
+physical-part	1	357	898656	-	-	-	-
+physical-part	1	357	898554	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 0.0, -10.9)	-1	PathComplete	16
+resume	1	547
+wrap	2
+physical-part	2	356	898888	-	-	-	-
+physical-part	2	356	898886	-	-	-	-
+physical-part	2	356	897716	-	-	-	-
+physical-part	2	356	898060	-	-	-	-
+physical-part	2	356	898052	-	-	-	-
+physical-part	2	356	898654	-	-	-	-
+physical-part	2	356	898592	-	-	-	-
+path	(2.7, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+resume	2	592
+wrap	3
+physical-part	3	356	898888	-	-	-	-
+physical-part	3	356	898886	-	-	-	-
+physical-part	3	356	897716	-	-	-	-
+physical-part	3	356	898060	-	-	-	-
+physical-part	3	356	898052	-	-	-	-
+physical-part	3	356	898654	-	-	-	-
+physical-part	3	356	898592	-	-	-	-
+resume	3	717
+wrap	4
+resume	4	722
+wrap	5
+physical-part	5	417	899002	-	-	-	-
+resume	5	807
+wrap	6
+physical-part	6	1000	899072	-	-	-	-
+physical-part	6	1000	899072	-	-	-	-
+path	(2.6, 0.0, -10.5)	(3.4, 1.5, -5.0)	-1	PathComplete	4
+resume	6	1202
+wrap	7
+physical-part	7	1001	899078	-	-	-	-
+path	(3.3, 0.0, -4.9)	(2.7, 1.0, -10.8)	-1	PathComplete	4
+resume	7	1467
+wrap	8
+physical-part	8	1001	899078	-	-	-	-
+resume	8	1472
+wrap	9
+physical-part	9	1001	899078	-	-	-	-
+resume	9	1477

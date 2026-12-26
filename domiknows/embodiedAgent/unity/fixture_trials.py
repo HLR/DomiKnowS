@@ -895,7 +895,7 @@ def build(folder, plans=None):
                         row["source"] = None
                         ledger.append((key, row))
                     continue
-                if source == "predecessor" and not any(
+                if source in ("predecessor", "sequence") and not any(
                     x["source"] == source and x.get("independent_window")
                     for x in op["sources"]
                 ):
@@ -1079,10 +1079,16 @@ def build(folder, plans=None):
                     ):
                         from .load_search import alternate, coordinated
 
-                        if (
-                            source == "reconstructed30"
-                            and identities(row)[1] == "dishwasher"
-                        ):
+                        from .calibrated_fixtures import grasp_sources
+
+                        if source == "checkpoint" and identities(row)[1] == "sink":
+                            from .basin_reach import retry as basin_retry
+
+                            recovered = basin_retry(p, root, scene, row, repair, retained, windows)
+                            if recovered is not None:
+                                trace = recovered
+                                t = row["measurement"]
+                        if source == "reconstructed30" and grasp_sources(action, identities(row)[1]):
                             from .grasp_trials import recover as grasp_retry
 
                             retry_trace = grasp_retry(

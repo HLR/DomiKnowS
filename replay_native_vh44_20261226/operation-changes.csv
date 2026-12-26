@@ -1,0 +1,16 @@
+plan,index,rule,command,previous_finding,new_source
+1083_2,8,transfer_compatible,[POUR] <water> (5.1002) <pot> (3.1000),No qualifying trajectory,vh44
+201_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),obstructed grasp,vh44
+383_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),obstructed grasp,vh44
+772_1,17,transfer_compatible,[PUTIN] <food_egg> (2.1004) <freezer> (1.289),obstructed grasp,additional reach and retained placements
+772_1,18,transfer_compatible,[PUTIN] <food_egg> (4.1002) <freezer> (1.289),unverified prior release,additional reach and retained placements
+772_1,21,transfer_compatible,[PUTIN] <food_fish> (1.1005) <freezer> (1.289),unverified prior release,additional reach and retained placements
+772_1,24,transfer_compatible,[PUTIN] <food_chicken> (1.1006) <freezer> (1.289),unverified prior release,additional reach and retained placements
+814_1,9,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),incomplete script,vh44
+826_1,8,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1000),obstructed grasp,vh44
+850_1,10,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),Sweep geometry or other evidence,vh44
+850_1,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),Sweep geometry or other evidence,vh44
+850_1,7,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),Sweep geometry or other evidence,vh44
+856_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),obstructed grasp,vh44
+878_2,10,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),incomplete script,vh44
+954_2,20,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),Sweep geometry or other evidence,vh44

@@ -1,0 +1,18 @@
+    cp build.sh "$out/"
+    ln -s "$R/vh44/deps" "$out/deps"
+    (cd "$out"
+    python - <<'PY'
+from pathlib import Path
+p=Path("LiveCheckpoint.cs")
+s=p.read_text()
+needle='        if(!item || !nav || !nav.isOnNavMesh || nav.pathPending || nav.velocity.sqrMagnitude>.001f)yield break;'
+assert s.count(needle)==1
+s=s.replace(needle,'''        if(item && nav && nav.isOnNavMesh){
+            for(int t=0;t<90 && (nav.pathPending || nav.velocity.sqrMagnitude>.001f);t++) yield return new WaitForFixedUpdate();
+            Audit("reach-start\\t"+line+"\\t"+id+"\\t"+Vec27(item.position)+"\\t"+Vec27(nav.transform.position)+"\\t"+nav.velocity.sqrMagnitude);
+        }
+'''+needle)
+s=s.replace('0f,-20f,20f,-30f,30f,-40f,40f','-40f,40f,-55f,55f,-30f,30f,-20f,20f,0f')
+p.write_text(s)
+PY
+    bash build.sh >build.log)

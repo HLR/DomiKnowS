@@ -1,0 +1,52 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	237	True
+selection	1000	waterglass	WaterGlass1	True	1	True
+positions	WaterGlass1	15
+selection	232	faucet	Faucet	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	20
+selection	231	sink	Sink	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	7
+wrap	0
+wrap	1
+physical-part	1	1000	-2355958	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-0.7, 0.6, -6.9)	-1	PathComplete	11
+resume	1	355
+wrap	2
+resume	2	360
+wrap	3
+physical-part	3	1000	-2355958	-	-	-	-
+resume	3	440
+wrap	4
+physical-part	4	232	-2342664	-	-	-	-
+path	(-0.6, 0.0, -6.9)	(-1.4, 1.1, -2.7)	-1	PathComplete	6
+resume	4	670
+wrap	5
+physical-part	5	232	-2342664	-	-	-	-
+resume	5	755
+wrap	6
+physical-part	6	1001	-2355964	-	-	-	-
+path	(-1.5, 0.0, -2.9)	(-0.8, 0.7, -7.0)	-1	PathComplete	6
+resume	6	963
+wrap	7
+physical-part	7	231	1144068	-	-	-	-
+path	(-0.7, 0.0, -7.1)	(-1.7, 0.8, -3.0)	-1	PathComplete	6
+resume	7	1176
+wrap	8
+resume	8	1255
+wrap	9
+physical-part	9	1000	-2355958	-	-	-	-
+resume	9	1335
+wrap	10
+physical-part	10	232	-2342664	-	-	-	-
+resume	10	1420
+wrap	11
+resume	11	1693

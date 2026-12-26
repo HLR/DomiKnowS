@@ -1,0 +1,46 @@
+selection	2007	napkin	Napkin_2	True	1	False
+selection	2015	aftershave	FaceCream_1	True	1	False
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	255	True
+selection	2007	napkin	Napkin_2	True	1	False
+selection	2015	aftershave	FaceCream_1	True	1	False
+selection	1000	cdplayer	Radio_1	True	1	True
+positions	Radio_1	14
+selection	2007	napkin	Napkin_2	True	1	False
+selection	2015	aftershave	FaceCream_1	True	1	False
+selection	1000	cdplayer	Radio_1	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	True
+selection	2010	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2011	box	Box_1	True	1	False
+selection	2012	pillow	PRE_DEC_Pillow_01_01_01	True	1	False
+selection	2001	phone	Cellphone_6a	True	1	False
+selection	2002	phone	Cellphone_1b	True	1	False
+selection	2013	foodsalt	Condiment_shaker_1	True	1	False
+selection	2016	hanger	Hanger_1	True	1	False
+selection	2007	napkin	Napkin_2	True	1	False
+selection	2015	aftershave	FaceCream_1	True	1	False
+selection	1000	cdplayer	Radio_1	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	True
+positions	mH_PixelSunglasses	15
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	1000	-1641284	-	-	-	-
+path	(2.7, 0.0, -10.5)	(-6.3, 0.2, -5.3)	-1	PathComplete	13
+resume	2	438
+wrap	3
+resume	3	443
+wrap	4
+physical-part	4	1001	-1641774	-	-	-	-
+path	(-6.4, 0.0, -5.4)	(-8.3, 0.0, -5.3)	-1	PathComplete	4
+resume	4	620
+wrap	5
+physical-part	5	1001	-1641774	-	-	-	-
+resume	5	700
+wrap	6
+physical-part	6	1000	-1641284	-	-	-	-
+path	(-8.5, 0.0, -5.4)	(-7.2, 0.3, -4.6)	-1	PathComplete	3
+drive-complete	6 plug 1000	engaged
+resume	6	861
+wrap	7
+physical-part	7	1000	-1641284	-	-	-	-
+resume	7	946

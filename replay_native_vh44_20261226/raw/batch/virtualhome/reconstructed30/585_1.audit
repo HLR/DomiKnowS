@@ -1,0 +1,56 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+positions	PRE_LAM_Table_lamp_02_01	15
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	False
+selection	1001	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	234	True
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+wrap	0
+wrap	1
+physical-part	1	411	428106	-	-	-	-
+physical-part	1	411	426802	-	-	-	-
+physical-part	1	411	428186	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(1.6, 1.2, -7.7)	-1	PathComplete	13
+resume	1	409
+wrap	2
+resume	2	414
+wrap	3
+physical-part	3	411	428106	-	-	-	-
+physical-part	3	411	426802	-	-	-	-
+physical-part	3	411	428186	-	-	-	-
+resume	3	499
+wrap	4
+resume	4	504
+wrap	5
+physical-part	5	1000	-318424	-	-	-	-
+path	(1.5, 0.0, -7.8)	(2.2, 0.0, -8.5)	-1	PathComplete	2
+resume	5	607
+wrap	6
+resume	6	612
+wrap	7
+physical-part	7	1000	-318424	-	-	-	-
+resume	7	697
+wrap	8
+resume	8	702
+wrap	9
+physical-part	9	1001	-318828	-	-	-	-
+resume	9	787
+wrap	10
+resume	10	792
+wrap	11
+physical-part	11	245	427418	-	-	-	-
+physical-part	11	245	428102	-	-	-	-
+physical-part	11	245	427450	-	-	-	-
+path	(2.3, 0.0, -8.5)	(-3.4, 1.2, -4.6)	-1	PathComplete	4
+resume	11	1044
+wrap	12
+resume	12	1049
+wrap	13
+physical-part	13	245	427418	-	-	-	-
+physical-part	13	245	428102	-	-	-	-
+physical-part	13	245	427450	-	-	-	-
+resume	13	1134

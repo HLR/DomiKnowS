@@ -1,0 +1,54 @@
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	410	965744	-	-	-	-
+physical-part	2	410	965920	-	-	-	-
+physical-part	2	410	966116	-	-	-	-
+resume	2	83
+wrap	3
+physical-part	3	352	965006	-	-	-	-
+physical-part	3	352	965038	-	-	-	-
+physical-part	3	352	964970	-	-	-	-
+physical-part	3	352	965020	-	-	-	-
+physical-part	3	352	966308	-	-	-	-
+physical-part	3	352	965282	-	-	-	-
+physical-part	3	352	966254	-	-	-	-
+path	(5.2, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	3	223
+wrap	4
+physical-part	4	352	965006	-	-	-	-
+physical-part	4	352	965038	-	-	-	-
+physical-part	4	352	964970	-	-	-	-
+physical-part	4	352	965020	-	-	-	-
+physical-part	4	352	966308	-	-	-	-
+physical-part	4	352	965282	-	-	-	-
+physical-part	4	352	966254	-	-	-	-
+resume	4	377
+wrap	5
+physical-part	5	410	965744	-	-	-	-
+physical-part	5	410	965920	-	-	-	-
+physical-part	5	410	966116	-	-	-	-
+physical-part	5	410	-1846510	-	-	-	-
+physical-part	5	410	965744	-	-	-	-
+physical-part	5	410	965920	-	-	-	-
+physical-part	5	410	966116	-	-	-	-
+physical-part	5	410	-1846510	-	-	-	-
+path	(6.9, 0.0, -5.9)	(5.2, 0.0, -7.9)	-1	PathComplete	4
+resume	5	730
+wrap	6
+physical-part	6	410	965744	-	-	-	-
+physical-part	6	410	965920	-	-	-	-
+physical-part	6	410	966116	-	-	-	-
+physical-part	6	410	-1846510	-	-	-	-
+resume	6	735
+wrap	7
+physical-part	7	410	965744	-	-	-	-
+physical-part	7	410	965920	-	-	-	-
+physical-part	7	410	966116	-	-	-	-
+physical-part	7	410	-1846510	-	-	-	-
+resume	7	740

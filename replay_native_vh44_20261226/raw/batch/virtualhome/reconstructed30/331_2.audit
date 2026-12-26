@@ -1,0 +1,23 @@
+selection	2001	oil	Condiment_bottle_1	True	1	False
+selection	2003	spoon	Spoon_1	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+selection	2001	oil	Condiment_bottle_1	True	1	False
+selection	2003	spoon	Spoon_1	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+wrap	0
+wrap	1
+physical-part	1	411	551416	-	-	-	-
+physical-part	1	411	550112	-	-	-	-
+physical-part	1	411	551496	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(1.6, 1.2, -7.7)	-1	PathComplete	12
+resume	1	330
+wrap	2
+resume	2	335
+wrap	3
+physical-part	3	411	551416	-	-	-	-
+physical-part	3	411	550112	-	-	-	-
+physical-part	3	411	551496	-	-	-	-
+resume	3	420

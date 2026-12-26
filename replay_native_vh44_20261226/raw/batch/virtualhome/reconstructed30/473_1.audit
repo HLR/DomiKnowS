@@ -1,0 +1,38 @@
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	towel	Towel1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	towel	Towel1	True	1	True
+selection	1000	towel	Towel1	True	1	True
+positions	Towel1	20
+wrap	0
+physical-part	0	352	1166786	-	-	-	-
+physical-part	0	352	1166818	-	-	-	-
+physical-part	0	352	1166750	-	-	-	-
+physical-part	0	352	1166800	-	-	-	-
+physical-part	0	352	1168088	-	-	-	-
+physical-part	0	352	1167062	-	-	-	-
+physical-part	0	352	1168034	-	-	-	-
+path	(5.2, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	0	133
+wrap	1
+physical-part	1	352	1166786	-	-	-	-
+physical-part	1	352	1166818	-	-	-	-
+physical-part	1	352	1166750	-	-	-	-
+physical-part	1	352	1166800	-	-	-	-
+physical-part	1	352	1168088	-	-	-	-
+physical-part	1	352	1167062	-	-	-	-
+physical-part	1	352	1168034	-	-	-	-
+resume	1	355
+wrap	2
+physical-part	2	1000	-2448482	-	-	-	-
+physical-part	2	1000	-2448482	-	-	-	-
+path	(6.9, 0.0, -5.9)	(2.4, 0.3, -8.5)	-1	PathComplete	3
+resume	2	717
+wrap	3
+physical-part	3	1000	-2448482	-	-	-	-
+resume	3	797
+wrap	4
+path	(2.5, 0.0, -8.5)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	1062
+wrap	4
+resume	4	1140

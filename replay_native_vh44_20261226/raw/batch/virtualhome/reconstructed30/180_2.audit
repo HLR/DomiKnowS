@@ -1,0 +1,18 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	235	True
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	245	382578	-	-	-	-
+physical-part	2	245	383262	-	-	-	-
+physical-part	2	245	382610	-	-	-	-
+path	(-2.1, 0.0, -0.6)	(-3.4, 1.2, -4.6)	-1	PathComplete	10
+resume	2	345
+wrap	3
+resume	3	350
+wrap	4
+physical-part	4	245	382578	-	-	-	-
+physical-part	4	245	383262	-	-	-	-
+physical-part	4	245	382610	-	-	-	-
+resume	4	435

@@ -1,0 +1,21 @@
+selection	2002	foodcarrot	Carrot_1	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	broom	mH_Broomstick01	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	186	True
+selection	2002	foodcarrot	Carrot_1	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	broom	mH_Broomstick01	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+wrap	0
+wrap	1
+physical-part	1	417	607542	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.8, 0.0, -9.6)	-1	PathComplete	12
+resume	1	387
+wrap	2
+resume	2	392
+wrap	3
+physical-part	3	417	607542	-	-	-	-
+resume	3	477

@@ -1,0 +1,95 @@
+vhSelectD
+/home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll: OK
+64 controller contract checks passed
+DROP channels registered
+LIE channels registered
+PLUGIN channels registered
+POUR channels registered
+PULL channels registered
+PUSH channels registered
+PUTOFF channels registered
+PUTON channels registered
+READ channels registered
+RINSE channels registered
+SCRUB channels registered
+SLEEP channels registered
+SQUEEZE channels registered
+TYPE channels registered
+WASH channels registered
+WIPE channels registered
+1463293984800828294a379f45814b841924af7caabff92f2de9d710fdd9f87c  /home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll
+268e1c175daa56362c423a7e153e53048a508144a2bc4406f94d6687bb74ff7b  observation/Actions.dll
+72301b7f0ca8a3b08485895b0add2dad24fd401adaf58507380a6caba1294587  observation/Assembly-CSharp.dll
+cd019c057fb36c59e312637c1fe72d2b85063ad759d7ae49c801f4635735bd5e  observation/Observer.dll
+
+vhSelectF
+/home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll: OK
+64 controller contract checks passed
+DROP channels registered
+LIE channels registered
+PLUGIN channels registered
+POUR channels registered
+PULL channels registered
+PUSH channels registered
+PUTOFF channels registered
+PUTON channels registered
+READ channels registered
+RINSE channels registered
+SCRUB channels registered
+SLEEP channels registered
+SQUEEZE channels registered
+TYPE channels registered
+WASH channels registered
+WIPE channels registered
+1463293984800828294a379f45814b841924af7caabff92f2de9d710fdd9f87c  /home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll
+268e1c175daa56362c423a7e153e53048a508144a2bc4406f94d6687bb74ff7b  observation/Actions.dll
+a9a202ff4a848ef8134a282aab3c7f5f867c895fe36ec80ea3189a4ffc698f61  observation/Assembly-CSharp.dll
+55b8d47cc5e51851435c66a964f3d04364cdb6014c42e8e8148aa3e2986d1af5  observation/Observer.dll
+
+vhSelectG
+/home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll: OK
+64 controller contract checks passed
+DROP channels registered
+LIE channels registered
+PLUGIN channels registered
+POUR channels registered
+PULL channels registered
+PUSH channels registered
+PUTOFF channels registered
+PUTON channels registered
+READ channels registered
+RINSE channels registered
+SCRUB channels registered
+SLEEP channels registered
+SQUEEZE channels registered
+TYPE channels registered
+WASH channels registered
+WIPE channels registered
+1463293984800828294a379f45814b841924af7caabff92f2de9d710fdd9f87c  /home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll
+268e1c175daa56362c423a7e153e53048a508144a2bc4406f94d6687bb74ff7b  observation/Actions.dll
+a9a202ff4a848ef8134a282aab3c7f5f867c895fe36ec80ea3189a4ffc698f61  observation/Assembly-CSharp.dll
+8beec1d15b594b1593249d92678df6737f04142359be160aebab2e710303f985  observation/Observer.dll
+
+vhSelectH
+/home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll: OK
+64 controller contract checks passed
+DROP channels registered
+LIE channels registered
+PLUGIN channels registered
+POUR channels registered
+PULL channels registered
+PUSH channels registered
+PUTOFF channels registered
+PUTON channels registered
+READ channels registered
+RINSE channels registered
+SCRUB channels registered
+SLEEP channels registered
+SQUEEZE channels registered
+TYPE channels registered
+WASH channels registered
+WIPE channels registered
+1463293984800828294a379f45814b841924af7caabff92f2de9d710fdd9f87c  /home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll
+268e1c175daa56362c423a7e153e53048a508144a2bc4406f94d6687bb74ff7b  observation/Actions.dll
+a9a202ff4a848ef8134a282aab3c7f5f867c895fe36ec80ea3189a4ffc698f61  observation/Assembly-CSharp.dll
+8bbb946cf50e624658a8bef2579654f7b831847851766e33526aff5c02ccb4a7  observation/Observer.dll

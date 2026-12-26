@@ -1,0 +1,7 @@
+selection	64	light	PRE_ELE_Light_switch_01	True	3	True
+selection	1000	light	LightSwitch_1	True	3	False
+selection	64	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1000	light	LightSwitch_1	True	3	True
+positions	LightSwitch_1	9

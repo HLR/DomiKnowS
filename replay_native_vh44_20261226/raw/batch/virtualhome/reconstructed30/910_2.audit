@@ -1,0 +1,13 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	1000	stereo	Radio_1	True	1	True
+positions	Radio_1	20
+wrap	0
+wrap	1
+physical-part	1	1000	-1624614	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.5, 0.0, -8.5)	-1	PathComplete	10
+resume	1	348
+wrap	2
+resume	2	353
+wrap	3
+physical-part	3	1000	-1624614	-	-	-	-
+resume	3	438

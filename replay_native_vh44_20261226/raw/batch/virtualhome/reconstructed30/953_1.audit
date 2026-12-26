@@ -1,0 +1,24 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+selection	1000	book	Book_1	True	1	True
+positions	Book_1	10
+selection	1000	book	Book_1	True	1	False
+selection	1001	cdplayer	Radio_1	True	1	True
+selection	1000	book	Book_1	True	1	False
+selection	1001	cdplayer	Radio_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	1000	-2075548	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 1.1, -9.5)	-1	PathComplete	13
+resume	1	463
+wrap	2
+resume	2	468
+wrap	3
+physical-part	3	1000	-2075548	-	-	-	-
+resume	3	473
+wrap	4
+physical-part	4	1001	-2075554	-	-	-	-
+path	(2.9, 0.0, -9.5)	(3.1, 0.1, -7.9)	-1	PathComplete	2
+resume	4	580
+wrap	5
+physical-part	5	1001	-2075554	-	-	-	-
+resume	5	665

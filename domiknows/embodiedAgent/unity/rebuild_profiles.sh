@@ -3,9 +3,9 @@
 # Run in the stage root with its package tree and immutable inputs.
 set -euo pipefail
 case "${1:-}" in
-    --v10|--v11|--v12|--v13|--v14|--v15|--v16|--v17|--v18) test -s calibration/standalone.jsonl && test -d batch/virtualhome/grip || exit 2 ;;
+    --v10|--v11|--v12|--v13|--v14|--v15|--v16|--v17|--v18|--v19) test -s calibration/standalone.jsonl && test -d batch/virtualhome/grip || exit 2 ;;
     "") ;;
-    *) echo "Expected --v10, --v11, --v12, --v13, --v14, --v15, --v16, --v17, --v18 or no arguments" >&2; exit 2 ;;
+    *) echo "Expected --v10, --v11, --v12, --v13, --v14, --v15, --v16, --v17, --v18, --v19 or no arguments" >&2; exit 2 ;;
 esac
 V=batch/virtualhome
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -31,14 +31,14 @@ python fixture_evidence.py "$V" prior.csv scripts13.json > probes.json
 python historical.py "$V" first.unity probes.json > historical.jsonl
 python transfer_inventory.py "$V" probes.json > transfer.jsonl
 # Some Bullet builds emit a trailing argv line on standard output.
-if [[ "${1:-}" == --v16 || "${1:-}" == --v17 || "${1:-}" == --v18 ]]; then
+if [[ "${1:-}" == --v16 || "${1:-}" == --v17 || "${1:-}" == --v18 || "${1:-}" == --v19 ]]; then
     python -m domiknows.embodiedAgent.unity.parallel_replay coverage
 else
     python coverage_audit.py "$V" items.json --v7 | sed '/^argv\[0\]=$/d' > coverage.jsonl
     python motion_audit.py "$V" coverage.jsonl > angles.jsonl
 fi
 python -m domiknows.embodiedAgent.unity.validation_profiles .
-if [[ "${1:-}" == --v16 || "${1:-}" == --v17 || "${1:-}" == --v18 ]]; then
+if [[ "${1:-}" == --v16 || "${1:-}" == --v17 || "${1:-}" == --v18 || "${1:-}" == --v19 ]]; then
     python -m domiknows.embodiedAgent.unity.parallel_replay trials
 elif [[ "${1:-}" == --v10 || "${1:-}" == --v11 || "${1:-}" == --v12 || "${1:-}" == --v13 || "${1:-}" == --v14 || "${1:-}" == --v15 ]]; then
     python -m domiknows.embodiedAgent.unity.fixture_trials .

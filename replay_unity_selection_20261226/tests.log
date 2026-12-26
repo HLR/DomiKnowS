@@ -1,0 +1,9 @@
+.............................sss...........s.....ss......s.............. [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh38.py:162: could not import 'pybullet': No module named 'pybullet'
+SKIPPED [1] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh38.py:177: could not import 'pybullet': No module named 'pybullet'
+SKIPPED [1] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh38.py:211: could not import 'pybullet': No module named 'pybullet'
+SKIPPED [1] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh41.py:161: could not import 'pybullet': No module named 'pybullet'
+SKIPPED [2] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh42.py:106: could not import 'pybullet': No module named 'pybullet'
+SKIPPED [1] test_regr\JointEmbodiedAgentInterface\transfer\safety\test_vh43.py:111: could not import 'pybullet': No module named 'pybullet'
+65 passed, 7 skipped in 7.92s

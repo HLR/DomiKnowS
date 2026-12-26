@@ -1,0 +1,7 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True

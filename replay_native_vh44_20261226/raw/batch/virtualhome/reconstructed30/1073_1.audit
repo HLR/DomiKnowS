@@ -1,0 +1,49 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	2002	check	Paper_2	True	1	False
+selection	1000	novel	Book_1	True	1	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2002	check	Paper_2	True	1	False
+selection	1000	novel	Book_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+wrap	0
+wrap	1
+physical-part	1	411	1055866	-	-	-	-
+physical-part	1	411	1054562	-	-	-	-
+physical-part	1	411	1055946	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	230
+wrap	2
+resume	2	235
+wrap	3
+physical-part	3	411	1055866	-	-	-	-
+physical-part	3	411	1054562	-	-	-	-
+physical-part	3	411	1055946	-	-	-	-
+resume	3	320
+wrap	4
+resume	4	325
+wrap	5
+physical-part	5	1000	-2111294	-	-	-	-
+resume	5	405
+wrap	6
+physical-part	6	356	1055828	-	-	-	-
+physical-part	6	356	1055826	-	-	-	-
+physical-part	6	356	1054656	-	-	-	-
+physical-part	6	356	1055000	-	-	-	-
+physical-part	6	356	1054992	-	-	-	-
+physical-part	6	356	1055594	-	-	-	-
+physical-part	6	356	1055532	-	-	-	-
+path	(1.8, 0.0, -7.6)	(2.9, 0.0, -10.3)	-1	PathComplete	5
+resume	6	627
+wrap	7
+physical-part	7	356	1055828	-	-	-	-
+physical-part	7	356	1055826	-	-	-	-
+physical-part	7	356	1054656	-	-	-	-
+physical-part	7	356	1055000	-	-	-	-
+physical-part	7	356	1054992	-	-	-	-
+physical-part	7	356	1055594	-	-	-	-
+physical-part	7	356	1055532	-	-	-	-
+resume	7	833
+wrap	8
+resume	8	1205

@@ -1,0 +1,32 @@
+{
+  "original-benchmark": {
+    "benchmark": 427,
+    "selected": 425,
+    "pending_selected": 445,
+    "vh_selected": 207,
+    "vh_pending_plans": 207,
+    "vh_pending_pairs": 305,
+    "vh_pending": {
+      "necessary_sweep_clear": 53,
+      "power_connection_ready": 155,
+      "transfer_compatible": 77,
+      "pour_setup_ready": 20
+    }
+  },
+  "calibrated-reconstruction": {
+    "benchmark": 427,
+    "selected": 425,
+    "pending_selected": 196,
+    "vh_selected": 207,
+    "vh_pending_plans": 48,
+    "vh_pending_pairs": 56,
+    "vh_pending": {
+      "transfer_compatible": 43,
+      "necessary_sweep_clear": 13
+    }
+  },
+  "unity": {
+    "unsuccessful": 100,
+    "completed": 107
+  }
+}

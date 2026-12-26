@@ -5,7 +5,7 @@ import json
 from hashlib import sha256
 
 from . import scan
-from .calibrated_fixtures import evaluate, identities, valid
+from .calibrated_fixtures import evaluate, grasp_sources, identities, valid
 from .fixture_slots import same_release
 from .payload_trials import trial
 from .session import digest
@@ -22,7 +22,7 @@ def recover(client, root, scene, row, repair, retained, windows):
     ):
         return None
     op = scene["probe"]["operations"][str(i)]
-    for source in ("wrist", "reach"):
+    for source in grasp_sources(row["action"], identities(row)[1]):
         records = [s for s in op["sources"] if s["source"] == source]
         if (
             len(records) != 1
@@ -56,9 +56,16 @@ def recover(client, root, scene, row, repair, retained, windows):
             )
         ):
             continue
-        markers = [(a, b) for n, v, a, b in windows(base) if n == i and v == "PUTBACK"]
+        # Unity records the native PUTIN animation as PUTBACK. The command
+        # and both instance IDs were checked against the exact prefix above.
+        recorded = list(windows(base))
+        markers = [(a, b) for n, v, a, b in recorded if n == i and v == "PUTBACK"]
         if len(markers) != 1 or not 0 <= markers[0][0] < markers[0][1]:
             continue
+        if row["action"] == "putin":
+            grabs = [(a, b) for n, v, a, b in recorded if n == i - 1 and v == "GRAB"]
+            if len(grabs) != 1 or not 0 <= grabs[0][0] < grabs[0][1] < markers[0][0]:
+                continue
         audit = file(".audit").read_bytes()
         if sha256(audit).hexdigest() != records[0]["audit_sha256"]:
             continue

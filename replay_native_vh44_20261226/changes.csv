@@ -1,0 +1,12 @@
+plan,index,rule,command,baseline,calibrated,trial_passed
+1083_2,8,transfer_compatible,[POUR] <water> (5.1002) <pot> (3.1000),unknown,passed,True
+201_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,passed,True
+383_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,passed,True
+814_1,9,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,passed,True
+826_1,8,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1000),unknown,passed,True
+850_1,10,necessary_sweep_clear,[OPEN] <washing_machine> (1.1000),unknown,passed,True
+850_1,12,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),unknown,passed,True
+850_1,7,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1000),unknown,passed,True
+856_1,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,passed,True
+878_2,10,transfer_compatible,[POUR] <water> (1.1001) <water_glass> (1.1000),unknown,passed,True
+954_2,20,necessary_sweep_clear,[CLOSE] <washing_machine> (1.1001),unknown,passed,True

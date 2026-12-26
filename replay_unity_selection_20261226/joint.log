@@ -1,0 +1,9 @@
+EAI 50
+EAI 100
+EAI 150
+EAI 200
+EAI 250
+EAI 300
+EAI 350
+EAI 400
+EAI {'references': 438, 'benchmark_accepted': 438, 'selected_accepted': 437, 'pending': 159, 'benchmark_accepted_with_violation': 1, 'benchmark_accepted_with_pending': 160, 'passed': 215, 'violation': 1, 'no_checks': 63}

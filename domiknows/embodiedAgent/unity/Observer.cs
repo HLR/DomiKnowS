@@ -78,6 +78,7 @@ public sealed partial class Observer : MonoBehaviour {
                 "\t"+c.transform.localRotation.ToString("F7")+"\t"+c.transform.localScale.ToString("F7"));
             if (previous.ContainsKey(id)) continue;
             Shape(c);
+            if(tick==0 && Detailed)Surface(c,id);
             EnvironmentObject owner = null;
             for (var t = c.transform; t != null; t = t.parent) {
                 EnvironmentObject found;

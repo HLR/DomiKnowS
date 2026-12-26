@@ -1,0 +1,86 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+selection	1001	remotecontrol	Remote_control_1	True	1	False
+selection	1000	coffeetable	PRE_FUR_Coffee_table_01_01	True	1	True
+selection	1001	remotecontrol	Remote_control_1	True	1	False
+selection	1000	coffeetable	PRE_FUR_Coffee_table_01_01	True	1	True
+positions	PRE_FUR_Coffee_table_01_01	15
+selection	1001	remotecontrol	Remote_control_1	True	1	True
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	1001	remotecontrol	Remote_control_1	True	1	False
+selection	1000	coffeetable	PRE_FUR_Coffee_table_01_01	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+wrap	0
+wrap	1
+physical-part	1	352	1077106	-	-	-	-
+physical-part	1	352	1077138	-	-	-	-
+physical-part	1	352	1077070	-	-	-	-
+physical-part	1	352	1077120	-	-	-	-
+physical-part	1	352	1078408	-	-	-	-
+physical-part	1	352	1077382	-	-	-	-
+physical-part	1	352	1078354	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(6.9, 0.0, -6.3)	-1	PathPartial	11
+unreachable	(6.9, 0.0, -6.3)
+resume	1	325
+wrap	2
+resume	2	330
+wrap	3
+physical-part	3	352	1077106	-	-	-	-
+physical-part	3	352	1077138	-	-	-	-
+physical-part	3	352	1077070	-	-	-	-
+physical-part	3	352	1077120	-	-	-	-
+physical-part	3	352	1078408	-	-	-	-
+physical-part	3	352	1077382	-	-	-	-
+physical-part	3	352	1078354	-	-	-	-
+resume	3	335
+wrap	4
+physical-part	4	1000	-2178048	-	-	-	-
+physical-part	4	1000	-2178048	-	-	-	-
+path	(1.4, 0.0, -7.8)	(2.7, 0.0, -8.9)	-1	PathPartial	2
+unreachable	(2.7, 0.0, -8.9)
+resume	4	453
+wrap	5
+physical-part	5	1000	-2178048	-	-	-	-
+resume	5	458
+wrap	6
+physical-part	6	1000	-2178048	-	-	-	-
+resume	6	463
+wrap	7
+resume	7	468
+wrap	8
+physical-part	8	1001	1078486	-	-	-	-
+resume	8	548
+wrap	9
+physical-part	9	410	1077844	-	-	-	-
+physical-part	9	410	1078020	-	-	-	-
+physical-part	9	410	1078216	-	-	-	-
+path	(1.4, 0.0, -8.1)	(5.9, 0.5, -7.9)	-1	PathPartial	2
+unreachable	(5.9, 0.5, -7.9)
+resume	9	643
+wrap	10
+physical-part	10	410	1077844	-	-	-	-
+physical-part	10	410	1078020	-	-	-	-
+physical-part	10	410	1078216	-	-	-	-
+resume	10	648
+wrap	11
+physical-part	11	410	1077844	-	-	-	-
+physical-part	11	410	1078020	-	-	-	-
+physical-part	11	410	1078216	-	-	-	-
+resume	11	653
+wrap	12
+physical-part	12	410	1077844	-	-	-	-
+physical-part	12	410	1078020	-	-	-	-
+physical-part	12	410	1078216	-	-	-	-
+resume	12	658
+wrap	13
+physical-part	13	410	1077844	-	-	-	-
+physical-part	13	410	1078020	-	-	-	-
+physical-part	13	410	1078216	-	-	-	-
+resume	13	663
+wrap	14
+physical-part	14	410	1077844	-	-	-	-
+physical-part	14	410	1078020	-	-	-	-
+physical-part	14	410	1078216	-	-	-	-
+resume	14	748

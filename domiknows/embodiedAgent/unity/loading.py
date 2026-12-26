@@ -560,6 +560,11 @@ def load_payload(
                         for x in (-0.32, 0.32, -0.16, 0.16)
                         for z in (-0.32, 0.32, -0.16, 0.16)
                     )
+                if schedule.get("cells"):
+                    from .release_cells import free_centers
+
+                    occupied = [p.getAABB(handle) for handle in fixed if handle != support]
+                    offsets = free_centers(low, high, h - l, [*reserved, *occupied])
                 for x, z in offsets:
                     target = end.copy()
                     target[3:7] = q

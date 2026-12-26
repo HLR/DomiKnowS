@@ -1,0 +1,55 @@
+selection	2003	tray	OvenTray_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	2003	tray	OvenTray_1	True	1	False
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+positions	PRE_LAM_Table_lamp_02_01	20
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+selection	169	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+selection	2003	tray	OvenTray_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+wrap	0
+wrap	1
+physical-part	1	1000	-380760	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.5, 0.0, -8.5)	-1	PathComplete	10
+resume	1	348
+wrap	2
+resume	2	353
+wrap	3
+physical-part	3	169	449442	-	-	-	-
+physical-part	3	169	450434	-	-	-	-
+physical-part	3	169	449264	-	-	-	-
+path	(2.5, 0.0, -8.4)	(-4.2, 1.2, -5.7)	-1	PathComplete	9
+resume	3	616
+wrap	4
+resume	4	621
+wrap	5
+physical-part	5	169	449442	-	-	-	-
+physical-part	5	169	450434	-	-	-	-
+physical-part	5	169	449264	-	-	-	-
+path	(-4.3, 0.0, -5.7)	(-4.2, 1.2, -5.7)	-1	PathComplete	2
+drive-complete	5 plug 169	engaged
+resume	5	713
+wrap	6
+resume	6	718
+wrap	7
+physical-part	7	1000	-380760	-	-	-	-
+path	(-4.2, 0.0, -5.7)	(3.1, 0.0, -8.0)	-1	PathComplete	10
+resume	7	1040
+wrap	8
+physical-part	8	1000	-380760	-	-	-	-
+resume	8	1125
+wrap	9
+resume	9	1130
+wrap	10
+physical-part	10	169	449442	-	-	-	-
+physical-part	10	169	450434	-	-	-	-
+physical-part	10	169	449264	-	-	-	-
+path	(3.1, 0.0, -8.0)	(-4.7, 1.2, -6.1)	-1	PathComplete	10
+resume	10	1431
+wrap	11
+physical-part	11	169	449442	-	-	-	-
+physical-part	11	169	450434	-	-	-	-
+physical-part	11	169	449264	-	-	-	-
+resume	11	1516

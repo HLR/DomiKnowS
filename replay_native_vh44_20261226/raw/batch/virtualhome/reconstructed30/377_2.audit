@@ -1,0 +1,35 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	410	1089054	-	-	-	-
+physical-part	1	410	1089230	-	-	-	-
+physical-part	1	410	1089426	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(5.9, 0.5, -7.9)	-1	PathComplete	5
+resume	1	344
+wrap	2
+resume	2	349
+wrap	3
+physical-part	3	410	1089054	-	-	-	-
+physical-part	3	410	1089230	-	-	-	-
+physical-part	3	410	1089426	-	-	-	-
+resume	3	434
+wrap	4
+resume	4	439
+wrap	5
+physical-part	5	1000	1089696	-	-	-	-
+resume	5	465
+wrap	6
+physical-part	6	410	1089054	-	-	-	-
+physical-part	6	410	1089230	-	-	-	-
+physical-part	6	410	1089426	-	-	-	-
+physical-part	6	410	-2201358	-	-	-	-
+resume	6	520
+wrap	7
+physical-part	7	410	1089054	-	-	-	-
+physical-part	7	410	1089230	-	-	-	-
+physical-part	7	410	1089426	-	-	-	-
+physical-part	7	410	-2201358	-	-	-	-
+resume	7	525

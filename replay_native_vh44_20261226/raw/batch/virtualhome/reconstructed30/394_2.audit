@@ -1,0 +1,8 @@
+selection	2005	box	Box_1	True	1	False
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	245	404998	-	-	-	-
+physical-part	1	245	405682	-	-	-	-
+physical-part	1	245	405030	-	-	-	-
+resume	1	83

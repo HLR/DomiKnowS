@@ -12,6 +12,7 @@ def stage(repo, target):
                      (package / "unity/proxies.py", "proxies.py"),
                      (package / "unity/extensions.py", "extensions.py"),
                      (package / "unity/live_actions.py", "live_actions.py"),
+                     (package / "unity/selection_routes.py", "selection_routes.py"),
                      (package / "unity/fixture_slots.py", "fixture_slots.py"),
                      (package / "virtualhome.py", "phase10_bridge.py"),
                      (package / "instruments.py", "instruments.py")]:

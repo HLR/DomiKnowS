@@ -90,6 +90,7 @@ public sealed partial class Observer {
         return method==null ? -1 : (int)method.Invoke(hand,new object[]{HandInteraction.ActivationAction.Open});
     }
     public static HandInteraction ResolveSwitch(GameObject target) {
+        InspectAssembly(target);
         var root=target.GetComponent<HandInteraction>();
         if(!Live || (root && OpenSwitch(root)>=0))return root;
         HandInteraction match=null;

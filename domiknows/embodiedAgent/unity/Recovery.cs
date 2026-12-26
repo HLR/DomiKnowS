@@ -23,8 +23,10 @@ public sealed partial class Observer {
             if(!Instance(int.Parse(fields[1])) || !Instance(int.Parse(fields[2])))return;
         }
         slotRequest=plan[0];
+        ArrangeGarments(specs);
         foreach(var line in specs){
             var fields=line.Split(' ');
+            if(fields[0]=="textile")continue;
             var root=Instance(int.Parse(fields[1]));
             var item=Instance(int.Parse(fields[2]));
             var colliders=item.GetComponentsInChildren<Collider>();
@@ -155,6 +157,7 @@ public sealed partial class Observer {
         var lines=File.ReadAllLines(path+".mounts");
         foreach(var line in lines){
             var fields=line.Split(' ');
+            if(fields[0]=="textile")continue;
             var root=Instance(int.Parse(fields[0]));
             if(!root || root.name!=fields[1])return;
             var family=new System.Collections.Generic.List<Transform>();
@@ -288,6 +291,28 @@ public sealed partial class Observer {
             }
         }
         if(original.Count!=0) return original;
+        if(Environment.GetEnvironmentVariable("VH_BASIN")=="1" && target.name=="Sink"){
+        var navProbe=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(navProbe && navProbe.isOnNavMesh){
+            var originProbe=target.transform.position;
+            foreach(float reachProbe in new[]{.62f,.80f,.99f,1.15f}){
+                for(int z=0;z<32;z++){
+                    var pos=originProbe+Quaternion.Euler(0,z*11.25f,0)*Vector3.forward*reachProbe;
+                    pos.y=navProbe.nextPosition.y;
+                    NavMeshHit place;
+                    if(!NavMesh.SamplePosition(pos,out place,.16f,navProbe.areaMask))continue;
+                    var route=new NavMeshPath();
+                    if(!navProbe.CalculatePath(place.position,route)||route.status!=NavMeshPathStatus.PathComplete)continue;
+                    if(!Visible(target.transform,place.position+Vector3.up*1.35f,-1)) continue;
+                    original.Add(place.position);
+                    if(original.Count>=6)break;
+                }
+                if(original.Count>=6)break;
+            }
+        }
+        Audit("basin-approach\t"+Clean(target.name)+"\t"+original.Count);
+        if(original.Count>0)return original;
+        }
         var agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
         if(!agent || !agent.isOnNavMesh) return original;
         foreach(var c in target.GetComponentsInChildren<Collider>()){
@@ -312,6 +337,7 @@ public sealed partial class Observer {
             }
         }
         TryDeferred(original,target,agent);
+        FindApproaches(original,target,agent);
         return original;
     }
     // Diagnostic-only fallback for an invalid authored appliance waypoint.

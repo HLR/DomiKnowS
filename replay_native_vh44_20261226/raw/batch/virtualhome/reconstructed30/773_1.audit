@@ -1,0 +1,9 @@
+selection	1000	stereo	Radio_1	True	1	True
+selection	1000	stereo	Radio_1	True	1	True
+wrap	0
+physical-part	0	1000	-2129598	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-0.4, 0.7, -6.2)	-1	PathComplete	5
+resume	0	190
+wrap	1
+physical-part	1	1000	-2129598	-	-	-	-
+resume	1	275

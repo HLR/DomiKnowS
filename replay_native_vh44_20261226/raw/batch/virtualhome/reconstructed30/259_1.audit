@@ -1,0 +1,76 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	1000	943966	-	-	-	-
+path	(-1.1, 0.0, -6.8)	(6.0, 0.5, -7.8)	-1	PathComplete	5
+resume	2	244
+wrap	3
+resume	3	249
+wrap	4
+physical-part	4	1000	943966	-	-	-	-
+resume	4	329
+wrap	5
+physical-part	5	352	942586	-	-	-	-
+physical-part	5	352	942618	-	-	-	-
+physical-part	5	352	942550	-	-	-	-
+physical-part	5	352	942600	-	-	-	-
+physical-part	5	352	943888	-	-	-	-
+physical-part	5	352	942862	-	-	-	-
+physical-part	5	352	943834	-	-	-	-
+path	(6.0, 0.0, -7.9)	(6.9, 0.0, -6.3)	-1	PathComplete	3
+resume	5	450
+wrap	6
+physical-part	6	352	942586	-	-	-	-
+physical-part	6	352	942618	-	-	-	-
+physical-part	6	352	942550	-	-	-	-
+physical-part	6	352	942600	-	-	-	-
+physical-part	6	352	943888	-	-	-	-
+physical-part	6	352	942862	-	-	-	-
+physical-part	6	352	943834	-	-	-	-
+path	(6.9, 0.0, -6.4)	(6.5, 0.0, -5.8)	-1	PathComplete	3
+resume	6	510
+wrap	7
+physical-part	7	352	942586	-	-	-	-
+physical-part	7	352	942618	-	-	-	-
+physical-part	7	352	942550	-	-	-	-
+physical-part	7	352	942600	-	-	-	-
+physical-part	7	352	943888	-	-	-	-
+physical-part	7	352	942862	-	-	-	-
+physical-part	7	352	943834	-	-	-	-
+resume	7	722
+wrap	8
+physical-part	8	410	943324	-	-	-	-
+physical-part	8	410	943500	-	-	-	-
+physical-part	8	410	943696	-	-	-	-
+physical-part	8	410	943324	-	-	-	-
+physical-part	8	410	943500	-	-	-	-
+physical-part	8	410	943696	-	-	-	-
+path	(6.5, 0.0, -5.9)	(5.6, 0.6, -7.8)	-1	PathComplete	4
+resume	8	1085
+wrap	9
+physical-part	9	410	943324	-	-	-	-
+physical-part	9	410	943500	-	-	-	-
+physical-part	9	410	943696	-	-	-	-
+resume	9	1170
+wrap	10
+physical-part	10	410	943324	-	-	-	-
+physical-part	10	410	943500	-	-	-	-
+physical-part	10	410	943696	-	-	-	-
+physical-part	10	410	-1788866	-	-	-	-
+resume	10	1175
+wrap	11
+physical-part	11	410	943324	-	-	-	-
+physical-part	11	410	943500	-	-	-	-
+physical-part	11	410	943696	-	-	-	-
+physical-part	11	410	-1788866	-	-	-	-
+resume	11	1180

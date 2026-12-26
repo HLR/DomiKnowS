@@ -120,6 +120,26 @@ def valid_window(proof, logical, native, command):
         ids = {int(x) for line in plan for x in re.findall(r"\((\d+)\)", line)}
         scene = {"nodes": [{"id": x} for x in ids]}
         commands, drives, indices = bind_actions(plan, scene, [], range(len(plan)))
+        routing = "before_routes" in proof
+        navigation = set()
+        if routing:
+            if commands != proof["before_routes"] or set(indices) != set(range(len(commands))):
+                return False
+            # Reconstruct the one-to-one mapping of native operations. Only
+            # navigation can intervene. Returning/regrasping an object changes
+            # occupancy and must have an independent transfer assay.
+            routed = proof["native_commands"]
+            mapping = [proof["indices"][indices.index(i)] for i in range(len(commands))]
+            if (mapping != sorted(set(mapping)) or mapping[0] < 0
+                    or mapping[-1] != len(routed)-1
+                    or any(routed[j] != commands[i] for i,j in enumerate(mapping))):
+                return False
+            navigation = set(range(len(routed))) - set(mapping)
+            if any(not re.fullmatch(r"\[(WALK|FIND)\] <\w+> \(\d+\)",routed[j]) for j in navigation):
+                return False
+            commands = routed
+            drives = [str(mapping[int(s.split()[0])])+" "+s.split(" ",1)[1] for s in drives]
+            indices = [mapping[i] for i in indices]
         if not drives or (commands, drives, indices) != (
             proof["native_commands"],
             proof["drives"],
@@ -127,7 +147,7 @@ def valid_window(proof, logical, native, command):
         ):
             return False
         if (
-            not 0 <= native < logical
+            native < 0 or (not routing and native >= logical)
             or indices[logical] != native
             or indices.count(native) != 1
         ):
@@ -154,7 +174,7 @@ def valid_window(proof, logical, native, command):
             return False
         # A compensating PUTOBJBACK inserted by the controller changes occupancy.
         # It cannot establish the logical state of a reference that omitted it.
-        if set(indices[: logical + 1]) != set(range(native + 1)):
+        if set(indices[: logical + 1]) != set(range(native + 1)) - navigation:
             return False
         (marker,) = proof["windows"]
         (resume,) = proof["resumes"]

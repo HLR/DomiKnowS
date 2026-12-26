@@ -25,7 +25,7 @@ def same_release(command, native, index=None, insertions=()):
     )
 
 
-def candidates(reset, commands, *, geometry=False):
+def candidates(reset, commands, *, geometry=False, selection=False):
     names = {
         node["id"]: node["class_name"].replace("_", "").lower()
         for node in reset["nodes"]
@@ -58,7 +58,9 @@ def candidates(reset, commands, *, geometry=False):
             continue
         fixture = names.get(root)
         item = names.get(child)
-        if fixture == "cupboard" and item in {"waterglass", "cup", "plate"}:
+        if fixture == "cupboard" and (
+            item in {"waterglass", "cup", "plate"} or (selection and item == "spectacles")
+        ):
             kind = "shelf"
         elif geometry and fixture == "cupboard" and item == "water":
             kind = "bottle"
@@ -143,3 +145,28 @@ def shelf_binding(root, base, row, scene, repair):
         "pose": initial,
         "audit": history["audit_sha256"],
     }
+
+
+def textile_requests(reset, commands, original=None):
+    """Include pre-existing, unrequested loads as well as requested garments."""
+    names = {node["id"]: node["class_name"] for node in reset["nodes"]}
+    machines = {int(x) for line in commands if "<washing_machine>" in line or "<washingmachine>" in line
+                for x in re.findall(r"<washing_?machine> \((?:\d+\.)?(\d+)\)", line)}
+    if original:
+        washers = {n["id"] for n in original["nodes"] if n["class_name"]=="washing_machine"}
+        machines.update(int(x) for line in commands for x in re.findall(r"<dishwasher> \((?:\d+\.)?(\d+)\)",line)
+                        if int(x) in washers)
+    order = [int(x) for line in commands if line.startswith("[GRAB]")
+             for x in re.findall(r"\((?:\d+\.)?(\d+)\)", line)]
+    assignments = {}
+    for edge in reset["edges"]:
+        child, root = edge["from_id"], edge["to_id"]
+        if (edge["relation_type"] != "INSIDE" or root not in machines
+                or names.get(root) not in ("washingmachine", "dishwasher")
+                or names.get(child) not in ("clothespants", "clothesshirt")):
+            continue
+        if child in assignments:
+            raise ValueError("Ambiguous textile containment")
+        assignments[child] = root
+    ranking = lambda child: order.index(child) if child in order else len(order)
+    return "".join(f"textile {assignments[child]} {child}\n" for child in sorted(assignments,key=ranking,reverse=True))

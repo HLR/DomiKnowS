@@ -1,0 +1,71 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	1000	novel	Book_1	True	1	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	novel	Book_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	355	table	PRE_FUR_Coffee_table_01_12	True	1	True
+selection	1000	novel	Book_1	True	1	False
+selection	355	table	PRE_FUR_Coffee_table_01_12	True	1	True
+positions	PRE_FUR_Coffee_table_01_12	15
+wrap	0
+wrap	1
+physical-part	1	411	1190386	-	-	-	-
+physical-part	1	411	1189082	-	-	-	-
+physical-part	1	411	1190466	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	228
+wrap	2
+resume	2	233
+wrap	3
+physical-part	3	411	1190386	-	-	-	-
+physical-part	3	411	1189082	-	-	-	-
+physical-part	3	411	1190466	-	-	-	-
+resume	3	238
+wrap	4
+physical-part	4	411	1190386	-	-	-	-
+physical-part	4	411	1189082	-	-	-	-
+physical-part	4	411	1190466	-	-	-	-
+resume	4	243
+wrap	5
+physical-part	5	411	1190386	-	-	-	-
+physical-part	5	411	1189082	-	-	-	-
+physical-part	5	411	1190466	-	-	-	-
+resume	5	328
+wrap	6
+resume	6	333
+wrap	7
+physical-part	7	1000	-2483410	-	-	-	-
+resume	7	413
+wrap	8
+physical-part	8	356	1190348	-	-	-	-
+physical-part	8	356	1190346	-	-	-	-
+physical-part	8	356	1189176	-	-	-	-
+physical-part	8	356	1189520	-	-	-	-
+physical-part	8	356	1189512	-	-	-	-
+physical-part	8	356	1190114	-	-	-	-
+physical-part	8	356	1190052	-	-	-	-
+path	(1.8, 0.0, -7.7)	(2.9, 0.0, -10.3)	-1	PathComplete	5
+resume	8	636
+wrap	9
+physical-part	9	356	1190348	-	-	-	-
+physical-part	9	356	1190346	-	-	-	-
+physical-part	9	356	1189176	-	-	-	-
+physical-part	9	356	1189520	-	-	-	-
+physical-part	9	356	1189512	-	-	-	-
+physical-part	9	356	1190114	-	-	-	-
+physical-part	9	356	1190052	-	-	-	-
+resume	9	771
+wrap	10
+physical-part	10	355	1190480	-	-	-	-
+physical-part	10	355	1190480	-	-	-	-
+path	(2.7, 0.0, -10.3)	(5.0, 0.0, -6.6)	-1	PathComplete	4
+resume	10	1171
+wrap	11
+resume	11	1250
+wrap	12
+physical-part	12	1000	-2483410	-	-	-	-
+resume	12	1330
+wrap	13
+resume	13	1705

@@ -1,0 +1,12 @@
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+wrap	0
+physical-part	0	245	416208	-	-	-	-
+physical-part	0	245	416892	-	-	-	-
+physical-part	0	245	416240	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-3.1, 1.2, -4.9)	-1	PathComplete	2
+resume	0	84
+wrap	1
+physical-part	1	245	416208	-	-	-	-
+physical-part	1	245	416892	-	-	-	-
+physical-part	1	245	416240	-	-	-	-
+resume	1	169

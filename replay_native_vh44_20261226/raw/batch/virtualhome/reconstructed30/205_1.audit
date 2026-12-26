@@ -1,0 +1,17 @@
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+selection	169	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+wrap	0
+wrap	1
+physical-part	1	169	370972	-	-	-	-
+physical-part	1	169	371964	-	-	-	-
+physical-part	1	169	370794	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-4.2, 1.2, -5.7)	-1	PathComplete	10
+resume	1	337
+wrap	2
+resume	2	342
+wrap	3
+physical-part	3	169	370972	-	-	-	-
+physical-part	3	169	371964	-	-	-	-
+physical-part	3	169	370794	-	-	-	-
+resume	3	427

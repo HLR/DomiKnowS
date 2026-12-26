@@ -1,0 +1,41 @@
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	kettle	mH_Kettle	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	kettle	mH_Kettle	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	kettle	mH_Kettle	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	1000	574036	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	1	335
+wrap	2
+resume	2	340
+wrap	3
+physical-part	3	1000	574036	-	-	-	-
+resume	3	420
+wrap	4
+resume	4	425
+wrap	5
+physical-part	5	410	573394	-	-	-	-
+physical-part	5	410	573570	-	-	-	-
+physical-part	5	410	573766	-	-	-	-
+resume	5	510
+wrap	6
+resume	6	515
+wrap	7
+physical-part	7	410	573394	-	-	-	-
+physical-part	7	410	573570	-	-	-	-
+physical-part	7	410	573766	-	-	-	-
+physical-part	7	410	-726282	-	-	-	-
+resume	7	547
+wrap	8
+physical-part	8	410	573394	-	-	-	-
+physical-part	8	410	573570	-	-	-	-
+physical-part	8	410	573766	-	-	-	-
+physical-part	8	410	-726282	-	-	-	-
+resume	8	605

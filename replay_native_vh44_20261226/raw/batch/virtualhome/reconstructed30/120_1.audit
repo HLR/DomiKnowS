@@ -1,0 +1,71 @@
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2011	shoes	Slippers_1	True	1	False
+selection	2012	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2015	foodbread	Bread_slice_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2011	shoes	Slippers_1	True	1	False
+selection	2012	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2015	foodbread	Bread_slice_1	True	1	False
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2011	shoes	Slippers_1	True	1	False
+selection	2012	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2015	foodbread	Bread_slice_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	186	True
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2011	shoes	Slippers_1	True	1	False
+selection	2012	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2015	foodbread	Bread_slice_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2011	shoes	Slippers_1	True	1	False
+selection	2012	pencil	mH_BookSet04_Pen	True	1	False
+selection	2014	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2015	foodbread	Bread_slice_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2005	cup	PRE_PRO_Mug_01	True	1	False
+selection	2006	check	Paper_2	True	1	False
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+wrap	0
+wrap	1
+physical-part	1	245	371368	-	-	-	-
+physical-part	1	245	372052	-	-	-	-
+physical-part	1	245	371400	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-3.4, 1.2, -4.6)	-1	PathComplete	4
+resume	1	295
+wrap	2
+resume	2	300
+wrap	3
+physical-part	3	245	371368	-	-	-	-
+physical-part	3	245	372052	-	-	-	-
+physical-part	3	245	371400	-	-	-	-
+resume	3	385
+wrap	4
+resume	4	390
+wrap	5
+physical-part	5	411	372056	-	-	-	-
+physical-part	5	411	370752	-	-	-	-
+physical-part	5	411	372136	-	-	-	-
+path	(-3.3, 0.0, -4.7)	(1.6, 1.2, -7.7)	-1	PathComplete	5
+resume	5	610
+wrap	6
+resume	6	615
+wrap	7
+physical-part	7	411	372056	-	-	-	-
+physical-part	7	411	370752	-	-	-	-
+physical-part	7	411	372136	-	-	-	-
+resume	7	700
+wrap	8
+resume	8	705
+wrap	9
+physical-part	9	1000	-159030	-	-	-	-
+resume	9	790

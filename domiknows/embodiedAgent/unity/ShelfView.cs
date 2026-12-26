@@ -31,6 +31,11 @@ public sealed partial class Observer {
                         RaycastHit first;
                         if(!Physics.Raycast(start,ray.normalized,out first,ray.magnitude+.001f,~0,QueryTriggerInteraction.Ignore))continue;
                         if(record && aim==c.bounds.center)Audit("view-first\t"+height+"\t"+first.collider.name+"\t"+Vec27(first.point));
+                        if(record && SelectionRecovery && aim==c.bounds.center && start==origin){
+                            var owner=Identify(first.collider.transform);
+                            var parent=first.collider.transform.parent;
+                            Audit("view-owner\t"+(owner==null?-1:owner.id)+"\t"+(parent==null?"-":parent.name)+"\t"+Vec27(first.collider.bounds.size));
+                        }
                         if(first.collider==c || first.collider.transform.IsChildOf(target)){
                             if(record)Audit("shelf-visible\t"+Vec27(start)+"\t"+Vec27(first.point)+"\t"+first.collider.name);
                             return true;
@@ -45,7 +50,7 @@ public sealed partial class Observer {
         yield return origin;
         if(Environment.GetEnvironmentVariable("VH_ACTIONS")!="1")yield break;
         Vector3 lateral=Vector3.Cross(Vector3.up,target-origin).normalized;
-        foreach(float offset in new[]{.16f,-.16f,.32f,-.32f}){
+        foreach(float offset in new[]{.16f,-.16f,.32f,-.32f,.45f,-.45f}){
             var tip=origin+lateral*offset;
             if(!Physics.CheckCapsule(origin,tip,.01f,~0,QueryTriggerInteraction.Ignore))yield return tip;
         }

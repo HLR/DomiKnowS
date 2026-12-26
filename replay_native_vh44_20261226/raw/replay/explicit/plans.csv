@@ -1,0 +1,208 @@
+﻿plan,unity,expanded,original-benchmark_selected,original-benchmark_pending,calibrated-reconstruction_selected,calibrated-reconstruction_pending
+27_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+417_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+850_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+954_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+11_1,completed,True,True,power_connection_ready,True,
+120_1,completed,True,True,power_connection_ready,True,
+125_2,completed,True,True,power_connection_ready,True,
+150_2,completed,True,True,power_connection_ready,True,
+160_1,unsuccessful,True,True,power_connection_ready,True,
+180_2,completed,True,True,power_connection_ready,True,
+205_1,completed,True,True,power_connection_ready,True,
+222_1,completed,True,True,power_connection_ready,True,
+232_2,unsuccessful,True,True,power_connection_ready,True,
+310_1,completed,True,True,power_connection_ready,True,
+311_1,completed,True,True,power_connection_ready,True,
+331_2,completed,True,True,power_connection_ready,True,
+345_1,completed,True,True,power_connection_ready,True,
+392_1,completed,True,True,power_connection_ready,True,
+394_2,completed,True,True,power_connection_ready,True,
+432_1,completed,True,True,power_connection_ready,True,
+443_2,completed,True,True,power_connection_ready,True,
+445_1,unsuccessful,True,True,power_connection_ready,True,
+511_1,completed,True,True,power_connection_ready,True,
+585_1,completed,True,True,power_connection_ready,True,
+604_2,unsuccessful,True,True,power_connection_ready,True,
+616_1,completed,True,True,power_connection_ready,True,
+705_1,completed,True,True,power_connection_ready,True,
+708_1,completed,True,True,power_connection_ready,True,
+715_2,completed,True,True,power_connection_ready,True,
+737_2,completed,True,True,power_connection_ready,True,
+780_1,unsuccessful,True,True,power_connection_ready,True,
+812_1,completed,True,True,power_connection_ready,True,
+835_2,completed,True,True,power_connection_ready,True,
+85_2,completed,True,True,power_connection_ready,True,
+874_2,completed,True,True,power_connection_ready,True,
+491_2,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+1003_2,unsuccessful,True,True,power_connection_ready,True,
+115_2,unsuccessful,True,True,power_connection_ready,True,
+407_1,unsuccessful,True,True,power_connection_ready,True,
+430_1,unsuccessful,True,True,power_connection_ready,True,
+481_2,unsuccessful,True,True,necessary_sweep_clear power_connection_ready,True,necessary_sweep_clear
+622_1,unsuccessful,True,True,power_connection_ready,True,
+699_1,unsuccessful,True,True,necessary_sweep_clear power_connection_ready,True,necessary_sweep_clear
+824_1,unsuccessful,True,True,power_connection_ready,True,
+87_2,unsuccessful,True,True,power_connection_ready,True,
+986_2,unsuccessful,True,True,power_connection_ready,True,
+996_2,unsuccessful,True,True,power_connection_ready,True,
+1004_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+152_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+298_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+609_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+703_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+772_1,completed,True,True,necessary_sweep_clear transfer_compatible,True,transfer_compatible
+837_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+323_2,completed,True,True,necessary_sweep_clear,True,necessary_sweep_clear
+188_1,unsuccessful,True,True,power_connection_ready,True,
+803_2,unsuccessful,True,True,power_connection_ready,True,
+960_2,completed,True,True,power_connection_ready,True,
+101_2,unsuccessful,True,True,power_connection_ready,True,
+1068_1,completed,True,True,power_connection_ready,True,
+153_2,completed,True,True,power_connection_ready,True,
+196_2,unsuccessful,True,True,power_connection_ready,True,
+198_1,unsuccessful,True,True,power_connection_ready,True,
+201_2,unsuccessful,True,True,power_connection_ready,True,
+232_1,completed,True,True,power_connection_ready,True,
+234_1,unsuccessful,True,True,power_connection_ready,True,
+343_2,unsuccessful,True,True,power_connection_ready,True,
+373_1,completed,True,True,power_connection_ready,True,
+406_2,unsuccessful,True,True,power_connection_ready,True,
+409_2,unsuccessful,True,True,power_connection_ready,True,
+419_1,unsuccessful,True,True,power_connection_ready,True,
+433_1,unsuccessful,True,True,power_connection_ready,True,
+437_2,unsuccessful,True,True,power_connection_ready,True,
+440_1,unsuccessful,True,True,power_connection_ready,True,
+453_2,unsuccessful,True,True,power_connection_ready,True,
+46_1,unsuccessful,True,True,power_connection_ready,True,
+475_2,completed,True,True,power_connection_ready,True,
+503_1,unsuccessful,True,True,power_connection_ready,True,
+670_2,unsuccessful,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+719_2,unsuccessful,True,True,power_connection_ready,True,
+757_2,completed,True,True,power_connection_ready,True,
+787_2,unsuccessful,True,True,power_connection_ready,True,
+795_1,unsuccessful,True,True,power_connection_ready,True,
+819_1,completed,True,True,power_connection_ready,True,
+874_1,completed,True,True,power_connection_ready,True,
+910_1,completed,True,True,power_connection_ready,True,
+91_2,unsuccessful,True,True,power_connection_ready,True,
+93_2,completed,True,True,power_connection_ready,True,
+962_1,unsuccessful,True,True,power_connection_ready,True,
+190_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+201_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+223_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+327_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+383_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+417_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+487_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+650_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+783_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+815_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+826_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+856_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+911_1,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+509_2,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+875_1,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+562_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+750_2,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,transfer_compatible
+384_1,unsuccessful,True,True,power_connection_ready,True,
+60_1,unsuccessful,True,True,power_connection_ready,True,
+71_2,unsuccessful,True,True,power_connection_ready,True,
+7_1,unsuccessful,True,True,power_connection_ready,True,
+1049_1,unsuccessful,True,True,power_connection_ready,True,
+113_1,completed,True,True,power_connection_ready,True,
+161_1,completed,True,True,power_connection_ready,True,
+173_1,completed,True,True,power_connection_ready,True,
+23_1,completed,True,True,power_connection_ready,True,
+263_1,completed,True,True,power_connection_ready,True,
+305_2,unsuccessful,True,True,power_connection_ready,True,
+363_2,unsuccessful,True,True,power_connection_ready,True,
+385_2,completed,True,True,power_connection_ready,True,
+403_1,completed,True,True,power_connection_ready,True,
+415_1,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+462_2,unsuccessful,True,True,power_connection_ready transfer_compatible,True,
+463_2,completed,True,True,power_connection_ready,True,
+503_2,unsuccessful,True,True,power_connection_ready,True,
+59_1,unsuccessful,True,True,transfer_compatible,True,
+737_1,completed,True,True,power_connection_ready,True,
+773_1,completed,True,True,power_connection_ready,True,
+910_2,completed,True,True,power_connection_ready,True,
+953_1,completed,True,True,power_connection_ready,True,
+1057_1,completed,True,True,power_connection_ready,True,
+117_1,unsuccessful,True,True,power_connection_ready,True,
+134_1,unsuccessful,True,True,power_connection_ready,True,
+170_1,completed,True,True,power_connection_ready,True,
+197_2,completed,True,True,power_connection_ready,True,
+21_2,unsuccessful,True,True,power_connection_ready,True,
+225_2,completed,True,True,power_connection_ready,True,
+259_1,completed,True,True,power_connection_ready,True,
+307_2,completed,True,True,power_connection_ready,True,
+329_1,completed,True,True,power_connection_ready,True,
+342_2,completed,True,True,power_connection_ready,True,
+377_2,completed,True,True,power_connection_ready,True,
+383_2,completed,True,True,power_connection_ready,True,
+411_1,unsuccessful,True,True,power_connection_ready,True,
+454_2,completed,True,True,power_connection_ready,True,
+459_1,unsuccessful,True,True,power_connection_ready,True,
+548_2,completed,True,True,power_connection_ready,True,
+595_1,unsuccessful,True,True,power_connection_ready transfer_compatible,True,
+684_2,completed,True,True,power_connection_ready,True,
+74_1,completed,True,True,power_connection_ready,True,
+806_1,completed,True,True,power_connection_ready,True,
+98_1,completed,True,True,power_connection_ready,True,
+156_1,completed,True,True,transfer_compatible,True,
+171_2,unsuccessful,True,True,necessary_sweep_clear transfer_compatible,True,transfer_compatible
+181_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready transfer_compatible,True,necessary_sweep_clear
+26_1,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+286_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready transfer_compatible,True,
+291_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+317_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+488_2,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,transfer_compatible
+510_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+528_1,completed,True,True,necessary_sweep_clear,True,
+532_1,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+589_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+600_1,completed,True,True,necessary_sweep_clear,True,
+662_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,
+688_1,unsuccessful,True,True,necessary_sweep_clear transfer_compatible,True,
+787_1,completed,True,True,transfer_compatible,True,
+788_1,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+814_1,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready transfer_compatible,True,
+850_2,completed,True,True,necessary_sweep_clear,True,
+861_2,unsuccessful,True,True,transfer_compatible,True,
+878_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready transfer_compatible,True,
+1073_1,completed,True,True,power_connection_ready,True,
+208_2,completed,True,True,power_connection_ready,True,
+341_1,unsuccessful,True,True,necessary_sweep_clear transfer_compatible,True,transfer_compatible
+617_2,unsuccessful,True,True,necessary_sweep_clear,True,necessary_sweep_clear
+688_2,unsuccessful,True,True,power_connection_ready transfer_compatible,True,
+896_2,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+897_2,completed,True,True,power_connection_ready transfer_compatible,True,
+1083_2,unsuccessful,True,True,pour_setup_ready power_connection_ready transfer_compatible,True,transfer_compatible
+392_2,completed,True,True,necessary_sweep_clear power_connection_ready transfer_compatible,True,transfer_compatible
+755_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,transfer_compatible
+268_1,completed,True,True,power_connection_ready,True,
+297_2,unsuccessful,True,True,transfer_compatible,True,
+449_1,unsuccessful,True,True,power_connection_ready,True,
+473_1,completed,True,True,transfer_compatible,True,
+567_2,unsuccessful,True,True,power_connection_ready,True,
+6_1,unsuccessful,True,True,power_connection_ready,True,
+793_2,unsuccessful,True,True,power_connection_ready,True,
+180_1,unsuccessful,True,True,power_connection_ready,True,
+431_1,unsuccessful,True,True,power_connection_ready,True,
+183_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+229_1,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+310_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+721_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+764_2,unsuccessful,True,True,necessary_sweep_clear pour_setup_ready power_connection_ready transfer_compatible,True,necessary_sweep_clear transfer_compatible
+419_2,completed,True,True,transfer_compatible,True,
+446_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+710_2,completed,True,True,necessary_sweep_clear transfer_compatible,True,
+31_1,unsuccessful,True,True,pour_setup_ready transfer_compatible,True,transfer_compatible
+397_1,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+429_2,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+553_2,unsuccessful,True,True,necessary_sweep_clear transfer_compatible,True,necessary_sweep_clear transfer_compatible
+594_2,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+746_1,unsuccessful,True,True,transfer_compatible,True,
+961_1,unsuccessful,True,True,transfer_compatible,True,transfer_compatible
+988_1,unsuccessful,True,True,necessary_sweep_clear transfer_compatible,True,necessary_sweep_clear transfer_compatible

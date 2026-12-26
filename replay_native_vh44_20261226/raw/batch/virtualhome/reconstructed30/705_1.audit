@@ -1,0 +1,30 @@
+selection	2001	soap	BarSoap_1	True	1	False
+selection	2002	pencil	mH_BookSet04_Pen	True	1	False
+selection	2013	napkin	Napkin_2	True	1	False
+selection	2014	foodsalt	Condiment_shaker_1	True	1	False
+selection	2022	foodfood	Potato_1	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2006	cup	Mug_1	True	1	False
+selection	2019	fork	Cutlery_fork_1	True	1	False
+selection	2021	spectacles	mH_PixelSunglasses	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	186	True
+selection	2001	soap	BarSoap_1	True	1	False
+selection	2002	pencil	mH_BookSet04_Pen	True	1	False
+selection	2013	napkin	Napkin_2	True	1	False
+selection	2014	foodsalt	Condiment_shaker_1	True	1	False
+selection	2022	foodfood	Potato_1	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2006	cup	Mug_1	True	1	False
+selection	2019	fork	Cutlery_fork_1	True	1	False
+selection	2021	spectacles	mH_PixelSunglasses	True	1	False
+selection	2005	cup	PRE_PRO_Mug_01	True	1	False
+selection	2012	folder	Folder_3	True	1	False
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+wrap	0
+wrap	1
+physical-part	1	1000	-791910	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(3.1, 0.0, -8.0)	-1	PathComplete	11
+resume	1	386
+wrap	2
+physical-part	2	1000	-791910	-	-	-	-
+resume	2	471

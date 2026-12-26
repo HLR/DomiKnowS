@@ -1,0 +1,126 @@
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+wrap	0
+wrap	1
+physical-part	1	1000	1011226	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	1	336
+wrap	2
+resume	2	341
+wrap	3
+physical-part	3	1000	1011226	-	-	-	-
+path	(6.2, 0.0, -7.9)	(6.0, 0.5, -7.8)	-1	PathComplete	2
+resume	3	406
+wrap	4
+physical-part	4	1000	1011226	-	-	-	-
+resume	4	486
+wrap	5
+physical-part	5	352	1009846	-	-	-	-
+physical-part	5	352	1009878	-	-	-	-
+physical-part	5	352	1009810	-	-	-	-
+physical-part	5	352	1009860	-	-	-	-
+physical-part	5	352	1011148	-	-	-	-
+physical-part	5	352	1010122	-	-	-	-
+physical-part	5	352	1011094	-	-	-	-
+path	(6.0, 0.0, -7.9)	(6.9, 0.0, -6.3)	-1	PathComplete	3
+resume	5	625
+wrap	6
+physical-part	6	352	1009846	-	-	-	-
+physical-part	6	352	1009878	-	-	-	-
+physical-part	6	352	1009810	-	-	-	-
+physical-part	6	352	1009860	-	-	-	-
+physical-part	6	352	1011148	-	-	-	-
+physical-part	6	352	1010122	-	-	-	-
+physical-part	6	352	1011094	-	-	-	-
+path	(6.9, 0.0, -6.3)	(6.5, 0.0, -5.8)	-1	PathComplete	3
+resume	6	683
+wrap	7
+physical-part	7	352	1009846	-	-	-	-
+physical-part	7	352	1009878	-	-	-	-
+physical-part	7	352	1009810	-	-	-	-
+physical-part	7	352	1009860	-	-	-	-
+physical-part	7	352	1011148	-	-	-	-
+physical-part	7	352	1010122	-	-	-	-
+physical-part	7	352	1011094	-	-	-	-
+resume	7	810
+wrap	8
+physical-part	8	410	1010584	-	-	-	-
+physical-part	8	410	1010760	-	-	-	-
+physical-part	8	410	1010956	-	-	-	-
+physical-part	8	410	1010584	-	-	-	-
+physical-part	8	410	1010760	-	-	-	-
+physical-part	8	410	1010956	-	-	-	-
+path	(6.7, 0.0, -5.9)	(5.9, 0.5, -7.9)	-1	PathComplete	4
+resume	8	1153
+wrap	9
+physical-part	9	410	1010584	-	-	-	-
+physical-part	9	410	1010760	-	-	-	-
+physical-part	9	410	1010956	-	-	-	-
+resume	9	1158
+wrap	10
+physical-part	10	410	1010584	-	-	-	-
+physical-part	10	410	1010760	-	-	-	-
+physical-part	10	410	1010956	-	-	-	-
+resume	10	1163
+wrap	11
+physical-part	11	410	1010584	-	-	-	-
+physical-part	11	410	1010760	-	-	-	-
+physical-part	11	410	1010956	-	-	-	-
+resume	11	1248
+wrap	12
+physical-part	12	410	1010584	-	-	-	-
+physical-part	12	410	1010760	-	-	-	-
+physical-part	12	410	1010956	-	-	-	-
+physical-part	12	410	-1991758	-	-	-	-
+resume	12	1253

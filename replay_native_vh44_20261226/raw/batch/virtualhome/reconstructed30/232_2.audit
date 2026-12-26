@@ -1,0 +1,7 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	240	True
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1001	light	LightSwitch_1	True	3	False
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1001	light	LightSwitch_1	True	3	False

@@ -58,6 +58,15 @@ def identities(row):
     )
 
 
+def grasp_sources(action, receiver):
+    """Only enable grasp controllers with a corresponding release assay."""
+    if (action, receiver) == ("putback", "dishwasher"):
+        return ("wrist", "reach")
+    if (action, receiver) == ("putin", "freezer"):
+        return ("reach",)
+    return ()
+
+
 def valid(row, scene):
     from .recovery import verified
 
@@ -91,10 +100,26 @@ def valid(row, scene):
         fields = receipt.get("receipt", [])
         window = receipt.get("window", [])
         subject = row["subject"].rsplit("_", 1)[-1]
+        if action == "putin":
+            # Compare the native article to the reset's explicit substitution.
+            # A matching controller tag alone cannot identify the payload.
+            article, receiver_type = identities(row)
+            replacement = scene.get("replacements", {}).get(subject)
+            if replacement is not None:
+                if replacement.get("original") != article or not replacement.get("proxy"):
+                    return False
+                article = replacement["proxy"]
+            if not any(
+                source["source"] == row["source"]
+                and source["audit_sha256"] == row["audit"]
+                and source.get("native_index") == i
+                and source.get("observed") == [article, receiver_type]
+                for source in op["sources"]
+            ):
+                return False
         if (
-            action != "putback"
+            row["source"] not in grasp_sources(action, identities(row)[1])
             or row["rule"] != TRANSFER
-            or identities(row)[1] != "dishwasher"
             or len(receipt.get("original", "")) != 64
             or receipt.get("original") == row["trace"]
             or receipt.get("subject") != subject
@@ -105,6 +130,7 @@ def valid(row, scene):
             or (row["source"] == "wrist" and fields[-1] != "True")
             or not fields[1].isdigit()
             or not 0 <= int(fields[1]) < i
+            or (action == "putin" and int(fields[1]) != i - 1)
             or row["events"][int(fields[1])] != ["grab", [row["subject"]]]
             or len(window) != 2
             or not 0 <= window[0] < window[1]

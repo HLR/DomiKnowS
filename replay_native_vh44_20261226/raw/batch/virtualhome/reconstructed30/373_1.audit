@@ -1,0 +1,13 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+wrap	0
+wrap	1
+physical-part	1	417	618752	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 0.0, -9.6)	-1	PathComplete	13
+resume	1	458
+wrap	2
+resume	2	463
+wrap	3
+physical-part	3	417	618752	-	-	-	-
+resume	3	548

@@ -41,6 +41,7 @@ public sealed partial class Observer {
                 result=driver.Step();
             }
         }
+        rig.RestorePose();
         Audit("live-end\t"+spec+"\t"+rig.Measurements());
         if(result!=true){
             recorder.Error=new ExecutionError("Live actuator blocked: "+spec+" "+rig.failure);
@@ -86,6 +87,11 @@ public sealed partial class Observer {
         string verb, phase;
         int index,ticks,strokes,keys;
         Transform source,target;
+        Transform trackedHead;
+        Quaternion rest;
+        public void RestorePose(){
+            if(trackedHead){trackedHead.localRotation=rest;Physics.SyncTransforms();}
+        }
         NavMeshAgent agent;
         Vector3 last,probeDirection;
         float patch;
@@ -156,6 +162,17 @@ public sealed partial class Observer {
                 var radius=Vector3.Dot(new Vector3(Mathf.Abs(across.x),Mathf.Abs(across.y),Mathf.Abs(across.z)),b.extents);
                 foreach(float strip in locked?new[]{patch}:new[]{0f,.6f,-.6f,.35f,-.35f}){
                     Vector3 start=b.center+side*offset+across*(strip*radius)+dir*(Vector3.Dot(axis,b.extents)+.01f);
+                    if(SelectionRecovery && Held(target)){
+                        // Seed the probe just outside the real surface. Still
+                        // require an unobstructed first hit in the full scene.
+                        foreach(var shape in target.GetComponentsInChildren<Collider>()){
+                            if(!shape.enabled || shape.isTrigger)continue;
+                            RaycastHit surface;
+                            if(!shape.Raycast(new Ray(start,-dir),out surface,b.extents.magnitude+.055f))continue;
+                            start=surface.point+dir*.006f;
+                            break;
+                        }
+                    }
                     if(Physics.CheckSphere(start,.002f,~0,QueryTriggerInteraction.Ignore))continue;
                     RaycastHit first;
                     if(Physics.Raycast(start,-dir,out first,b.extents.magnitude+.055f,~0,QueryTriggerInteraction.Ignore)
@@ -168,15 +185,36 @@ public sealed partial class Observer {
         }
         // Metered attachment from the held source to a receiver-mounted
         // collection port. Check each gravity parcel against Unity colliders.
+        Vector3 relativePort;
         bool PathClear(Bounds b){
+            if(!SelectionRecovery || phase!="aim")return TestPort(b,relativePort);
+            foreach(float x in new[]{0f,.45f,-.45f,.75f,-.75f})
+            foreach(float z in new[]{0f,.45f,-.45f,.75f,-.75f}){
+                var offset=Vector3.Scale(b.extents,new Vector3(x,0,z));
+                if(!TestPort(b,offset))continue;
+                relativePort=offset;
+                return true;
+            }
+            return false;
+        }
+        bool TestPort(Bounds b,Vector3 offset){
             Bounds a;
             if(!Held(source) || !BoundsOf(source,out a))return false;
-            Vector3 port=b.center+Vector3.up*b.extents.y;
+            Vector3 port=b.center+offset+Vector3.up*b.extents.y;
             Vector3 tip=port+Vector3.up*.075f;
             Vector3 delta=tip-a.center;
             if(delta.magnitude>1.15f || delta.sqrMagnitude<.0001f)return false;
-            foreach(var h in Physics.RaycastAll(a.center,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)){
-                if(h.collider.transform!=source && !h.collider.transform.IsChildOf(source))return false;
+            if(!ClearSegment(a.center,tip)){
+                if(!SelectionRecovery)return false;
+                bool clear=false;
+                foreach(float lift in new[]{.03f,.12f,.20f}){
+                    var bend=new Vector3(a.center.x,Mathf.Max(a.center.y,tip.y)+lift,a.center.z);
+                    if(Vector3.Distance(bend,a.center)+Vector3.Distance(bend,tip)>1.15f ||
+                        Physics.CheckSphere(bend,.002f,~0,QueryTriggerInteraction.Ignore) ||
+                        !ClearSegment(a.center,bend) || !ClearSegment(bend,tip))continue;
+                    clear=true;break;
+                }
+                if(!clear)return false;
             }
             if(Physics.CheckSphere(tip,.002f,~0,QueryTriggerInteraction.Ignore))return false;
             // Integrate a gravity parcel with continuous segment tests. The
@@ -195,6 +233,13 @@ public sealed partial class Observer {
                 p+=move;
             }
             return false;
+        }
+        bool ClearSegment(Vector3 start,Vector3 end){
+            var delta=end-start;
+            foreach(var h in Physics.RaycastAll(start,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)){
+                if(h.collider.transform!=source && !h.collider.transform.IsChildOf(source))return false;
+            }
+            return true;
         }
         public void Advance(){
             ticks++;
@@ -257,7 +302,16 @@ public sealed partial class Observer {
                     if(!actor.isHuman)continue;
                     var head=actor.GetBoneTransform(HumanBodyBones.Head);
                     if(!head)continue;
-                    aligned=Vector3.Angle(head.forward,b.center-head.position)<35f && Visible(target,head.position,-1);
+                    var gaze=b.center-head.position;
+                    if(SelectionRecovery && gaze.magnitude>.15f && gaze.magnitude<.95f){
+                        if(!trackedHead){trackedHead=head;rest=head.localRotation;}
+                        head.localRotation=rest;
+                        // Limit the neck to a 50 degree turn from the animated pose.
+                        var direction=Vector3.RotateTowards(head.forward,gaze.normalized,50f*Mathf.Deg2Rad,0f);
+                        head.rotation=Quaternion.FromToRotation(head.forward,direction)*head.rotation;
+                        Physics.SyncTransforms();
+                    }
+                    aligned=Vector3.Angle(head.forward,gaze)<35f && Visible(target,head.position,-1);
                     if(!aligned)ticks=0;
                     return;
                 }

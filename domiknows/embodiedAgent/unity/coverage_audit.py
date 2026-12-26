@@ -16,7 +16,7 @@ def candidates(root, plan, index, line, live=False):
                              ("bounded24", plan), ("isolate24", plan+"-op"+str(index)),
                              ("appliance24", plan+"-op"+str(index)))
     if live=="fixtures":
-        sources+=(("extra",plan+"-op"+str(index)),("predecessor",plan+"-op"+str(index)))
+        sources+=(("extra",plan+"-op"+str(index)),("predecessor",plan+"-op"+str(index)),("sequence",plan+"-op"+str(index)))
     for directory,label in sources:
         source = directory.replace("24","28").replace("isolate28","isolated28") if live else directory
         if live=="fixtures":
@@ -25,17 +25,17 @@ def candidates(root, plan, index, line, live=False):
         trace = folder/(label+".tsv.gz")
         if not trace.exists():
             continue
-        if directory in ("appliance24","isolate24","bounded24","extra","predecessor"):
+        if directory in ("appliance24","isolate24","bounded24","extra","predecessor","sequence"):
             record = json.loads((folder/(label+".json")).read_text())
             if (record.get("key") != plan or record.get("prefix_only") is not True
                     or record.get("diagnostic_only") is not True):
                 raise ValueError("Mismatched prefix "+label)
-            if directory in ("extra","predecessor") and record.get("status")!="completed":
+            if directory in ("extra","predecessor","sequence") and record.get("status")!="completed":
                 continue
-            if directory=="predecessor":
+            if directory in ("predecessor","sequence"):
                 if record.get("submitted")!=index+1:continue
                 repair=json.loads((folder/(label+".repair.json")).read_text())
-                if not repair.get("geometry_search") or not repair.get("action_plan") or len(repair["indices"])<=index or repair["indices"][index]>=index:continue
+                if not repair.get("geometry_search") or not repair.get("action_plan") or len(repair["indices"])<=index or (directory=="predecessor" and repair["indices"][index]>=index):continue
             if record.get("submitted",0) <= index:
                 if directory=="bounded24":
                     continue

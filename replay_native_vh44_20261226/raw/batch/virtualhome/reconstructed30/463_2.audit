@@ -1,0 +1,10 @@
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	252	True
+selection	1000	stereo	Radio_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	1000	-1880248	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-7.2, 0.3, -4.6)	-1	PathComplete	11
+resume	1	397
+wrap	2
+physical-part	2	1000	-1880248	-	-	-	-
+resume	2	482

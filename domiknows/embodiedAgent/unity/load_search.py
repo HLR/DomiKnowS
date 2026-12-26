@@ -144,18 +144,19 @@ def coordinated(scene, row, retained, cache, run, budget=12):
 
 
 def refine_release(scene, row, retained, item, run):
-    """Search additional freezer slots without displacing any earlier occupant."""
+    """Try free rack cells or denser freezer slots without displacing earlier loads."""
     failure = row.get("measurement") or {}
     if (
-        identities(row)[1] != "freezer"
+        identities(row)[1] not in ("freezer", "dishwasher", "dishrack", "cupboard")
         or failure.get("slot")
         or failure.get("blocker") in ("obstructed grasp", "unverified prior release")
     ):
         return None
     probe = deepcopy(row)
-    probe["schedule"]["dense"] = True
+    freezer = identities(row)[1] == "freezer"
+    probe["schedule"]["dense" if freezer else "cells"] = True
     result = run(probe, item, retained)
-    row["refinement"] = {"grid": 7, "blocker": (result or {}).get("blocker")}
+    row["refinement"] = {"grid": 7 if freezer else "free cells", "blocker": (result or {}).get("blocker")}
     if not result or not result.get("slot"):
         return None
     probe["measurement"] = result

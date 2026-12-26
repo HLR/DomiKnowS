@@ -1,0 +1,37 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+wrap	0
+wrap	1
+physical-part	1	411	1201596	-	-	-	-
+physical-part	1	411	1200292	-	-	-	-
+physical-part	1	411	1201676	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	227
+wrap	2
+resume	2	232
+wrap	3
+physical-part	3	411	1201596	-	-	-	-
+physical-part	3	411	1200292	-	-	-	-
+physical-part	3	411	1201676	-	-	-	-
+resume	3	317
+wrap	4
+physical-part	4	352	1200416	-	-	-	-
+physical-part	4	352	1200448	-	-	-	-
+physical-part	4	352	1200380	-	-	-	-
+physical-part	4	352	1200430	-	-	-	-
+physical-part	4	352	1201718	-	-	-	-
+physical-part	4	352	1200692	-	-	-	-
+physical-part	4	352	1201664	-	-	-	-
+path	(1.7, 0.0, -7.7)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	495
+wrap	5
+physical-part	5	352	1200416	-	-	-	-
+physical-part	5	352	1200448	-	-	-	-
+physical-part	5	352	1200380	-	-	-	-
+physical-part	5	352	1200430	-	-	-	-
+physical-part	5	352	1201718	-	-	-	-
+physical-part	5	352	1200692	-	-	-	-
+physical-part	5	352	1201664	-	-	-	-
+resume	5	610

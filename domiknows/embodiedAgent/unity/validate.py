@@ -81,15 +81,32 @@ class RecordedClient:
                     if fit:
                         from virtualhome.fixture_slots import candidates, live_prefix
                         geometry = os.environ.get("VH_GEOMETRY") == "1"
-                        slots = candidates(self.observed, self.full_commands, geometry=geometry)
+                        slots = candidates(
+                            self.observed, self.full_commands, geometry=geometry,
+                            selection=os.environ.get("VH_SELECTION") == "1",
+                        )
+                        if geometry and os.environ.get("VH_DETAIL")=="1":
+                            from virtualhome.fixture_slots import textile_requests
+                            slots += textile_requests(self.observed, self.full_commands, self.original)
                         if geometry:
                             self.repair["geometry_search"] = True
                         Path(str(self.trace)+".slots").write_text(slots)
                         self.repair["slot_requests"] = slots.splitlines()
-                    if os.environ.get("VH_ACTIONS")=="1" and (not fit or live_prefix(script) or os.environ.get("VH_PREDECESSORS")=="1"):
+                    if os.environ.get("VH_ACTIONS")=="1" and (not fit or os.environ.get("VH_SELECTION")=="1" or live_prefix(script) or os.environ.get("VH_PREDECESSORS")=="1"):
                         from virtualhome.live_actions import bind_actions
                         self.repair["action_plan"]=list(script)
                         script,drives,self.indices=bind_actions(script,self.observed,drives,self.indices)
+                        if os.environ.get("VH_SELECTION")=="1":
+                            from virtualhome.selection_routes import selection_routes
+                            self.repair["before_routes"]=list(script)
+                            script,drives,self.indices=selection_routes(script,drives,self.indices,self.observed)
+                    if os.environ.get("VH_METER")=="1":
+                        from virtualhome.metered_release import plate_meter
+                        spec=plate_meter(script,self.original)
+                        if not spec or drives:
+                            return False, "Unbound metered release"
+                        self.repair["metered_release"]=spec
+                        drives.append(spec)
                     if os.environ.get("VH_REFINED")=="1":
                         self.repair["refined"]=True
                         self.repair["adaptive"]=os.environ.get("VH_ADAPTIVE")=="1"

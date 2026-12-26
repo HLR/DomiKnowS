@@ -1,0 +1,54 @@
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	2004	foodfood	Cereal_1	True	1	False
+selection	2006	oil	Condiment_bottle_1	True	1	False
+selection	2008	pot	CookingPot_2	True	2	False
+selection	2011	napkin	Napkin_2	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	184	True
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	2004	foodfood	Cereal_1	True	1	False
+selection	2006	oil	Condiment_bottle_1	True	1	False
+selection	2008	pot	CookingPot_2	True	2	False
+selection	2011	napkin	Napkin_2	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+positions	PRE_FUR_CPU_chair_03_06	17
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	2004	foodfood	Cereal_1	True	1	False
+selection	2006	oil	Condiment_bottle_1	True	1	False
+selection	2008	pot	CookingPot_2	True	2	False
+selection	2011	napkin	Napkin_2	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+wrap	0
+wrap	1
+physical-part	1	356	730738	-	-	-	-
+physical-part	1	356	730736	-	-	-	-
+physical-part	1	356	729566	-	-	-	-
+physical-part	1	356	729910	-	-	-	-
+physical-part	1	356	729902	-	-	-	-
+physical-part	1	356	730504	-	-	-	-
+physical-part	1	356	730442	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(3.5, 0.0, -10.9)	-1	PathComplete	15
+resume	1	542
+wrap	2
+physical-part	2	356	730738	-	-	-	-
+physical-part	2	356	730736	-	-	-	-
+physical-part	2	356	729566	-	-	-	-
+physical-part	2	356	729910	-	-	-	-
+physical-part	2	356	729902	-	-	-	-
+physical-part	2	356	730504	-	-	-	-
+physical-part	2	356	730442	-	-	-	-
+path	(3.4, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	3
+resume	2	617
+wrap	3
+physical-part	3	356	730738	-	-	-	-
+physical-part	3	356	730736	-	-	-	-
+physical-part	3	356	729566	-	-	-	-
+physical-part	3	356	729910	-	-	-	-
+physical-part	3	356	729902	-	-	-	-
+physical-part	3	356	730504	-	-	-	-
+physical-part	3	356	730442	-	-	-	-
+resume	3	755
+wrap	4
+resume	4	760
+wrap	5
+physical-part	5	417	730852	-	-	-	-
+resume	5	845

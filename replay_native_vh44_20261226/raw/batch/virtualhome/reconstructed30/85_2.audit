@@ -1,0 +1,23 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	234	True
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+wrap	0
+wrap	1
+physical-part	1	245	461048	-	-	-	-
+physical-part	1	245	461732	-	-	-	-
+physical-part	1	245	461080	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-3.4, 1.2, -4.6)	-1	PathComplete	6
+resume	1	295
+wrap	2
+resume	2	300
+wrap	3
+physical-part	3	245	461048	-	-	-	-
+physical-part	3	245	461732	-	-	-	-
+physical-part	3	245	461080	-	-	-	-
+resume	3	385
+wrap	4
+resume	4	390
+wrap	5
+resume	5	395

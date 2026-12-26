@@ -1,0 +1,34 @@
+plan,previous,selection_before,stop,deepest,attempted,verb,after,commands,planned,started,endpoints,last_resume,prefix,message
+171_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,9,[PUTBACK] <cup> (1000) <sink> (231),,unsuccessful,17,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+181_2,EXECUTION_GENERAL: Script is impossible to execute,False,actuator,12,[DRINK] <water_glass> (1000),POUR,unsuccessful,13,1,1,0,7,unsuccessful,Live actuator blocked: 8 live-POUR:9 1001 1000 no clear metering route
+183_2,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute,True,completed,16,[SWITCHON] <coffe_maker> (290),POUR,completed,17,1,1,1,16,,
+229_1,PROCESS WALK: Can not select object: cereal EXECUTION_GENERAL: Script is impossible to execute,True,completed,19,[SWITCHON] <coffe_maker> (290),POUR,completed,20,1,1,1,19,,
+26_1,PROCESS WALK: Can not select object: cup EXECUTION_GENERAL: Script is impossible to execute,True,planner,11,[PUTBACK] <cup> (1000) <sink> (231),,unsuccessful,18,0,0,0,,,EXECUTION_GENERAL: Script is impossible to execute
+286_2,Post-action visibility unavailable,False,completed,11,[DRINK] <water_glass> (1000),POUR,completed,12,1,1,1,11,,
+310_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,10,[PUTBACK] <cereal> (1001) <coffe_maker> (290),POUR,unsuccessful,17,1,0,0,,unsuccessful,EXECUTION_GENERAL: Script is impossible to execute
+31_1,EXECUTION_GENERAL: Script is impossible to execute,False,actuator,20,[PUTOBJBACK] <sponge> (1002),POUR,unsuccessful,21,5,1,0,6,completed,Live actuator blocked: 7 live-POUR:8 1000 231 out of reach
+341_1,Post-action visibility unavailable,False,actuator,14,[GRAB] <spectacles> (1003),,unsuccessful,15,1,1,0,13,completed,Live actuator blocked: 14 live-READ:15 1001 waiting
+397_1,Live actuator blocked: 6 live-SCRUB:7 1001 lost surface contact,False,actuator,6,[PUTBACK] <dish_soap> (1000) <plate> (1001),SCRUB,unsuccessful,7,3,1,0,5,completed,Live actuator blocked: 6 live-SCRUB:7 1001 lost surface contact
+415_1,PROCESS WALK: Can not select object: glasses EXECUTION_GENERAL: Script is impossible to execute,True,selection,3,[FIND] <glasses> (1000),PUTON,unsuccessful,6,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: glasses EXECUTION_GENERAL: Script is impossible to execute
+429_2,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute,True,completed,9,[FIND] <plate> (1000),WASH,completed,10,2,2,2,9,,
+446_2,Post-action visibility unavailable,False,completed,12,[PUTBACK] <plate> (1001) <table> (226),,completed,13,0,0,0,12,,
+481_2,PROCESS WALK: Can not select object: paper EXECUTION_GENERAL: Script is impossible to execute,True,selection,6,[FIND] <paper> (1000),TYPE,unsuccessful,11,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: paper EXECUTION_GENERAL: Script is impossible to execute
+488_2,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute,True,completed,8,[DRINK] <cup> (1000),POUR,completed,9,1,1,1,8,,
+509_2,PROCESS WALK: Can not select object: napkin EXECUTION_GENERAL: Script is impossible to execute,True,selection,1,[WALK] <napkin> (1000),PUTOFF,unsuccessful,17,6,0,0,,unsuccessful,PROCESS WALK: Can not select object: napkin EXECUTION_GENERAL: Script is impossible to execute
+553_2,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute,True,selection,6,[PUTBACK] <soap> (1001) <plate> (1000),RINSE,unsuccessful,11,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: plate EXECUTION_GENERAL: Script is impossible to execute
+594_2,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute,True,completed,6,[FIND] <plate> (1001),RINSE,completed,7,2,2,2,6,,
+617_2,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute,True,selection,2,[FIND] <nightstand> (100),,unsuccessful,9,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute
+670_2,PROCESS WALK: Can not select object: desk EXECUTION_GENERAL: Script is impossible to execute,True,selection,6,[FIND] <desk> (357),TYPE,unsuccessful,23,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: desk EXECUTION_GENERAL: Script is impossible to execute
+688_1,EXECUTION_GENERAL: Script is impossible to execute,False,completed,18,[DRINK] <water_glass> (1000),,completed,19,0,0,0,18,,
+699_1,EXECUTION_GENERAL: Script is impossible to execute,False,planner,6,[TURNTO] <computer> (417),READ,unsuccessful,17,2,0,0,,unsuccessful,EXECUTION_GENERAL: Script is impossible to execute
+721_2,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute,True,completed,16,[SWITCHON] <coffe_maker> (290),POUR,completed,17,1,1,1,16,,
+750_2,PROCESS WALK: Can not select object: sink EXECUTION_GENERAL: Script is impossible to execute,True,completed,12,[FIND] <washingsponge> (1002),POUR,completed,13,4,4,4,12,,
+755_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,13,[PUTBACK] <cereal> (1001) <sauce_pan> (1003),POUR,unsuccessful,17,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+764_2,PROCESS WALK: Can not select object: water EXECUTION_GENERAL: Script is impossible to execute,True,completed,16,[SWITCHON] <coffe_maker> (290),POUR,completed,17,1,1,1,16,,
+783_1,EXECUTION_GENERAL: Script is impossible to execute,False,completed,26,[SWITCHON] <dishwasher> (1000),,completed,27,0,0,0,26,,
+814_1,Post-action visibility unavailable,False,completed,9,[DRINK] <water_glass> (1000),POUR,completed,10,1,1,1,9,,
+826_1,EXECUTION_GENERAL: Script is impossible to execute,False,completed,53,[SWITCHON] <dishwasher> (1000),,completed,54,0,0,0,53,,
+875_1,PROCESS WALK: Can not select object: pillow EXECUTION_GENERAL: Script is impossible to execute,True,selection,1,[WALK] <pillow> (182),LIE,unsuccessful,9,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: pillow EXECUTION_GENERAL: Script is impossible to execute
+878_2,Post-action visibility unavailable,False,completed,10,[DRINK] <water_glass> (1000),POUR,completed,11,1,1,1,10,,
+896_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,7,[PUTBACK] <notes> (1001) <novel> (1000),,unsuccessful,8,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+988_1,EXECUTION_GENERAL: Script is impossible to execute,False,actuator,13,[CLOSE] <cupboard> (229),SQUEEZE,unsuccessful,14,4,2,1,5,completed,Live actuator blocked: 6 live-WASH:8 1001 spray missed

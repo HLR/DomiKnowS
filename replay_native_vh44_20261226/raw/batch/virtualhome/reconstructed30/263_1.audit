@@ -1,0 +1,30 @@
+selection	2016	aftershave	FaceCream_1	True	1	False
+selection	2001	shoes	Slippers_1	True	1	False
+selection	2012	knife	Cutlery_Knife_1	True	1	False
+selection	2014	newspaper	Magazine_4	True	1	False
+selection	2000	wine	Wine_1	True	1	False
+selection	2002	foodfood	Cereal_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	184	True
+selection	2016	aftershave	FaceCream_1	True	1	False
+selection	2001	shoes	Slippers_1	True	1	False
+selection	2012	knife	Cutlery_Knife_1	True	1	False
+selection	2014	newspaper	Magazine_4	True	1	False
+selection	2000	wine	Wine_1	True	1	False
+selection	2002	foodfood	Cereal_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2010	check	Paper_2	True	1	False
+selection	1000	stereo	Radio_1	True	1	True
+positions	Radio_1	20
+wrap	0
+wrap	1
+physical-part	1	1000	-1495060	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.5, 0.0, -8.5)	-1	PathComplete	11
+resume	1	452
+wrap	2
+resume	2	457
+wrap	3
+physical-part	3	1000	-1495060	-	-	-	-
+resume	3	542
