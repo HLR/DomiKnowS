@@ -1,3 +1,5 @@
 plan,index,rule,command,baseline,calibrated,trial_passed
+327_2,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,passed,True
 397_1,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,passed,True
 594_2,4,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,passed,True
+826_1,9,transfer_compatible,[PUTBACK] <fork> (3.1001) <dishwasher> (1.1000),unknown,passed,True

@@ -1,0 +1,93 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	244	True
+selection	226	table	PRE_FUR_Kitchen_table_01_01	True	5	True
+positions	PRE_FUR_Kitchen_table_01_01	10
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	True
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	True
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	False
+selection	1002	plate	Dish_plate_1	True	1	True
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	False
+selection	1002	plate	Dish_plate_1	True	1	False
+selection	1003	knife	Cutlery_Knife_1	True	1	True
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	False
+selection	1002	plate	Dish_plate_1	True	1	False
+selection	1003	knife	Cutlery_Knife_1	True	1	False
+selection	1004	fork	Cutlery_fork_1	True	1	True
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	False
+selection	1002	plate	Dish_plate_1	True	1	False
+selection	1003	knife	Cutlery_Knife_1	True	1	False
+selection	1004	fork	Cutlery_fork_1	True	1	False
+selection	1005	cup	PRE_PRO_Mug_01	True	1	True
+selection	2001	check	Paper_2	True	1	False
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1001	clothnapkin	Napkin_2	True	1	False
+selection	1002	plate	Dish_plate_1	True	1	False
+selection	1003	knife	Cutlery_Knife_1	True	1	False
+selection	1004	fork	Cutlery_fork_1	True	1	False
+selection	1005	cup	PRE_PRO_Mug_01	True	1	True
+positions	PRE_PRO_Mug_01	9
+wrap	0
+wrap	1
+physical-part	1	226	1201352	-	-	-	-
+physical-part	1	226	1200896	-	-	-	-
+physical-part	1	226	1201600	-	-	-	-
+physical-part	1	226	1200968	-	-	-	-
+physical-part	1	226	1201516	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-2.5, 0.0, -6.0)	-1	PathComplete	5
+resume	1	174
+wrap	2
+resume	2	179
+wrap	3
+physical-part	3	1000	-2522720	-	-	-	-
+physical-part	3	1000	-2522726	-	-	-	-
+physical-part	3	1000	-2522732	-	-	-	-
+physical-part	3	1000	-2522738	-	-	-	-
+physical-part	3	1000	-2522744	-	-	-	-
+physical-part	3	1000	-2522750	-	-	-	-
+path	(-2.4, 0.0, -6.0)	(-2.5, 0.0, -6.0)	-1	PathComplete	2
+drive-complete	3 pull 1000	0.04000004
+resume	3	279
+wrap	4
+resume	4	284
+wrap	5
+physical-part	5	1001	-2522772	-	-	-	-
+resume	5	364
+wrap	6
+resume	6	442
+wrap	7
+resume	7	447
+wrap	8
+physical-part	8	1002	-2522818	-	-	-	-
+resume	8	527
+wrap	9
+resume	9	605
+wrap	10
+resume	10	610
+wrap	11
+physical-part	11	1003	-2522832	-	-	-	-
+resume	11	690
+wrap	12
+resume	12	769
+wrap	13
+resume	13	774
+wrap	14
+physical-part	14	1004	-2522846	-	-	-	-
+resume	14	854
+wrap	15
+resume	15	932
+wrap	16
+physical-part	16	1005	1201188	-	-	-	-
+path	(-2.4, 0.0, -6.0)	(1.7, 1.0, -8.8)	-1	PathComplete	5
+resume	16	1115
+wrap	17
+physical-part	17	1005	1201188	-	-	-	-
+resume	17	1195
+wrap	18
+path	(1.9, 0.0, -8.8)	(-2.5, 0.0, -6.0)	-1	PathComplete	5
+resume	18	1399
+wrap	18
+resume	18	1477

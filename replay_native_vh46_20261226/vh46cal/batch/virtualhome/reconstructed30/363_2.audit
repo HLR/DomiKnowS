@@ -1,0 +1,16 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	True
+positions	Book_1	10
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	True
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	True
+positions	Amplifier	20
+selection	1002	remotecontrol	Remote_control_1	True	1	True
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	False
+selection	1002	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18

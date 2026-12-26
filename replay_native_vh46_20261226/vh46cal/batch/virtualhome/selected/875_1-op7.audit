@@ -1,0 +1,11 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+planner-step	1	GotoAction
+selection	182	pillow	HSHP_PRE_DEC_Pillow_01_01	True	0	True
+positions	HSHP_PRE_DEC_Pillow_01_01	0
+search-origin	182	(-2.537464, -0.000001, -7.963133)	(-2.537464, -0.000001, -7.963133)
+search-result	182	96	0
+selection	182	pillow	HSHP_PRE_DEC_Pillow_01_01	True	0	True
+positions	HSHP_PRE_DEC_Pillow_01_01	0
+search-origin	182	(-2.537464, -0.000001, -7.963133)	(-2.537464, -0.000001, -7.963133)
+search-result	182	96	0

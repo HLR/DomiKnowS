@@ -1,0 +1,11 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+selection	231	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+selection	1000	plate	Dish_plate_1	True	1	True
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	soap	BarSoap_1	True	1	True
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	soap	BarSoap_1	True	1	True
+positions	BarSoap_1	20

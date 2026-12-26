@@ -1,0 +1,97 @@
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	241	True
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	295	oven	Stove_17	True	8	True
+positions	Stove_17	4
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	1000	pot	CookingPot_1	True	1	True
+selection	1001	foodvegetable	Potato_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1003	pot	CookingPot_1	True	1	False
+selection	2002	candle	PRE_DEC_Candle_01	True	1	False
+selection	2006	pot	CookingPot_1	True	1	False
+selection	2007	check	Paper_2	True	1	False
+selection	2001	pencil	mH_BookSet04_Pen	True	1	False
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	1000	pot	CookingPot_1	True	1	True
+positions	CookingPot_1	18
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	1000	pot	CookingPot_1	True	1	False
+selection	1001	foodvegetable	Potato_1	True	1	True
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	1000	pot	CookingPot_1	True	1	False
+selection	1001	foodvegetable	Potato_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	True
+selection	2000	shoes	Slippers_1	True	1	False
+selection	2005	clothesshirt	Clothes_shirt_1	True	1	False
+selection	1000	pot	CookingPot_1	True	1	False
+selection	1001	foodvegetable	Potato_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1003	pot	CookingPot_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	295	361052	-	-	-	-
+physical-part	1	295	361006	-	-	-	-
+physical-part	1	295	361050	-	-	-	-
+physical-part	1	295	361026	-	-	-	-
+physical-part	1	295	361008	-	-	-	-
+physical-part	1	295	361018	-	-	-	-
+physical-part	1	295	361010	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(0.3, 0.0, -3.0)	-1	PathComplete	6
+resume	1	278
+wrap	2
+resume	2	283
+wrap	3
+physical-part	3	1000	-125782	-	-	-	-
+path	(0.3, 0.0, -3.1)	(-0.7, 0.6, -6.9)	-1	PathComplete	4
+resume	3	456
+wrap	4
+resume	4	461
+wrap	5
+resume	5	466
+wrap	6
+physical-part	6	1002	-125806	-	-	-	-
+resume	6	546
+wrap	7
+live-start	7 live-WASH:7 1001
+live-motion	7	wet
+live-motion	7	wash
+live-motion	7	rinse
+live-end	7 live-WASH:7 1001	rinse	complete	0.7711736	0	0	0	0	1	0	0	0	0	20	20	0	0
+drive-complete	7 live-WASH:7 1001	rinse	complete	0.7711736	0	0	0	0	1	0	0	0	0	20	20	0	0
+live-start	7 live-POUR:8 1002 1000
+live-motion	7	aim
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+live-motion	7	tilt
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+live-motion	7	dispense
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+parcel-hit	7	(-1.119000, 0.784250, -6.278000)	(-1.119000, 0.600386, -6.278000)
+live-motion	7	upright
+live-motion	7	wait
+live-end	7 live-POUR:8 1002 1000	wait	complete	0.7668305	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	7 live-POUR:8 1002 1000	wait	complete	0.7668305	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	7	631
+wrap	8
+resume	8	636
+wrap	9
+physical-part	9	1003	-125856	-	-	-	-
+resume	9	716
+wrap	10
+path	(-0.8, 0.0, -7.0)	(0.3, 0.0, -3.0)	-1	PathComplete	4
+resume	10	935
+wrap	10
+resume	10	1013

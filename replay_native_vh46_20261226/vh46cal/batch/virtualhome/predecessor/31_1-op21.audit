@@ -1,0 +1,55 @@
+selection	2003	stereo	Radio_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	242	True
+selection	2003	stereo	Radio_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+selection	2003	stereo	Radio_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	6
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+positions	Dish_bowl_1	20
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+positions	Sponge_1	19

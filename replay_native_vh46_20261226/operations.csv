@@ -128,7 +128,7 @@ plan,index,rule,command,baseline,calibrated,trial_passed
 31_1,21,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishrack> (1.1003),unknown,unknown,False
 323_2,3,necessary_sweep_clear,[OPEN] <toilet> (1.37),unknown,unknown,False
 327_2,2,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),passed,passed,True
-327_2,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,unknown,False
+327_2,6,transfer_compatible,[PUTBACK] <plate> (1.1001) <dishwasher> (1.1000),unknown,passed,True
 327_2,9,transfer_compatible,[PUTBACK] <dish_soap> (1.1002) <dishwasher> (1.1000),unknown,unknown,False
 327_2,10,necessary_sweep_clear,[CLOSE] <dishwasher> (1.1000),passed,passed,True
 327_2,11,power_connection_ready,[SWITCHON] <dishwasher> (1.1000),passed,passed,False
@@ -378,7 +378,7 @@ plan,index,rule,command,baseline,calibrated,trial_passed
 824_1,5,power_connection_ready,[SWITCHON] <computer> (1.417),passed,passed,False
 826_1,3,necessary_sweep_clear,[OPEN] <dishwasher> (1.1000),passed,passed,True
 826_1,8,transfer_compatible,[PUTBACK] <fork> (1.1002) <dishwasher> (1.1000),passed,passed,True
-826_1,9,transfer_compatible,[PUTBACK] <fork> (3.1001) <dishwasher> (1.1000),unknown,unknown,False
+826_1,9,transfer_compatible,[PUTBACK] <fork> (3.1001) <dishwasher> (1.1000),unknown,passed,True
 826_1,13,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishwasher> (1.1000),unknown,unknown,False
 826_1,17,transfer_compatible,[PUTBACK] <plate> (2.1005) <dishwasher> (1.1000),unknown,unknown,False
 826_1,20,transfer_compatible,[PUTBACK] <plate> (3.1006) <dishwasher> (1.1000),unknown,unknown,False

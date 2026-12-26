@@ -1,0 +1,13 @@
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	256	True
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	0
+selection	1001	napkin	Napkin_2	True	1	False
+selection	1002	napkin	Napkin_2	True	1	False
+selection	1003	napkin	Napkin_2	True	1	False
+selection	1004	towel	Towel1	True	1	False
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	0
+selection	1001	napkin	Napkin_2	True	1	False
+selection	1002	napkin	Napkin_2	True	1	False
+selection	1003	napkin	Napkin_2	True	1	False
+selection	1004	towel	Towel1	True	1	False

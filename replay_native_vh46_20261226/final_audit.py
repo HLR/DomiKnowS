@@ -40,13 +40,13 @@ profile = json.loads((d / "final/calibrated-reconstruction.json").read_text())["
 from domiknows.embodiedAgent.unity.calibrated_fixtures import valid, evaluate
 
 b = {}
-raw = {k:dict(r) for k,r in a.items()}
-for t in map(json.loads,(d/"vh46cal/trial-results.jsonl").open()):
-    key=t["plan"],str(t["index"]),t["rule"]
-    if key in raw:
-        x=raw[key]
-        x["source"]=t.get("source") or x["source"]
-        x["finding"]=t.get("reason") or (t.get("measurement") or {}).get("blocker") or x["finding"]
+raw=table(d/"vh46cal/remaining.csv")
+base_ops=table(d/"vh46cal/operations.csv")
+assert ops.keys()==base_ops.keys()
+assert all(ops[k]["command"]==v["command"] for k,v in base_ops.items())
+recovered = {k for k in raw if now[k]=="passed"}
+print("Revalidated against vh46",sorted(recovered))
+assert {(k,i) for k,i,_ in recovered}=={("26_1","9"),("429_2","8"),*(("772_1",i) for i in ("17","18","21","24"))}
 for k, status in now.items():
     plan, i, rule = k
     scene = profile["scenes"][plan]

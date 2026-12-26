@@ -1,0 +1,60 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+planner-step	1	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	18
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	plate	Dish_plate_1	True	1	True
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+planner-step	5	GrabAction
+planner-step	6	PutAction
+wrap	0
+wrap	1
+physical-part	1	1000	-157292	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-0.9, 0.6, -7.0)	-1	PathComplete	11
+resume	1	354
+wrap	2
+resume	2	360
+wrap	3
+physical-part	3	1000	-157292	-	-	-	-
+resume	3	442
+wrap	4
+physical-part	4	1001	-157302	-	-	-	-
+path	(-0.8, 0.0, -7.0)	(-2.8, 0.0, -5.7)	-1	PathComplete	3
+resume	4	565
+wrap	5
+physical-part	5	1001	-157302	-	-	-	-
+live-start	5 live-POUR:6 1000 1001
+live-motion	5	aim
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+port-rejected	5	(0.000000, 0.000000, 0.000000)	intercept PRE_FLO_Wood_01_03
+live-end	5 live-POUR:6 1000 1001	aim	no clear metering route	0.585741	0	0	1	1	1	0	0	0	0	1	20	0	0

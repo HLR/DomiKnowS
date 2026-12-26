@@ -231,3 +231,28 @@ def test_navigation_repair_keeps_original_grasp_and_release():
         assert not same_operations(events, [commands[0], extra, commands[2]], [0, 2])
     assert not same_operations(events, ["[GRAB] <plate> (3)", *commands[1:]], [0, 2])
     assert not same_operations(events, commands, [2, 0])
+
+
+def test_basin_retries_only_obstructed_routes(tmp_path, monkeypatch):
+    from domiknows.embodiedAgent.unity import basin_reach
+
+    row = {
+        "subject": "dish_soap_1001",
+        "destination": "sink_231",
+        "plan": "example",
+        "index": 8,
+        "measurement": {"blocker": "obstructed grasp"},
+    }
+    attempts = []
+
+    def approach(client, base, *args):
+        attempts.append(base.parent.name)
+        return base if base.parent.name == "basin2" else None
+
+    monkeypatch.setattr(basin_reach, "try_approach", approach)
+    result = basin_reach.retry(None, tmp_path, {}, row, {}, [], None)
+    assert result == tmp_path / "basin2" / "example-op8"
+    assert attempts == ["basin", "basin1", "basin2"]
+    row["measurement"]["blocker"] = "missing walls"
+    assert basin_reach.retry(None, tmp_path, {}, row, {}, [], None) is None
+    assert len(attempts) == 3

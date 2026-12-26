@@ -1,0 +1,14 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	411	372056	-	-	-	-
+physical-part	1	411	370752	-	-	-	-
+physical-part	1	411	372136	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.9, 1.2, -7.4)	-1	PathComplete	6
+resume	1	243
+wrap	2
+physical-part	2	411	372056	-	-	-	-
+physical-part	2	411	370752	-	-	-	-
+physical-part	2	411	372136	-	-	-	-
+resume	2	328

@@ -60,7 +60,17 @@ def retry(client, root, scene, row, repair, retained, windows):
     ):
         return None
     i = row["index"]
-    base = root / "basin" / (row["plan"] + "-op" + str(i))
+    for folder in ("basin", *("basin" + str(j) for j in range(1, 10))):
+        base = root / folder / (row["plan"] + "-op" + str(i))
+        result = try_approach(client, base, scene, row, repair, retained, windows)
+        if result is not None:
+            return result
+    return None
+
+
+def try_approach(client, base, scene, row, repair, retained, windows):
+    """Retest each separately recorded route against this scene and retained loads."""
+    i = row["index"]
     if not base.with_suffix(".json").is_file():
         return None
     result = json.loads(base.with_suffix(".json").read_text())
@@ -115,6 +125,7 @@ def retry(client, root, scene, row, repair, retained, windows):
     proposal["checkpoint"] = snapshot(proposal, alt, result, windows(base), data)
     proposal["recovery"] = {
         "method": "basin-reach",
+        "recording": base.parent.name,
         "original": row["trace"],
         "trace": proposal["trace"],
         "audit": proposal["audit"],

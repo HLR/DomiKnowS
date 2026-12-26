@@ -1,0 +1,27 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	239	True
+planner-step	1	GotoAction
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	13
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	290	coffemaker	PRE_APP_Coffeemaker_01	True	4	True
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	False
+selection	1002	water	Bottle_water_2	True	1	False
+selection	290	coffemaker	PRE_APP_Coffeemaker_01	True	4	True
+positions	PRE_APP_Coffeemaker_01	7
+planner-step	5	GotoAction
+selection	291	coffeepot	MOD_PRO_Coffeemaker_01_Pot_01	True	2	True
+planner-step	6	OpenAction
+planner-step	7	PutAction
+planner-step	8	GotoAction
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	True
+selection	1002	water	Bottle_water_2	True	1	False
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	True
+positions	Cereal_1	12
+planner-step	9	GrabAction
+planner-step	10	PutAction

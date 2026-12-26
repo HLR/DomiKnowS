@@ -1,0 +1,50 @@
+planner-step	0	GotoAction
+selection	42	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	1	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+planner-step	2	GrabAction
+planner-step	3	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+planner-step	4	GotoAction
+planner-step	5	PutAction
+wrap	0
+physical-part	0	42	392982	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-7.9, 0.0, 1.1)	-1	PathComplete	2
+resume	0	78
+wrap	1
+resume	1	85
+wrap	2
+physical-part	2	1000	-222074	-	-	-	-
+resume	2	167
+wrap	3
+physical-part	3	1001	-222084	-	-	-	-
+path	(-7.9, 0.0, 1.2)	(-7.4, 0.0, 2.1)	-1	PathComplete	2
+resume	3	290
+wrap	4
+live-start	4 live-POUR:5 1000 1001
+live-motion	4	aim
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+live-motion	4	tilt
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+live-motion	4	dispense
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+parcel-hit	4	(-7.635000, 0.091223, 1.973000)	(-7.635000, 0.000085, 1.973000)
+live-motion	4	upright
+live-motion	4	wait
+live-end	4 live-POUR:5 1000 1001	wait	complete	1.085773	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	4 live-POUR:5 1000 1001	wait	complete	1.085773	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	4	333
+wrap	5
+resume	5	413
