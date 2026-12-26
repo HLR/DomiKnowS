@@ -49,6 +49,17 @@ def test_component_and_material_must_both_be_observed():
         assert not ab.verified_compartment(row, {**m, k: v}, ab.model(pair))
 
 
+@pytest.mark.parametrize("article", ["pot", "sauce_pan"])
+def test_oven_top_does_not_depend_on_door_access(article):
+    pair = article, "oven"
+    row = dict(destination="oven_295", action="putback", events=[])
+    for verb in ("close", "open"):
+        row["events"].append([verb, ["oven_295"]])
+        assert "oven-top" in ab.receiver_blocker(row, pair)
+        blocker = ab.receiver_blocker(dict(row, action="putin"), pair)
+        assert bool(blocker) == (verb == "close")
+
+
 def test_receiver_is_not_a_generic_surface():
     row = {
         "events": [["open", ["oven_7"]], ["close", ["oven_7"]]],

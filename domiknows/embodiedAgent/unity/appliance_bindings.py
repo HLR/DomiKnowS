@@ -200,6 +200,10 @@ def receiver_blocker(row, pair):
     from .carried_payload import held_others
 
     if pair[1] == "oven":
+        # PUTBACK targets the exterior even when the oven door is open.
+        # A door observation cannot certify the hot surface or the cookware.
+        if row.get("action") == "putback":
+            return "Missing verified oven-top support and cookware compatibility"
         edges = [
             verb
             for verb, args in row["events"]

@@ -14,24 +14,26 @@ def free_centers(lower, upper, size, obstacles, limit=20):
     blocked = []
     for bounds in obstacles:
         a, b = np.asarray(bounds)
-        if b[1] < lower[1] or a[1] > lower[1]+size[1]+.005:
+        if b[1] < lower[1] or a[1] > lower[1] + size[1] + 0.005:
             continue
-        left = np.maximum(low, a[axes]-size[axes]/2-.003)
-        right = np.minimum(high, b[axes]+size[axes]/2+.003)
+        left = np.maximum(low, a[axes] - size[axes] / 2 - 0.003)
+        right = np.minimum(high, b[axes] + size[axes] / 2 + 0.003)
         if np.any(left >= right):
             continue
-        blocked.append((left,right))
+        blocked.append((left, right))
         for k in range(2):
-            cuts[k].update((left[k],right[k]))
+            cuts[k].update((left[k], right[k]))
     gaps = []
     for values in cuts:
         values = sorted(values)
-        gaps.append([((x+y)/2,y-x) for x,y in zip(values, values[1:]) if y-x>.001])
+        gaps.append(
+            [((x + y) / 2, y - x) for x, y in zip(values, values[1:]) if y - x > 0.001]
+        )
     ranked = []
-    for x,w in gaps[0]:
-        for z,h in gaps[1]:
-            if any(a[0]<=x<=b[0] and a[1]<=z<=b[1] for a,b in blocked):
+    for x, w in gaps[0]:
+        for z, h in gaps[1]:
+            if any(a[0] <= x <= b[0] and a[1] <= z <= b[1] for a, b in blocked):
                 continue
-            center = (np.array([x,z])-(low+high)/2)/(high-low)
-            ranked.append((min(w,h), w*h, tuple(center.tolist())))
-    return [point for _,_,point in sorted(ranked,reverse=True)[:limit]]
+            center = (np.array([x, z]) - (low + high) / 2) / (high - low)
+            ranked.append((min(w, h), w * h, tuple(center.tolist())))
+    return [point for _, _, point in sorted(ranked, reverse=True)[:limit]]

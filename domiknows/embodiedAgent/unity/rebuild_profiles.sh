@@ -23,6 +23,9 @@ for source,count in [("reconstructed30",207),("isolated30",87),("appliance30",29
             raise ValueError("Wrong episodes")
         Path("results.jsonl").write_text("".join(json.dumps(r)+"\n" for r in rows))
 PY
+if [[ "${1:-}" == --v19 ]]; then
+    python -m domiknows.embodiedAgent.unity.asset_trials
+fi
 python bench.py "$V" ids.json --v7 > model.json
 python inventory.py "$V" ids.json items.json --v7 > snapshot.json
 python archive.py "$V/legacy" legacy.jsonl snapshot.json > run_manifest.json
