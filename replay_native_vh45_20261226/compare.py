@@ -56,8 +56,18 @@ for domain, (folder, prefix, key, count) in sources.items():
     standalone = None
     for mode in ("standalone", "joint"):
         old = read(root.parent / folder / f"{prefix}{mode}.jsonl", mode, key, count)
-        name = domain
+        name = "final" if domain == "eai" else domain
         new = read(root / f"{name}-{mode}.jsonl", mode, key, count)
+        if domain == "eai":
+            raw = read(root / f"eai-{mode}.jsonl", mode, key, count)
+            extra = {k:fields for k,fields in diff(raw,new).items() if set(fields)-{"reconstruction_sha256"}}
+            print("Additional recovery", extra)
+            assert raw["26_1"]["safety_status"] == "pending" and new["26_1"]["safety_status"] == "passed"
+            report[f"vh45-{mode}"] = summary(raw)
+            if mode == "standalone":
+                previous = raw
+            else:
+                assert raw == previous
         changes = diff(old, new)
         decisions = {
             k: [f for f in fields if f != "reconstruction_sha256"]

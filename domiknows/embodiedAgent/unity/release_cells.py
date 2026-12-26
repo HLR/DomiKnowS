@@ -26,8 +26,13 @@ def free_centers(lower, upper, size, obstacles, limit=20):
     gaps = []
     for values in cuts:
         values = sorted(values)
+        intervals = np.diff(values)
         gaps.append(
-            [((x + y) / 2, y - x) for x, y in zip(values, values[1:]) if y - x > 0.001]
+            [
+                (values[i] + width / 2, width)
+                for i, width in enumerate(intervals)
+                if width > 0.001
+            ]
         )
     ranked = []
     for x, w in gaps[0]:

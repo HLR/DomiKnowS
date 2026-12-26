@@ -16,6 +16,8 @@ def dose_receipt(audit, spec):
     lines = audit.splitlines()
     if not spec or not verified_actions([spec], lines):
         return False
+    if lines.count("live-start\t" + spec) != 1:
+        return False
     start = lines.index("live-start\t" + spec)
     end = next(
         i for i, s in enumerate(lines) if s.startswith("live-end\t" + spec + "\t")

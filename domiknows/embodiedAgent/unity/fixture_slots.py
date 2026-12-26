@@ -168,5 +168,6 @@ def textile_requests(reset, commands, original=None):
         if child in assignments:
             raise ValueError("Ambiguous textile containment")
         assignments[child] = root
-    ranking = lambda child: order.index(child) if child in order else len(order)
+    def ranking(child):
+        return order.index(child) if child in order else len(order)
     return "".join(f"textile {assignments[child]} {child}\n" for child in sorted(assignments,key=ranking,reverse=True))
