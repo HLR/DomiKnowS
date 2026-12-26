@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "74": 8,
+    "75": 730,
+    "76": 16,
+    "77": 2373,
+    "78": 4,
+    "79": 32,
+    "80": 12,
+    "81": 12,
+    "82": 8,
+    "83": 8,
+    "84": 32,
+    "85": 4
+  },
+  "changed": {
+    "suffix_scope": 1,
+    "negative_context": 2,
+    "possible_truth": 1,
+    "covered": 1,
+    "count_excluded": 3,
+    "domain_member": 3,
+    "event_identity": 1,
+    "event_visible": 1,
+    "record_role": 1,
+    "ordered_event": 3,
+    "count_met": 1,
+    "valid_requirement": 1,
+    "transition_commit": 1,
+    "resume_pick": 1,
+    "resource_proven": 9,
+    "resource_allowed": 3,
+    "reset_history": 1
+  }
+}

@@ -1,0 +1,48 @@
+plan,rule,indices,operations
+1083_2,transfer_compatible,11,1
+181_2,necessary_sweep_clear,10,1
+183_2,necessary_sweep_clear,3 14,2
+183_2,transfer_compatible,6 9 13,3
+190_1,transfer_compatible,6 10 14,3
+201_1,transfer_compatible,9,1
+223_2,transfer_compatible,6 9 12,3
+229_1,necessary_sweep_clear,3 15,2
+229_1,transfer_compatible,6 10 14,3
+27_2,transfer_compatible,8 11,2
+310_2,necessary_sweep_clear,5 14,2
+310_2,transfer_compatible,6 9 13,3
+31_1,transfer_compatible,16 21,2
+323_2,necessary_sweep_clear,3,1
+327_2,transfer_compatible,9,1
+341_1,transfer_compatible,4,1
+383_1,transfer_compatible,12,1
+392_2,transfer_compatible,10,1
+415_1,transfer_compatible,4,1
+417_1,transfer_compatible,4 7 10 13 16,5
+417_2,transfer_compatible,16,1
+487_1,transfer_compatible,6 9 12 15 18,5
+509_2,transfer_compatible,12 15,2
+553_2,necessary_sweep_clear,10,1
+553_2,transfer_compatible,6 11,2
+617_2,necessary_sweep_clear,3,1
+650_2,transfer_compatible,6 11 16,3
+670_2,necessary_sweep_clear,7,1
+670_2,transfer_compatible,8 12,2
+699_1,necessary_sweep_clear,9,1
+721_2,necessary_sweep_clear,2 13,2
+721_2,transfer_compatible,6 9 12,3
+755_2,transfer_compatible,12 15,2
+764_2,necessary_sweep_clear,3 14,2
+764_2,transfer_compatible,6 9 13,3
+772_1,transfer_compatible,17 18 21 24,4
+783_1,transfer_compatible,6 9 12 15 18 21 24,7
+815_2,transfer_compatible,6 9,2
+826_1,transfer_compatible,17 20 21 25 29 32 33 38 39 43 47 48 51,13
+850_1,transfer_compatible,11,1
+856_1,transfer_compatible,9,1
+875_1,transfer_compatible,7,1
+896_2,transfer_compatible,8,1
+911_1,transfer_compatible,10,1
+954_2,transfer_compatible,7 10 13 16 19,5
+988_1,necessary_sweep_clear,15 17,2
+988_1,transfer_compatible,16,1

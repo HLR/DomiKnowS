@@ -93,7 +93,7 @@ WORLD_FACT_DOMAINS = {
     **dict.fromkeys(("entity_candidates_known", "entity_is_instruction_candidate",
                      "container_candidates_known", "container_is_instruction_candidate"), "operation"),
     **dict.fromkeys(("entity_value_usable", "container_value_usable", "entity_resolves", "container_resolves",
-                     "entity_is_button", "container_is_button", "subject_equals_destination",
+                     "entity_is_button", "container_is_button", "subject_equals_destination", "distinct_enabled", "subject_ready",
                      "entity_is_static_fixture", "destination_used_in_subtask", "target_was_destination"), "operation"),
     **dict.fromkeys(("next_is_pick", "next_is_placement", "next_has_entity", "next_has_destination",
                      "target_previously_picked", "target_reusable", "expected_destination_known",
@@ -155,8 +155,9 @@ def _declare_generic_rules(world, level):
     # A manipulated subject must differ from its destination. The applicable
     # actions and role conditions are visible here, rather than in a violation flag.
     sensitive = orL(*(skills[s]("op") for s in ("place", "pour", "insert", "push")), world.has_target_entity("op"))
-    rule(op("op"), notL(andL(world.has_target_container("op"),
-                            facts["subject_equals_destination"]("op"), sensitive)), "anti_self_placement")
+    from domiknows.embodiedAgent.obligations import distinct_transfer
+    rule(op("op"), andL(facts["subject_ready"]("op"), distinct_transfer(andL(facts["distinct_enabled"]("op"), world.has_target_container("op"), sensitive),
+                                     facts["subject_equals_destination"]("op"))), "anti_self_placement")
     # A later pick may revisit an object only when reuse is explicitly permitted.
     rule(andL(edge("edge"), facts["next_is_pick"]("edge"), facts["next_has_entity"]("edge")),
          orL(notL(facts["target_previously_picked"]("edge")), facts["target_reusable"]("edge")),
@@ -189,7 +190,8 @@ def _declare_causal_rules(world, level):
     op, skills, facts = world.operation, world.skills, world.facts
     destination = lambda: andL(world.has_target_container("op"),
                                orL(*(skills[s]("op") for s in ("place", "insert", "pour", "push"))))
-    rule(op("op"), notL(andL(destination(), facts["subject_equals_destination"]("op"))), "causal__anti_self_placement")
+    from domiknows.embodiedAgent.obligations import distinct_transfer
+    rule(op("op"), andL(facts["subject_ready"]("op"), distinct_transfer(andL(facts["distinct_enabled"]("op"), destination()), facts["subject_equals_destination"]("op"))), "causal__anti_self_placement")
     rule(op("op"), notL(andL(destination(), facts["destination_used_in_subtask"]("op"))),
          "causal__distinct_subtask_destinations")
     rule(op("op"), notL(andL(skills["pick"]("op"), world.has_target_entity("op"), facts["target_was_destination"]("op"))),

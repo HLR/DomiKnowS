@@ -7,7 +7,7 @@ def eai_context(source=None, *, context=None):
     result = {}
     missing = object()
     for key in ("tl_goal", "transition_model", "scene_key", "behavior_initial_graph", "native_support_reset",
-                "behavior_graph_observed", "observed_goal", "observation_entity_aliases",
+                "behavior_graph_observed", "closed_world_predicates", "observed_goal", "observation_entity_aliases",
                 "observation_indexed_categories", "require_observed_entities",
                 "allow_empty_observed_plan"):
         value = get(key, missing)

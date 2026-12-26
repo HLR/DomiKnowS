@@ -1,0 +1,25 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	True
+positions	Book_1	10
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	True
+selection	1002	remotecontrol	Remote_control_1	True	1	False
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	True
+positions	Amplifier	20
+planner-step	4	WatchAction
+planner-step	5	WatchAction
+planner-step	6	GotoAction
+selection	1002	remotecontrol	Remote_control_1	True	1	True
+selection	1000	book	Book_1	True	1	False
+selection	1001	amplifier	Amplifier	True	1	False
+selection	1002	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	7	GrabAction
+planner-step	8	SwitchOnAction

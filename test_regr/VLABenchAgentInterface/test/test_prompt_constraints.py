@@ -100,7 +100,7 @@ def test_flag_defaults_to_official_and_is_off_when_omitted():
     (["--scene-ids"], "--scene-ids"),
     (["--pattern-first"], "--pattern-first"),
     (["--hmm", "best.pt"], "--hmm"),
-    (["--official-disable-formula", "ordinal_rank_2"], "--official-disable-formula"),
+    (["--official-disable-formula", "ordinal_selection"], "--official-disable-formula"),
     (["--perception-cache", "cache"], "--perception-cache"),
 ])
 @pytest.mark.parametrize("protocol", ["internal", "official"])

@@ -1,0 +1,42 @@
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2006	cup	Mug_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2006	cup	Mug_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	248	television	PRE_ELE_TV_01	True	3	True
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2006	cup	Mug_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	248	television	PRE_ELE_TV_01	True	3	True
+wrap	0
+physical-part	0	1000	540406	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	0	336
+wrap	1
+physical-part	1	1000	540406	-	-	-	-
+resume	1	420
+wrap	2
+physical-part	2	248	539562	-	-	-	-
+physical-part	2	248	539586	-	-	-	-
+physical-part	2	248	540052	-	-	-	-
+path	(6.2, 0.0, -7.9)	(-2.1, 0.6, -8.0)	-1	PathComplete	2
+resume	2	688
+wrap	3
+physical-part	3	248	539562	-	-	-	-
+physical-part	3	248	539586	-	-	-	-
+physical-part	3	248	540052	-	-	-	-
+resume	3	776
+wrap	4
+physical-part	4	248	539562	-	-	-	-
+physical-part	4	248	539586	-	-	-	-
+physical-part	4	248	540052	-	-	-	-
+physical-part	4	248	-628140	-	-	-	-
+resume	4	785
+wrap	5
+physical-part	5	248	539562	-	-	-	-
+physical-part	5	248	539586	-	-	-	-
+physical-part	5	248	540052	-	-	-	-
+physical-part	5	248	-628140	-	-	-	-
+resume	5	793

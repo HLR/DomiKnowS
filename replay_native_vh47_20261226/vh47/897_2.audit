@@ -1,0 +1,90 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+planner-step	1	GotoAction
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	WatchAction
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	1000	novel	Book_1	True	1	True
+planner-step	7	GrabAction
+planner-step	8	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	novel	Book_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	9	SitAction
+planner-step	10	GotoAction
+selection	355	table	PRE_FUR_Coffee_table_01_12	True	1	True
+selection	1000	novel	Book_1	True	1	False
+selection	355	table	PRE_FUR_Coffee_table_01_12	True	1	True
+positions	PRE_FUR_Coffee_table_01_12	15
+planner-step	11	PutAction
+planner-step	12	GrabAction
+wrap	0
+wrap	1
+physical-part	1	411	1033446	-	-	-	-
+physical-part	1	411	1032142	-	-	-	-
+physical-part	1	411	1033526	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	226
+wrap	2
+resume	2	235
+wrap	3
+physical-part	3	411	1033446	-	-	-	-
+physical-part	3	411	1032142	-	-	-	-
+physical-part	3	411	1033526	-	-	-	-
+resume	3	243
+wrap	4
+physical-part	4	411	1033446	-	-	-	-
+physical-part	4	411	1032142	-	-	-	-
+physical-part	4	411	1033526	-	-	-	-
+resume	4	251
+wrap	5
+physical-part	5	411	1033446	-	-	-	-
+physical-part	5	411	1032142	-	-	-	-
+physical-part	5	411	1033526	-	-	-	-
+resume	5	340
+wrap	6
+resume	6	348
+wrap	7
+physical-part	7	1000	-2035808	-	-	-	-
+resume	7	431
+wrap	8
+physical-part	8	356	1033408	-	-	-	-
+physical-part	8	356	1033406	-	-	-	-
+physical-part	8	356	1032236	-	-	-	-
+physical-part	8	356	1032580	-	-	-	-
+physical-part	8	356	1032572	-	-	-	-
+physical-part	8	356	1033174	-	-	-	-
+physical-part	8	356	1033112	-	-	-	-
+path	(1.8, 0.0, -7.6)	(2.9, 0.0, -10.3)	-1	PathComplete	5
+resume	8	646
+wrap	9
+physical-part	9	356	1033408	-	-	-	-
+physical-part	9	356	1033406	-	-	-	-
+physical-part	9	356	1032236	-	-	-	-
+physical-part	9	356	1032580	-	-	-	-
+physical-part	9	356	1032572	-	-	-	-
+physical-part	9	356	1033174	-	-	-	-
+physical-part	9	356	1033112	-	-	-	-
+resume	9	781
+wrap	10
+physical-part	10	355	1033540	-	-	-	-
+physical-part	10	355	1033540	-	-	-	-
+path	(2.7, 0.0, -10.3)	(5.0, 0.0, -6.6)	-1	PathComplete	4
+resume	10	1180
+wrap	11
+resume	11	1261
+wrap	12
+physical-part	12	1000	-2035808	-	-	-	-
+live-start	12 live-READ:13 1000
+live-motion	12	orient
+read-view	(4.995185, 1.582096, -6.432542)	(4.796586, 0.943949, -6.969655)	24.78735	True
+live-motion	12	dwell
+read-view	(4.995185, 1.582062, -6.432540)	(4.796585, 0.943915, -6.969653)	24.78739	True
+read-view	(4.995186, 1.582057, -6.432524)	(4.796576, 0.943881, -6.969604)	24.78892	True
+live-end	12 live-READ:13 1000	dwell	complete	0.4024173	0	0	1	1	1	0	0	0	0	26	20	0	0
+drive-complete	12 live-READ:13 1000	dwell	complete	0.4024173	0	0	1	1	1	0	0	0	0	26	20	0	0
+resume	12	1371

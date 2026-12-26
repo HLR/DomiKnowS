@@ -1,0 +1,50 @@
+planner-step	0	GotoAction
+selection	1	bathroom	PRE_ROO_Bathroom_01	True	142	True
+planner-step	1	GotoAction
+selection	43	faucet	Faucet	True	1	True
+positions	Faucet	9
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	GotoAction
+selection	1000	bottlewater	Bottle_water_1	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	1000	bottlewater	Bottle_water_1	True	1	False
+selection	1001	washingsponge	Sponge_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	43	-1283156	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-8.0, 1.0, 0.8)	-1	PathComplete	12
+resume	1	492
+wrap	2
+resume	2	500
+wrap	3
+physical-part	3	43	-1283156	-	-	-	-
+resume	3	509
+wrap	4
+resume	4	517
+wrap	5
+physical-part	5	1000	-1310374	-	-	-	-
+resume	5	600
+wrap	6
+live-start	6 live-POUR:7 1000 1001
+live-motion	6	aim
+port-test	(-7.909530, 0.943225, 1.296514)	(-8.507186, 0.930358, 0.823948)	(0.183460, 0.051134, 0.117860)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+live-motion	6	tilt
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+live-motion	6	dispense
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+parcel-hit	6	(-8.507186, 1.030925, 0.823948)	(-8.507186, 0.955925, 0.823948)
+live-motion	6	upright
+live-motion	6	wait
+live-end	6 live-POUR:7 1000 1001	wait	complete	0.5665476	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	6 live-POUR:7 1000 1001	wait	complete	0.5665476	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	6	645

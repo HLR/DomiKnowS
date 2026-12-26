@@ -44,13 +44,14 @@ def verified_actions(requests, lines):
     return expected == actual
 
 
-def bind_actions(script, scene, drives, indices):
+def bind_actions(script, scene, drives, indices, *, original=None):
     """Emit the native subsequence and a separate, ordered list of required endpoints."""
     nodes = {n["id"]: n for n in scene["nodes"]}
     if len(nodes) != len(scene["nodes"]):
         raise ValueError("Ambiguous reset identity")
     commands, requests, mapping = [], [], []
     held = set()
+    declared = {n["id"]:n["class_name"] for n in (original or {}).get("nodes",[])}
     for i, line in enumerate(script):
         name = line.partition("]")[0][1:]
         ids = [int(x) for x in re.findall(r"\((\d+)\)", line)]
@@ -65,7 +66,10 @@ def bind_actions(script, scene, drives, indices):
             requests.append(f"{len(commands)} pull {ids[0]}")
             commands.append(line.replace("[PULL]", "[WALK]", 1))
             continue
-        if name not in ACTIONS:
+        envelope = (name in {"OPEN","CLOSE"} and len(ids)==1
+                    and declared.get(ids[0])=="mail"
+                    and nodes.get(ids[0],{}).get("class_name")=="paper")
+        if name not in ACTIONS and not envelope:
             if name == "GRAB" and ids:
                 held.add(ids[0])
             if name in {"PUTOBJBACK", "PUTBACK", "PUTIN", "DROP"} and ids:
@@ -82,6 +86,10 @@ def bind_actions(script, scene, drives, indices):
             raise ValueError("Invalid live action binding")
         if not commands:
             raise ValueError("No preceding native callback")
+        if envelope or (original is not None and name=="TYPE"):
+            find = "[FIND]" + line.split("]", 1)[1]
+            if commands[-1]!=find:
+                commands.append(find)
         if name in {"SCRUB", "WASH", "RINSE", "WIPE"} and ids[0] not in held:
             find = "[FIND]" + line.split("]", 1)[1]
             if commands[-1] != find and not (
@@ -142,7 +150,10 @@ def valid_window(proof, logical, native, command):
             commands = routed
             drives = [str(mapping[int(s.split()[0])])+" "+s.split(" ",1)[1] for s in drives]
             indices = [mapping[i] for i in indices]
-        if not drives or (commands, drives, indices) != (
+        if not drives and not (routing and navigation and proof.get("reference_prefix")==plan
+                               and len(plan)==logical+1 and not proof.get("support_proxy")):
+            return False
+        if (commands, drives, indices) != (
             proof["native_commands"],
             proof["drives"],
             proof["indices"],
@@ -180,8 +191,16 @@ def valid_window(proof, logical, native, command):
             return False
         if not native_window(proof["windows"], native, original.split("]")[0][1:]):
             return False
-        (resume,) = proof["resumes"]
-        return resume.startswith(f"resume\t{native}\t")
+        resumes = proof["resumes"]
+        if len(resumes) != len(proof["windows"]):
+            return False
+        previous = -1
+        for line in resumes:
+            tag, slot, tick = line.split("\t")
+            if tag != "resume" or slot != str(native) or not tick.isdigit() or int(tick) <= previous:
+                return False
+            previous = int(tick)
+        return True
     except (ValueError, KeyError, TypeError, IndexError, AttributeError):
         return False
 

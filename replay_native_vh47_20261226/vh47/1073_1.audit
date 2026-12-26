@@ -1,0 +1,63 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2002	check	Paper_2	True	1	False
+selection	1000	novel	Book_1	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2002	check	Paper_2	True	1	False
+selection	1000	novel	Book_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	7	SitAction
+wrap	0
+wrap	1
+physical-part	1	411	977396	-	-	-	-
+physical-part	1	411	976092	-	-	-	-
+physical-part	1	411	977476	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	226
+wrap	2
+resume	2	235
+wrap	3
+physical-part	3	411	977396	-	-	-	-
+physical-part	3	411	976092	-	-	-	-
+physical-part	3	411	977476	-	-	-	-
+resume	3	323
+wrap	4
+resume	4	331
+wrap	5
+physical-part	5	1000	-1890146	-	-	-	-
+resume	5	415
+wrap	6
+physical-part	6	356	977358	-	-	-	-
+physical-part	6	356	977356	-	-	-	-
+physical-part	6	356	976186	-	-	-	-
+physical-part	6	356	976530	-	-	-	-
+physical-part	6	356	976522	-	-	-	-
+physical-part	6	356	977124	-	-	-	-
+physical-part	6	356	977062	-	-	-	-
+path	(1.8, 0.0, -7.6)	(2.9, 0.0, -10.3)	-1	PathComplete	5
+resume	6	636
+wrap	7
+physical-part	7	356	977358	-	-	-	-
+physical-part	7	356	977356	-	-	-	-
+physical-part	7	356	976186	-	-	-	-
+physical-part	7	356	976530	-	-	-	-
+physical-part	7	356	976522	-	-	-	-
+physical-part	7	356	977124	-	-	-	-
+physical-part	7	356	977062	-	-	-	-
+live-start	7 live-READ:8 1000
+live-motion	7	orient
+read-view	(2.898548, 1.385906, -10.189940)	(2.600836, 0.881487, -9.708486)	21.61099	True
+live-motion	7	dwell
+read-view	(2.901695, 1.385772, -10.188440)	(2.603983, 0.881352, -9.706985)	21.61105	True
+read-view	(2.920615, 1.386807, -10.177990)	(2.622908, 0.882386, -9.696537)	21.61134	True
+live-end	7 live-READ:8 1000	dwell	complete	0.3966816	0	0	1	1	1	0	0	0	0	26	20	0	0
+drive-complete	7 live-READ:8 1000	dwell	complete	0.3966816	0	0	1	1	1	0	0	0	0	26	20	0	0
+resume	7	866

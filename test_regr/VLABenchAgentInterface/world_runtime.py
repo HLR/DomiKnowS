@@ -155,7 +155,7 @@ def materialize_plan(
             grounded_checks.extend(checks)
             operation_predicates.append(semantics.evaluate_operation(state, operation["name"], operation["params"]))
             primitive_observations.append(semantics.primitive_observations(state, operation["name"], operation["params"]))
-            state = semantics.advance(state, operation["name"], operation["params"], grounded=_successor)
+            state = semantics.advance(state, operation["name"], operation["params"], grounded=_successor, checks=checks)
         is_premature_composite = semantics.premature_composite_eos(
             state, min_operations=requirements.min_operations if min_operations is None else min_operations,
             required_skills=requirements.required_skills if required_skills is None else required_skills,
@@ -170,6 +170,10 @@ def materialize_plan(
         operation_nodes = []
         task_concepts = getattr(bundle, "task_concepts", None)
         offset = len(requirements.planning.completed_skill_prefix)
+        # Task coverage checks the submitted sequence independently of
+        # resource and execution constraints. A rejected action may appear
+        # here but cannot add a committed event to the grounded state.
+        from domiknows.embodiedAgent.interval_lcs import Event
         history_skills = list(requirements.planning.completed_skill_prefix)
         for index, operation_value in enumerate(plan):
             name = operation_value["name"]
@@ -218,7 +222,9 @@ def materialize_plan(
             _truth(operation_node, bundle.task_target_allowed, requirements.target_allowed(index + len(requirements.planning.completed_skill_prefix), params, entities))
             _truth(operation_node, bundle.task_sequence_complete,
                    index != len(plan) - 1 or requirements.sequence_complete(len(plan) + len(requirements.planning.completed_skill_prefix)))
-            history_skills.append(name)
+            submitted = Event(offset + index, name, "agent", None, None, None)
+            if submitted.visible(True):
+                history_skills.append(name)
             if task_concepts is not None:
                 observed = knowledge_values(
                     task_concepts, requirements.task, requirements.interface, index + offset,

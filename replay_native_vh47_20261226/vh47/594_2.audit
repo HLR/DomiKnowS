@@ -1,0 +1,42 @@
+planner-step	0	GotoAction
+selection	42	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	1	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+planner-step	2	GrabAction
+planner-step	3	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	plate	Dish_plate_1	True	1	True
+planner-step	4	PutAction
+planner-step	5	GotoAction
+planner-step	6	GotoAction
+wrap	0
+physical-part	0	42	1099212	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-7.9, 0.0, 1.1)	-1	PathComplete	2
+resume	0	88
+wrap	1
+resume	1	96
+wrap	2
+physical-part	2	1000	-2246780	-	-	-	-
+resume	2	180
+wrap	3
+resume	3	188
+wrap	4
+resume	4	270
+wrap	5
+live-start	5 live-RINSE:5 1000
+live-motion	5	under_stream
+live-motion	5	rinse
+live-motion	5	drain
+live-end	5 live-RINSE:5 1000	drain	complete	1.072344	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+drive-complete	5 live-RINSE:5 1000	drain	complete	1.072344	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+resume	5	300
+wrap	6
+live-start	6 live-WASH:7 1001
+live-motion	6	wet
+live-motion	6	wash
+live-motion	6	rinse
+live-end	6 live-WASH:7 1001	rinse	complete	1.265018	0	0	0	0	1	0	0	0	0	20	20	0	0
+drive-complete	6 live-WASH:7 1001	rinse	complete	1.265018	0	0	0	0	1	0	0	0	0	20	20	0	0
+resume	6	350

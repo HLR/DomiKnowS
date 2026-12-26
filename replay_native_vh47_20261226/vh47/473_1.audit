@@ -1,0 +1,43 @@
+planner-step	0	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	towel	Towel1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	1	SitAction
+planner-step	2	GotoAction
+selection	1000	towel	Towel1	True	1	True
+selection	1000	towel	Towel1	True	1	True
+positions	Towel1	20
+planner-step	3	GrabAction
+planner-step	4	PutAction
+wrap	0
+physical-part	0	352	1077106	-	-	-	-
+physical-part	0	352	1077138	-	-	-	-
+physical-part	0	352	1077070	-	-	-	-
+physical-part	0	352	1077120	-	-	-	-
+physical-part	0	352	1078408	-	-	-	-
+physical-part	0	352	1077382	-	-	-	-
+physical-part	0	352	1078354	-	-	-	-
+path	(5.2, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	0	133
+wrap	1
+physical-part	1	352	1077106	-	-	-	-
+physical-part	1	352	1077138	-	-	-	-
+physical-part	1	352	1077070	-	-	-	-
+physical-part	1	352	1077120	-	-	-	-
+physical-part	1	352	1078408	-	-	-	-
+physical-part	1	352	1077382	-	-	-	-
+physical-part	1	352	1078354	-	-	-	-
+resume	1	355
+wrap	2
+physical-part	2	1000	-2194352	-	-	-	-
+physical-part	2	1000	-2194352	-	-	-	-
+path	(6.9, 0.0, -5.9)	(2.4, 0.3, -8.5)	-1	PathComplete	3
+resume	2	716
+wrap	3
+physical-part	3	1000	-2194352	-	-	-	-
+resume	3	800
+wrap	4
+path	(2.5, 0.0, -8.5)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	1015
+wrap	4
+resume	4	1096

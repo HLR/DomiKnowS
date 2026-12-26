@@ -1,0 +1,274 @@
+plan,vh46_with_retry,targeted,vh47,reason
+1003_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+1004_2,completed,,completed,
+101_2,unsuccessful,,unsuccessful,Live actuator blocked: 4 live-TYPE:5 415 no connected keyboard acknowledgement
+1049_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+1057_1,completed,,completed,
+1068_1,completed,,completed,
+1073_1,completed,,completed,
+1083_2,unsuccessful,unsuccessful,completed,
+113_1,completed,,completed,
+115_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+117_1,unsuccessful,,completed,
+11_1,completed,,completed,
+120_1,completed,,completed,
+125_2,completed,,completed,
+134_1,unsuccessful,,unsuccessful,Error parsing script: Requested value 'DROP' was not found.
+150_2,completed,,completed,
+152_2,completed,,completed,
+153_2,completed,,completed,
+156_1,completed,,completed,
+160_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+161_1,completed,,completed,
+170_1,completed,,completed,
+171_2,unsuccessful,unsuccessful,completed,
+173_1,completed,,completed,
+180_1,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: phone
+EXECUTION_GENERAL: Script is impossible to execute
+"
+180_2,completed,,completed,
+181_2,unsuccessful,unsuccessful,completed,
+183_2,unsuccessful,unsuccessful,completed,
+188_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+190_1,completed,completed,completed,
+196_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+197_2,completed,,completed,
+198_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+201_1,completed,completed,completed,
+201_2,unsuccessful,,unsuccessful,Live actuator blocked: 4 live-TYPE:5 415 no connected keyboard acknowledgement
+205_1,completed,,completed,
+208_2,completed,,completed,
+21_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+222_1,completed,,completed,
+223_2,completed,completed,completed,
+225_2,completed,,completed,
+229_1,unsuccessful,unsuccessful,completed,
+232_1,completed,,completed,
+232_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: light
+EXECUTION_GENERAL: Script is impossible to execute
+"
+234_1,unsuccessful,,unsuccessful,Live actuator blocked: 7 live-TYPE:8 415 no connected keyboard acknowledgement
+23_1,completed,,completed,
+259_1,completed,,completed,
+263_1,completed,,completed,
+268_1,completed,,completed,
+26_1,unsuccessful,,completed,
+27_2,completed,completed,completed,
+286_2,unsuccessful,,unsuccessful,Live actuator blocked: 12 live-POUR:11 1001 1000 out of reach
+291_1,unsuccessful,,completed,
+297_2,unsuccessful,,unsuccessful,Live actuator blocked: 14 live-LIE:15 352 no tracked wearable or supported body pose
+298_2,completed,,completed,
+305_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+307_2,completed,,completed,
+310_1,completed,,completed,
+310_2,unsuccessful,unsuccessful,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+311_1,completed,,completed,
+317_2,completed,,completed,
+31_1,unsuccessful,unsuccessful,unsuccessful,Live actuator blocked: 8 live-POUR:8 1000 231 no clear metering route
+323_2,completed,completed,completed,
+327_2,completed,completed,completed,
+329_1,completed,,completed,
+331_2,completed,,completed,
+341_1,completed,completed,completed,
+342_2,completed,,completed,
+343_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+345_1,completed,,completed,
+363_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+373_1,completed,,completed,
+377_2,completed,,completed,
+383_1,completed,completed,completed,
+383_2,completed,,completed,
+384_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+385_2,completed,,completed,
+392_1,completed,,completed,
+392_2,completed,completed,completed,
+394_2,completed,,completed,
+397_1,unsuccessful,,completed,
+403_1,completed,,completed,
+406_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+407_1,unsuccessful,,unsuccessful,Live actuator blocked: 7 live-TYPE:8 415 no connected keyboard acknowledgement
+409_2,unsuccessful,,unsuccessful,Live actuator blocked: 6 live-TYPE:7 415 no connected keyboard acknowledgement
+411_1,unsuccessful,,unsuccessful,"PROCESS WATCH: Can not select object to watch: television
+EXECUTION_GENERAL: Script is impossible to execute
+"
+415_1,unsuccessful,unsuccessful,completed,
+417_1,completed,completed,completed,
+417_2,completed,completed,completed,
+419_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+419_2,completed,,completed,
+429_2,unsuccessful,,completed,
+430_1,unsuccessful,,unsuccessful,Live actuator blocked: 9 live-TYPE:10 415 no connected keyboard acknowledgement
+431_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+432_1,completed,,completed,
+433_1,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+437_2,unsuccessful,,unsuccessful,Live actuator blocked: 6 live-TYPE:7 415 no connected keyboard acknowledgement
+440_1,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+443_2,completed,,completed,
+445_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+446_2,completed,,completed,
+449_1,unsuccessful,,unsuccessful,Live actuator blocked: 1 live-LIE:2 352 no tracked wearable or supported body pose
+453_2,unsuccessful,,unsuccessful,Live actuator blocked: 6 live-TYPE:7 415 no connected keyboard acknowledgement
+454_2,completed,,completed,
+459_1,unsuccessful,,completed,
+462_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+463_2,completed,,completed,
+46_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+473_1,completed,,completed,
+475_2,completed,,completed,
+481_2,unsuccessful,unsuccessful,unsuccessful,"PROCESS WALK: Can not select object: paper
+EXECUTION_GENERAL: Script is impossible to execute
+"
+487_1,completed,completed,completed,
+488_2,unsuccessful,,completed,
+491_2,unsuccessful,,completed,
+503_1,unsuccessful,,unsuccessful,Live actuator blocked: 9 live-TYPE:10 415 no connected keyboard acknowledgement
+503_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+509_2,unsuccessful,unsuccessful,unsuccessful,"PROCESS WALK: Can not select object: napkin
+EXECUTION_GENERAL: Script is impossible to execute
+"
+510_1,unsuccessful,,completed,
+511_1,completed,,completed,
+528_1,completed,,completed,
+532_1,completed,,completed,
+548_2,completed,,completed,
+553_2,unsuccessful,unsuccessful,completed,
+562_1,unsuccessful,,completed,
+567_2,unsuccessful,,unsuccessful,Live actuator blocked: 8 live-LIE:9 352 no tracked wearable or supported body pose
+585_1,completed,,completed,
+589_1,unsuccessful,,completed,
+594_2,unsuccessful,,completed,
+595_1,unsuccessful,,unsuccessful,"PROCESS WATCH: Can not select object to watch: television
+EXECUTION_GENERAL: Script is impossible to execute
+"
+59_1,unsuccessful,,unsuccessful,Live actuator blocked: 5 live-TYPE:7 1000 no connected keyboard acknowledgement
+600_1,completed,,completed,
+604_2,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: light
+EXECUTION_GENERAL: Script is impossible to execute
+"
+609_2,completed,,completed,
+60_1,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: pc
+EXECUTION_GENERAL: Script is impossible to execute
+"
+616_1,completed,,completed,
+617_2,unsuccessful,unsuccessful,unsuccessful,"PROCESS WALK: Can not select object: nightstand
+EXECUTION_GENERAL: Script is impossible to execute
+"
+622_1,unsuccessful,,unsuccessful,Live actuator blocked: 9 live-TYPE:10 415 no connected keyboard acknowledgement
+650_2,completed,completed,completed,
+662_1,unsuccessful,,completed,
+670_2,unsuccessful,unsuccessful,unsuccessful,"PROCESS WALK: Can not select object: desk
+EXECUTION_GENERAL: Script is impossible to execute
+"
+684_2,completed,,completed,
+688_1,unsuccessful,,completed,
+688_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+699_1,unsuccessful,unsuccessful,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+6_1,unsuccessful,,unsuccessful,Live actuator blocked: 7 live-SLEEP:8 no tracked wearable or supported body pose
+703_2,completed,,completed,
+705_1,completed,,completed,
+708_1,completed,,completed,
+710_2,completed,,completed,
+715_2,completed,,completed,
+719_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+71_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+721_2,unsuccessful,unsuccessful,completed,
+737_1,completed,,completed,
+737_2,completed,,completed,
+746_1,unsuccessful,,completed,
+74_1,completed,,completed,
+750_2,unsuccessful,,completed,
+755_2,unsuccessful,unsuccessful,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+757_2,completed,,completed,
+764_2,unsuccessful,unsuccessful,completed,
+772_1,completed,,completed,
+773_1,completed,,completed,
+780_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+783_1,completed,completed,completed,
+787_1,completed,,completed,
+787_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+788_1,completed,,completed,
+793_2,unsuccessful,,unsuccessful,Live actuator blocked: 4 live-LIE:5 352 no tracked wearable or supported body pose
+795_1,unsuccessful,,unsuccessful,"PROCESS WALK: Can not select object: chair
+EXECUTION_GENERAL: Script is impossible to execute
+"
+7_1,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+803_2,unsuccessful,,completed,
+806_1,completed,,completed,
+812_1,completed,,completed,
+814_1,unsuccessful,,unsuccessful,Live actuator blocked: 10 live-POUR:9 1001 1000 out of reach
+815_2,completed,completed,completed,
+819_1,completed,,completed,
+824_1,unsuccessful,,unsuccessful,Live actuator blocked: 6 live-TYPE:7 415 no connected keyboard acknowledgement
+826_1,completed,completed,completed,
+835_2,completed,,completed,
+837_2,completed,,completed,
+850_1,completed,completed,completed,
+850_2,completed,,completed,
+856_1,completed,completed,completed,
+85_2,completed,,completed,
+861_2,unsuccessful,,completed,
+874_1,completed,,completed,
+874_2,completed,,completed,
+875_1,unsuccessful,unsuccessful,unsuccessful,"PROCESS WALK: Can not select object: pillow
+EXECUTION_GENERAL: Script is impossible to execute
+"
+878_2,unsuccessful,,unsuccessful,Live actuator blocked: 11 live-POUR:10 1001 1000 out of reach
+87_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+896_2,unsuccessful,unsuccessful,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+897_2,completed,,completed,
+910_1,completed,,completed,
+910_2,completed,,completed,
+911_1,completed,completed,completed,
+91_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+93_2,completed,,completed,
+953_1,completed,,completed,
+954_2,completed,completed,completed,
+960_2,completed,,completed,
+961_1,unsuccessful,unsuccessful,completed,
+962_1,unsuccessful,,completed,
+986_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"
+988_1,unsuccessful,unsuccessful,completed,
+98_1,completed,,completed,
+996_2,unsuccessful,,unsuccessful,"EXECUTION_GENERAL: Script is impossible to execute
+"

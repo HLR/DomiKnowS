@@ -1,0 +1,53 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	410	television	PRE_ELE_TV_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	352	695966	-	-	-	-
+physical-part	1	352	695998	-	-	-	-
+physical-part	1	352	695930	-	-	-	-
+physical-part	1	352	695980	-	-	-	-
+physical-part	1	352	697268	-	-	-	-
+physical-part	1	352	696242	-	-	-	-
+physical-part	1	352	697214	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(6.9, 0.0, -6.3)	-1	PathComplete	14
+resume	1	503
+wrap	2
+resume	2	511
+wrap	3
+physical-part	3	352	695966	-	-	-	-
+physical-part	3	352	695998	-	-	-	-
+physical-part	3	352	695930	-	-	-	-
+physical-part	3	352	695980	-	-	-	-
+physical-part	3	352	697268	-	-	-	-
+physical-part	3	352	696242	-	-	-	-
+physical-part	3	352	697214	-	-	-	-
+resume	3	520
+wrap	4
+physical-part	4	1000	697346	-	-	-	-
+physical-part	4	1000	697346	-	-	-	-
+path	(6.9, 0.0, -6.3)	(6.0, 0.5, -7.8)	-1	PathComplete	3
+resume	4	683
+wrap	5
+resume	5	691
+wrap	6
+physical-part	6	410	696704	-	-	-	-
+physical-part	6	410	696880	-	-	-	-
+physical-part	6	410	697076	-	-	-	-
+resume	6	780
+wrap	7
+physical-part	7	410	696704	-	-	-	-
+physical-part	7	410	696880	-	-	-	-
+physical-part	7	410	697076	-	-	-	-
+physical-part	7	410	-1076934	-	-	-	-
+resume	7	811
+wrap	8
+physical-part	8	410	696704	-	-	-	-
+physical-part	8	410	696880	-	-	-	-
+physical-part	8	410	697076	-	-	-	-
+physical-part	8	410	-1076934	-	-	-	-
+resume	8	820

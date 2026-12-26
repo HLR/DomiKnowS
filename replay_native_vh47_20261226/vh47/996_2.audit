@@ -1,0 +1,12 @@
+planner-step	0	GotoAction
+selection	1	bathroom	PRE_ROO_Bathroom_01	True	150	True
+planner-step	1	GotoAction
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	True
+positions	PRE_FUR_Kitchen_chair_01_01	11
+planner-step	2	GotoAction
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	1000	diningchair	PRE_FUR_Kitchen_chair_01_01	True	6	False
+selection	1002	cpuscreen	PRE_ELE_CPU_screen_01	True	3	False
+selection	1001	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction

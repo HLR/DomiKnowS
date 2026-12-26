@@ -1,0 +1,4806 @@
+{
+  "counts": {
+    "cases": 3350,
+    "left_place_inside": 4,
+    "left_place_nextto": 4,
+    "left_place_nextto_ontop": 4,
+    "left_place_on_top": 4,
+    "left_place_ontop": 4,
+    "left_place_under": 4,
+    "pour": 2,
+    "put": 2,
+    "putback": 2,
+    "putin": 2,
+    "right_place_inside": 2,
+    "right_place_nextto": 2,
+    "right_place_nextto_ontop": 2,
+    "right_place_on_top": 2,
+    "right_place_ontop": 2,
+    "right_place_under": 2,
+    "right_transfer_contents_inside": 2
+  },
+  "changes": [
+    {
+      "name": "left_place_inside",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_inside",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_inside",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_inside",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto_ontop",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto_ontop",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto_ontop",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_nextto_ontop",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_on_top",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_on_top",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_on_top",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_on_top",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_ontop",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_ontop",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_ontop",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_ontop",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_under",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_under",
+      "legacy": false,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "left_place_under",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "object",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "left_place_under",
+      "legacy": true,
+      "held": [
+        "cup",
+        "book"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": "book"
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "object",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": "book"
+        }
+      ]
+    },
+    {
+      "name": "pour",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "pour",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "put",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "put",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "putback",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "putback",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "putin",
+      "legacy": false,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "putin",
+      "legacy": true,
+      "held": [
+        "cup",
+        null
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": null,
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "cup",
+          "right": null
+        }
+      ]
+    },
+    {
+      "name": "right_place_inside",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_inside",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_nextto",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_nextto",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "nextto",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_nextto_ontop",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_nextto_ontop",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "nextto",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_on_top",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_on_top",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_ontop",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_ontop",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "cup",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "touching",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "ontop",
+            "object",
+            "cup"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_under",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_place_under",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "cup",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ],
+          [
+            "under",
+            "object",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_transfer_contents_inside",
+      "legacy": false,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    },
+    {
+      "name": "right_transfer_contents_inside",
+      "legacy": true,
+      "held": [
+        "book",
+        "cup"
+      ],
+      "args": [
+        "cup"
+      ],
+      "before": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "inside",
+            "cup",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": null
+        }
+      ],
+      "after": [
+        [
+          [
+            "closed",
+            "box"
+          ],
+          [
+            "dusty",
+            "cup"
+          ],
+          [
+            "holds_lh",
+            "character",
+            "book"
+          ],
+          [
+            "holds_rh",
+            "character",
+            "cup"
+          ],
+          [
+            "inside",
+            "cup",
+            "bin"
+          ],
+          [
+            "inside",
+            "object",
+            "cup"
+          ],
+          [
+            "not_open",
+            "box"
+          ],
+          [
+            "ontop",
+            "book",
+            "table"
+          ],
+          [
+            "pourable",
+            "cup"
+          ],
+          [
+            "stained",
+            "cup"
+          ]
+        ],
+        {
+          "left": "book",
+          "right": "cup"
+        }
+      ]
+    }
+  ]
+}

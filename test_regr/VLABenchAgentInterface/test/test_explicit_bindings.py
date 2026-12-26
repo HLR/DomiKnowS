@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from domiknows.embodiedAgent.safety import _programs
 from domiknows.generation.dfa.predicate_monitor import PredicateEvent
 from ..knowledge.complex_lcs import build_complex_knowledge, complex_event
-from ..knowledge.physics_lcs import build_physics_knowledge
+from ..knowledge.physics_lcs import build_physics_knowledge, physics_event
 from ..knowledge.poker_lcs import build_poker_knowledge, poker_event
 from ..knowledge.research_lcs import build_research_knowledge
 from ..official.selection_graph import build_selection_graph
@@ -43,10 +43,10 @@ def test_destination_joins_subject_and_receiver_of_the_same_operation():
         for e in entities:
             facts["subject_of", q, e] = e == x
             facts["destination_of", q, e] = e == y
-            facts["role__ingredient", q, e] = e == "egg"
-            facts["role__plate", q, e] = e == "plate"
-    event = PredicateEvent(event.domain, facts, variable_domains={"q": (0, 1), "x": entities, "y": entities})
-    rule = knowledge._compiled()["enforce"]["complex__cook__destination"]
+            facts["source_role", q, 0, e] = e == "egg"
+            facts["target_role", q, 0, e] = e == "plate"
+    event = PredicateEvent(event.domain, facts, variable_domains={"q": (0, 1), "i": (0,), "a": ("place",), "x": entities, "y": entities})
+    rule = knowledge._compiled()["enforce"]["complex__destination"]
     assert rule.check(event)
     facts["destination_of", 0, "plate"] = False
     facts["destination_of", 0, "cup"] = True
@@ -67,49 +67,43 @@ def test_threshold_does_not_apply_to_a_different_question():
 
 
 def test_predecessors_are_local_to_each_matched_step():
-    program = build_complex_knowledge()._compiled()["enforce"]["complex__hammer__predecessor"]
-    rule, = program.rules
-    assert set(rule.free_variables) == {"q", "i"}
-    values = {}
+    program = build_complex_knowledge()._compiled()["enforce"]["complex__predecessor"]
+    block = {"roles": {r: (r,) for r in ("hammer", "painting", "nail", "counter")}}
+    op = SimpleNamespace(action="pick", subject="painting", destination=None)
+    facts = {}
     for q in (0, 1):
-        values["task__hammer_nail_and_hang_picture", q] = True
-        for role in ("hammer", "nail", "counter", "painting"):
-            values["role_bound__" + role, q] = True
-        values["matches_operation", q, "current"] = True
-        values["same_operation_done", q, "current"] = False
-        for j in (0, 1):
-            values["requires_predecessor", q, "current", j] = j == q
-            values["step_completed", q, j] = j == q
-    event = PredicateEvent(rule.domain, values, rule.phase,
-                           variable_domains={"q": (0, 1), "i": ("current",), "j": (0, 1)})
+        history = ("place", "hammer", "counter") if q == 0 else ("push", "hammer", "nail")
+        state = SimpleNamespace(performed={history}, facts=None)
+        event = complex_event("hammer_nail_and_hang_picture", block, state, op, context_id=q)
+        facts.update(event.values)
+        # Match the painting pick to different prerequisites in each request.
+        facts["requires_any", q, 3, 2] = q == 0
+        facts["requires_any", q, 3, 1] = q == 1
+    event = PredicateEvent(event.domain, facts, variable_domains={**event.variable_domains, "q": (0, 1)})
     assert program.check(event)
-    values["requires_predecessor", 0, "current", 1] = True
-    assert not program.check(event)  # The second predecessor is complete only in request 1.
-    values["same_operation_done", 0, "current"] = True
+    facts["requires_any", 0, 3, 1] = True
+    assert not program.check(event)
+    facts["done__pick", 0, "painting"] = True
     assert program.check(event)
 
 
 def test_nested_witnesses_do_not_escape_to_outer_dfa_assignments():
     rules = build_complex_knowledge()._compiled()["enforce"]
-    for name, program in rules.items():
-        if name.endswith("_destination"):
-            assert set(program.rules[0].free_variables) == {"q", "y"}, name
-    order, = rules["complex__book__order"].rules
-    assert set(order.free_variables) == {"q", "x"}
-    assert {"c", "v"} <= set(order.variables)
-    pour, = rules["complex__chemistry__return_after_pour"].rules
-    assert set(pour.free_variables) == {"q", "x", "y"}
-    assert {"v", "f"} <= set(pour.variables)
+    for name, free in {"pick": "qx", "destination": "qiy", "history": "qi",
+                       "final": "qiec", "predecessor": "qix"}.items():
+        rule, = rules["complex__" + name].rules
+        assert set(rule.free_variables) == set(free), name
+    assert {"j", "v", "w", "y"} <= set(rules["complex__predecessor"].rules[0].variables)
     for name, program in build_poker_knowledge()._compiled()["enforce"].items():
         if name.endswith("__required_cards"):
-            assert set(program.rules[0].free_variables) == {"q", "c"}, name
+            assert set(program.rules[0].free_variables) == {"q", "c", "r"}, name
 
 
 def test_unknown_winning_card_location_is_neither_success_nor_failure():
     knowledge = build_poker_knowledge()
     _, cards, required = CASES[0]
     event = poker_event(selection(cards), state(5, required))
-    name = "poker__category_10__required_cards"
+    name = "poker__required_cards"
 
     def verdict():
         (_, observation), = knowledge.relay(event, {name})
@@ -162,3 +156,74 @@ def test_sweep_evidence_is_specific_to_step_and_skill():
     assert rule.check(event)
     facts["fixture_sweep_clear", 1, "close", "door"] = False
     assert not rule.check(event)
+
+
+def test_rank_uses_comparison_facts_without_reselecting_the_button():
+    rule = build_physics_knowledge()._compiled()["enforce"]["physics__rank"]
+    event = physics_event("density_qa", {"candidates": ("a", "b", "c"), "phrases": ("medium",)}, "b")
+    event.values["greater", "request", "a", "b"] = True
+    assert rule.check(event)
+    event.values["greater", "request", "c", "b"] = True
+    assert not rule.check(event)
+
+
+def test_poker_policy_is_joined_by_the_compiled_rule():
+    knowledge = build_poker_knowledge()
+    _, cards, pair = CASES[8]
+    event = knowledge.classify(poker_event(selection(cards), state(5, pair)))
+    rule = knowledge._compiled()["enforce"]["poker__required_cards"]
+    assert rule.check(event)
+    # Requiring the kickers as well must change the verdict on the same deal.
+    event.values["requires_member", 2] = True
+    assert not rule.check(event)
+
+
+def test_evidence_known_and_holds_use_the_same_row():
+    rules = build_research_knowledge()._compiled()["enforce"]
+    facts = {(kind, r): kind == row for r, row in enumerate(("spatial", "temporal", "geometry"))
+             for kind in ("spatial", "temporal", "geometry")}
+    for r in range(3):
+        facts["known", r] = facts["holds", r] = r != 1
+    event = PredicateEvent("research", facts, variable_domains={"r": (0, 1, 2)})
+    assert not rules["research__evidence_known"].check(event)
+    assert rules["research__evidence_holds"].check(event)
+    facts["known", 1] = True
+    assert rules["research__evidence_known"].check(event)
+    assert not rules["research__evidence_holds"].check(event)
+
+
+def test_skill_and_destination_guards_are_compiled_joins():
+    rule = build_complex_knowledge()._compiled()["enforce"]["complex__destination"]
+    block = {"roles": {"reagent": ("salt",), "flask": ("jar",), "table": ("desk",)}}
+    op = SimpleNamespace(action="place", subject="salt", destination="desk")
+    event = complex_event("take_chemistry_experiment", block, None, op)
+    assert rule.check(event)
+    # Rebind only the operation. Pouring the same reagent onto the desk fails.
+    event.values["action", "request", "place"] = False
+    event.values["action", "request", "pour"] = True
+    assert not rule.check(event)
+
+
+def test_same_reagent_and_exact_repeat_are_checked_in_the_lc():
+    rule = build_complex_knowledge()._compiled()["enforce"]["complex__predecessor"]
+    block = {"roles": {"reagent": ("a", "b"), "flask": ("f",), "table": ("t", "u")}}
+    state = SimpleNamespace(performed={("pour", "b", "f"), ("place", "a", "u")})
+    op = SimpleNamespace(action="place", subject="a", destination="t")
+    event = complex_event("take_chemistry_experiment", block, state, op)
+    assert not rule.check(event)
+    event.values["performed", "request", 0, "a", "f"] = True
+    assert rule.check(event)
+    event.values["performed", "request", 0, "a", "f"] = False
+    event.values["performed", "request", 1, "a", "t"] = True
+    assert rule.check(event)
+
+
+def test_articulation_polarity_is_part_of_the_formula():
+    from ..articulation import KINDS, build_articulation_knowledge
+    rule = build_articulation_knowledge()._compiled()["enforce"]["articulation__required_goal"]
+    facts = {(kind, 0): kind == "book_outside" for kind in KINDS}
+    facts.update({("known", 0): True, ("observed", 0): True, ("desired", 0): False})
+    event = PredicateEvent("articulation", facts, "completion", variable_domains={"r": (0,)})
+    assert not rule.check(event)
+    facts["desired", 0] = True
+    assert rule.check(event)

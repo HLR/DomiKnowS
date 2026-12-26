@@ -1,0 +1,1 @@
+{"removed": [], "layout": [], "coffee": false, "diagnostic_only": true, "insertions": [], "controller": true, "geometry_search": true, "slot_requests": [], "refined": true, "adaptive": true, "native_commands": ["[WALK] <bedroom> (67)", "[WALK] <light> (169)", "[FIND] <light> (169)", "[SWITCHON] <light> (169)"], "drives": [], "mounts": [], "indices": [0, 1, 2, 3], "bound": false}

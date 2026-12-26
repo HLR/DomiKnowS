@@ -100,6 +100,19 @@ def test_hand_specific_continuation_and_idempotence(world):
     state, checks, _ = executor.advance(state, "left_place_inside", ("bowl",))
     assert next(c for c in checks if c.family == "holding").satisfied is True
 
+    # Losing the original object invalidates the receipt, even if another
+    # object remains at the requested destination.
+    from dataclasses import replace
+    changed = replace(state, facts=state.facts.update(
+        [("inside", "book", "bowl")], [("inside", "apple", "bowl")]))
+    _, checks, values = executor.advance(changed, "left_place_inside", ("bowl",))
+    assert next(c for c in checks if c.family == "holding").satisfied is False
+    assert not values["fact:matching_placement_exists"]
+    assert not values["precondition:source_ready"]
+    other = replace(state, holdings=(("left", None), ("right", None)))
+    _, checks, values = executor.advance(other, "right_place_inside", ("bowl",))
+    assert not values["fact:matching_placement_exists"]
+
 
 def test_negative_goals_and_noop_completion(world):
     unknown, vocab = policy_for(world, {"goals": {"positive": [["open", "cooler"]]}})
@@ -174,3 +187,26 @@ def test_bounded_hands_match_independent_oracle(world):
     audit = assert_bounded_equivalence(grammar, restricted, oracle.__getitem__, max_steps=3,
                                       terminal_symbols={vocab.eos_label})
     assert audit.candidates == 4 and audit.accepted == 2 and audit.checked_masks > 3
+
+
+@pytest.mark.parametrize("held, repeats, expected", [
+    (None, 1, False), ("apple", 2, True),
+])
+def test_source_witness_in_dfa_and_materialized_graph(world, held, repeats, expected):
+    facts = {"initial_state": {"held": {"left": held}, "positive": [
+        ["inside", "cup", "bowl"], ["open", "bowl"]]}}
+    policy, vocab = policy_for(world, facts)
+    command = ("left_place_inside", "bowl")
+    assert policy.accepts(encode(vocab, command * repeats)) == expected
+    assert verify(world, facts, [_ActionEvent(command[0], command[1:])] * repeats) == expected
+
+
+def test_acknowledged_release_preserves_unrelated_object(world):
+    facts = {"initial_state": {"held": {"left": "cup", "right": None},
+                               "positive": [["inside", "apple", "bowl"]]}}
+    executor = EAIExecutor(world, {"planning_facts": facts}, ENTITIES)
+    state, checks, values = executor.advance(executor.planning.initial, "putobjback", ("apple",))
+    assert next(c for c in checks if c.family == "holding").satisfied is True
+    assert values["fact:matching_release_relation_exists"]
+    assert dict(state.holdings)["left"] == "cup"
+    assert ("released", "cup") not in state.facts.positive

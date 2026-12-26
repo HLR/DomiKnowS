@@ -21,6 +21,8 @@ public sealed class ActionDriver {
         }
     }
     static readonly Dictionary<string,Recipe> recipes = new Dictionary<string,Recipe> {
+        {"OPEN",new Recipe(1,"flap_closed","raise:flap_open")},
+        {"CLOSE",new Recipe(1,"flap_open","lower:flap_closed")},
         {"DROP",new Recipe(1,"held","release:free","wait:settled")},
         {"LIE",new Recipe(1,"reachable_support","align:aligned","lie_down:lying_supported")},
         {"PLUGIN",new Recipe(1,"unplugged_with_socket","align_plug:aligned","insert_plug:engaged","release_plug:connected")},

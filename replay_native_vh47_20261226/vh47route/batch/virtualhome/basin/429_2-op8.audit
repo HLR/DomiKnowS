@@ -1,0 +1,35 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	241	True
+selection	1000	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+selection	231	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+wrap	0
+wrap	1
+physical-part	1	1000	-125762	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-2.8, 0.0, -5.7)	-1	PathComplete	5
+resume	1	290
+wrap	2
+resume	2	296
+wrap	3
+physical-part	3	1000	-125762	-	-	-	-
+resume	3	303
+wrap	4
+physical-part	4	1000	-125762	-	-	-	-
+resume	4	310
+wrap	5
+physical-part	5	231	359368	-	-	-	-
+path	(-2.6, 0.0, -5.8)	(-1.1, 0.0, -2.9)	-1	PathComplete	4
+resume	5	473
+wrap	6
+resume	6	480
+wrap	7
+reach-candidate	7	1001	0	False
+reach-candidate	7	1001	-20	False
+reach-candidate	7	1001	20	True
+reach-result	7	1001	(-0.457396, 0.901996, -2.641929)	(0.000000, 0.140778, 0.000000, -0.990041)
+physical-part	7	1001	-125776	-	-	-	-
+resume	7	570

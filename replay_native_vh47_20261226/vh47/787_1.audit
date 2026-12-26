@@ -1,0 +1,72 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	237	True
+planner-step	1	GotoAction
+selection	1000	waterglass	WaterGlass1	True	1	True
+positions	WaterGlass1	15
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	232	faucet	Faucet	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	20
+planner-step	7	GotoAction
+selection	231	sink	Sink	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	7
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	8	PutAction
+planner-step	9	GrabAction
+planner-step	10	SwitchOnAction
+planner-step	11	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1908386	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-0.7, 0.6, -6.9)	-1	PathComplete	11
+resume	1	352
+wrap	2
+resume	2	360
+wrap	3
+physical-part	3	1000	-1908386	-	-	-	-
+resume	3	444
+wrap	4
+physical-part	4	232	-1895092	-	-	-	-
+path	(-0.6, 0.0, -6.9)	(-1.4, 1.1, -2.7)	-1	PathComplete	6
+resume	4	674
+wrap	5
+physical-part	5	232	-1895092	-	-	-	-
+resume	5	762
+wrap	6
+physical-part	6	1001	-1908392	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(-0.8, 0.7, -7.0)	-1	PathComplete	6
+resume	6	974
+wrap	7
+physical-part	7	231	987128	-	-	-	-
+path	(-0.7, 0.0, -7.0)	(-1.7, 0.0, -2.9)	-1	PathComplete	6
+resume	7	1184
+wrap	8
+resume	8	1265
+wrap	9
+physical-part	9	1000	-1908386	-	-	-	-
+resume	9	1349
+wrap	10
+physical-part	10	232	-1895092	-	-	-	-
+resume	10	1437
+wrap	11
+resume	11	1687

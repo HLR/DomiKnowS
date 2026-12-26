@@ -1,0 +1,7 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	184	True
+planner-step	1	GotoAction
+selection	1000	pc	PC	True	3	True
+positions	PC	11
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction

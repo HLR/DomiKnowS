@@ -1,0 +1,4 @@
+standalone 26472
+joint 8924
+inputs 38728
+differential 50004

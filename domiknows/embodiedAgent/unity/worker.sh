@@ -104,6 +104,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                                 mounts+=(-e VH_ACTIONS=1 -e VH_SELECTION="${VH_SELECTION:-0}" -v "$stage/live_actions.py":/app/virtualhome/live_actions.py:ro)
                                 if [[ "${VH_SELECTION:-0}" == 1 ]]; then
                                     mounts+=(-e VH_INTERACTIONS="${VH_INTERACTIONS:-0}")
+                                    mounts+=(-e VH_RECEIVERS="${VH_RECEIVERS:-0}")
                                     touch "$R/virtualhome/selection_routes.py"
                                     mounts+=(-v "$stage/selection_routes.py":/app/virtualhome/selection_routes.py:ro)
                                 fi

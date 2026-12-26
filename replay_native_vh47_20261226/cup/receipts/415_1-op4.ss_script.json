@@ -1,0 +1,111 @@
+{
+    "states": [
+        {
+            "frame": 0,
+            "objects": [
+                {
+                    "type": "wallphone",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "glasses",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 21,
+            "objects": [
+                {
+                    "type": "glasses",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "glasses"
+                }
+            ]
+        },
+        {
+            "frame": 96,
+            "objects": [
+                {
+                    "type": "glasses",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 148,
+            "objects": [
+                {
+                    "type": "glasses",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "glasses"
+                }
+            ]
+        }
+    ]
+}

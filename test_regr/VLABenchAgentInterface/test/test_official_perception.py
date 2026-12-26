@@ -301,7 +301,7 @@ def test_deactivating_a_selection_formula_removes_it():
     graph = build_selection_graph()
     tags, order = (1, 2, 3), {(2, 3), (2, 1), (3, 1)}
     assert graph.admitted(tags, rank=2, members=tags, precedes=order) == (3,)
-    next(lc for lc in graph.graph.logicalConstrains.values() if lc.name == "ordinal_rank_2").active = False
+    next(lc for lc in graph.graph.logicalConstrains.values() if lc.name == "ordinal_selection").active = False
     assert graph.recompiled().admitted(tags, rank=2, members=tags, precedes=order) == tags
 
 

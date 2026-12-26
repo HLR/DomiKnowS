@@ -1,5 +1,48 @@
 # Embodied agents in DomiKnowS
 
+## Components and interactions
+
+The [agent](agent.py) loads the configuration and creates an [episode](execution.py)
+for each task. In joint mode, EAI and VLABench share a planner. Each agent
+keeps its own facts, pending safety checks and recovery budget.
+
+```mermaid
+flowchart TD
+    Config["YAML configuration + registry"] --> Agent["EmbodiedAgent<br/>Actions, rules and domain adapter"]
+    Agent --> Episode["Episode<br/>Bind facts, policy and resources"]
+    Input["Instruction + observation"] --> Episode
+
+    Episode --> Planner["Planner<br/>Symbolic search or ranked DFA"]
+    Planner -->|Proposed plan| Guard{"Validate plan and<br/>authorize dispatch"}
+    Episode -.-> Replay["Replay<br/>Validate or compare a supplied plan"]
+    Replay --> Report["Benchmark and safety report"]
+
+    Guard -->|Authorized| Execute["Executor or domain controller<br/>Symbolic transition or native action"]
+    Guard -->|Blocked| Recovery{"Recovery budget<br/>and options"}
+    Recovery -->|Replan| Planner
+    Recovery -->|Refresh| Refresh["Observe again and rebind facts"]
+    Refresh --> Guard
+    Recovery -->|Exhausted or unavailable| Stop(["Stop and escalate"])
+
+    Execute --> Check{"Check observed effects<br/>and safety evidence"}
+    Check -->|More actions| Guard
+    Check -->|Failed or unconfirmed| Stop
+    Check -->|Goal and final checks pass| Done(["Completed"])
+
+    classDef setup fill:#e8efff,stroke:#4263aa,color:#172f63
+    classDef decision fill:#fff3d6,stroke:#b7791f,color:#674109
+    classDef success fill:#d8f6ea,stroke:#16785f,color:#104b40
+    classDef failure fill:#ffe4e4,stroke:#b44141,color:#762525
+    class Config,Agent,Input,Episode setup
+    class Guard,Recovery,Check decision
+    class Done success
+    class Stop failure
+```
+
+[Replay](replay.py) evaluates a supplied plan without dispatching actions.
+During execution, the [controller](controller.py) can request fresh evidence
+or a new plan before dispatch. A failed post-step check stops the rollout.
+
 ## Graphical interface
 
 [Embodied Agent Studio](agent_studio/ui/README.md) lets you edit an agent,

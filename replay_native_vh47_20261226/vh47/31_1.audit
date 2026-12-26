@@ -1,0 +1,190 @@
+planner-step	0	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	242	True
+planner-step	1	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	2	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	6
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+positions	Dish_bowl_1	20
+planner-step	7	GrabAction
+planner-step	8	GotoAction
+planner-step	9	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	10	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+positions	Sponge_1	19
+planner-step	11	GrabAction
+planner-step	12	PutBackAction
+release-hand	1001	LEFT_HAND_OBJECT
+planner-step	13	GotoAction
+planner-step	14	GrabAction
+planner-step	15	PutBackAction
+release-hand	1001	LEFT_HAND_OBJECT
+planner-step	16	GotoAction
+planner-step	17	GrabAction
+planner-step	18	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	True
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	True
+positions	Paper_tray_1	18
+planner-step	19	PutAction
+planner-step	20	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	True
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+planner-step	21	GrabAction
+planner-step	22	PutBackAction
+release-hand	1004	LEFT_HAND_OBJECT
+planner-step	23	GotoAction
+planner-step	24	GrabAction
+planner-step	25	PutAction
+planner-step	26	SwitchOnAction
+planner-step	27	PutBackAction
+release-hand	1002	RIGHT_HAND_OBJECT
+wrap	0
+wrap	1
+physical-part	1	231	1043178	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-1.7, 0.0, -2.9)	-1	PathComplete	5
+resume	1	233
+wrap	2
+resume	2	241
+wrap	3
+physical-part	3	232	-2062310	-	-	-	-
+resume	3	330
+wrap	4
+physical-part	4	1000	-2075604	-	-	-	-
+path	(-1.7, 0.0, -2.9)	(-0.9, 0.6, -7.0)	-1	PathComplete	7
+resume	4	571
+wrap	5
+physical-part	5	1000	-2075604	-	-	-	-
+resume	5	655
+wrap	6
+physical-part	6	1001	-2075614	-	-	-	-
+path	(-0.9, 0.0, -7.1)	(-2.5, 0.0, -5.7)	-1	PathComplete	4
+resume	6	815
+wrap	7
+physical-part	7	1001	-2075614	-	-	-	-
+resume	7	898
+wrap	8
+physical-part	8	231	1043178	-	-	-	-
+path	(-2.6, 0.0, -5.6)	(-1.7, 0.0, -2.9)	-1	PathComplete	3
+live-start	8 live-POUR:8 1000 231
+live-motion	8	aim
+port-test	(-1.079638, 0.943969, -2.998913)	(-1.437000, 0.844000, -2.252000)	(0.678394, 0.000000, 0.358039)
+port-rejected	8	(0.000000, 0.000000, 0.000000)	approach obstructed
+port-rejected	8	(0.000000, 0.000000, 0.080559)	approach obstructed
+port-rejected	8	(0.000000, 0.000000, -0.080559)	approach obstructed
+port-rejected	8	(0.000000, 0.000000, 0.134265)	approach obstructed
+port-rejected	8	(0.000000, 0.000000, -0.134265)	approach obstructed
+port-rejected	8	(0.152639, 0.000000, 0.000000)	approach obstructed
+port-rejected	8	(0.152639, 0.000000, 0.080559)	approach obstructed
+port-rejected	8	(0.152639, 0.000000, -0.080559)	approach obstructed
+port-rejected	8	(0.152639, 0.000000, 0.134265)	approach obstructed
+port-rejected	8	(0.152639, 0.000000, -0.134265)	approach obstructed
+port-rejected	8	(-0.152639, 0.000000, 0.000000)	approach obstructed
+port-rejected	8	(-0.152639, 0.000000, 0.080559)	approach obstructed
+port-rejected	8	(-0.152639, 0.000000, -0.080559)	approach obstructed
+port-rejected	8	(-0.152639, 0.000000, 0.134265)	approach obstructed
+port-rejected	8	(-0.152639, 0.000000, -0.134265)	approach obstructed
+port-rejected	8	(0.254398, 0.000000, 0.000000)	approach obstructed
+port-rejected	8	(0.254398, 0.000000, 0.080559)	approach obstructed
+port-rejected	8	(0.254398, 0.000000, -0.080559)	approach obstructed
+port-rejected	8	(0.254398, 0.000000, 0.134265)	approach obstructed
+port-rejected	8	(0.254398, 0.000000, -0.134265)	approach obstructed
+port-rejected	8	(-0.254398, 0.000000, 0.000000)	approach obstructed
+port-rejected	8	(-0.254398, 0.000000, 0.080559)	approach obstructed
+port-rejected	8	(-0.254398, 0.000000, -0.080559)	approach obstructed
+port-rejected	8	(-0.254398, 0.000000, 0.134265)	approach obstructed
+port-rejected	8	(-0.254398, 0.000000, -0.134265)	approach obstructed
+live-end	8 live-POUR:8 1000 231	aim	no clear metering route	0.5112031	0	0	1	1	1	0	0	0	0	1	20	0	0

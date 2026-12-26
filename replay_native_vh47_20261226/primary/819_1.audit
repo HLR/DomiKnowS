@@ -1,0 +1,39 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+wrap	0
+wrap	1
+physical-part	1	357	450268	-	-	-	-
+physical-part	1	357	450338	-	-	-	-
+physical-part	1	357	449874	-	-	-	-
+physical-part	1	357	450256	-	-	-	-
+physical-part	1	357	450154	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(2.8, 0.0, -10.9)	-1	PathComplete	9
+resume	1	342
+wrap	2
+physical-part	2	356	450488	-	-	-	-
+physical-part	2	356	450486	-	-	-	-
+physical-part	2	356	449316	-	-	-	-
+physical-part	2	356	449660	-	-	-	-
+physical-part	2	356	449652	-	-	-	-
+physical-part	2	356	450254	-	-	-	-
+physical-part	2	356	450192	-	-	-	-
+path	(2.8, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+resume	2	387
+wrap	3
+physical-part	3	356	450488	-	-	-	-
+physical-part	3	356	450486	-	-	-	-
+physical-part	3	356	449316	-	-	-	-
+physical-part	3	356	449660	-	-	-	-
+physical-part	3	356	449652	-	-	-	-
+physical-part	3	356	450254	-	-	-	-
+physical-part	3	356	450192	-	-	-	-
+resume	3	574
+wrap	4
+resume	4	582
+wrap	5
+physical-part	5	417	450602	-	-	-	-
+resume	5	670

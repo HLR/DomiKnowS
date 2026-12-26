@@ -1,0 +1,19 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	253	True
+planner-step	1	GotoAction
+selection	1000	stereo	Radio_1	True	1	True
+positions	Radio_1	16
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+planner-step	4	SwitchOnAction
+planner-step	5	GotoAction
+selection	1000	stereo	Radio_1	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	True
+planner-step	6	GrabAction
+planner-step	7	GotoAction
+selection	103	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	stereo	Radio_1	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	False
+selection	103	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	stereo	Radio_1	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	False

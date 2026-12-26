@@ -1,0 +1,18 @@
+planner-step	0	GotoAction
+selection	2005	coffeepot	Coffee_pot_1a	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	2005	coffeepot	Coffee_pot_1a	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+positions	PRE_FUR_CPU_chair_03_06	17
+planner-step	2	GotoAction
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	2005	coffeepot	Coffee_pot_1a	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	2005	coffeepot	Coffee_pot_1a	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	7	GrabAction
+planner-step	8	WatchAction

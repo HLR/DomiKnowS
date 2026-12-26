@@ -1,0 +1,41 @@
+{
+  "cases": {
+    "50": 8,
+    "51": 16,
+    "52": 304,
+    "53": 36,
+    "54": 24,
+    "55": 264,
+    "56": 1039,
+    "57": 1047,
+    "58": 16,
+    "59": 125,
+    "60": 40,
+    "61": 8
+  },
+  "changed": {
+    "eligible_entity": 5,
+    "part_exists": 1,
+    "part_property": 4,
+    "capability": 175,
+    "needs_hand": 29,
+    "needs_container": 5,
+    "needs_open": 5,
+    "hand_consistent": 11,
+    "exclude_holder": 1,
+    "propagate": 1,
+    "invalidate_location": 5,
+    "expanded_step": 253,
+    "expansion_agrees": 3,
+    "historical_position": 7,
+    "outstanding": 5,
+    "owns_role": 3,
+    "ordered_witness": 3,
+    "witness_group": 4,
+    "criterion_proof": 1,
+    "role_match": 8,
+    "target_guard": 1,
+    "execution_valid": 1,
+    "successful_plan": 1
+  }
+}

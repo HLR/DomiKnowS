@@ -1,0 +1,16 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	7	SitAction
+planner-step	8	TouchAction

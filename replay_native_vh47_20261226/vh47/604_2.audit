@@ -1,0 +1,12 @@
+planner-step	0	GotoAction
+selection	64	light	PRE_ELE_Light_switch_01	True	3	True
+selection	1000	light	LightSwitch_1	True	3	False
+selection	64	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+planner-step	1	GotoAction
+planner-step	2	SwitchOnAction
+planner-step	3	GotoAction
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1000	light	LightSwitch_1	True	3	True
+positions	LightSwitch_1	9
+planner-step	4	GotoAction

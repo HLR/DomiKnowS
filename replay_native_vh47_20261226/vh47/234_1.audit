@@ -1,0 +1,57 @@
+planner-step	0	GotoAction
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	2	SwitchOnAction
+planner-step	3	GotoAction
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2001	check	Paper_3	True	1	False
+selection	2002	check	Paper_2	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	4	SitAction
+planner-step	5	GotoAction
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	6	GrabAction
+planner-step	7	GotoAction
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+wrap	0
+wrap	1
+physical-part	1	417	596332	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(3.1, 0.6, -9.6)	-1	PathComplete	12
+resume	1	380
+wrap	2
+physical-part	2	417	596332	-	-	-	-
+resume	2	468
+wrap	3
+physical-part	3	356	596218	-	-	-	-
+physical-part	3	356	596216	-	-	-	-
+physical-part	3	356	595046	-	-	-	-
+physical-part	3	356	595390	-	-	-	-
+physical-part	3	356	595382	-	-	-	-
+physical-part	3	356	595984	-	-	-	-
+physical-part	3	356	595922	-	-	-	-
+path	(3.1, 0.0, -9.6)	(2.9, 0.0, -10.3)	-1	PathComplete	5
+resume	3	648
+wrap	4
+physical-part	4	356	596218	-	-	-	-
+physical-part	4	356	596216	-	-	-	-
+physical-part	4	356	595046	-	-	-	-
+physical-part	4	356	595390	-	-	-	-
+physical-part	4	356	595382	-	-	-	-
+physical-part	4	356	595984	-	-	-	-
+physical-part	4	356	595922	-	-	-	-
+resume	4	772
+wrap	5
+resume	5	780
+wrap	6
+physical-part	6	413	596314	-	-	-	-
+resume	6	863
+wrap	7
+live-start	7 live-TYPE:8 415
+live-end	7 live-TYPE:8 415		no connected keyboard acknowledgement	0.695926	0	0	1	1	1	0	0	0	0	0	20	0	0

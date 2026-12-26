@@ -68,6 +68,25 @@ def include(root, output):
     if path.exists():
         with path.open() as stream:
             attach(output, map(json.loads, stream))
+    results = path.with_name("insert-trials.jsonl")
+    if results.exists():
+        with results.open() as stream:
+            for record in map(json.loads, stream):
+                op = output.get(record["plan"], {}).get("operations", {}).get(str(record["index"]), {})
+                proof = op.get("assembly_observation")
+                if not proof:
+                    continue
+                if (record.get("diagnostic_only") is not True or "insert_screen" in proof
+                    or any(record.get(k) != proof[k] for k in ("owner","reset","audit","fixture"))):
+                    raise ValueError("Unbound insert trial")
+                # A virtual bench dose never supplies an article grade or native mass reading.
+                proof["insert_screen"] = {
+                    "diagnostic_only": True, "trace":record.get("trace"),
+                    "component":record.get("component"), "blocker":record.get("blocker"),
+                    "conflicts":record.get("port_conflicts"), "sweep":record.get("sweep"),
+                    "bench_captures":sum(bool(t["stable"] and t["balance"] and not t["spill"])
+                                         for t in record.get("doses",[])),
+                }
 
 
 def sweep_conflict(op, reset):

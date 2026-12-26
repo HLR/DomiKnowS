@@ -1,0 +1,47 @@
+planner-step	0	GotoAction
+fit-content	shelf 229 1000	(-1.275706, 2.130484, -1.877430)	(-0.508244, 2.130484, -1.986907)
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+planner-step	1	GotoAction
+selection	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	18	True
+positions	PRE_FUR_Kitchen_cabinets_08	0
+approach	PRE_FUR_Kitchen_cabinets_08	(-2.2, 0.0, -2.9)
+planner-step	2	GotoAction
+asset-switch	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	0
+asset-mesh	229	cupboard	PRE_FUR_Kitchen_cabinets_08	HSHP_MOD_Kitchen_cabinets_01	812	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_01	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_02	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_03	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_04	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-switch	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	0
+asset-mesh	229	cupboard	PRE_FUR_Kitchen_cabinets_08	HSHP_MOD_Kitchen_cabinets_01	812	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_01	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_02	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_03	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_04	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+planner-step	3	OpenAction
+asset-switch	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	0
+asset-mesh	229	cupboard	PRE_FUR_Kitchen_cabinets_08	HSHP_MOD_Kitchen_cabinets_01	812	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_01	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_02	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_03	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_04	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-switch	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	0
+asset-mesh	229	cupboard	PRE_FUR_Kitchen_cabinets_08	HSHP_MOD_Kitchen_cabinets_01	812	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_01	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_02	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_03	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+asset-mesh	229	cupboard	MOD_FUR_Kitchen_cabinet_door_04	HSHP_MOD_Kitchen_cabinet_door_01	232	True	MAT_MET_Metal_03_01_02_metal(Larger),MAT_WOO_Wood_01_03_02(Large)
+planner-step	4	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2002	cup	Mug_1	True	1	False
+selection	2005	foodfood	Cereal_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+planner-step	7	GotoAction
+selection	232	faucet	Faucet	True	1	True
+planner-step	8	WatchAction
+planner-step	9	PutAction

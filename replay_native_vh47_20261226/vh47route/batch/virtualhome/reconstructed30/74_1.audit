@@ -1,0 +1,66 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+wrap	0
+wrap	1
+physical-part	1	1000	517986	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(6.0, 0.5, -7.8)	-1	PathComplete	13
+resume	1	535
+wrap	2
+resume	2	544
+wrap	3
+physical-part	3	1000	517986	-	-	-	-
+resume	3	627
+wrap	4
+resume	4	635
+wrap	5
+physical-part	5	410	517344	-	-	-	-
+physical-part	5	410	517520	-	-	-	-
+physical-part	5	410	517716	-	-	-	-
+resume	5	724
+wrap	6
+physical-part	6	352	516606	-	-	-	-
+physical-part	6	352	516638	-	-	-	-
+physical-part	6	352	516570	-	-	-	-
+physical-part	6	352	516620	-	-	-	-
+physical-part	6	352	517908	-	-	-	-
+physical-part	6	352	516882	-	-	-	-
+physical-part	6	352	517854	-	-	-	-
+path	(6.1, 0.0, -7.9)	(6.9, 0.0, -6.3)	-1	PathComplete	3
+resume	6	870
+wrap	7
+physical-part	7	352	516606	-	-	-	-
+physical-part	7	352	516638	-	-	-	-
+physical-part	7	352	516570	-	-	-	-
+physical-part	7	352	516620	-	-	-	-
+physical-part	7	352	517908	-	-	-	-
+physical-part	7	352	516882	-	-	-	-
+physical-part	7	352	517854	-	-	-	-
+path	(6.9, 0.0, -6.3)	(6.5, 0.0, -5.8)	-1	PathComplete	3
+resume	7	932
+wrap	8
+physical-part	8	352	516606	-	-	-	-
+physical-part	8	352	516638	-	-	-	-
+physical-part	8	352	516570	-	-	-	-
+physical-part	8	352	516620	-	-	-	-
+physical-part	8	352	517908	-	-	-	-
+physical-part	8	352	516882	-	-	-	-
+physical-part	8	352	517854	-	-	-	-
+resume	8	1082
+wrap	9
+physical-part	9	410	517344	-	-	-	-
+physical-part	9	410	517520	-	-	-	-
+physical-part	9	410	517716	-	-	-	-
+physical-part	9	410	-570522	-	-	-	-
+resume	9	1189
+wrap	10
+physical-part	10	410	517344	-	-	-	-
+physical-part	10	410	517520	-	-	-	-
+physical-part	10	410	517716	-	-	-	-
+physical-part	10	410	-570522	-	-	-	-
+resume	10	1295

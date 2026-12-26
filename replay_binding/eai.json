@@ -1,0 +1,21 @@
+{
+  "standalone": {
+    "episodes": 438,
+    "outcomes": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "transitions": 4689,
+    "changes": {}
+  },
+  "joint": {
+    "episodes": 438,
+    "outcomes": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "transitions": 4689,
+    "changes": {}
+  },
+  "disagreements": []
+}

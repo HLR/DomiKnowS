@@ -1,0 +1,30 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	1000	book	Book_1	True	1	True
+positions	Book_1	10
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	GotoAction
+selection	1000	book	Book_1	True	1	False
+selection	1001	cdplayer	Radio_1	True	1	True
+selection	1000	book	Book_1	True	1	False
+selection	1001	cdplayer	Radio_1	True	1	True
+planner-step	5	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1695350	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 1.1, -9.5)	-1	PathComplete	13
+resume	1	471
+wrap	2
+resume	2	480
+wrap	3
+physical-part	3	1000	-1695350	-	-	-	-
+resume	3	488
+wrap	4
+physical-part	4	1001	-1695356	-	-	-	-
+path	(2.9, 0.0, -9.5)	(3.1, 0.1, -7.9)	-1	PathComplete	2
+resume	4	588
+wrap	5
+physical-part	5	1001	-1695356	-	-	-	-
+resume	5	676

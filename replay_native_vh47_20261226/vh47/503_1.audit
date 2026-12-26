@@ -1,0 +1,61 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+planner-step	1	GotoAction
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	3	GotoAction
+planner-step	4	SitAction
+planner-step	5	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	6	SwitchOnAction
+planner-step	7	GotoAction
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	8	GrabAction
+planner-step	9	GotoAction
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+wrap	0
+wrap	1
+physical-part	1	357	640838	-	-	-	-
+physical-part	1	357	640908	-	-	-	-
+physical-part	1	357	640444	-	-	-	-
+physical-part	1	357	640826	-	-	-	-
+physical-part	1	357	640724	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(2.8, 0.0, -10.9)	-1	PathComplete	9
+resume	1	338
+wrap	2
+resume	2	346
+wrap	3
+physical-part	3	356	641058	-	-	-	-
+physical-part	3	356	641056	-	-	-	-
+physical-part	3	356	639886	-	-	-	-
+physical-part	3	356	640230	-	-	-	-
+physical-part	3	356	640222	-	-	-	-
+physical-part	3	356	640824	-	-	-	-
+physical-part	3	356	640762	-	-	-	-
+path	(2.8, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+drive-complete	3 pull 356	0.03999989
+resume	3	421
+wrap	4
+physical-part	4	356	641058	-	-	-	-
+physical-part	4	356	641056	-	-	-	-
+physical-part	4	356	639886	-	-	-	-
+physical-part	4	356	640230	-	-	-	-
+physical-part	4	356	640222	-	-	-	-
+physical-part	4	356	640824	-	-	-	-
+physical-part	4	356	640762	-	-	-	-
+resume	4	546
+wrap	5
+resume	5	555
+wrap	6
+physical-part	6	417	641172	-	-	-	-
+resume	6	643
+wrap	7
+resume	7	651
+wrap	8
+physical-part	8	413	641154	-	-	-	-
+resume	8	735
+wrap	9
+live-start	9 live-TYPE:10 415
+live-end	9 live-TYPE:10 415		no connected keyboard acknowledgement	0.4360861	0	0	1	1	1	0	0	0	0	0	20	0	0

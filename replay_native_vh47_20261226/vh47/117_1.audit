@@ -1,0 +1,134 @@
+planner-step	0	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	186	True
+planner-step	1	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	2011	cup	PRE_PRO_Mug_01	True	1	False
+selection	2012	controller	Remote_control_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	20
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	2011	cup	PRE_PRO_Mug_01	True	1	False
+selection	2012	controller	Remote_control_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2001	alcohol	Alcohol_1	True	1	False
+selection	2004	detergent	DishWashingLiquid_1	True	1	False
+selection	2010	cards	Cards_2	True	1	False
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	5	SitAction
+planner-step	6	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	2011	cup	PRE_PRO_Mug_01	True	1	False
+selection	2012	controller	Remote_control_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2001	alcohol	Alcohol_1	True	1	False
+selection	2004	detergent	DishWashingLiquid_1	True	1	False
+selection	2010	cards	Cards_2	True	1	False
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2016	stereo	Radio_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	7	WatchAction
+planner-step	8	WatchAction
+planner-step	9	WatchAction
+planner-step	10	WatchAction
+planner-step	11	SwitchOnAction
+planner-step	12	WatchAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1526248	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.4, 0.0, -8.2)	-1	PathComplete	12
+resume	1	444
+wrap	2
+resume	2	452
+wrap	3
+physical-part	3	1000	-1526248	-	-	-	-
+resume	3	535
+wrap	4
+physical-part	4	352	852906	-	-	-	-
+physical-part	4	352	852938	-	-	-	-
+physical-part	4	352	852870	-	-	-	-
+physical-part	4	352	852920	-	-	-	-
+physical-part	4	352	854208	-	-	-	-
+physical-part	4	352	853182	-	-	-	-
+physical-part	4	352	854154	-	-	-	-
+path	(2.6, 0.0, -8.4)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	710
+wrap	5
+physical-part	5	352	852906	-	-	-	-
+physical-part	5	352	852938	-	-	-	-
+physical-part	5	352	852870	-	-	-	-
+physical-part	5	352	852920	-	-	-	-
+physical-part	5	352	854208	-	-	-	-
+physical-part	5	352	853182	-	-	-	-
+physical-part	5	352	854154	-	-	-	-
+resume	5	864
+wrap	6
+physical-part	6	410	853644	-	-	-	-
+physical-part	6	410	853820	-	-	-	-
+physical-part	6	410	854016	-	-	-	-
+physical-part	6	410	853644	-	-	-	-
+physical-part	6	410	853820	-	-	-	-
+physical-part	6	410	854016	-	-	-	-
+path	(6.9, 0.0, -5.9)	(5.9, 0.5, -7.9)	-1	PathComplete	4
+resume	6	1170
+wrap	7
+physical-part	7	410	853644	-	-	-	-
+physical-part	7	410	853820	-	-	-	-
+physical-part	7	410	854016	-	-	-	-
+resume	7	1179
+wrap	8
+physical-part	8	410	853644	-	-	-	-
+physical-part	8	410	853820	-	-	-	-
+physical-part	8	410	854016	-	-	-	-
+resume	8	1187
+wrap	9
+physical-part	9	410	853644	-	-	-	-
+physical-part	9	410	853820	-	-	-	-
+physical-part	9	410	854016	-	-	-	-
+resume	9	1195
+wrap	10
+physical-part	10	410	853644	-	-	-	-
+physical-part	10	410	853820	-	-	-	-
+physical-part	10	410	854016	-	-	-	-
+resume	10	1204
+wrap	11
+physical-part	11	410	853644	-	-	-	-
+physical-part	11	410	853820	-	-	-	-
+physical-part	11	410	854016	-	-	-	-
+live-start	11 live-PUSH:12 1000
+live-motion	11	reach
+live-motion	11	press
+live-motion	11	retract
+live-end	11 live-PUSH:12 1000	retract	complete	0.5233627	0	0	1	1	1	0	0	0	1	5	20	0	0
+drive-complete	11 live-PUSH:12 1000	retract	complete	0.5233627	0	0	1	1	1	0	0	0	1	5	20	0	0
+resume	11	1304
+wrap	12
+physical-part	12	410	853644	-	-	-	-
+physical-part	12	410	853820	-	-	-	-
+physical-part	12	410	854016	-	-	-	-
+physical-part	12	410	-1524974	-	-	-	-
+resume	12	1312

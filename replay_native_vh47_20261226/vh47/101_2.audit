@@ -1,0 +1,34 @@
+planner-step	0	GotoAction
+selection	2005	pencil	mH_BookSet04_Pen	True	1	False
+selection	2006	detergent	DishWashingLiquid_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2005	pencil	mH_BookSet04_Pen	True	1	False
+selection	2006	detergent	DishWashingLiquid_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2005	pencil	mH_BookSet04_Pen	True	1	False
+selection	2006	detergent	DishWashingLiquid_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+planner-step	5	GotoAction
+selection	2005	pencil	mH_BookSet04_Pen	True	1	False
+selection	2006	detergent	DishWashingLiquid_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+physical-part	1	417	663592	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.8, 0.0, -9.6)	-1	PathComplete	12
+resume	1	379
+wrap	2
+resume	2	387
+wrap	3
+physical-part	3	417	663592	-	-	-	-
+resume	3	475
+wrap	4
+live-start	4 live-TYPE:5 415
+live-end	4 live-TYPE:5 415		no connected keyboard acknowledgement	0.5726551	0	0	1	1	1	0	0	0	0	0	20	0	0

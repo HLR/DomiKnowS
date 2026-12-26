@@ -1,0 +1,38 @@
+planner-step	0	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+selection	2004	stereo	Radio_1	True	1	False
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+positions	PRE_ELE_Keyboard_03	9
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+missing-switch	PRE_FUR_CPU_table_01_04
+selection	2004	stereo	Radio_1	True	1	False
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+missing-switch	PRE_FUR_CPU_table_01_04
+selection	2004	stereo	Radio_1	True	1	False

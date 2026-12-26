@@ -3,6 +3,32 @@
 import re
 
 
+def keyboard_links(scene, commands):
+    """Bind only a plugged keyboard near a single explicitly switched computer."""
+    nodes = {n["id"]: n for n in scene["nodes"]}
+    active = {
+        int(m[1])
+        for s in commands
+        if (m := re.fullmatch(r"\[SWITCHON\] <computer> \((\d+)\)", s))
+    }
+    result = []
+    for k, node in nodes.items():
+        if node["class_name"] != "keyboard" or "PLUGGED_IN" not in node.get(
+            "states", []
+        ):
+            continue
+        nearby = {
+            e["to_id"]
+            for e in scene.get("edges", [])
+            if e["from_id"] == k
+            and e["relation_type"] == "CLOSE"
+            and nodes.get(e["to_id"], {}).get("class_name") == "computer"
+        }
+        if len(nearby) == 1 and nearby <= active:
+            result.append(f"{k} {next(iter(nearby))}\n")
+    return "".join(result)
+
+
 def selection_routes(commands, drives, indices, scene):
     nodes = {n["id"]: n for n in scene["nodes"]}
     edges = scene["edges"]
@@ -101,7 +127,7 @@ def selection_routes(commands, drives, indices, scene):
     return output, updated, logical
 
 
-def interaction_routes(commands, drives, indices, scene):
+def interaction_routes(commands, drives, indices, scene, *, receivers=False):
     """Separate carried objects from work surfaces and approach the actual receiver."""
     names = {n["id"]: n["class_name"] for n in scene["nodes"]}
     # Unity indexes planner objects by the script spelling as well as ID.
@@ -111,8 +137,21 @@ def interaction_routes(commands, drives, indices, scene):
         for name, i in re.findall(r"<(\w+)> \((\d+)\)", s)
     }
 
+    def ref(i):
+        return f"<{refs.get(i, names[i])}> ({i})"
+
     def cmd(verb, i):
-        return f"[{verb}] <{refs.get(i, names[i])}> ({i})"
+        return f"[{verb}] {ref(i)}"
+
+    def related(item, relation, kind, reverse=False):
+        hits = set()
+        for edge in scene.get("edges", ()):
+            a, b = edge["from_id"], edge["to_id"]
+            if reverse:
+                a, b = b, a
+            if a == item and edge["relation_type"] == relation and names.get(b) == kind:
+                hits.add(b)
+        return next(iter(hits)) if len(hits) == 1 else None
 
     def ids(s):
         return [int(x) for x in re.findall(r"\((\d+)\)", s)]
@@ -132,11 +171,59 @@ def interaction_routes(commands, drives, indices, scene):
         obj = args[0] if args else None
         verb = line[1 : line.index("]")]
         after = []
+        if (
+            receivers
+            and sitting
+            and verb == "GRAB"
+            and names.get(obj) == "novel"
+            and any(names.get(i) == "notes" for i in held)
+        ):
+            out.extend(["[STANDUP]", cmd("FIND", obj)])
+            sitting = False
+        if receivers and sitting and verb == "TURNTO" and names.get(obj) == "computer":
+            out.append("[STANDUP]")
+            sitting = False
         if verb == "FIND" and obj in held and names.get(obj) == "glasses":
             out.append(cmd("PUTOBJBACK", obj))
             after.append(cmd("GRAB", obj))
         if verb == "PUTBACK":
             dest = args[1]
+            if (
+                receivers
+                and names.get(obj) == "cereal"
+                and obj in held
+                and len(held) == 1
+            ):
+                counters = [k for k, v in names.items() if v == "kitchencounter"]
+                if len(counters) == 1:
+                    counter = counters[0]
+                    move = None
+                    if (
+                        names.get(dest) == "coffemaker"
+                        and related(dest, "ON", "kitchencounter") == counter
+                    ):
+                        move = related(dest, "INSIDE", "water", True)
+                    if names.get(dest) == "saucepan" and related(
+                        dest, "INSIDE", "kitchencabinet"
+                    ):
+                        move = dest
+                    if (
+                        move
+                        and move not in held
+                        and any(
+                            s.startswith("[GRAB]") and ids(s) == [move]
+                            for s in commands[j + 1 :]
+                        )
+                    ):
+                        out.extend(
+                            [
+                                cmd("FIND", move),
+                                cmd("GRAB", move),
+                                cmd("FIND", counter),
+                                f"[PUTBACK] {ref(move)} {ref(counter)}",
+                                cmd("FIND", dest),
+                            ]
+                        )
             if dest in held and names.get(dest) in {"plate", "novel"}:
                 if sitting:
                     out.append("[STANDUP]")
@@ -174,7 +261,35 @@ def interaction_routes(commands, drives, indices, scene):
         if tools:
             op, targets = tools[0]
             target = targets[-1] if targets else None
+            if (
+                receivers
+                and op == "OPEN"
+                and names.get(target) == "paper"
+                and related(target, "INSIDE", "check", True)
+            ):
+                keyboards = {
+                    i for i, name in names.items() if name == "keyboard" and i in refs
+                }
+                if len(keyboards) == 1:
+                    desk = related(next(iter(keyboards)), "ON", "desk")
+                    if desk and not held:
+                        out.extend(
+                            [
+                                cmd("GRAB", target),
+                                cmd("FIND", desk),
+                                f"[PUTBACK] {ref(target)} {ref(desk)}",
+                                cmd("FIND", target),
+                            ]
+                        )
             if op == "POUR" and names.get(target) == "sink":
+                if receivers:
+                    bowls = [
+                        x for x in held if names.get(x) == "bowl" and x not in targets
+                    ]
+                    if len(bowls) == 1:
+                        bowl = bowls[0]
+                        out.append(cmd("PUTOBJBACK", bowl))
+                        restore.extend([cmd("FIND", bowl), cmd("GRAB", bowl)])
                 out.append(cmd("FIND", target))
             if (
                 op in {"WASH", "WIPE", "SCRUB"}

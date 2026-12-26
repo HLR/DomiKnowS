@@ -1,11 +1,12 @@
 """Independent category fixtures and frozen upstream differential cases."""
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from domiknows.generation.grounded_facts import FactState, GroundedState
-from ..knowledge.poker_lcs import build_poker_knowledge, parse_poker_selection, PokerMonitor, UPSTREAM_REVISION
+from ..knowledge.poker_lcs import poker_event, build_poker_knowledge, parse_poker_selection, PokerMonitor, UPSTREAM_REVISION
 
 
 @pytest.fixture(scope="module")
@@ -37,12 +38,20 @@ CASES = [
 ]
 
 
+def assert_winning_rank(knowledge, deal, expected):
+    event = knowledge.classify(poker_event(deal, state(len(deal.cards), [])))
+    # Probe the LC guard at each rank, keeping every challenger in scope.
+    applies = knowledge._compiled()["applies"]["poker__required_cards"]
+    assert [r for r in event.variable_domains["r"] if not applies.check(
+        replace(event, variable_domains={**event.variable_domains, "r": (r,)}))] == [expected]
+
+
 @pytest.mark.parametrize("rank,cards,required", CASES)
 def test_all_categories_and_variable_sized_groups(knowledge, rank, cards, required):
     monitor = PokerMonitor(knowledge, selection(cards))
     valid = monitor.completion(state(len(cards), required))[0]
     assert valid.satisfied is True
-    assert f"poker__category_{rank}__required_cards" in {r.name for r in valid.requirements}
+    assert_winning_rank(knowledge, monitor.selection, rank)
     assert monitor.completion(state(len(cards), required[1:]))[0].satisfied is False
     # Upstream requires containment of its returned group, not exclusion of extras.
     assert monitor.completion(state(len(cards), range(len(cards))))[0].satisfied is True
@@ -59,7 +68,8 @@ def test_ties_preserve_observed_order_instead_of_kickers(knowledge):
 def test_upstream_ace_low_flush_quirk_is_preserved(knowledge):
     cards = [(14,"clubs"),(2,"clubs"),(3,"clubs"),(4,"clubs"),(5,"clubs")]
     check = PokerMonitor(knowledge, selection(cards)).completion(state(5, range(5)))[0]
-    assert "poker__category_10__required_cards" in {r.name for r in check.requirements}
+    assert check.satisfied is True
+    assert_winning_rank(knowledge, selection(cards), 10)
 
 
 def test_unknown_faces_order_or_destination_do_not_reveal_hidden_cards(knowledge):
@@ -70,12 +80,12 @@ def test_unknown_faces_order_or_destination_do_not_reveal_hidden_cards(knowledge
         assert PokerMonitor(knowledge, block).completion(state(5, range(5)))[0].satisfied is None
 
 
-def test_editing_the_category_formula_changes_enforcement():
+def test_disabling_the_placement_formula_changes_enforcement():
     knowledge = build_poker_knowledge()
     monitor = PokerMonitor(knowledge, selection(CASES[8][1]))
     bad = state(5, [])
     assert monitor.completion(bad)[0].satisfied is False
-    knowledge.enforce_constraints["poker__category_2__required_cards"].active = False
+    knowledge.enforce_constraints["poker__required_cards"].active = False
     assert PokerMonitor(knowledge, monitor.selection).completion(bad)[0].satisfied is True
 
 
@@ -88,7 +98,7 @@ def test_pinned_upstream_differential_cases(knowledge):
         required = case["required_indices"]
         check = monitor.completion(state(len(case["cards"]), required))[0]
         assert check.satisfied is True, case
-        assert f"poker__category_{case['rank']}__required_cards" in {r.name for r in check.requirements}
+        assert_winning_rank(knowledge, monitor.selection, case["rank"])
         assert monitor.completion(state(len(case["cards"]), required[1:]))[0].satisfied is False, case
 
 

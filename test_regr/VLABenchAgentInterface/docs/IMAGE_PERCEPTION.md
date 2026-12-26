@@ -158,7 +158,7 @@ these requests from the instruction:
 | Card value | "Please pick the 2nd largest poker", "the smallest poker" | Tags showing a face | Card rank 2..14, ace high |
 | Named card | "Please pick the poker jack of spades" | Tags showing a face | — |
 
-`official/selection_graph.py` declares nine formulas: `ordinal_rank_1` .. `ordinal_rank_8` (the chosen tag is a
+`official/selection_graph.py` declares two formulas. They are `ordinal_selection` (the chosen tag is a
 group member with exactly k − 1 members before it, an `exactL` count) and `chosen_has_requested_property`, which names no kind of object: card faces are the one reading source in use (`official/card_observations.py`). The compiled program is
 grounded for every visible tag, and the admitted tags become `pick` candidates.
 
@@ -229,7 +229,7 @@ python -m test_regr.VLABenchAgentInterface.main evaluate-planner --protocol offi
 ```
 
 `--official-disable-formula` takes any formula of `official/decoding_graph.py` or `official/selection_graph.py`
-(`scene_ids_bound_targets`, `instruction_candidates_bound_targets`, `ordinal_rank_1` .. `_8`,
+(`scene_ids_bound_targets`, `instruction_candidates_bound_targets`, `ordinal_selection`,
 `chosen_has_requested_property`) and may be repeated; `--grounding-policy joint|robust|abstain` adds a grounding policy. Both are
 recorded in the run's decoding label.
 

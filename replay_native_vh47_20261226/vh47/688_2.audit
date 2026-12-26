@@ -1,0 +1,19 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	1000	novel	Book_1	True	1	True
+positions	Book_1	20
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	novel	Book_1	True	1	False
+selection	1001	spectacles	mH_PixelSunglasses	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+selection	1000	novel	Book_1	True	1	False
+selection	1001	spectacles	mH_PixelSunglasses	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	7	GotoAction
+planner-step	8	SwitchOnAction

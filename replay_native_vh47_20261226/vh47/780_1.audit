@@ -1,0 +1,23 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+planner-step	1	GotoAction
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	1000	light	LightSwitch_1	True	3	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	5	GotoAction
+selection	1000	light	LightSwitch_1	True	3	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	6	GotoAction
+planner-step	7	SwitchOnAction
+planner-step	8	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+planner-step	9	GotoAction
+selection	1000	light	LightSwitch_1	True	3	True
+positions	LightSwitch_1	20
+planner-step	10	GotoAction
+planner-step	11	SwitchOnAction

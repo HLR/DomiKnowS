@@ -192,6 +192,7 @@ public sealed partial class Observer {
         Layout();
         FitContents();
         bool ok=selector.IsSelectable(obj);
+        if(ok)InspectReceiver(obj);
         if(Recovery && obj){
             EnvironmentObject node;
             if(nodes.TryGetValue(obj.transform.GetInstanceID(),out node) && node.transform==obj.transform &&

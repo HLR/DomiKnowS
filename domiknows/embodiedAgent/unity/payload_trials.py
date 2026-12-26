@@ -161,6 +161,11 @@ def bound_load(row, result, scene=None):
             "article": requirement[1],
         }:
             return False
+    from .drying_platform import MODEL, verified as verified_board
+
+    if result.get("board") or result.get("support_part") == MODEL:
+        if receiver != "dishrack" or not verified_board(row, result):
+            return False
     if result.get("support_part") == "Sink" and (
         receiver != "sink" or len(set(result.get("walls", []))) != 4
     ):
@@ -254,6 +259,14 @@ def trial(p, data, n, row, pair, retained=None):
     from .appliance_bindings import receiver_blocker
 
     source, receiver = pair
+    if pair[1] == "oven" and row["action"] == "putback":
+        from .article_fit import cookware
+
+        row["cookware_trial"] = cookware(row, data, n, p, retained)
+    if pair == ("bookmark", "novel"):
+        from .article_fit import page_gap
+
+        row["page_trial"] = page_gap(row, data)
     blocker = receiver_blocker(row, pair)
     if blocker:
         raise ValueError(blocker)

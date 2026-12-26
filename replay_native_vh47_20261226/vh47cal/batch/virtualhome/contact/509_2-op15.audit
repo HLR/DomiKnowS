@@ -1,0 +1,26 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	256	True
+planner-step	1	GotoAction
+receiver-part	1000	Napkin_2	True	-	(-10.068000, 0.401086, -5.500001)(0.081314, 0.184127, 0.327336)
+receiver-part	1000	G_3DGeom_1	True	-	-
+receiver-part	1000	Mesh1	True	(-10.068000, 0.314966, -5.500356)(0.082920, 0.013430, 0.082930)	-
+receiver-part	1000	Holder	True	-	-
+receiver-part	1000	Mesh3	True	(-10.067770, 0.374921, -5.500101)(0.030360, 0.124720, 0.194060)	-
+receiver-part	1000	Napkin	True	-	-
+receiver-part	1000	Mesh2	True	(-10.068750, 0.403091, -5.499991)(0.026300, 0.167520, 0.322460)	-
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	0
+search-origin	1000	(-10.068000, 0.401086, -5.500001)	(-10.068000, 0.308251, -5.500001)
+search-result	1000	8	0
+selection	1001	napkin	Napkin_2	True	1	False
+selection	1002	napkin	Napkin_2	True	1	False
+selection	1003	napkin	Napkin_2	True	1	False
+selection	1004	towel	Towel1	True	1	False
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	0
+search-origin	1000	(-10.068000, 0.401086, -5.500001)	(-10.068000, 0.308251, -5.500001)
+search-result	1000	8	0
+selection	1001	napkin	Napkin_2	True	1	False
+selection	1002	napkin	Napkin_2	True	1	False
+selection	1003	napkin	Napkin_2	True	1	False
+selection	1004	towel	Towel1	True	1	False

@@ -1,0 +1,9 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+planner-step	1	GotoAction
+selection	170	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	4
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+selection	103	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	103	chair	PRE_FUR_CPU_chair_03_06	True	7	True

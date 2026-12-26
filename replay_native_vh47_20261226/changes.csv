@@ -1,0 +1,8 @@
+plan,index,rule,command,baseline,calibrated,trial_passed
+171_2,13,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,passed,True
+171_2,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,passed,True
+181_2,10,necessary_sweep_clear,[CLOSE] <freezer> (1.289),unknown,passed,True
+481_2,11,necessary_sweep_clear,[CLOSE] <mail> (1.1000),unknown,passed,True
+481_2,7,necessary_sweep_clear,[OPEN] <mail> (1.1000),unknown,passed,True
+826_1,13,transfer_compatible,[PUTBACK] <plate> (1.1004) <dishwasher> (1.1000),unknown,passed,True
+961_1,14,transfer_compatible,[PUTBACK] <plate> (1.1000) <dishrack> (1.1002),unknown,passed,True

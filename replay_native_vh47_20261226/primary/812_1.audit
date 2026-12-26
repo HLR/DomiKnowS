@@ -1,0 +1,31 @@
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	252	True
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+positions	PRE_LAM_Table_lamp_02_01	17
+selection	169	light	PRE_ELE_Light_switch_01	True	3	True
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	False
+selection	169	light	PRE_ELE_Light_switch_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	1000	-189498	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-6.3, 0.2, -5.5)	-1	PathComplete	3
+resume	1	138
+wrap	2
+resume	2	146
+wrap	3
+physical-part	3	1000	-189498	-	-	-	-
+path	(-6.3, 0.0, -5.6)	(-7.0, 0.3, -4.8)	-1	PathComplete	3
+resume	3	260
+wrap	4
+physical-part	4	1000	-189498	-	-	-	-
+resume	4	348
+wrap	5
+physical-part	5	169	382182	-	-	-	-
+physical-part	5	169	383174	-	-	-	-
+physical-part	5	169	382004	-	-	-	-
+path	(-7.0, 0.0, -4.5)	(-4.7, 1.2, -6.1)	-1	PathComplete	3
+resume	5	470
+wrap	6
+physical-part	6	169	382182	-	-	-	-
+physical-part	6	169	383174	-	-	-	-
+physical-part	6	169	382004	-	-	-	-
+resume	6	558

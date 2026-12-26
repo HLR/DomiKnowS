@@ -1,0 +1,15 @@
+fit-content	shelf 229 1000	(-1.437007, 2.142562, -1.995610)	(-0.508243, 2.142562, -1.986907)
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+selection	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	18	True
+positions	PRE_FUR_Kitchen_cabinets_08	0
+approach	PRE_FUR_Kitchen_cabinets_08	(-2.9, 0.0, -2.9)
+selection	1000	waterglass	WaterGlass1	True	1	True
+selection	231	sink	Sink	True	1	True
+positions	Sink	7
+selection	232	faucet	Faucet	True	1	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+selection	2003	pot	CookingPot_1	True	1	False
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18

@@ -1,0 +1,50 @@
+planner-step	0	GotoAction
+selection	2000	toothpaste	Toothpaste	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	2000	toothpaste	Toothpaste	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	1000	phone	Cellphone_1b	True	1	True
+positions	Cellphone_1b	14
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	2000	toothpaste	Toothpaste	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	1000	phone	Cellphone_1b	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	True
+selection	2006	drawing	WallPictureFrame_1	True	1	False
+selection	2000	toothpaste	Toothpaste	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	1000	phone	Cellphone_1b	True	1	False
+selection	1001	glasses	mH_PixelSunglasses	True	1	True
+positions	mH_PixelSunglasses	20
+planner-step	5	GrabAction
+wrap	0
+wrap	1
+physical-part	1	1000	809448	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(5.6, 0.3, -7.8)	-1	PathComplete	6
+resume	1	292
+wrap	2
+resume	2	300
+wrap	3
+physical-part	3	1000	809448	-	-	-	-
+resume	3	384
+wrap	4
+physical-part	4	1001	-1409164	-	-	-	-
+path	(5.4, 0.0, -7.9)	(2.2, 0.0, -8.1)	-1	PathComplete	3
+resume	4	559
+wrap	5
+physical-part	5	1001	-1409164	-	-	-	-
+live-start	5 live-PUTON:6 1001
+wear-bind	1001	True	mH_PixelSunglasses	(0.238957, 0.248870, 0.124669)	Wrist_L
+wear-site	1001	(1.983493, 1.588759, -8.061607)	(1.919331, 0.949604, -7.492867)
+live-motion	5	align_wearable
+live-motion	5	attach
+live-motion	5	release
+wear-verified	1001	(2.066481, 1.673762, -8.043180)	(2.066480, 1.673759, -8.043180)
+live-end	5 live-PUTON:6 1001	release	complete	0.5108531	0	0	1	1	1	0	0	0	0	5	20	0	0
+drive-complete	5 live-PUTON:6 1001	release	complete	0.5108531	0	0	1	1	1	0	0	0	0	5	20	0	0
+live-start	5 live-TYPE:7 1000
+live-end	5 live-TYPE:7 1000		no connected keyboard acknowledgement	0.5374502	0	0	1	1	1	0	0	0	0	0	20	0	0

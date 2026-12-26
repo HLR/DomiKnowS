@@ -1,0 +1,69 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+planner-step	1	GotoAction
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	WatchAction
+planner-step	5	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	6	SitAction
+planner-step	7	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	8	SwitchOnAction
+planner-step	9	GotoAction
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+wrap	0
+wrap	1
+physical-part	1	357	640838	-	-	-	-
+physical-part	1	357	640908	-	-	-	-
+physical-part	1	357	640444	-	-	-	-
+physical-part	1	357	640826	-	-	-	-
+physical-part	1	357	640724	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.8, 0.0, -10.9)	-1	PathComplete	15
+resume	1	455
+wrap	2
+resume	2	464
+wrap	3
+physical-part	3	357	640838	-	-	-	-
+physical-part	3	357	640908	-	-	-	-
+physical-part	3	357	640444	-	-	-	-
+physical-part	3	357	640826	-	-	-	-
+physical-part	3	357	640724	-	-	-	-
+resume	3	472
+wrap	4
+physical-part	4	357	640838	-	-	-	-
+physical-part	4	357	640908	-	-	-	-
+physical-part	4	357	640444	-	-	-	-
+physical-part	4	357	640826	-	-	-	-
+physical-part	4	357	640724	-	-	-	-
+resume	4	480
+wrap	5
+physical-part	5	356	641058	-	-	-	-
+physical-part	5	356	641056	-	-	-	-
+physical-part	5	356	639886	-	-	-	-
+physical-part	5	356	640230	-	-	-	-
+physical-part	5	356	640222	-	-	-	-
+physical-part	5	356	640824	-	-	-	-
+physical-part	5	356	640762	-	-	-	-
+path	(2.8, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+resume	5	525
+wrap	6
+physical-part	6	356	641058	-	-	-	-
+physical-part	6	356	641056	-	-	-	-
+physical-part	6	356	639886	-	-	-	-
+physical-part	6	356	640230	-	-	-	-
+physical-part	6	356	640222	-	-	-	-
+physical-part	6	356	640824	-	-	-	-
+physical-part	6	356	640762	-	-	-	-
+resume	6	670
+wrap	7
+resume	7	679
+wrap	8
+physical-part	8	417	641172	-	-	-	-
+resume	8	767
+wrap	9
+live-start	9 live-TYPE:10 415
+live-end	9 live-TYPE:10 415		no connected keyboard acknowledgement	0.4390335	0	0	1	1	1	0	0	0	0	0	20	0	0

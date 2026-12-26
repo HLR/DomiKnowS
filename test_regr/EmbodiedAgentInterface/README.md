@@ -188,7 +188,7 @@ world = build_eai_world_graph(
 )
 ```
 
-Each trajectory contains ordered state steps, entity nodes (including `character` and an absent-argument sentinel), explicit action source/result/actor/argument links, complete unary groundings, and only the binary pairs actually tracked by the task or simulation. Action-event sub-concepts such as `precondition__placement_source_ready` carry deterministic truth values derived from the source snapshot, so declared precondition constraints and custom relational constraints can be verified with `/local/argmax`.
+Each trajectory contains ordered state steps, entity nodes (including `character` and an absent-argument sentinel), explicit action source/result/actor/argument links, complete unary groundings, and only the binary pairs actually tracked by the task or simulation. Action-event sub-concepts such as `precondition__source_ready` carry deterministic truth values derived from the source snapshot, so declared precondition constraints and custom relational constraints can be verified with `/local/argmax`.
 
 `bundle.state` and `bundle.action` are the actual `world_state` and `world_action` DomiKnowS concepts. Canonical sub-concepts are available through `bundle.states[name]` and `bundle.actions[name]`; for example, `state__open` is directly an `is_a` sub-concept of `world_state`, while `action__open` is directly an `is_a` sub-concept of `world_action`. Unary state instances use the absent-object sentinel in the common state `object` role, allowing unary and sparse binary groundings to share one valid concept hierarchy.
 

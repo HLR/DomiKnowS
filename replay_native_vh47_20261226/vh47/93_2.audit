@@ -1,0 +1,75 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+planner-step	1	GotoAction
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	1000	check	Paper_3	True	1	True
+selection	1001	paper	Paper_2	True	1	False
+selection	1000	check	Paper_3	True	1	True
+positions	Paper_3	7
+planner-step	7	GotoAction
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	True
+selection	1000	check	Paper_3	True	1	False
+selection	1001	paper	Paper_2	True	1	True
+positions	Paper_2	8
+planner-step	8	WatchAction
+planner-step	9	WatchAction
+wrap	0
+wrap	1
+physical-part	1	357	808988	-	-	-	-
+physical-part	1	357	809058	-	-	-	-
+physical-part	1	357	808594	-	-	-	-
+physical-part	1	357	808976	-	-	-	-
+physical-part	1	357	808874	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 0.0, -10.9)	-1	PathComplete	16
+resume	1	546
+wrap	2
+physical-part	2	356	809208	-	-	-	-
+physical-part	2	356	809206	-	-	-	-
+physical-part	2	356	808036	-	-	-	-
+physical-part	2	356	808380	-	-	-	-
+physical-part	2	356	808372	-	-	-	-
+physical-part	2	356	808974	-	-	-	-
+physical-part	2	356	808912	-	-	-	-
+path	(2.7, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+resume	2	595
+wrap	3
+physical-part	3	356	809208	-	-	-	-
+physical-part	3	356	809206	-	-	-	-
+physical-part	3	356	808036	-	-	-	-
+physical-part	3	356	808380	-	-	-	-
+physical-part	3	356	808372	-	-	-	-
+physical-part	3	356	808974	-	-	-	-
+physical-part	3	356	808912	-	-	-	-
+resume	3	720
+wrap	4
+resume	4	728
+wrap	5
+physical-part	5	417	809322	-	-	-	-
+resume	5	816
+wrap	6
+physical-part	6	1000	809392	-	-	-	-
+physical-part	6	1000	809392	-	-	-	-
+path	(2.6, 0.0, -10.5)	(3.4, 1.5, -5.0)	-1	PathComplete	4
+resume	6	1216
+wrap	7
+physical-part	7	1001	809398	-	-	-	-
+path	(3.3, 0.0, -4.9)	(2.7, 1.0, -10.8)	-1	PathComplete	4
+resume	7	1483
+wrap	8
+physical-part	8	1001	809398	-	-	-	-
+resume	8	1491
+wrap	9
+physical-part	9	1001	809398	-	-	-	-
+resume	9	1500

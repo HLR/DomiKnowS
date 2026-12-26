@@ -1,0 +1,43 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+planner-step	5	WatchAction
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+physical-part	1	410	954534	-	-	-	-
+physical-part	1	410	954710	-	-	-	-
+physical-part	1	410	954906	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(5.9, 0.5, -7.9)	-1	PathComplete	5
+resume	1	340
+wrap	2
+resume	2	349
+wrap	3
+physical-part	3	410	954534	-	-	-	-
+physical-part	3	410	954710	-	-	-	-
+physical-part	3	410	954906	-	-	-	-
+resume	3	437
+wrap	4
+resume	4	445
+wrap	5
+physical-part	5	1000	955176	-	-	-	-
+resume	5	480
+wrap	6
+physical-part	6	410	954534	-	-	-	-
+physical-part	6	410	954710	-	-	-	-
+physical-part	6	410	954906	-	-	-	-
+physical-part	6	410	-1821130	-	-	-	-
+resume	6	524
+wrap	7
+physical-part	7	410	954534	-	-	-	-
+physical-part	7	410	954710	-	-	-	-
+physical-part	7	410	954906	-	-	-	-
+physical-part	7	410	-1821130	-	-	-	-
+resume	7	584

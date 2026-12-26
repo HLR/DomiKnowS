@@ -48,11 +48,13 @@ def declare_articulation(rules):
     from domiknows.embodiedAgent.milestones import completion
     requirement = Concept(name="articulation_requirement")
     kinds = {k: requirement(name=k) for k in KINDS}
-    known, holds = (requirement(name=n) for n in ("known", "holds"))
-    for kind in KINDS:
-        completion(rules, "articulation__" + kind, lambda k=kind: kinds[k]("r"),
-                   lambda: holds("r"), known=lambda: known("r"))
-    return [(c, n, "articulation", "completion") for n, c in (*kinds.items(), ("known", known), ("holds", holds))]
+    from domiknows.graph.logicalConstrain import equivalenceL, orL
+    fields = {n: requirement(name=n) for n in ("known", "observed", "desired")}
+    completion(rules, "articulation__required_goal",
+               lambda: orL(*(kind("r") for kind in kinds.values())),
+               lambda: equivalenceL(fields["observed"]("r"), fields["desired"]("r")),
+               known=lambda: fields["known"]("r"))
+    return [(c, n, "articulation", "completion") for n, c in {**kinds, **fields}.items()]
 
 
 def build_articulation_knowledge(active=True):
@@ -98,20 +100,22 @@ class ArticulationMonitor:
         return ()
 
     def completion(self, state):
-        if state.facts not in self._cache:
+        key = (state.facts, tuple(lc.active for lc in self.knowledge.enforce_constraints.values()))
+        if key not in self._cache:
             rows = tuple(range(len(self.requirements)))
             values = {}
             for i, (kind, fact, desired) in enumerate(self.requirements):
                 truth = state.facts.truth(fact) if fact else None
                 values.update({(k, i): kind == k for k in KINDS})
                 values[("known", i)] = truth is not None
-                values[("holds", i)] = truth is desired
+                values[("observed", i)] = truth is True
+                values[("desired", i)] = desired
             event = PredicateEvent("articulation", values, "completion", variable_domains={"r": rows})
             relayed = tuple(o for _, o in self.knowledge.relay(event))
             truths = [o.truth for o in relayed]
             result = False if False in truths else None if None in truths else True
-            self._cache[state.facts] = (Check("goal_completion", bool(rows), result, (), relayed),)
-        return self._cache[state.facts]
+            self._cache[key] = (Check("goal_completion", bool(rows), result, (), relayed),)
+        return self._cache[key]
 
 
 def articulation_monitor(world, task, raw, resolve, context, entities):

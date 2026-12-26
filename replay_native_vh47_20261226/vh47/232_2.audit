@@ -1,0 +1,14 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	240	True
+planner-step	1	GotoAction
+selection	245	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	WatchAction
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1001	light	LightSwitch_1	True	3	False
+selection	1000	light	LightSwitch_1	True	3	True
+selection	1001	light	LightSwitch_1	True	3	False

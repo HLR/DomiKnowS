@@ -5,7 +5,7 @@ from domiknows.generation.lc_relay import RelayedKnowledge
 
 def declare_research(rules):
     from domiknows.graph import Concept
-    from domiknows.graph.logicalConstrain import andL, notL, existsL
+    from domiknows.graph.logicalConstrain import andL, notL, existsL, orL
     row=Concept(name="research_requirement")
     fields={name:row(name=name) for name in (
         "known","holds","freshness","observed","current","dependencies_valid",
@@ -21,9 +21,12 @@ def declare_research(rules):
     for name in ("current","dependencies_valid"):
         rules.rule("research__fresh_"+("current" if name=="current" else "dependencies"),"affordance",
             lambda:andL(fields["freshness"]("r"),fields["known"]("r")),lambda n=name:fields[n]("r"))
-    for kind in ("spatial","temporal","geometry"):
-        rule(kind+"_known",kind,lambda:fields["known"]("r"))
-        rules.rule("research__"+kind+"_holds","affordance",lambda k=kind:andL(fields[k]("r"),fields["known"]("r")),lambda:fields["holds"]("r"))
+    def evidence():
+        return orL(*(fields[k]("r") for k in ("spatial", "temporal", "geometry")))
+
+    rules.rule("research__evidence_known", "affordance", evidence, lambda: fields["known"]("r"))
+    rules.rule("research__evidence_holds", "affordance",
+               lambda: andL(evidence(), fields["known"]("r")), lambda: fields["holds"]("r"))
     rules.rule("research__grounding_complete","affordance",
         lambda:andL(fields["grounding"]("r"),notL(fields["joint"]("r"))),lambda:fields["complete"]("r"))
     rules.rule("research__grounding_robust","affordance",

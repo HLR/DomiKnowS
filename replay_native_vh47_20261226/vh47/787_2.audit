@@ -1,0 +1,36 @@
+planner-step	0	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2000	crayon	Crayons_1	True	1	False
+selection	2009	foodfood	Cereal_1	True	1	False
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	5	SitAction
+planner-step	6	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+planner-step	7	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2006	alcohol	Alcohol_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	8	WatchAction

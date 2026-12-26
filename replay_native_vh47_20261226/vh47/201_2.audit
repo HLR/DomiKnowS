@@ -1,0 +1,22 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+planner-step	1	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+wrap	0
+wrap	1
+physical-part	1	417	719642	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.8, 0.0, -9.6)	-1	PathComplete	12
+resume	1	375
+wrap	2
+resume	2	383
+wrap	3
+physical-part	3	417	719642	-	-	-	-
+resume	3	471
+wrap	4
+live-start	4 live-TYPE:5 415
+live-end	4 live-TYPE:5 415		no connected keyboard acknowledgement	0.5776091	0	0	1	1	1	0	0	0	0	0	20	0	0

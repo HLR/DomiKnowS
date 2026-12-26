@@ -1,0 +1,10 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	1000	phone	Cellphone_1b	True	1	True
+positions	Cellphone_1b	14
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	WatchAction
+planner-step	5	GrabAction
+planner-step	6	SwitchOnAction

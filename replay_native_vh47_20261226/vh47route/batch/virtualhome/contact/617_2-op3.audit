@@ -1,0 +1,12 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	252	True
+planner-step	1	GotoAction
+receiver-part	100	PRE_FUR_Nightstand_01_14	True	(-10.891000, 0.264893, -6.947752)(0.747512, 0.483789, 0.747033)	-
+receiver-part	100	GameObject	True	-	(-10.891000, 0.268185, -6.946000)(0.764153, 0.481969, 0.753067)
+selection	100	nightstand	PRE_FUR_Nightstand_01_14	True	1	True
+positions	PRE_FUR_Nightstand_01_14	8
+planner-step	2	GotoAction
+asset-mesh	100	nightstand	PRE_FUR_Nightstand_01_14	HSHP_MOD_Nightstand_01	260	True	MAT_WOO_Wood_01_04_02(Large),MAT_WOO_Wood_01_03_02(Large)
+missing-switch	PRE_FUR_Nightstand_01_14
+asset-mesh	100	nightstand	PRE_FUR_Nightstand_01_14	HSHP_MOD_Nightstand_01	260	True	MAT_WOO_Wood_01_04_02(Large),MAT_WOO_Wood_01_03_02(Large)
+missing-switch	PRE_FUR_Nightstand_01_14

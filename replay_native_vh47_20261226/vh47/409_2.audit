@@ -1,0 +1,58 @@
+planner-step	0	GotoAction
+selection	2000	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	185	True
+planner-step	1	GotoAction
+selection	2000	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+positions	PRE_FUR_CPU_chair_03_06	17
+planner-step	2	GotoAction
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	2000	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	2000	mouse	PRE_ELE_Mouse_01	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+wrap	0
+wrap	1
+physical-part	1	356	573798	-	-	-	-
+physical-part	1	356	573796	-	-	-	-
+physical-part	1	356	572626	-	-	-	-
+physical-part	1	356	572970	-	-	-	-
+physical-part	1	356	572962	-	-	-	-
+physical-part	1	356	573564	-	-	-	-
+physical-part	1	356	573502	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(3.5, 0.0, -10.9)	-1	PathComplete	14
+resume	1	443
+wrap	2
+physical-part	2	356	573798	-	-	-	-
+physical-part	2	356	573796	-	-	-	-
+physical-part	2	356	572626	-	-	-	-
+physical-part	2	356	572970	-	-	-	-
+physical-part	2	356	572962	-	-	-	-
+physical-part	2	356	573564	-	-	-	-
+physical-part	2	356	573502	-	-	-	-
+path	(3.4, 0.0, -11.1)	(2.9, 0.0, -10.3)	-1	PathComplete	3
+resume	2	513
+wrap	3
+physical-part	3	356	573798	-	-	-	-
+physical-part	3	356	573796	-	-	-	-
+physical-part	3	356	572626	-	-	-	-
+physical-part	3	356	572970	-	-	-	-
+physical-part	3	356	572962	-	-	-	-
+physical-part	3	356	573564	-	-	-	-
+physical-part	3	356	573502	-	-	-	-
+resume	3	655
+wrap	4
+resume	4	663
+wrap	5
+physical-part	5	417	573912	-	-	-	-
+resume	5	751
+wrap	6
+live-start	6 live-TYPE:7 415
+live-end	6 live-TYPE:7 415		no connected keyboard acknowledgement	0.6350829	0	0	1	1	1	0	0	0	0	0	20	0	0

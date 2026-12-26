@@ -1,0 +1,135 @@
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	187	True
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	2017	cup	PRE_PRO_Mug_01	True	1	False
+selection	2018	phone	Cellphone_6a	True	1	False
+selection	2019	phone	Cellphone_1b	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	20
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	2017	cup	PRE_PRO_Mug_01	True	1	False
+selection	2018	phone	Cellphone_6a	True	1	False
+selection	2019	phone	Cellphone_1b	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2004	candle	PRE_DEC_Candle_01	True	1	False
+selection	2020	stereo	Radio_1	True	1	False
+selection	2021	foodfood	Cereal_1	True	1	False
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	2017	cup	PRE_PRO_Mug_01	True	1	False
+selection	2018	phone	Cellphone_6a	True	1	False
+selection	2019	phone	Cellphone_1b	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2004	candle	PRE_DEC_Candle_01	True	1	False
+selection	2020	stereo	Radio_1	True	1	False
+selection	2021	foodfood	Cereal_1	True	1	False
+selection	2013	toiletpaper	ToiletPaper_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2015	foodsalt	Condiment_shaker_1	True	1	False
+selection	2000	pot	CookingPot_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2003	juice	Juice_1	True	1	False
+selection	2010	pot	CookingPot_1	True	1	False
+selection	2014	cup	Mug_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+wrap	0
+wrap	1
+physical-part	1	1000	-663732	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.4, 0.0, -8.2)	-1	PathComplete	11
+resume	1	408
+wrap	2
+resume	2	417
+wrap	3
+physical-part	3	1000	-663732	-	-	-	-
+resume	3	500
+wrap	4
+physical-part	4	410	550974	-	-	-	-
+physical-part	4	410	551150	-	-	-	-
+physical-part	4	410	551346	-	-	-	-
+path	(2.4, 0.0, -8.2)	(5.6, 0.6, -7.8)	-1	PathComplete	3
+resume	4	635
+wrap	5
+physical-part	5	410	550974	-	-	-	-
+physical-part	5	410	551150	-	-	-	-
+physical-part	5	410	551346	-	-	-	-
+resume	5	723
+wrap	6
+physical-part	6	352	550236	-	-	-	-
+physical-part	6	352	550268	-	-	-	-
+physical-part	6	352	550200	-	-	-	-
+physical-part	6	352	550250	-	-	-	-
+physical-part	6	352	551538	-	-	-	-
+physical-part	6	352	550512	-	-	-	-
+physical-part	6	352	551484	-	-	-	-
+path	(5.7, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	6	847
+wrap	7
+physical-part	7	352	550236	-	-	-	-
+physical-part	7	352	550268	-	-	-	-
+physical-part	7	352	550200	-	-	-	-
+physical-part	7	352	550250	-	-	-	-
+physical-part	7	352	551538	-	-	-	-
+physical-part	7	352	550512	-	-	-	-
+physical-part	7	352	551484	-	-	-	-
+resume	7	1003
+wrap	8
+physical-part	8	410	550974	-	-	-	-
+physical-part	8	410	551150	-	-	-	-
+physical-part	8	410	551346	-	-	-	-
+physical-part	8	410	-662458	-	-	-	-
+physical-part	8	410	550974	-	-	-	-
+physical-part	8	410	551150	-	-	-	-
+physical-part	8	410	551346	-	-	-	-
+physical-part	8	410	-662458	-	-	-	-
+path	(6.8, 0.0, -5.9)	(5.6, 0.6, -7.8)	-1	PathComplete	4
+resume	8	1357
+wrap	9
+physical-part	9	410	550974	-	-	-	-
+physical-part	9	410	551150	-	-	-	-
+physical-part	9	410	551346	-	-	-	-
+physical-part	9	410	-662458	-	-	-	-
+resume	9	1365
+wrap	10
+physical-part	10	410	550974	-	-	-	-
+physical-part	10	410	551150	-	-	-	-
+physical-part	10	410	551346	-	-	-	-
+physical-part	10	410	-662458	-	-	-	-
+resume	10	1373

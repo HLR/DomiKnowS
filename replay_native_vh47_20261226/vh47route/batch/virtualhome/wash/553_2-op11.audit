@@ -1,0 +1,18 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+planner-step	1	GotoAction
+selection	231	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	2	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	True
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	soap	BarSoap_1	True	1	True
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	soap	BarSoap_1	True	1	True
+positions	BarSoap_1	20
+planner-step	5	GrabAction
+planner-step	6	PutAction

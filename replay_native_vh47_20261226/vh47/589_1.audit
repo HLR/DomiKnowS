@@ -1,0 +1,64 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	239	True
+planner-step	1	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	2001	foodfood	Cereal_1	True	1	False
+selection	2002	newspaper	Magazine_4	True	1	False
+selection	2003	foodsalt	Condiment_shaker_1	True	1	False
+selection	2004	foodfood	Cereal_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+room-confirmed	1000
+positions	PRE_PRO_Mug_01	9
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+planner-step	5	GotoAction
+planner-step	6	GrabAction
+planner-step	7	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	1000	1066668	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(1.7, 1.0, -8.8)	-1	PathComplete	11
+resume	1	325
+wrap	2
+resume	2	333
+wrap	3
+physical-part	3	1000	1066668	-	-	-	-
+resume	3	417
+wrap	4
+physical-part	4	1001	-2132350	-	-	-	-
+path	(1.8, 0.0, -8.8)	(-0.9, 0.7, -7.0)	-1	PathComplete	3
+resume	4	568
+wrap	5
+resume	5	577
+wrap	6
+physical-part	6	1001	-2132350	-	-	-	-
+live-start	6 live-POUR:7 1001 1000
+live-motion	6	aim
+port-test	(-1.481961, 0.947770, -7.081681)	(-0.381423, 0.944019, -6.742373)	(0.171412, 0.169451, 0.167551)
+port-rejected	6	(0.000000, 0.000000, 0.000000)	range 1.162172
+port-rejected	6	(0.000000, 0.000000, 0.037699)	range 1.173732
+port-rejected	6	(0.000000, 0.000000, -0.037699)	range 1.15173
+port-rejected	6	(0.000000, 0.000000, 0.062832)	range 1.182045
+parcel-hit	6	(-0.381423, 1.103745, -6.805204)	(-0.381423, 0.983403, -6.805204)
+live-motion	6	tilt
+parcel-hit	6	(-0.381415, 1.103737, -6.805209)	(-0.381415, 0.983395, -6.805209)
+live-motion	6	dispense
+parcel-hit	6	(-0.381416, 1.103734, -6.805210)	(-0.381416, 0.983392, -6.805210)
+parcel-hit	6	(-0.381415, 1.103743, -6.805211)	(-0.381415, 0.983402, -6.805211)
+parcel-hit	6	(-0.381415, 1.103742, -6.805212)	(-0.381415, 0.983400, -6.805212)
+parcel-hit	6	(-0.381415, 1.103740, -6.805212)	(-0.381415, 0.983399, -6.805212)
+parcel-hit	6	(-0.381413, 1.103739, -6.805213)	(-0.381413, 0.983396, -6.805213)
+parcel-hit	6	(-0.381412, 1.103736, -6.805213)	(-0.381412, 0.983394, -6.805213)
+parcel-hit	6	(-0.381413, 1.103744, -6.805215)	(-0.381413, 0.983402, -6.805215)
+parcel-hit	6	(-0.381413, 1.103742, -6.805215)	(-0.381413, 0.983399, -6.805215)
+parcel-hit	6	(-0.381412, 1.103739, -6.805214)	(-0.381412, 0.983398, -6.805214)
+live-motion	6	upright
+live-motion	6	wait
+live-end	6 live-POUR:7 1001 1000	wait	complete	0.4800687	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	6 live-POUR:7 1001 1000	wait	complete	0.4800687	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	6	697
+wrap	7
+resume	7	937

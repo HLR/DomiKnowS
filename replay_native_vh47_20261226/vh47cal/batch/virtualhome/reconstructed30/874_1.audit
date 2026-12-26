@@ -1,0 +1,39 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+positions	PRE_FUR_CPU_chair_03_06	17
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+wrap	0
+wrap	1
+physical-part	1	356	484118	-	-	-	-
+physical-part	1	356	484116	-	-	-	-
+physical-part	1	356	482946	-	-	-	-
+physical-part	1	356	483290	-	-	-	-
+physical-part	1	356	483282	-	-	-	-
+physical-part	1	356	483884	-	-	-	-
+physical-part	1	356	483822	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(3.5, 0.0, -10.9)	-1	PathComplete	8
+resume	1	341
+wrap	2
+physical-part	2	356	484118	-	-	-	-
+physical-part	2	356	484116	-	-	-	-
+physical-part	2	356	482946	-	-	-	-
+physical-part	2	356	483290	-	-	-	-
+physical-part	2	356	483282	-	-	-	-
+physical-part	2	356	483884	-	-	-	-
+physical-part	2	356	483822	-	-	-	-
+path	(3.4, 0.0, -11.1)	(2.9, 0.0, -10.3)	-1	PathComplete	3
+resume	2	416
+wrap	3
+physical-part	3	356	484118	-	-	-	-
+physical-part	3	356	484116	-	-	-	-
+physical-part	3	356	482946	-	-	-	-
+physical-part	3	356	483290	-	-	-	-
+physical-part	3	356	483282	-	-	-	-
+physical-part	3	356	483884	-	-	-	-
+physical-part	3	356	483822	-	-	-	-
+resume	3	626
+wrap	4
+resume	4	635
+wrap	5
+physical-part	5	417	484232	-	-	-	-
+resume	5	723

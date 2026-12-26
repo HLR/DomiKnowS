@@ -86,6 +86,14 @@ class BuildObserver {
             gate.InsertBefore(at,afterLine);
             gate.InsertBefore(at,gate.Create(OpCodes.Ldfld,executor.Fields.Single(f=>f.Name=="recorder")));
             gate.InsertBefore(at,gate.Create(OpCodes.Call,code.ImportReference(observer.Methods.Single(m=>m.Name=="Wrap"))));
+            var placement=code.GetType("StoryGenerator.Utilities.GameObjectUtils").Methods.Single(
+                m=>m.Name=="CalculatePutPositions" && m.Parameters.Count==5);
+            var placementIL=placement.Body.GetILProcessor();
+            var endPlacement=placement.Body.Instructions.Single(i=>i.OpCode==OpCodes.Ret);
+            foreach(var parameter in placement.Parameters)
+                placementIL.InsertBefore(endPlacement,placementIL.Create(OpCodes.Ldarg,parameter));
+            placementIL.InsertBefore(endPlacement,placementIL.Create(OpCodes.Call,
+                code.ImportReference(observer.Methods.Single(m=>m.Name=="SheetPosition"))));
             var putBack=executor.NestedTypes.Single(t=>t.Name=="<ProcessPutBack>d__65")
                 .Methods.Single(m=>m.Name=="MoveNext").Body;
             var release=putBack.Instructions.Single(i=>i.Offset==0x17e);

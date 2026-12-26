@@ -1,0 +1,47 @@
+planner-step	0	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+selection	2004	stereo	Radio_1	True	1	False
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+positions	PRE_ELE_Keyboard_03	9
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+receiver-part	357	PRE_FUR_CPU_table_01_04	True	(1.809000, 0.474836, -10.127200)(1.068044, 0.949680, 2.027577)	-
+receiver-part	357	Collider	True	-	-
+receiver-part	357	GameObject	True	-	(1.807917, 0.903416, -10.127200)(1.075255, 0.102975, 1.700001)
+receiver-part	357	GameObject	True	-	(1.809176, 0.844738, -11.023130)(1.069427, 0.208368, 0.218851)
+receiver-part	357	GameObject	True	-	(1.809961, 0.846738, -9.230269)(1.070831, 0.208368, 0.218851)
+receiver-part	357	GameObject	True	-	(1.807783, 0.420149, -11.085750)(1.071528, 0.829508, 0.118040)
+receiver-part	357	GameObject	True	-	(1.809809, 0.420149, -9.168218)(1.071897, 0.829508, 0.111790)
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+asset-mesh	357	desk	PRE_FUR_CPU_table_01_04	HSHP_MOD_CPU_table	376	True	MAT_PAI_Paint_01_01(Larger),MAT_PAI_Paint_05_01(Larger)
+missing-switch	PRE_FUR_CPU_table_01_04
+selection	2004	stereo	Radio_1	True	1	False
+selection	2000	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	napkin	Napkin_2	True	1	False
+selection	2005	foodcarrot	Carrot_1	True	1	False
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+asset-mesh	357	desk	PRE_FUR_CPU_table_01_04	HSHP_MOD_CPU_table	376	True	MAT_PAI_Paint_01_01(Larger),MAT_PAI_Paint_05_01(Larger)
+missing-switch	PRE_FUR_CPU_table_01_04
+selection	2004	stereo	Radio_1	True	1	False

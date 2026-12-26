@@ -1,0 +1,27 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+planner-step	2	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+planner-step	5	SwitchOnAction
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+physical-part	1	352	1021056	-	-	-	-
+physical-part	1	352	1021088	-	-	-	-
+physical-part	1	352	1021020	-	-	-	-
+physical-part	1	352	1021070	-	-	-	-
+physical-part	1	352	1022358	-	-	-	-
+physical-part	1	352	1021332	-	-	-	-
+physical-part	1	352	1022304	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.9, 0.0, -6.3)	-1	PathComplete	8
+live-start	1 live-LIE:2 352
+live-end	1 live-LIE:2 352		no tracked wearable or supported body pose	0	0	0	1	1	1	0	0	0	0	0	20	0	0

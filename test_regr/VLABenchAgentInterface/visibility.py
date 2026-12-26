@@ -79,7 +79,9 @@ def reference_is_candidate(value, skill, role, entities, candidates):
         ids = visible_entity_ids((value,), entities)
     except ValueError:
         return True, False
-    return True, bool(ids <= allowed)
+    from domiknows.embodiedAgent.interval_lcs import member
+    from domiknows.embodiedAgent.obligations import every
+    return True, every(member(True, (identifier in allowed,)) for identifier in ids)
 
 
 def visibility_from_segmentation(masks, segment_entities, entities):

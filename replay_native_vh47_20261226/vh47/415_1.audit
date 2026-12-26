@@ -1,0 +1,39 @@
+planner-step	0	GotoAction
+selection	247	phone	PRE_ELE_Wall_phone_04	True	1	True
+planner-step	1	GotoAction
+selection	1000	glasses	mH_PixelSunglasses	True	1	True
+planner-step	2	GrabAction
+planner-step	3	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	4	GotoAction
+planner-step	5	GrabAction
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	1000	-1404602	-	-	-	-
+resume	2	78
+wrap	3
+path	(-2.5, 0.0, -5.1)	(-2.5, 0.0, -5.1)	-1	PathComplete	1
+resume	3	198
+wrap	4
+resume	4	207
+wrap	5
+physical-part	5	1000	-1404602	-	-	-	-
+live-start	5 live-PUTON:4 1000
+wear-bind	1000	True	mH_PixelSunglasses	(0.226447, 0.246641, 0.151521)	Wrist_R
+wear-site	1000	(-2.486732, 1.588759, -5.128337)	(-2.350902, 0.943987, -5.692060)
+live-motion	5	align_wearable
+live-motion	5	attach
+live-motion	5	release
+wear-verified	1000	(-2.402499, 1.673761, -5.117284)	(-2.402500, 1.673759, -5.117283)
+live-end	5 live-PUTON:4 1000	release	complete	0.4885924	0	0	1	1	1	0	0	0	0	5	20	0	0
+drive-complete	5 live-PUTON:4 1000	release	complete	0.4885924	0	0	1	1	1	0	0	0	0	5	20	0	0
+resume	5	333
+wrap	6
+physical-part	6	247	808192	-	-	-	-
+resume	6	400
+wrap	7
+physical-part	7	247	808192	-	-	-	-
+resume	7	457

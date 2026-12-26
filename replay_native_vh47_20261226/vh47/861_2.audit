@@ -1,0 +1,94 @@
+planner-step	0	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	240	True
+planner-step	1	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	1
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	2	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	2001	beer	Beer_1	True	1	False
+selection	2014	plate	Dish_plate_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2017	diary	mH_JournalBook	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	232	faucet	Faucet	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+selection	2001	beer	Beer_1	True	1	False
+selection	2014	plate	Dish_plate_1	True	1	False
+selection	2015	foodfood	Cereal_1	True	1	False
+selection	2017	diary	mH_JournalBook	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	2009	controller	Remote_control_1	True	1	False
+selection	2012	folder	Folder_3	True	1	False
+selection	2007	beer	Beer_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2018	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	soap	BarSoap_1	True	1	False
+selection	2000	cup	Mug_1	True	1	False
+selection	2013	napkin	Napkin_5	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+planner-step	7	GotoAction
+planner-step	8	PutAction
+planner-step	9	GrabAction
+planner-step	10	SwitchOnAction
+planner-step	11	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	231	1054388	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-1.7, 0.0, -2.9)	-1	PathComplete	5
+resume	1	233
+wrap	2
+resume	2	241
+wrap	3
+physical-part	3	1000	1055458	-	-	-	-
+resume	3	325
+wrap	4
+resume	4	333
+wrap	5
+physical-part	5	232	-2089680	-	-	-	-
+resume	5	421
+wrap	6
+physical-part	6	1001	-2102966	-	-	-	-
+path	(-1.7, 0.0, -2.9)	(-0.9, 0.7, -7.0)	-1	PathComplete	7
+resume	6	630
+wrap	7
+physical-part	7	231	1054388	-	-	-	-
+path	(-1.1, 0.0, -7.1)	(-1.7, 0.0, -2.9)	-1	PathComplete	7
+resume	7	840
+wrap	8
+resume	8	921
+wrap	9
+physical-part	9	1000	1055458	-	-	-	-
+resume	9	1005
+wrap	10
+physical-part	10	232	-2089680	-	-	-	-
+resume	10	1093
+wrap	11
+resume	11	1336

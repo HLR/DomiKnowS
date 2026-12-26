@@ -135,7 +135,7 @@ public sealed partial class Observer {
         }
     }
 
-    sealed class LiveTool : IActionRig {
+    sealed partial class LiveTool : IActionRig {
         public string failure="unavailable";
         string verb, phase;
         int index,ticks,strokes,keys;
@@ -175,19 +175,26 @@ public sealed partial class Observer {
         bool Stop(string why){failure=why;blocked=true;return false;}
         public bool Bind(int op,string action,int[] ids){
             index=op;verb=action;
-            if(ids.Length==0 || action=="LIE" || action=="PUTOFF" || (action=="PUTON" && !Interactions))
+            if(ids.Length==0 || action=="LIE" || ((action=="PUTOFF" || action=="PUTON") && !Interactions))
                 return Stop("no tracked wearable or supported body pose");
             source=Instance(ids[0]);target=Instance(ids[ids.Length-1]);
             agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
             if(!source || !target || !agent)return Stop("unbound object");
             if((verb=="SQUEEZE" || verb=="POUR") && !Held(source))return Stop("source not held");
-            if(verb=="TYPE")return Stop("no connected keyboard acknowledgement");
             if(verb=="READ" && !Held(target))return Stop("reading target not held");
             Bounds b;
             if(!BoundsOf(target,out b))return Stop("no target collider");
-            if(verb=="PUTON" && !BindEyewear(ids[0],b))return false;
+            if(verb=="PUTON" || verb=="PUTOFF"){
+                var item=Identify(target);
+                if(item==null || item.id!=ids[0])return Stop("unbound wearable");
+                if(verb=="PUTON" && item.class_name=="glasses"){
+                    if(!BindEyewear(ids[0],b))return false;
+                }else if(!BindClothing(item.class_name,ids[0],b))return false;
+            }
             reach=Vector3.Distance(b.ClosestPoint(agent.transform.position+Vector3.up*1.1f),agent.transform.position+Vector3.up*1.1f);
             if(reach>1.3f)return Stop("out of reach");
+            if((verb=="OPEN" || verb=="CLOSE") && !BindFlap(b))return false;
+            if(verb=="TYPE" && !BindKeyboard(b))return false;
             failure="waiting";ready=true;
             return true;
         }
@@ -203,6 +210,67 @@ public sealed partial class Observer {
             return true;
         }
 
+        Transform removalHand;
+        bool graspContact;
+        bool BindClothing(string kind,int id,Bounds box){
+            HumanBodyBones site;
+            switch(kind.Replace("_","")){
+            case "clothespants":site=HumanBodyBones.Hips;break;
+            case "clothesshirt":site=HumanBodyBones.Chest;break;
+            case "headset":site=HumanBodyBones.Head;break;
+            default:return Stop("wearable proxy lacks fit geometry");
+            }
+            foreach(var actor in agent.GetComponentsInChildren<Animator>()){
+                if(!actor.isHuman)continue;
+                wearHead=actor.GetBoneTransform(site);
+                if(wearHead)break;
+            }
+            if(!wearHead || box.size.magnitude<.09f || box.size.magnitude>1.3f)return Stop("invalid wearable geometry");
+            wearId=id;
+            if(verb=="PUTOFF"){
+                if(target.parent!=wearHead || Held(target) || box.SqrDistance(wearHead.position)>.04f)
+                    return Stop("no original worn attachment");
+                wearOffset=wearHead.InverseTransformPoint(box.center);
+                foreach(var wrist in agent.GetComponentsInChildren<Transform>()){
+                    if(wrist.name!="Wrist_R" && wrist.name!="Wrist_L")continue;
+                    bool busy=false;
+                    foreach(var part in wrist.GetComponentsInChildren<Transform>())
+                        if(Identify(part)!=null){busy=true;break;}
+                    if(!busy && box.SqrDistance(wrist.position)<.0004f){removalHand=wrist;break;}
+                }
+                if(!removalHand)return Stop("no free wrist in contact");
+            }else{
+                if(!Held(target))return Stop("item not grasped");
+                foreach(Transform child in wearHead){
+                    var other=Identify(child);
+                    if(other!=null && other.class_name==kind)return Stop("occupied attachment");
+                }
+                wearOffset=Vector3.zero;
+            }
+            Audit("body-binding\t"+id+"\t"+kind+"\t"+site+"\t"+Vec27(box.size));
+            return true;
+        }
+        void RemoveWearable(Bounds b){
+            if(!removalHand || !wearHead){Stop("lost wearable tracking");return;}
+            if(phase=="grasp"){
+                foreach(var shape in target.GetComponentsInChildren<Collider>())
+                    if(shape.enabled && !shape.isTrigger &&
+                       Vector3.Distance(shape.ClosestPoint(removalHand.position),removalHand.position)<.012f)
+                        graspContact=true;
+            }else if(phase=="detach" && graspContact && Worn()){
+                target.SetParent(removalHand,true);
+                Physics.SyncTransforms();
+            }else if(phase=="remove"){
+                if(!Held(target) || target.parent!=removalHand){Stop("lost wearable grip");return;}
+                var delta=Vector3.ClampMagnitude(removalHand.position-b.center,.01f);
+                foreach(var c in Physics.OverlapBox(b.center+delta,b.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+                    if(!c.transform.IsChildOf(target) && !c.transform.IsChildOf(agent.transform)){
+                        Stop("wearable route blocked");return;
+                    }
+                target.position+=delta;
+                Physics.SyncTransforms();
+            }
+        }
         Transform wearHead;
         int wearId;
         Vector3 wearOffset;
@@ -287,6 +355,24 @@ public sealed partial class Observer {
                     RaycastHit first;
                     if(Physics.Raycast(start,-dir,out first,b.extents.magnitude+.055f,~0,QueryTriggerInteraction.Ignore)
                        && HeldQuery.Owns(first.collider,target)){
+                        if(!locked && verb=="WIPE"){
+                            // Check the whole strip before committing to a stroke.
+                            float span=Mathf.Min(.025f,Mathf.Min(b.extents.x,b.extents.z)*.5f);
+                            Vector3 previous=first.point;
+                            bool continuous=true;
+                            for(int k=0;k<=20;k++){
+                                RaycastHit sample;
+                                Vector3 origin=start+side*(span*(.1f*k-1f)-offset);
+                                if(Physics.CheckSphere(origin,.002f,~0,QueryTriggerInteraction.Ignore) ||
+                                   !Physics.Raycast(origin,-dir,out sample,b.extents.magnitude+.055f,~0,QueryTriggerInteraction.Ignore) ||
+                                   !HeldQuery.Owns(sample.collider,target) || Vector3.Distance(previous,sample.point)>.07f){
+                                    continuous=false;break;
+                                }
+                                previous=sample.point;
+                            }
+                            if(!continuous)continue;
+                            Audit("continuous-wipe\t"+index+"\t"+Vec27(dir)+"\t"+strip);
+                        }
                         probeDirection=dir;patch=strip;hit=first.point;return true;
                     }
                 }
@@ -296,6 +382,7 @@ public sealed partial class Observer {
         // Metered attachment from the held source to a receiver-mounted
         // collection port. Check each gravity parcel against Unity colliders.
         Vector3 relativePort;
+        float tipHeight=.075f;
         bool PathClear(Bounds b){
             if(Interactions && phase=="aim"){
                 Bounds src;
@@ -323,10 +410,15 @@ public sealed partial class Observer {
                 }
             }
             if(!SelectionRecovery || phase!="aim")return TestPort(b,relativePort);
+            var receiver=Receivers?Identify(target):null;
+            bool basin=receiver!=null && receiver.class_name=="sink" && Instance(receiver.id)==target;
+            foreach(float height in basin?new[]{.075f,.26f,.32f,.38f}:new[]{.075f})
             foreach(float x in new[]{0f,.45f,-.45f,.75f,-.75f})
             foreach(float z in new[]{0f,.45f,-.45f,.75f,-.75f}){
+                tipHeight=height;
                 var offset=Vector3.Scale(b.extents,new Vector3(x,0,z));
                 if(!TestPort(b,offset))continue;
+                if(basin)Audit("meter-height\t"+receiver.id+"\t"+tipHeight);
                 relativePort=offset;
                 return true;
             }
@@ -341,7 +433,7 @@ public sealed partial class Observer {
             Bounds a;
             if(!Held(source) || !BoundsOf(source,out a))return RejectPort(offset,"unbound source");
             Vector3 port=b.center+offset+Vector3.up*b.extents.y;
-            Vector3 tip=port+Vector3.up*.075f;
+            Vector3 tip=port+Vector3.up*tipHeight;
             Vector3 delta=tip-a.center;
             if(delta.magnitude>1.15f || delta.sqrMagnitude<.0001f)return RejectPort(offset,"range "+delta.magnitude);
             if(!ClearSegment(a.center,tip)){
@@ -397,7 +489,10 @@ public sealed partial class Observer {
         bool ClearSegment(Vector3 start,Vector3 end){
             var delta=end-start;
             foreach(var h in Physics.RaycastAll(start,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)){
-                if(!HeldQuery.Owns(h.collider,source))return false;
+                if(!HeldQuery.Owns(h.collider,source)){
+                    if(Receivers && phase=="aim")Audit("hose-block\t"+h.collider.name+"\t"+Vec27(h.point));
+                    return false;
+                }
             }
             return true;
         }
@@ -408,6 +503,9 @@ public sealed partial class Observer {
             Vector3 hit;
             switch(verb){
             case "PUTON":FitEyewear(b);break;
+            case "PUTOFF":RemoveWearable(b);break;
+            case "OPEN":case "CLOSE":Fold();break;
+            case "TYPE":PressKey();break;
             case "POUR":
                 if(phase=="aim"){
                     aligned=PathClear(b);
@@ -504,7 +602,16 @@ public sealed partial class Observer {
         public bool Sense(string channel){
             switch(channel){
             case "tracking_valid":return ready && !blocked;
+            case "flap_open":return Mathf.Abs(Opening()-110f)<.1f;
+            case "flap_closed":return Mathf.Abs(Opening())<.1f;
+            case "input_ready":return terminal && cap;
+            case "key_contact":return contact;
+            case "input_received":return keys==1 && terminal && terminal.buffer==previous+"x";
             case "held_and_site_free":return wearHead && Held(target);
+            case "held":return graspContact && removalHand;
+            case "detached":return graspContact && removalHand && target.parent==removalHand;
+            case "held_clear":return removalHand && target.parent==removalHand && Held(target) &&
+                Vector3.Distance(target.position,wearHead.TransformPoint(wearOffset))>.1f;
             case "worn":return Worn();
             case "attached_free":return ticks>=5 && Worn();
             case "forbidden_contact":return blocked;

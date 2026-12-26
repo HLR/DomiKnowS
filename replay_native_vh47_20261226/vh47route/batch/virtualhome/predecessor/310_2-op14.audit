@@ -1,0 +1,16 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	239	True
+selection	1000	napkin	Napkin_2	True	1	True
+positions	Napkin_2	13
+selection	290	coffemaker	PRE_APP_Coffeemaker_01	True	4	True
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	False
+selection	1002	water	Bottle_water_2	True	1	False
+selection	290	coffemaker	PRE_APP_Coffeemaker_01	True	4	True
+positions	PRE_APP_Coffeemaker_01	7
+selection	291	coffeepot	MOD_PRO_Coffeemaker_01_Pot_01	True	2	True
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	True
+selection	1002	water	Bottle_water_2	True	1	False
+selection	1000	napkin	Napkin_2	True	1	False
+selection	1001	cereal	Cereal_1	True	1	True
+positions	Cereal_1	12

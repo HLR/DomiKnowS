@@ -1,0 +1,25 @@
+selection	170	computer	PRE_ELE_CPU_case_02	True	1	True
+selection	170	computer	PRE_ELE_CPU_case_02	True	1	True
+selection	166	mouse	PRE_ELE_Mouse_02	True	1	True
+selection	166	mouse	PRE_ELE_Mouse_02	True	1	True
+positions	PRE_ELE_Mouse_02	10
+selection	168	keyboard	PRE_ELE_Keyboard_05	True	1	True
+wrap	0
+physical-part	0	170	428118	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-5.7, 0.7, -6.8)	-1	PathComplete	3
+resume	0	142
+wrap	1
+physical-part	1	170	428118	-	-	-	-
+resume	1	230
+wrap	2
+physical-part	2	166	428132	-	-	-	-
+path	(-5.7, 0.0, -6.7)	(-4.9, 1.0, -8.8)	-1	PathComplete	3
+resume	2	350
+wrap	3
+physical-part	3	166	428132	-	-	-	-
+resume	3	438
+wrap	4
+resume	4	447
+wrap	5
+physical-part	5	168	427860	-	-	-	-
+resume	5	535

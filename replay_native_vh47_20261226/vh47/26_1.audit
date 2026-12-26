@@ -1,0 +1,110 @@
+planner-step	0	StandupAction
+planner-step	1	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+planner-step	2	GotoAction
+selection	232	faucet	Faucet	True	1	True
+positions	Faucet	6
+planner-step	3	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	4	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+positions	PRE_PRO_Mug_01	8
+planner-step	5	GotoAction
+planner-step	6	GrabAction
+planner-step	7	GotoAction
+planner-step	8	SwitchOnAction
+planner-step	9	GotoAction
+selection	1001	water	Bottle_water_1	True	1	True
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+planner-step	10	GotoAction
+selection	231	sink	Sink	True	1	True
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	11	PutAction
+planner-step	12	GrabAction
+planner-step	13	SwitchOnAction
+planner-step	14	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	15	GotoAction
+selection	1001	water	Bottle_water_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	16	SitAction
+planner-step	17	DrinkAction
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	232	-1767338	-	-	-	-
+path	(2.7, 0.0, -10.5)	(-1.9, 1.1, -3.3)	-1	PathComplete	10
+resume	2	396
+wrap	3
+resume	3	405
+wrap	4
+physical-part	4	1000	943358	-	-	-	-
+path	(-2.0, 0.0, -3.4)	(1.7, 1.0, -8.8)	-1	PathComplete	6
+resume	4	658
+wrap	5
+resume	5	666
+wrap	6
+physical-part	6	1000	943358	-	-	-	-
+resume	6	750
+wrap	7
+physical-part	7	232	-1767338	-	-	-	-
+path	(1.9, 0.0, -8.8)	(-1.4, 1.1, -2.7)	-1	PathComplete	6
+resume	7	1016
+wrap	8
+physical-part	8	232	-1767338	-	-	-	-
+resume	8	1105
+wrap	9
+physical-part	9	1001	-1780624	-	-	-	-
+path	(-1.4, 0.0, -2.9)	(-0.9, 0.7, -7.0)	-1	PathComplete	6
+resume	9	1325
+wrap	10
+physical-part	10	231	942288	-	-	-	-
+path	(-1.1, 0.0, -7.2)	(-1.7, 0.0, -2.9)	-1	PathComplete	7
+resume	10	1553
+wrap	11
+resume	11	1635
+wrap	12
+physical-part	12	1000	943358	-	-	-	-
+resume	12	1718
+wrap	13
+physical-part	13	232	-1767338	-	-	-	-
+resume	13	1806
+wrap	14
+resume	14	1815
+wrap	15
+physical-part	15	352	942586	-	-	-	-
+physical-part	15	352	942618	-	-	-	-
+physical-part	15	352	942550	-	-	-	-
+physical-part	15	352	942600	-	-	-	-
+physical-part	15	352	943888	-	-	-	-
+physical-part	15	352	942862	-	-	-	-
+physical-part	15	352	943834	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(6.9, 0.0, -5.8)	-1	PathComplete	8
+resume	15	2176
+wrap	16
+physical-part	16	352	942586	-	-	-	-
+physical-part	16	352	942618	-	-	-	-
+physical-part	16	352	942550	-	-	-	-
+physical-part	16	352	942600	-	-	-	-
+physical-part	16	352	943888	-	-	-	-
+physical-part	16	352	942862	-	-	-	-
+physical-part	16	352	943834	-	-	-	-
+resume	16	2296
+wrap	17
+resume	17	2528

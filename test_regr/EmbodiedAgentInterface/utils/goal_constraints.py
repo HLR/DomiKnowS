@@ -8,7 +8,7 @@ operator application has one complete constraint, regardless of its arity.
 from dataclasses import dataclass
 from functools import lru_cache
 from domiknows.graph import Concept, Graph
-from domiknows.graph.logicalConstrain import andL, orL, notL, exactL, equivalenceL
+from domiknows.graph.logicalConstrain import andL, orL, notL, exactL, equivalenceL, atLeastL, atMostL
 from domiknows.generation.dfa.predicate_monitor import (
     PredicateBinding,
     compile_predicate_constraints,
@@ -38,6 +38,10 @@ def build_goal_operator(kind, arity, count=0):
             expression = orL(*calls) if calls else notL(constant("evaluation"))
         elif kind == "not":
             expression = notL(calls[0])
+        elif kind in {"minimum", "maximum"}:
+            operator = atLeastL if kind == "minimum" else atMostL
+            expression = operator(*calls, limit=int(count)) if calls else (
+                constant("evaluation") if kind == "maximum" or count == 0 else notL(constant("evaluation")))
         elif kind == "forn":
             expression = (
                 exactL(*calls, int(count))
@@ -47,7 +51,8 @@ def build_goal_operator(kind, arity, count=0):
         elif kind == "temporal_witness":
             # operand 0: the term holds at this snapshot.
             # operand 1: the snapshot precedes the permitted starting snapshot.
-            expression = andL(calls[0], notL(calls[1]))
+            from domiknows.embodiedAgent.obligations import temporal_witness
+            expression = temporal_witness(*calls)
         else:
             raise ValueError(f"Unsupported goal operator: {kind}")
         equivalenceL(result("evaluation"), expression, name=f"goal_{kind}_satisfaction")
@@ -74,6 +79,10 @@ def _operator_program(kind, arity, count):
 def evaluate_goal_operator(kind, values, count=0, *, program=None):
     """Project a declared satisfaction equation onto its Boolean result."""
     values = tuple(bool(value) for value in values)
+    if kind == "temporal_witness":
+        from domiknows.embodiedAgent.obligations import enabled
+        if not enabled("witness"):
+            return False
     program = program or _operator_program(kind, len(values), count)
     observations = {
         "result": True,

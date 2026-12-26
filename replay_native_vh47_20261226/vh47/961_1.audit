@@ -1,0 +1,107 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+planner-step	1	GotoAction
+selection	231	sink	Sink	True	1	True
+positions	Sink	7
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	True
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	False
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+planner-step	7	PutAction
+planner-step	8	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1002	papertray	Paper_tray_1	True	1	False
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	13
+planner-step	9	GrabAction
+planner-step	10	GotoAction
+planner-step	11	GrabAction
+planner-step	12	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	True
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	True
+positions	Paper_tray_1	19
+planner-step	13	PutAction
+wrap	0
+wrap	1
+physical-part	1	231	1088018	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-1.7, 0.0, -2.9)	-1	PathComplete	6
+resume	1	348
+wrap	2
+resume	2	357
+wrap	3
+physical-part	3	231	1088018	-	-	-	-
+resume	3	365
+wrap	4
+physical-part	4	1000	-2228574	-	-	-	-
+path	(-1.7, 0.0, -2.9)	(-2.8, 0.0, -5.7)	-1	PathComplete	3
+resume	4	530
+wrap	5
+physical-part	5	1000	-2228574	-	-	-	-
+resume	5	613
+wrap	6
+physical-part	6	231	1088018	-	-	-	-
+path	(-2.7, 0.0, -5.5)	(-1.7, 0.0, -2.9)	-1	PathComplete	3
+resume	6	775
+wrap	7
+resume	7	857
+wrap	8
+physical-part	8	1001	-2228588	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(-0.9, 0.6, -7.0)	-1	PathComplete	7
+resume	8	1067
+wrap	9
+physical-part	9	1001	-2228588	-	-	-	-
+live-start	9 live-SQUEEZE:9 1001
+live-motion	9	compress
+live-motion	9	relax
+live-end	9 live-SQUEEZE:9 1001	relax	complete	0.4409075	1	0	1	1	1	0	0	0	0	4	19	0	0
+drive-complete	9 live-SQUEEZE:9 1001	relax	complete	0.4409075	1	0	1	1	1	0	0	0	0	4	19	0	0
+resume	9	1158
+wrap	10
+physical-part	10	1000	-2228574	-	-	-	-
+path	(-1.0, 0.0, -7.0)	(-1.7, 0.0, -2.9)	-1	PathComplete	7
+live-start	10 live-SCRUB:10 1000
+live-motion	10	contact
+live-motion	10	scrub
+live-motion	10	withdraw
+live-end	10 live-SCRUB:10 1000	withdraw	complete	0.4321837	0	0	1	1	0	0.1449999	3	0	0	1	20	0	0
+drive-complete	10 live-SCRUB:10 1000	withdraw	complete	0.4321837	0	0	1	1	0	0.1449999	3	0	0	1	20	0	0
+live-start	10 live-RINSE:11 1000
+live-motion	10	under_stream
+live-motion	10	rinse
+live-motion	10	drain
+live-end	10 live-RINSE:11 1000	drain	complete	0.4321837	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+drive-complete	10 live-RINSE:11 1000	drain	complete	0.4321837	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+resume	10	1457
+wrap	11
+physical-part	11	1000	-2228574	-	-	-	-
+resume	11	1540
+wrap	12
+physical-part	12	1002	-2228594	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(-0.6, 0.6, -7.0)	-1	PathComplete	6
+resume	12	1765
+wrap	13
+resume	13	1847

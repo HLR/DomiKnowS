@@ -50,23 +50,24 @@ class TaskRequirements:
     def skill_allowed(self, index, skill):
         # A declared (graph) sequence is enforced by the task LCs; only explicit facts are checked here.
         expected = self.expected_skills if self.explicit_sequence else None
-        return (not self.skill_cycle or skill == self.skill_cycle[index % len(self.skill_cycle)]) and (expected is None or
-                (index < len(expected) and expected[index] == skill))
+        from domiknows.embodiedAgent.history import sequence_allowed
+        return sequence_allowed(expected, self.skill_cycle, index, skill)
 
     def target_allowed(self, index, params, entities):
-        if index != 0 or self.initial_target is None:
-            return True
-        if "target_entity_name" not in params:
-            held = dict(self.planning.initial.holdings).get("right")
-            if held is not None:
-                return held == self.initial_target
-        value = params.get("target_entity_name")
-        name, valid = resolve_pointer(value, entity_mapping(entities))
-        return valid and name == self.initial_target
+        from domiknows.embodiedAgent.obligations import holds
+        return holds("target_guard", first=index == 0, requested=self.initial_target is not None,
+                     matches=self.target_matches(params, entities))
+
+    def target_matches(self, params, entities):
+        from domiknows.embodiedAgent.execution_lcs import target_match
+        name, valid = resolve_pointer(params.get("target_entity_name"), entity_mapping(entities))
+        return target_match("target_entity_name" in params, valid, name, self.initial_target,
+                            dict(self.planning.initial.holdings).get("right"))
 
     def sequence_complete(self, count):
         expected = self.expected_skills if self.explicit_sequence else None
-        return (not self.skill_cycle or count % len(self.skill_cycle) == 0) and (expected is None or count == len(expected))
+        from domiknows.embodiedAgent.history import sequence_allowed
+        return sequence_allowed(expected, self.skill_cycle, count)
 
 
 def knowledge_monitors(world, raw, resolve, task):
@@ -219,7 +220,7 @@ def task_requirements(context, world, entities):
             raise ValueError(f"planning entity {value!r} is absent from the current scene")
         return name
     planning = PlanningFacts.parse(raw, entities=table.values(), resolve=resolve,
-                                   default_destination=destination, constants=("left", "right"))
+                                   default_destination=destination, constants=("left", "right", "character"))
     # Parsed facts may already carry bound task monitors. Preserve them and
     # still bind any missing task requirements, even without raw observations.
     raw = raw if isinstance(raw, Mapping) else {}
@@ -268,10 +269,8 @@ def task_requirements(context, world, entities):
     prefix = planning.completed_skill_prefix
     if any(skill not in world.skill_arguments for skill in prefix):
         raise ValueError("completed_skill_prefix contains an unknown skill")
-    if expected is not None and tuple(expected[:len(prefix)]) != prefix:
-        raise ValueError("completed_skill_prefix contradicts the task skill sequence")
-    if prefix and "pick" in prefix and not any(obj is not None for _,obj in planning.initial.holdings) and prefix[-1] not in ("place", "insert"):
-        raise ValueError("completed grasp progress requires an explicitly held object")
+    from domiknows.embodiedAgent.execution_lcs import prefix_obligations
+    prefix_obligations(prefix, expected, planning.skill_cycle, planning.initial.holdings)
     cycle = planning.skill_cycle
     if any(skill not in world.skill_arguments for skill in cycle):
         raise ValueError("skill_cycle contains an unknown skill")
@@ -282,7 +281,7 @@ def task_requirements(context, world, entities):
     if not isinstance(required, (tuple, list, set, frozenset)) or not all(isinstance(s, str) for s in required):
         raise ValueError("required_skills must be a collection of skill names")
     return TaskRequirements(expected, target, knowledge.schema(task), planning, skill_cycle=cycle,
-                            min_operations=minimum, required_skills=tuple(sorted(set(required))), **episode,
+                            min_operations=minimum, required_skills=tuple(sorted(required)), **episode,
                             task=task or None, interface=interface, explicit_sequence=explicit_sequence,
                             visible_entities=visible, object_candidates=instruction_candidates, instruction_hint=hint)
 
@@ -301,24 +300,35 @@ def request_sequences(world, max_operations, requirements):
             if state is None:
                 raise ValueError("completed_skill_prefix is not a declared subtask prefix")
         roots.update(state.remaining)
-    held = any(obj is not None for _, obj in requirements.planning.initial.holdings)
-    if held:
-        roots.update(seq[1:] for seq in world.subtask_patterns if seq[0] == "pick" and len(seq) > 1)
+    from domiknows.embodiedAgent.history import proven
+    from domiknows.embodiedAgent.obligations import holds, every, some
+    from domiknows.embodiedAgent.execution_lcs import owns
+    held = owns(requirements.planning.initial.holdings, "right")
+    from domiknows.embodiedAgent.shared_lcs import can_resume
+    roots.update(seq[1:] for seq in world.subtask_patterns
+                 if can_resume(True, seq[:1] == ("pick",), seq[1:], held, True))
     expected = requirements.expected_skills
     remaining = None if expected is None else expected[len(prefix):]
-    if remaining and remaining[0] in {"place", "insert", "pour", "lift", "pull", "push"}:
-        if not held:
+    from domiknows.embodiedAgent.binding_lcs import visual_needs_hand, history_complete
+    first = remaining[0] if remaining else None
+    if holds("continuation_root", pending=bool(remaining), needs_hand=visual_needs_hand(first),
+             optional_target=first in ("pull", "push")):
+        # Optional push targets are checked when the actual arguments are bound.
+        if not holds("continuation", requires_hold=visual_needs_hand(remaining[0]), held=held):
             raise ValueError("a continuation task requires an explicitly held object")
         roots.add(tuple(remaining))
     completion = requirements.planning.completion(requirements.planning.initial)
     schema = requirements.schema
     # Only the empty continuation can bypass the historical skill requirements.
     # An unknown task fact is not evidence that the goal already holds.
-    proven = completion.applicable and completion.satisfied is True and not completion.missing
-    obligations_met = (schema is None or schema.allow_satisfied_noop or
-                       (len(prefix) >= schema.min_operations and set(schema.required_skills) <= set(prefix)))
-    allow_empty = bool(proven and not remaining and requirements.sequence_complete(len(prefix)) and obligations_met
-                       and len(prefix) >= (requirements.min_operations or 0)
-                       and set(requirements.required_skills) <= set(prefix)
-                       and not requirements.press_answer and not requirements.chosen_patterns)
+    schema_met = holds("schema_complete", specified=schema is not None,
+                       waiver=bool(getattr(schema, "allow_satisfied_noop", False)),
+                       history_met=history_complete(len(prefix), getattr(schema, "min_operations", 0),
+                                                    getattr(schema, "required_skills", ()), prefix))
+    allow_empty = holds("empty_plan", proven=proven(completion),
+                        sequence_done=every((not remaining, requirements.sequence_complete(len(prefix)))),
+                        history_met=every((schema_met, history_complete(len(prefix), 0, requirements.required_skills, prefix))),
+                        length_met=len(prefix) >= (requirements.min_operations or 0),
+                        pending=holds("pending_request", answer=bool(requirements.press_answer),
+                                      patterns=bool(requirements.chosen_patterns)))
     return BoundedPatternLanguage(world.subtask_patterns, max_operations, tuple(sorted(roots)), allow_empty)

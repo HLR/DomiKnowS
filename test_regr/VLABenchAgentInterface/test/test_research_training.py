@@ -48,8 +48,10 @@ def test_disabling_original_grounding_formula_changes_training_gradient():
 def test_every_original_formula_changes_admitted_mass_and_gradient(formula):
     from domiknows.generation.dfa.predicate_monitor import PredicateEvent
     from ..knowledge.research_lcs import build_research_knowledge
-    knowledge=build_research_knowledge();name="research__"+formula
+    knowledge=build_research_knowledge()
     kind="freshness" if formula.startswith("fresh_") else formula.split("_",1)[0]
+    name = "research__" + ("evidence_" + formula.split("_")[1]
+                            if kind in ("spatial", "temporal", "geometry") else formula)
     fields=("known","holds","freshness","observed","current","dependencies_valid","spatial","temporal","geometry","grounding","complete","robust","joint","abstain")
     values={(key,0):key in ("known","holds","observed","current","dependencies_valid","complete",kind) for key in fields}
     hypotheses=("h",)

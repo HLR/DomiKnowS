@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_twelve\probe.py", line 2, in <module>
+    print(holds("distinct",transfer=True,same=True))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\domiknows\embodiedAgent\obligations.py", line 92, in holds
+    return _project(name, name in _disabled.get(), **facts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\domiknows\embodiedAgent\obligations.py", line 85, in _project
+    expression, permission = program()[name]
+                             ^^^^^^^^^
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\domiknows\embodiedAgent\obligations.py", line 65, in program
+    compiled = compile_predicate_constraints(graph, bindings)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\domiknows\generation\dfa\predicate_monitor.py", line 414, in compile_predicate_constraints
+    raise ValueError(f"duplicate predicate binding {binding.name!r}")
+ValueError: duplicate predicate binding '_result'

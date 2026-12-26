@@ -190,31 +190,28 @@ def knowledge_values(concepts: TaskConcepts, task: str | None, interface: str, i
     values.update({f"interface:{name}": interface == name for name in concepts.interfaces})
     values.update({f"position>={k}": index >= k for k in concepts.positions})
     values.update(explicit_sequence=bool(explicit), at_skill_choice=bool(choice), is_final=bool(final))
-    seen = set(history)
-    values.update({f"history:{skill}": skill in seen for skill in concepts.history})
+    from collections import Counter
+    from domiknows.embodiedAgent.obligations import every
+    from domiknows.embodiedAgent.interval_lcs import occurrences_met
+    requested = Counter(required_skills or ())
+    history = tuple(history)
+    values.update({f"history:{skill}": occurrences_met(history, skill, requested.get(skill, 1))
+                   for skill in concepts.history})
     expected = requirements.expected_skills if requirements is not None and requirements.explicit_sequence else None
     cycle = requirements.skill_cycle if requirements is not None else ()
+    from domiknows.embodiedAgent.history import sequence_allowed
     for skill in concepts.history:
-        values["request:sequence_skill:" + skill] = expected is None or (0 <= index < len(expected) and expected[index] == skill)
-        values["request:cycle_skill:" + skill] = not cycle or cycle[index % len(cycle)] == skill
+        values["request:sequence_skill:" + skill] = sequence_allowed(expected, (), index, skill)
+        values["request:cycle_skill:" + skill] = sequence_allowed(None, cycle, index, skill)
         values["request:required_skill:" + skill] = skill in (required_skills or ())
     target = requirements.initial_target if requirements is not None else None
-    values.update({"request:sequence_complete": expected is None or index + 1 == len(expected),
-                   "request:cycle_complete": not cycle or (index + 1) % len(cycle) == 0,
+    values.update({"request:sequence_complete": sequence_allowed(expected, (), index + 1),
+                   "request:cycle_complete": sequence_allowed(None, cycle, index + 1),
                    "request:minimum_complete": min_operations is None or index + 1 >= min_operations,
-                   "request:required_skills_supported": set(required_skills or ()) <= set(concepts.history),
+                   "request:required_skills_supported": every(skill in concepts.history for skill in requested),
                    "request:initial_target_known": target is not None,
                    "request:first_operation": index == 0,
                    "request:target_matches": False})
     if target is not None and params is not None:
-        try:
-            from ..semantics import entity_mapping, resolve_pointer
-        except ImportError:
-            from semantics import entity_mapping, resolve_pointer
-        held = dict(requirements.planning.initial.holdings).get("right")
-        if "target_entity_name" not in params and held is not None:
-            values["request:target_matches"] = held == target
-        else:
-            name, valid = resolve_pointer(params.get("target_entity_name"), entity_mapping(entities or ()))
-            values["request:target_matches"] = valid and name == target
+        values["request:target_matches"] = requirements.target_matches(params, entities or ())
     return values

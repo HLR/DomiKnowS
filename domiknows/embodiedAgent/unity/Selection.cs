@@ -1,10 +1,174 @@
 // Additional approaches for targets with no authored interaction positions.
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.IO;
 using UnityEngine;
 using UnityEngine.AI;
 
 public sealed partial class Observer {
+    static bool Receivers {get{return Interactions && Environment.GetEnvironmentVariable("VH_RECEIVERS")=="1";}}
+    static readonly HashSet<int> described=new HashSet<int>();
+    static string receiverRequest;
+    static string[] marks=new string[0];
+    static void InspectReceiver(GameObject obj){
+        if(!Receivers || !obj)return;
+        var steps=Plan();
+        if(steps.Length==0)return;
+        if(receiverRequest!=steps[0]){
+            receiverRequest=steps[0];
+            described.Clear();
+            marker=readingBook=-1;
+            restDesk=null;
+            marks=File.Exists(path+".bookmarks")?File.ReadAllLines(path+".bookmarks"):new string[0];
+        }
+        if(!described.Add(obj.GetInstanceID()))return;
+        var node=Identify(obj.transform);
+        if(node==null || node.transform!=obj.transform)return;
+        if(marks.Length>0){
+            if(node.class_name=="novel" && marks.Any(k=>steps.Any(s=>s.StartsWith("PUTBACK\t"+k+"\t"))))
+                FlatReadingSlot(obj,node.id);
+            if(node.class_name=="notes" && marks.Contains(node.id.ToString())){
+                // A loose bookmark fixture, scaled uniformly in the plane of the sheet.
+                var sheet=obj.GetComponent<BoxCollider>();
+                if(sheet && sheet.bounds.size.y<.01f && sheet.bounds.size.x>.15f && sheet.bounds.size.z>.15f){
+                    var center=sheet.bounds.center;
+                    var scale=obj.transform.localScale;
+                    obj.transform.localScale=Vector3.Scale(scale,new Vector3(.35f,1,.35f));
+                    Physics.SyncTransforms();
+                    obj.transform.position+=center-sheet.bounds.center;
+                    Physics.SyncTransforms();
+                    Audit("bookmark-size\t"+node.id+"\t"+Vec27(sheet.bounds.size));
+                }
+            }
+        }
+        if(!new[]{"nightstand","desk","paper","pillow","novel","napkin","saucepan","coffemaker"}.Contains(node.class_name))return;
+        foreach(var part in obj.GetComponentsInChildren<Transform>(true)){
+            var renderer=part.GetComponent<Renderer>();
+            var collider=part.GetComponent<Collider>();
+            Audit("receiver-part\t"+node.id+"\t"+part.name+"\t"+part.gameObject.activeInHierarchy+"\t"+
+                (renderer?Vec27(renderer.bounds.center)+Vec27(renderer.bounds.size):"-")+"\t"+
+                (collider?Vec27(collider.bounds.center)+Vec27(collider.bounds.size):"-"));
+        }
+    }
+
+    static int readingBook=-1,marker=-1;
+    static Quaternion restRotation;
+    static Vector3 restPosition;
+    static Collider restDesk;
+    // PUTOBJBACK restores the pivot but replaces rotation with the carry yaw.
+    // Restore the reset orientation only at the verified original support.
+    static bool RestoreBookPose(){
+        var book=Instance(readingBook);
+        if(!book || LiveTool.Held(book) || !restDesk || Vector3.Distance(book.position,restPosition)>.002f)return false;
+        var box=book.GetComponent<Collider>();
+        if(!box || !box.enabled)return false;
+        var prior=book.rotation;
+        book.rotation=restRotation;
+        Physics.SyncTransforms();
+        var b=box.bounds;
+        if(Supported(b,restDesk) && !Physics.OverlapBox(b.center,b.extents,Quaternion.identity,~0,
+            QueryTriggerInteraction.Ignore).Any(x=>x!=box)){
+            Audit("book-rest\t"+readingBook+"\t"+Vec27(b.center)+"\t"+Vec27(b.size));
+            return true;
+        }
+        book.rotation=prior;Physics.SyncTransforms();
+        return false;
+    }
+    static bool Supported(Bounds sheet,Collider book){
+        if(!book || !book.enabled)return false;
+        foreach(float x in new[]{-1f,1f})foreach(float z in new[]{-1f,1f}){
+            var p=sheet.center+new Vector3(x*sheet.extents.x,.02f-sheet.extents.y,z*sheet.extents.z);
+            RaycastHit hit;
+            if(!book.Raycast(new Ray(p,Vector3.down),out hit,.04f) ||
+               hit.normal.y<.99f || Mathf.Abs(hit.point.y-sheet.min.y)>.003f)return false;
+        }
+        return true;
+    }
+    public static List<Vector3> SheetPosition(List<Vector3> points,Vector3 stance,GameObject item,
+            GameObject receiver,bool inside,bool ignore){
+        if(!Receivers || inside || ignore || points.Count!=0 || !item || !receiver ||
+           readingBook<0 || Instance(readingBook)!=receiver.transform)return points;
+        var node=Identify(item.transform);
+        if(node==null || node.class_name!="notes" || !marks.Contains(node.id.ToString()))return points;
+        var sheet=item.GetComponent<Collider>();
+        var book=receiver.GetComponent<Collider>();
+        if(!sheet || !book)return points;
+        var goal=sheet.bounds;
+        goal.center=book.bounds.center+Vector3.up*(book.bounds.extents.y+goal.extents.y+.001f);
+        Audit("sheet-test\t"+Vec27(goal.center)+"\t"+Vec27(goal.size)+"\t"+Vec27(stance));
+        var hand=stance+Vector3.up*1.1f;
+        if(goal.size.y>.012f || !Supported(goal,book) || Vector3.Distance(goal.ClosestPoint(hand),hand)>1.3f ||
+           Physics.OverlapBox(goal.center,goal.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore)
+           .Any(c=>!HeldQuery.Owns(c,item.transform)))return points;
+        marker=node.id;
+        points.Add(item.transform.position+goal.center-sheet.bounds.center);
+        Audit("sheet-position\t"+marker+"\t"+readingBook);
+        return points;
+    }
+    static bool ReleasedSheet(){
+        var sheet=Instance(marker);
+        var book=Instance(readingBook);
+        if(!sheet || !book)return false;
+        Physics.SyncTransforms();
+        foreach(var t in new[]{book,sheet}){
+            var c=t.GetComponent<Collider>();
+            Audit("sheet-end\t"+t.name+"\t"+LiveTool.Held(t)+"\t"+Vec27(t.position)+"\t"+
+                (c?c.enabled+" "+Vec27(c.bounds.center)+Vec27(c.bounds.size):"missing"));
+        }
+        if(LiveTool.Held(sheet) || LiveTool.Held(book))return false;
+        var box=sheet.GetComponent<Collider>();
+        if(!box || !box.enabled || box.bounds.size.y>.012f || !Supported(box.bounds,book.GetComponent<Collider>()))return false;
+        Audit("sheet-released\t"+marker+"\t"+readingBook+"\t"+Vec27(box.bounds.center));
+        return true;
+    }
+
+    // A book that will receive a loose sheet must rest on its broad face.
+    // Rotate only at scene setup and keep the original supporting desk.
+    static void FlatReadingSlot(GameObject book,int id){
+        var plan=Plan();
+        if(!plan.Any(s=>s.StartsWith("GRAB\t"+id+"\t")) ||
+           !plan.Any(s=>s.StartsWith("PUTBACK\t")))return;
+        var box=book.GetComponent<Collider>();
+        if(!box || !box.enabled)return;
+        Bounds b=box.bounds;
+        if(b.size.x>=b.size.y || b.size.z>=b.size.y)return;
+        RaycastHit floor;
+        if(!Physics.Raycast(b.center-Vector3.right*(b.extents.x+.01f),Vector3.down,out floor,b.extents.y+.03f))return;
+        var desk=Identify(floor.collider.transform);
+        Audit("reading-floor\t"+(desk==null?"-":desk.class_name)+"\t"+Vec27(floor.point));
+        if(desk==null || desk.class_name!="desk" || Mathf.Abs(floor.point.y-b.min.y)>.01f)return;
+        var prev=book.transform.rotation;
+        var origin=book.transform.position;
+        book.transform.rotation=Quaternion.AngleAxis(90,Vector3.forward)*prev;
+        Physics.SyncTransforms();
+        var extent=box.bounds.extents;
+        var center=new Vector3(b.center.x,floor.point.y+extent.y+.001f,b.center.z);
+        for(int i=0;i<17;i++)for(int j=0;j<31;j++){
+            var c=center+new Vector3(.05f*(3-i),0,.05f*(j-15));
+            // Reserve clearance for the loose sheet as well as the book.
+            if(Physics.OverlapBox(c+Vector3.up*(extent.y+.01f),new Vector3(.07f,.009f,.07f),
+                Quaternion.identity,~0,QueryTriggerInteraction.Ignore).Any(x=>x!=box))continue;
+            if(Physics.OverlapBox(c,extent,Quaternion.identity,~0,QueryTriggerInteraction.Ignore).Any(x=>x!=box))continue;
+            int supported=0;
+            foreach(float x in new[]{-1f,1f})foreach(float z in new[]{-1f,1f}){
+                RaycastHit hit;
+                if(floor.collider.Raycast(new Ray(c+new Vector3(x*extent.x,0,z*extent.z),Vector3.down),out hit,extent.y+.003f)
+                    && Mathf.Abs(hit.point.y-floor.point.y)<.002f)supported++;
+            }
+            if(supported!=4)continue;
+            book.transform.position+=c-box.bounds.center;
+            Physics.SyncTransforms();
+            readingBook=id;
+            restDesk=floor.collider;
+            restRotation=book.transform.rotation;
+            restPosition=book.transform.position;
+            Audit("reading-slot\t"+id+"\t"+desk.id+"\t"+Vec27(b.center)+"\t"+Vec27(box.bounds.center)+"\t"+Vec27(box.bounds.size));
+            return;
+        }
+        Audit("reading-blocked\t"+Vec27(extent));
+        book.transform.rotation=prev;book.transform.position=origin;Physics.SyncTransforms();
+    }
     static bool Interactions {get{return SelectionRecovery && Environment.GetEnvironmentVariable("VH_INTERACTIONS")=="1";}}
 
     // ProcessPutBack marks the item ungrabbed but unlike ProcessPutAction

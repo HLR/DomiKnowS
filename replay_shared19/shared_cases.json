@@ -1,0 +1,66 @@
+{
+  "contact_action": {
+    "rows": 16,
+    "changed": 15
+  },
+  "effective_write": {
+    "rows": 4,
+    "changed": 1
+  },
+  "interval_covered": {
+    "rows": 32,
+    "changed": 3
+  },
+  "authorized_resume": {
+    "rows": 16,
+    "changed": 1
+  },
+  "resume_binding": {
+    "rows": 8,
+    "changed": 3
+  },
+  "interval_window": {
+    "rows": 8,
+    "changed": 3
+  },
+  "position_proof": {
+    "rows": 8,
+    "changed": 1
+  },
+  "interval_member": {
+    "rows": 4,
+    "changed": 1
+  },
+  "advance_witness": {
+    "rows": 64,
+    "changed": 6
+  },
+  "signed_witness": {
+    "rows": 8,
+    "changed": 4
+  },
+  "count_proven": {
+    "rows": 4,
+    "changed": 1
+  },
+  "part_evidence": {
+    "rows": 8,
+    "changed": 1
+  },
+  "transfer_guard": {
+    "rows": 4,
+    "changed": 1
+  },
+  "expansion_proof": {
+    "rows": 8,
+    "changed": 1
+  },
+  "resource_allowed": {
+    "rows": 16,
+    "changed": 3
+  },
+  "release_allowed": {
+    "rows": 64,
+    "changed": 19
+  }
+}

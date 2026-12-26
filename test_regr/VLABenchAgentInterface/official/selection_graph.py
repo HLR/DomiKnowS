@@ -7,7 +7,7 @@ which, which tags show the property) come from image perception and the instruct
 (``selection_observations.py``). These formulas decide which tag may be chosen, and name no kind
 of object:
 
-* ``ordinal_rank_<k>``: the chosen tag is in the group and exactly ``k - 1`` group members
+* ``ordinal_selection``: the chosen tag is in the group and exactly ``k - 1`` group members
   precede it;
 * ``chosen_has_requested_property``: the chosen tag shows the requested property.
 
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from domiknows.embodiedAgent.relations import scoped_relation
 from domiknows.graph import Concept, Graph
-from domiknows.graph.logicalConstrain import andL, exactL, ifL
+from domiknows.graph.logicalConstrain import andL, exactL, ifL, orL
 from domiknows.generation.dfa.predicate_monitor import (
     PredicateBinding,
     PredicateEvent,
@@ -69,11 +69,12 @@ def build_selection_graph(name="vlabench_selection_knowledge"):
         property_requested = request(name="property_requested")
         chosen, member, shows_property = (scoped_relation(n, request, tag=tag) for n in ("chosen", "member", "shows_property"))
 
-        for k, rank in ranks.items():
-            # The k-th of the group: a member with exactly k - 1 members before it.
-            ifL(andL(rank("q"), chosen("q", "s")),
-                andL(member("q", "s"), exactL(andL(member("q", "o"), precedes("q", "o", "s")), limit=k - 1)),
-                name=f"ordinal_rank_{k}")
+        # exactL needs literal bounds. Only the requested rank activates its count.
+        ifL(andL(chosen("q", "s"), orL(*(rank("q") for rank in ranks.values()))),
+            andL(member("q", "s"), *(
+                ifL(rank("q"), exactL(andL(member("q", "o"), precedes("q", "o", "s")), limit=k - 1))
+                for k, rank in ranks.items())),
+            name="ordinal_selection")
         ifL(andL(property_requested("q"), chosen("q", "s")), shows_property("q", "s"), name="chosen_has_requested_property")
 
     bindings = [PredicateBinding(concept, concept.name, DOMAIN)

@@ -1,0 +1,84 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+selection	231	sink	Sink	True	1	True
+positions	Sink	7
+selection	1000	plate	Dish_plate_1	True	1	True
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	False
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1002	papertray	Paper_tray_1	True	1	False
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	13
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	True
+selection	2000	crayon	Crayons_1	True	1	False
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1002	papertray	Paper_tray_1	True	1	True
+positions	Paper_tray_1	19
+wrap	0
+wrap	1
+physical-part	1	231	460258	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-1.7, 0.8, -3.0)	-1	PathComplete	6
+resume	1	352
+wrap	2
+resume	2	357
+wrap	3
+physical-part	3	231	460258	-	-	-	-
+resume	3	362
+wrap	4
+physical-part	4	1000	-412568	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(-2.8, 0.0, -5.7)	-1	PathComplete	3
+resume	4	499
+wrap	5
+physical-part	5	1000	-412568	-	-	-	-
+resume	5	579
+wrap	6
+path	(-2.7, 0.0, -5.5)	(-1.7, 0.8, -3.0)	-1	PathComplete	3
+resume	6	694
+wrap	6
+resume	6	772
+wrap	7
+physical-part	7	1001	-412582	-	-	-	-
+path	(-1.7, 0.0, -2.9)	(-0.9, 0.6, -7.0)	-1	PathComplete	7
+resume	7	975
+wrap	8
+physical-part	8	1001	-412582	-	-	-	-
+live-start	8 live-SQUEEZE:9 1001
+live-motion	8	compress
+live-motion	8	relax
+live-end	8 live-SQUEEZE:9 1001	relax	complete	0.4447345	1	0	1	1	1	0	0	0	0	4	19	0	0
+drive-complete	8 live-SQUEEZE:9 1001	relax	complete	0.4447345	1	0	1	1	1	0	0	0	0	4	19	0	0
+resume	8	1064
+wrap	9
+physical-part	9	1000	-412568	-	-	-	-
+path	(-1.0, 0.0, -7.0)	(-1.7, 0.8, -3.0)	-1	PathComplete	7
+live-start	9 live-SCRUB:10 1000
+live-motion	9	contact
+live-motion	9	scrub
+live-motion	9	withdraw
+live-end	9 live-SCRUB:10 1000	withdraw	complete	0.4830141	0	0	1	1	0	0.1450001	3	0	0	1	20	0	0
+drive-complete	9 live-SCRUB:10 1000	withdraw	complete	0.4830141	0	0	1	1	0	0.1450001	3	0	0	1	20	0	0
+live-start	9 live-RINSE:11 1000
+live-motion	9	under_stream
+live-motion	9	rinse
+live-motion	9	drain
+live-end	9 live-RINSE:11 1000	drain	complete	0.4830157	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+drive-complete	9 live-RINSE:11 1000	drain	complete	0.4830157	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+resume	9	1324
+wrap	10
+physical-part	10	1000	-412568	-	-	-	-
+resume	10	1404
+wrap	11
+physical-part	11	1002	-412588	-	-	-	-
+path	(-1.7, 0.0, -2.9)	(-0.6, 0.6, -7.0)	-1	PathComplete	6
+resume	11	1605
+wrap	12
+resume	12	1684

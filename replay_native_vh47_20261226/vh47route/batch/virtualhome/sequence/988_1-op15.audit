@@ -1,0 +1,113 @@
+planner-step	0	GotoAction
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	towel	Towel1	True	1	False
+selection	2007	wine	Wine_1	True	1	False
+selection	2011	sponge	Sponge_1	True	1	False
+selection	2012	foodfood	Cereal_1	True	1	False
+selection	2013	pot	CookingPot_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+planner-step	1	SwitchOnAction
+planner-step	2	GotoAction
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	towel	Towel1	True	1	False
+selection	2007	wine	Wine_1	True	1	False
+selection	2011	sponge	Sponge_1	True	1	False
+selection	2012	foodfood	Cereal_1	True	1	False
+selection	2013	pot	CookingPot_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	14
+planner-step	3	GrabAction
+planner-step	4	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	5	GotoAction
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+selection	1002	towel	Towel1	True	1	False
+selection	2007	wine	Wine_1	True	1	False
+selection	2011	sponge	Sponge_1	True	1	False
+selection	2012	foodfood	Cereal_1	True	1	False
+selection	2013	pot	CookingPot_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+positions	Dish_bowl_1	17
+planner-step	6	GrabAction
+planner-step	7	GotoAction
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	towel	Towel1	True	1	True
+selection	2007	wine	Wine_1	True	1	False
+selection	2011	sponge	Sponge_1	True	1	False
+selection	2012	foodfood	Cereal_1	True	1	False
+selection	2013	pot	CookingPot_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	towel	Towel1	True	1	True
+positions	Towel1	19
+planner-step	8	GrabAction
+planner-step	9	PutBackAction
+release-hand	1002	LEFT_HAND_OBJECT
+planner-step	10	GotoAction
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	18	True
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	towel	Towel1	True	1	False
+selection	2007	wine	Wine_1	True	1	False
+selection	2011	sponge	Sponge_1	True	1	False
+selection	2012	foodfood	Cereal_1	True	1	False
+selection	2013	pot	CookingPot_1	True	1	False
+selection	2008	check	Paper_2	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2001	toothbrush	Toothbrush_1	True	1	False
+selection	229	cupboard	PRE_FUR_Kitchen_cabinets_08	True	18	True
+planner-step	11	OpenAction
+wrap	0
+physical-part	0	232	-436130	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-1.4, 1.1, -2.7)	-1	PathComplete	4
+resume	0	143
+wrap	1
+physical-part	1	232	-436130	-	-	-	-
+resume	1	228
+wrap	2
+physical-part	2	1000	-449424	-	-	-	-
+path	(-1.3, 0.0, -2.9)	(-0.9, 0.6, -7.0)	-1	PathComplete	6
+resume	2	440
+wrap	3
+physical-part	3	1000	-449424	-	-	-	-
+live-start	3 live-SQUEEZE:4 1000
+live-motion	3	compress
+live-motion	3	relax
+live-end	3 live-SQUEEZE:4 1000	relax	complete	0.3839271	1	0	1	1	1	0	0	0	0	4	19	0	0
+drive-complete	3 live-SQUEEZE:4 1000	relax	complete	0.3839271	1	0	1	1	1	0	0	0	0	4	19	0	0
+resume	3	528
+wrap	4
+path	(-0.8, 0.0, -7.1)	(-0.9, 0.6, -7.0)	-1	PathComplete	2
+resume	4	663
+wrap	5
+physical-part	5	1001	-449434	-	-	-	-
+path	(-0.9, 0.0, -6.9)	(-2.7, 0.0, -5.7)	-1	PathComplete	4
+resume	5	805
+wrap	6
+physical-part	6	1001	-449434	-	-	-	-
+live-start	6 live-WASH:8 1001
+live-motion	6	wet
+live-end	6 live-WASH:8 1001	wet	spray missed	0.5688377	0	0	1	1	1	0	0	0	0	1	20	0	0

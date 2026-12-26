@@ -1,0 +1,25 @@
+{
+  "standalone": {
+    "total": 4500,
+    "reasons": {
+      "accepted": 4500
+    },
+    "traces": 10770,
+    "prior": {},
+    "snapshot": {},
+    "seven": {},
+    "changed_steps": []
+  },
+  "joint": {
+    "total": 4500,
+    "reasons": {
+      "accepted": 4500
+    },
+    "traces": 10770,
+    "prior": {},
+    "snapshot": {},
+    "seven": {},
+    "changed_steps": []
+  },
+  "across_modes": {}
+}

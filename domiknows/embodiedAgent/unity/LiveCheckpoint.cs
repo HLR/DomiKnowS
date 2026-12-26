@@ -594,7 +594,7 @@ public sealed partial class Observer {
     // can share the PUTBACK index, so change stance only at the put action.
     static IEnumerator CarryTurn(IEnumerator action,int line){
         string mode=Environment.GetEnvironmentVariable("VH_WRIST");
-        if((mode!="7" && mode!="8" && mode!="9") || commands==null || line<0 || line>=commands.Length)yield break;
+        if((mode!="7" && mode!="8" && mode!="9" && mode!="11") || commands==null || line<0 || line>=commands.Length)yield break;
         var cmd=commands[line].Split('\t');
         if(cmd[0]!="PUTBACK" && cmd[0]!="PUTIN")yield break;
         int id;
@@ -607,7 +607,7 @@ public sealed partial class Observer {
            !nav.isOnNavMesh || nav.pathPending || nav.velocity.sqrMagnitude>.001f)yield break;
         var initial=item.position;
         var rotation=nav.transform.rotation;
-        var target=Quaternion.AngleAxis(mode=="7"?10f:mode=="9"?-20f:-10f,Vector3.up)*rotation;
+        var target=Quaternion.AngleAxis(mode=="11"?20f:mode=="7"?10f:mode=="9"?-20f:-10f,Vector3.up)*rotation;
         var restore=nav.updateRotation;
         try{
             nav.updateRotation=false;
@@ -645,6 +645,18 @@ public sealed partial class Observer {
             // Unity can finish its callback before the door reaches its stop.
             Audit("watch-endpoint\t"+line+"\t"+Time.frameCount);
             for(int t=0;t<40;t++)yield return null;
+        }
+        if(Receivers && readingBook>=0 && commands!=null && line>=0 && line<commands.Length &&
+           commands[line].StartsWith("PUTOBJBACK\t"+readingBook+"\t") && !RestoreBookPose()){
+            recorder.Error=new ExecutionError("Book did not return to reading slot");yield break;
+        }
+        if(Receivers && marker>=0 && commands!=null && line>=0 && line<commands.Length &&
+           commands[line].StartsWith("PUTBACK\t"+marker+"\t")){
+            for(int settle=0;settle<10;settle++)yield return new WaitForFixedUpdate();
+            for(int t=0;t<3;t++){
+                yield return new WaitForFixedUpdate();
+                if(!ReleasedSheet()){recorder.Error=new ExecutionError("Unverified bookmark support");yield break;}
+            }
         }
         if(!recorder.BreakExecution() && Mounted)yield return Actuate(line,recorder);
         if(recorder.BreakExecution())yield break;

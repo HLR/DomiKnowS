@@ -1,0 +1,59 @@
+{
+  "standalone": {
+    "total": 438,
+    "reasons": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "traces": 4689,
+    "prior": {},
+    "snapshot": {
+      "31_1": [
+        "trace"
+      ]
+    },
+    "changed_steps": [
+      [
+        "31_1",
+        24,
+        [
+          "putobjback",
+          [
+            "sponge_1002"
+          ]
+        ],
+        "5c550c047c4bf6bf02ae012e037eb1cd671e73a0b30059dda8e1e75ea56154c9",
+        "670528852b0b8bbb2f912075d39903473b73a38f77f1e3d10a04561ccc355a1e"
+      ]
+    ]
+  },
+  "joint": {
+    "total": 438,
+    "reasons": {
+      "accepted": 427,
+      "goal": 11
+    },
+    "traces": 4689,
+    "prior": {},
+    "snapshot": {
+      "31_1": [
+        "trace"
+      ]
+    },
+    "changed_steps": [
+      [
+        "31_1",
+        24,
+        [
+          "putobjback",
+          [
+            "sponge_1002"
+          ]
+        ],
+        "5c550c047c4bf6bf02ae012e037eb1cd671e73a0b30059dda8e1e75ea56154c9",
+        "670528852b0b8bbb2f912075d39903473b73a38f77f1e3d10a04561ccc355a1e"
+      ]
+    ]
+  },
+  "across_modes": {}
+}

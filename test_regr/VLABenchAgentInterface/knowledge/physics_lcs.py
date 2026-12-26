@@ -36,18 +36,9 @@ def criterion_chain(task):
     return tuple(chain)
 
 
-def rank_for(criterion, task, options):
-    """Zero-based ascending rank requested by a rank criterion, or None when it does not apply."""
-    if criterion == "rank:second":
-        return (1 if task in PHYSICS_REVERSED else options - 2) if options >= 2 else None
-    if criterion == "rank:middle":
-        return options // 2 if options % 2 else None
-    return None
-
-
 def declare_physics(rules):
     from domiknows.graph import Concept
-    from domiknows.graph.logicalConstrain import andL, atMostL, notL, orL
+    from domiknows.graph.logicalConstrain import andL, atMostL, ifL, notL, orL
 
     request = Concept(name="physics_request")
     option = Concept(name="physics_option")
@@ -59,34 +50,40 @@ def declare_physics(rules):
     sizes = {k: request(name=f"option_count__{k}") for k in range(1, PHYSICS_MAX_OPTIONS + 1)}
     rules.rule(MEMBERSHIP, "affordance", lambda: selected("q", "s"), lambda: candidate("q", "s"))
 
-    for direction, left, right in (("max", "o", "s"), ("min", "s", "o")):
-        def allowed(a=left, b=right):
-            return notL(greater("q", a, b))
-        rules.rule(f"physics__property__{direction}", "affordance",
-                   lambda d=direction: andL(criteria[d]("q"), selected("q", "s"), candidate("q", "o")),
-                   allowed, lambda check=allowed: andL(known("q", "s"), known("q", "o"), check()))
-
     rules.rule("physics__threshold__below", "affordance",
                lambda: andL(criteria["below"]("q"), selected("q", "s"), threshold_for("q", "t")),
                lambda: orL(notL(known("q", "s")), greater("q", "t", "s")),
                lambda: andL(known("q", "s"), greater("q", "t", "s")))
 
-    # atMostL needs a fixed integer. Share each pair of bounds across tasks.
-    for label, criterion in (("second", "rank:second"), ("medium", "rank:middle")):
-        for size in sizes:
-            rank = rank_for(criterion, None, size)  # all scales normalized to increasing order
-            if rank is None:
-                continue
+    # atMostL takes a literal limit. Expand the two sides of the rank
+    # interval at graph construction, without consulting an event or its scores.
+    def ranked():
+        return andL(selected("q", "s"), orL(
+            criteria["max"]("q"), criteria["min"]("q"),
+            andL(criteria["second"]("q"), orL(*(sizes[n]("q") for n in sizes if n >= 2))),
+            andL(criteria["medium"]("q"), orL(*(sizes[n]("q") for n in sizes if n % 2)))))
 
-            def bounds(r=rank, n=size):
-                return [atMostL(andL(candidate("q", "o"), greater("q", "s", "o")), limit=r),
-                        atMostL(andL(candidate("q", "o"), greater("q", "o", "s")), limit=n - r - 1)]
+    def bounds():
+        def above(limit):
+            return atMostL(andL(candidate("q", "o"), greater("q", "o", "s")), limit=limit)
 
-            rules.rule(f"physics__{label}__n{size}", "affordance",
-                       lambda k=label, n=size: andL(criteria[k]("q"), sizes[n]("q"), selected("q", "s")),
-                       lambda counts=bounds: andL(*counts()),
-                       lambda counts=bounds: andL(known("q", "s"),
-                           atMostL(andL(candidate("q", "o"), notL(known("q", "o"))), limit=0), *counts()))
+        def below(limit):
+            return atMostL(andL(candidate("q", "o"), greater("q", "s", "o")), limit=limit)
+
+        clauses = [ifL(criteria["max"]("q"), above(0)), ifL(criteria["min"]("q"), below(0)),
+                   ifL(criteria["second"]("q"), above(1))]
+        for n in sizes:
+            if n >= 2:
+                clauses.append(ifL(andL(criteria["second"]("q"), sizes[n]("q")), below(n - 2)))
+            if n % 2:
+                clauses.append(ifL(andL(criteria["medium"]("q"), sizes[n]("q")),
+                                   andL(above(n // 2), below(n // 2))))
+        return andL(*clauses)
+
+    rules.rule("physics__rank", "affordance", ranked, bounds,
+               lambda: andL(known("q", "s"),
+                            atMostL(andL(candidate("q", "o"), notL(known("q", "o"))), limit=0),
+                            bounds()))
     concepts = [(threshold_for, "threshold_for"), (selected, "selected"), (candidate, "candidate"), (known, "known"), (greater, "greater")]
     concepts += [(concept, f"wants_{key}") for key, concept in criteria.items()]
     concepts += [(concept, f"option_count__{k}") for k, concept in sizes.items()]
@@ -192,7 +189,8 @@ class PhysicsMonitor:
         relayed = [observation for _, observation in self.knowledge.relay(event)]
         criteria = [o for o in relayed if o.name != MEMBERSHIP]
         truths = [o.truth for o in relayed]
-        satisfied = False if False in truths else (True if criteria and all(truths) else None)
+        from domiknows.embodiedAgent.history import evidence
+        from domiknows.embodiedAgent.obligations import holds
         candidates = tuple(self.block["candidates"])
         missing = [] if criteria else ["selection criterion"]
         kind = PHYSICS_PROPERTIES.get(self.task, ("material",))[0]
@@ -205,6 +203,8 @@ class PhysicsMonitor:
         missing += [f"{self.block.get('property', 'value')} of {entity}" for entity in dict.fromkeys(needed) if unknown(entity)]
         # A missing measurement is an unknown comparison. Keep that diagnostic
         # and separately require evidence before certifying a metadata answer.
+        complete = holds("criterion_proof", criterion=bool(criteria), complete=None not in truths)
+        satisfied = evidence(truths, missing or not complete)
         if self.require_decision:
             relayed.append(RequirementObservation("reflection_decidable", satisfied is not None))
         requirements, missing = tuple(relayed), tuple(missing)

@@ -35,8 +35,11 @@ def is_enclosed_container(name: Any) -> bool:
 def is_container_opened(container_name: Any, opened_entities) -> bool:
     """Match a receptacle or its named door/lid, never every object of its type."""
     name = str(container_name).strip().lower()
-    aliases = {name, *(name + suffix for suffix in ("_door", " door", "_lid", " lid"))}
-    return any(str(opened).strip().lower() in aliases for opened in opened_entities)
+    from domiknows.embodiedAgent.obligations import some, holds
+    suffixes = ("_door", " door", "_lid", " lid")
+    return some(holds("alias_match", identical=value == name, component=value.endswith(suffixes),
+                      belongs=value[len(name):] in suffixes and value.startswith(name))
+                for value in (str(x).strip().lower() for x in opened_entities))
 
 
 def is_static_fixture(name: Any) -> bool:
@@ -51,13 +54,14 @@ def entity_mapping(entity_table: Mapping[int, str] | Sequence[str]) -> dict[int,
 
 def resolve_pointer(value: Any, entities: Mapping[int, str]) -> tuple[str, bool]:
     """Resolve an explicit scene pointer; an empty scene has no valid pointers."""
+    from domiknows.embodiedAgent.execution_lcs import eligible
     if isinstance(value, bool) or value is None:
         return str(value), False
     if isinstance(value, int) or str(value).isdigit():
         index = int(value)
-        return entities.get(index, str(value)), index in entities
+        return entities.get(index, str(value)), eligible(index in entities)
     name = str(value)
-    return name, name in entities.values()
+    return name, eligible(name in entities.values())
 
 
 def operation_schema_errors(skill, params, skill_arguments, entity_table=None, *, index=0):
@@ -104,6 +108,7 @@ class PlanSemanticState:
     previous_entity: str | None = None
     completed_operations: int = 0
     completed_skills: frozenset[str] = frozenset()
+    skill_history: tuple = ()
     visited_picks: frozenset[str] = frozenset()
     subtask_destinations: tuple[str, ...] = ()  # destinations since the current subtask's pick or press
     former_destinations: frozenset[str] = frozenset()  # every destination so far
@@ -145,31 +150,30 @@ class PlanSemantics:
     def _subject(self, state, skill, entity, container):
         if self.operation_binding is not None:
             operation = self.operation_binding(skill, entity, container)
-            if operation.subject is not None:
-                return operation.subject
-            return dict(state.grounded.holdings).get(operation.hand)
-        return entity if entity is not None else state.held_entity
+            from domiknows.embodiedAgent.history import role
+            return role(operation.subject, dict(state.grounded.holdings).get(operation.hand))
+        from domiknows.embodiedAgent.history import role
+        return role(entity, state.held_entity)
 
     def initial_state(self):
         initial = self.planning.initial
         from domiknows.generation.grounded import FactState
         yes, no = set(initial.facts.positive), set(initial.facts.negative)
+        from domiknows.embodiedAgent.obligations import holds
         for fact in tuple(yes):
-            if len(fact) == 2 and fact[0] in ("open", "closed"):
+            if len(fact) == 2:
                 yes.update((fact[0], name) for name in self.entities.values()
-                           if is_container_opened(name, (fact[1],)))
-        for fact in tuple(yes):
-            if fact[0] == "open": no.add(("closed", *fact[1:]))
-            if fact[0] == "closed": no.add(("open", *fact[1:]))
-        for hand, obj in initial.holdings:
-            if obj is not None:
-                yes.add(("held", hand, obj))
-            no.update(("held", hand, entity) for entity in self.entities.values() if entity != obj)
-        initial = replace(initial, facts=FactState(frozenset(yes), frozenset(no)))
+                           if holds("propagate", linked=is_container_opened(name, (fact[1],)),
+                                    relation_allowed=fact[0] in ("open", "closed"), bound=name is not None))
+        from domiknows.embodiedAgent.history import signed_closure
+        from domiknows.embodiedAgent.execution_lcs import hand_evidence
+        hands, yes, no = hand_evidence(initial.holdings, yes, no, lambda h, x: ("held", h, x),
+                                       tuple(self.entities.values()))
+        initial = replace(initial, facts=FactState(*signed_closure(yes, no)), holdings=tuple(sorted(hands.items())))
         opened = frozenset(f[1] for f in initial.facts.positive if len(f) == 2 and f[0] == "open")
         prefix = self.planning.completed_skill_prefix
         return PlanSemanticState(grounded=initial, held_entity=dict(initial.holdings).get("right"),
-                                 opened_entities=opened, completed_operations=len(prefix), completed_skills=frozenset(prefix))
+                                 opened_entities=opened, completed_operations=len(prefix), completed_skills=frozenset(prefix), skill_history=tuple(prefix))
 
     def grounded_transition(self, state, skill, params):
         snapshot = self.rule_revision
@@ -181,40 +185,28 @@ class PlanSemantics:
             operation = self.operation_binding(skill, entity, container)
             return self.planning.evaluate(state.grounded, operation,
                                           holding_fact=lambda hand, obj: ("held", hand, obj))
-        subject = entity if entity is not None else state.held_entity
+        subject = self._subject(state, skill, entity, container)
         places = skill in ("place", "insert", "pour")
-        capabilities = []
-        if skill == "pick":
-            capabilities.append((entity, "graspable"))
-        if skill in ("open_door", "open_laptop"):
-            capabilities.append((entity, "openable"))
-        if skill == "close_door":
-            capabilities.append((entity, "closeable"))
-        if skill == "pour":
-            capabilities.append((subject, "pourable"))
+        from domiknows.embodiedAgent.execution_lcs import requirements
+        from domiknows.embodiedAgent.obligations import holds
+        needs_open = holds("needs_open", inside_required=False, placement=places,
+                           enclosed=is_enclosed_container(container))
         op = Operation(skill, subject, container, "right", grasp=skill == "pick",
-                       requires_held=skill in ("place", "pour", "insert", "lift") or (skill == "push" and container is not None), release=skill in ("place", "insert"),
-                       container_required=skill in ("insert", "pour"), affordances=tuple(capabilities), writes=tuple(x for x in (subject, container) if x is not None),
-                       preconditions=(("open", container),) if places and is_enclosed_container(container) else ())
-        yes, no = [], []
-        clear = []
-        if skill == "pick" and subject is not None:
-            clear = [(r, subject) for r in ("at", "inside", "ontop", "inserted")]
-        if places and subject is not None and container is not None:
-            relation = "poured_into" if skill == "pour" else "inside" if skill == "insert" else "at"
-            yes.append((relation, subject, container))
-            if skill == "place" and is_enclosed_container(container):
-                yes.append(("inside", subject, container))
-            if skill != "pour":
-                clear = [(r, subject) for r in ("at", "inside", "ontop", "inserted")]
-        if skill == "open_door" and entity is not None:
-            yes.extend(("open", name) for name in self.entities.values()
-                       if is_container_opened(name, (entity,)))
-            no.extend(("closed", fact[1]) for fact in yes if fact[0] == "open")
-        if skill == "close_door" and entity is not None:
-            yes.extend(("closed", name) for name in self.entities.values()
-                       if is_container_opened(name, (entity,)))
-            no.extend(("open", fact[1]) for fact in yes if fact[0] == "closed")
+                       release=skill in ("place", "insert"),
+                       writes=tuple(x for x in (subject, container) if x is not None),
+                       preconditions=(("open", container),) if needs_open else (),
+                       **requirements(subject, grasp=skill == "pick", opening=skill in ("open_door", "open_laptop"),
+                                      closing=skill == "close_door", pour=skill == "pour", placement=places,
+                                      carry=skill == "lift", push=skill == "push", targeted=container is not None,
+                                      inside=skill == "insert", visual=True))
+        if __package__:
+            from .knowledge.transition_lcs import visual_effects
+        else:
+            from knowledge.transition_lcs import visual_effects
+        doors = tuple(name for name in self.entities.values() if is_container_opened(name, (entity,))) \
+            if entity is not None and skill in ("open_door", "close_door") else ()
+        yes, no, clear = visual_effects(skill, entity, subject, container,
+                                        container is not None and is_enclosed_container(container), doors)
         revision = ()
         preserve_location = frozenset()
         if self.rule_revision is not None and skill in ("open_door", "close_door"):
@@ -230,10 +222,9 @@ class PlanSemantics:
             if callable(effects):
                 yes.extend(effects(skill, entity))
             for fact in getattr(monitor, "tracked_locations", ()):
-                if fact[1] == subject and (skill == "pick" or (places and fact[2] != container)):
+                if holds("invalidate_location", owner=fact[1] == subject, grasp=skill == "pick",
+                         places=places, changed=fact[2] != container):
                     no.append(fact)
-        if skill == "push" and subject is not None and container is not None:
-            yes.append(("pushed_to", subject, container))
         if skill in self.revision_actions and skill not in ("open_door", "close_door"):
             try:
                 action = self.revision_action(skill, params)
@@ -245,7 +236,8 @@ class PlanSemantics:
             positive, negative = set(effects.writes.positive), set(effects.writes.negative)
             positive.update(("closed", *fact[1:]) for fact in effects.writes.negative if fact[0] == "open")
             negative.update(("closed", *fact[1:]) for fact in effects.writes.positive if fact[0] == "open")
-            yes, no = (set(yes) - negative) | positive, (set(no) - positive) | negative
+            from domiknows.embodiedAgent.obligations import resolve
+            yes, no = resolve(set(yes), set(no), positive, negative)
         if self.rule_revision is not None:
             from test_regr.embodied_rule_revision import VLA_HELD_SKILLS, action_rule_transition
 
@@ -285,7 +277,8 @@ class PlanSemantics:
         action = self.revision_action(skill, params)
         _, checks = self.grounded_transition(state, skill, params)
         facts = state.grounded.facts
-        if any(check.satisfied is False for check in checks):
+        from domiknows.embodiedAgent.execution_lcs import execution_step
+        if not execution_step(True, checks):
             return Outcome.PRECONDITION_REJECTED, facts
         return self.rule_revision.dispatch(action, facts, native_executor, on_step=on_step)
 
@@ -308,17 +301,21 @@ class PlanSemantics:
             step = template.ground(action.arguments)
             bound = dict(zip(self.skill_arguments[step.name], step.arguments))
             predicates = self.evaluate_operation(state, step.name, bound)
-            valid = predicates.valid_operation and predicates.valid_pointer and not (
-                predicates.is_self_placement or predicates.targets_static_fixture or predicates.repeated_pick_entity
-                or predicates.inconsistent_container or predicates.unopened_container_placement
-            )
+            from domiknows.embodiedAgent.obligations import holds, enabled, every
+            valid = holds("expanded_step", schema=predicates.valid_operation, pointer=predicates.valid_pointer,
+                          check_distinct=enabled("distinct"), self_transfer=predicates.is_self_placement,
+                          fixture=predicates.targets_static_fixture, repeated=predicates.repeated_pick_entity,
+                          wrong_target=predicates.inconsistent_container,
+                          inaccessible=predicates.unopened_container_placement)
             successor, step_checks = self.grounded_transition(state, step.name, bound)
             checks.append(combined("affordance", [valid], labels=(f"expanded skill {step.name} is valid",)))
             checks.extend(step_checks)
             state = self.advance(state, step.name, bound, grounded=successor)
-        values = [state.grounded.facts.truth(fact) == writes.truth(fact) for fact in writes.positive | writes.negative]
+        values = [holds("expansion_agrees", declared=True, known=state.grounded.facts.truth(fact) is not None,
+                        same=state.grounded.facts.truth(fact) == writes.truth(fact))
+                  for fact in writes.positive | writes.negative]
         if values:
-            checks.append(combined("affordance", [all(values)], labels=("composed skill effects match expansion",)))
+            checks.append(combined("affordance", [every(values)], labels=("composed skill effects match expansion",)))
         return state.grounded, tuple(checks)
 
     def _arguments(self, params):
@@ -331,6 +328,7 @@ class PlanSemantics:
 
     def evaluate_operation(self, state: PlanSemanticState, skill: str, params: Mapping[str, Any]) -> OperationPredicates:
         entity, container = self._arguments(params)
+        from domiknows.embodiedAgent.obligations import holds
         placement = skill in ("place", "pour", "insert")
         subject = self._subject(state, skill, entity, container)
         return OperationPredicates(
@@ -341,15 +339,21 @@ class PlanSemantics:
             has_target_entity="target_entity_name" in params,
             has_target_container="target_container_name" in params,
             targets_button=any(value is not None and "button" in value.lower() for value in (entity, container)),
-            is_self_placement=container is not None and subject == container and (placement or skill == "push" or entity is not None),
-            targets_static_fixture=skill == "pick" and entity is not None and is_static_fixture(entity),
-            repeated_pick_entity=skill == "pick" and entity is not None and entity in state.visited_picks and entity not in self.planning.reusable_entities,
-            inconsistent_container=container is not None and
-                (expected := self.planning.destination_for(skill, subject)) is not None and container != expected,
-            unopened_container_placement=placement and container is not None and is_enclosed_container(container)
-                and not is_container_opened(container, state.opened_entities)
-                and (not self.planning.supplied or state.grounded.facts.truth(("open", container)) is False
-                     or state.grounded.facts.truth(("closed", container)) is True),
+            is_self_placement=holds("self_transfer", destination=container is not None, same=subject == container,
+                                    placement=placement, push=skill == "push", named=entity is not None),
+            targets_static_fixture=holds("fixture_pick", pick=skill == "pick", named=entity is not None,
+                                         static=is_static_fixture(entity)),
+            repeated_pick_entity=holds("repeat_pick", pick=skill == "pick", named=entity is not None,
+                                       visited=entity in state.visited_picks, reusable=entity in self.planning.reusable_entities),
+            inconsistent_container=holds("wrong_destination", destination=container is not None,
+                                         expected=(expected := self.planning.destination_for(skill, subject)) is not None,
+                                         matches=container == expected),
+            unopened_container_placement=holds("blocked_container", placement=placement, destination=container is not None,
+                                               enclosed=is_enclosed_container(container),
+                                               opened=is_container_opened(container, state.opened_entities),
+                                               supplied=self.planning.supplied,
+                                               denied=state.grounded.facts.truth(("open", container)) is False,
+                                               closed=state.grounded.facts.truth(("closed", container)) is True),
         )
 
     def primitive_observations(self, state, skill, params):
@@ -367,6 +371,9 @@ class PlanSemantics:
         except ImportError:
             from world_domain import OPTIONAL_SKILL_ARGUMENTS
         allowed = set(self.skill_arguments.get(skill, ())) | set(OPTIONAL_SKILL_ARGUMENTS.get(skill, ()))
+
+        from domiknows.embodiedAgent.obligations import enabled
+        from domiknows.embodiedAgent.binding_lcs import ready, visual_needs_hand
 
         def usable(key):
             value = params.get(key)
@@ -393,6 +400,8 @@ class PlanSemantics:
             "container_resolves": resolve_pointer(params.get("target_container_name"), self.entities)[1],
             "entity_is_button": entity is not None and "button" in entity.lower(),
             "container_is_button": container is not None and "button" in container.lower(),
+            "distinct_enabled": enabled("distinct"),
+            "subject_ready": ready(subject, state.held_entity, visual_needs_hand(skill, container is not None)),
             "subject_equals_destination": container is not None and subject == container,
             "entity_is_static_fixture": entity is not None and is_static_fixture(entity),
             "next_is_pick": skill == "pick",
@@ -412,42 +421,41 @@ class PlanSemantics:
             "target_was_destination": entity is not None and entity in state.former_destinations,
         }
 
-    def advance(self, state: PlanSemanticState, skill: str, params: Mapping[str, Any], *, grounded=None) -> PlanSemanticState:
+    def advance(self, state: PlanSemanticState, skill: str, params: Mapping[str, Any], *, grounded=None, checks=()) -> PlanSemanticState:
+        from domiknows.embodiedAgent.interval_lcs import Event, committed, project_role
+        from domiknows.embodiedAgent.obligations import holds
         if grounded is None:
-            grounded, _checks = self.grounded_transition(state, skill, params)
+            grounded, checks = self.grounded_transition(state, skill, params)
+        if not committed(checks):
+            return state
         entity, container = self._arguments(params)
+        from domiknows.embodiedAgent.history import history_set
+        event = Event(state.completed_operations, skill, "agent", "right",
+                      self._subject(state, skill, entity, container), container)
+        observed = event.visible(True)
+        if not observed:
+            return replace(state, grounded=grounded, held_entity=dict(grounded.holdings).get("right"))
+        history = state.skill_history + (skill,)
+        completed = history_set(state.completed_skills, project_role(observed, True, skill))
         if self.operation_binding is not None:
-            return replace(state, grounded=grounded, completed_operations=state.completed_operations + 1,
-                           completed_skills=state.completed_skills | {skill})
-        held = dict(grounded.holdings).get("right", state.held_entity)
-        if skill == "pick":
-            held = entity
-        elif skill in ("place", "insert"):
-            held = None
-        # Pouring retains the held vessel. Opening a door does not release it.
-        opened = state.opened_entities
-        if self.rule_revision is not None and (skill in ("open_door", "close_door") or skill in self.revision_actions or
-                self.rule_revision.extensions is not None and self.rule_revision.extensions.skill(skill) is not None):
-            opened = frozenset(name for name in opened if grounded.facts.truth(("open", name)) is not False)
-            opened |= frozenset(fact[1] for fact in grounded.facts.positive if fact[0] == "open")
-        elif skill == "open_door" and entity is not None:
-            opened = opened | {entity}
-        elif skill == "close_door" and entity is not None:
-            opened = frozenset(name for name in opened if grounded.facts.truth(("closed", name)) is not True)
-        # Explicit release effects override the legacy held-object mirror.
-        held = dict(grounded.holdings).get("right", held)
+            return replace(state, grounded=grounded, completed_operations=len(history), skill_history=history,
+                           completed_skills=completed)
+        held = dict(grounded.holdings).get("right")
+        opened = frozenset(f[1] for f in grounded.facts.positive if len(f) == 2 and f[0] == "open")
+        picks = project_role(observed, skill == "pick", entity)
+        targets = project_role(observed, skill in DESTINATION_SKILLS, container)
+        reset = holds("reset_history", visible=observed, boundary=skill in SUBTASK_STARTS)
+        recent = history_set(set(state.subtask_destinations), targets, reset=reset)
         return replace(state, grounded=grounded, held_entity=held, opened_entities=frozenset(opened),
                        destination=state.destination if state.destination is not None else container,
                        previous_skill=skill, previous_entity=entity,
-                       completed_operations=state.completed_operations + 1,
-                       completed_skills=state.completed_skills | {skill},
-                       visited_picks=state.visited_picks | ({entity} if skill == "pick" and entity is not None else set()),
-                       subtask_destinations=(() if skill in SUBTASK_STARTS else state.subtask_destinations)
-                       + ((container,) if skill in DESTINATION_SKILLS and container is not None else ()),
-                       former_destinations=state.former_destinations
-                       | ({container} if skill in DESTINATION_SKILLS and container is not None else set()))
+                       completed_operations=len(history), skill_history=history,
+                       completed_skills=completed,
+                       visited_picks=history_set(state.visited_picks, picks),
+                       subtask_destinations=tuple(sorted(recent)),
+                       former_destinations=history_set(state.former_destinations, targets))
 
     @staticmethod
     def premature_composite_eos(state: PlanSemanticState, *, min_operations=None, required_skills=None) -> bool:
-        return ((min_operations is not None and state.completed_operations < min_operations)
-                or (required_skills is not None and not set(required_skills) <= state.completed_skills))
+        from domiknows.embodiedAgent.binding_lcs import history_complete
+        return not history_complete(state.completed_operations, min_operations, required_skills, state.skill_history or state.completed_skills)

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<stdin>", line 50, in <module>
+AssertionError
+Traceback (most recent call last):
+  File "C:\Users\auszok\git\DomiKnowS\RelationalGraph\replay_native_vh47_20261226\remote.py", line 4, in <module>
+    subprocess.run(['ssh','-o','ProxyCommand=ssh -o BatchMode=yes -o HostName=100.93.208.29 -o HostKeyAlias=cracow.ihmc.us -W %h:%p cracow','gpu2','cd experiments/eai_igibson_replay && bash -s'],input=src.encode(),check=True)
+  File "C:\Users\auszok\AppData\Roaming\uv\python\cpython-3.12.11-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'ProxyCommand=ssh -o BatchMode=yes -o HostName=100.93.208.29 -o HostKeyAlias=cracow.ihmc.us -W %h:%p cracow', 'gpu2', 'cd experiments/eai_igibson_replay && bash -s']' returned non-zero exit status 1.

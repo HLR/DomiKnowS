@@ -61,11 +61,11 @@ def identities(row):
 def grasp_sources(action, receiver):
     """Only enable grasp controllers with a corresponding release assay."""
     if (action, receiver) == ("putback", "dishwasher"):
-        return ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
+        return ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn", "wideclock")
     if (action, receiver) == ("putin", "freezer"):
-        return ("reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
+        return ("reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn", "wideclock")
     if (action, receiver) == ("putback", "cupboard"):
-        return ("leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
+        return ("leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn", "wideclock")
     return ()
 
 
@@ -97,7 +97,7 @@ def valid(row, scene):
         raise ValueError("Unbound fixture trial")
     if (row["source"] == "grip") != (action in ("pour", "puton")):
         raise ValueError("Wrong assay")
-    if row["source"] in ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn"):
+    if row["source"] in ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn", "wideclock"):
         receipt = row.get("grasp_trial") or {}
         fields = receipt.get("receipt", [])
         window = receipt.get("window", [])
@@ -139,7 +139,7 @@ def valid(row, scene):
             or fields[2] != subject
             or fields[0]
             != ("carry-turn" if turning else "clearance-step" if row["source"] in ("leftstep", "rightstep")
-                else "reach-result" if row["source"] in ("reach", "inward", "outward", "clockwise", "counterturn", "wideturn") else "wrist-candidate")
+                else "reach-result" if row["source"] in ("reach", "inward", "outward", "clockwise", "counterturn", "wideturn", "wideclock") else "wrist-candidate")
             or (row["source"] == "wrist" and fields[-1] != "True")
             or not fields[1].isdigit()
             or (not turning and (not 0 <= int(fields[1]) < i
@@ -154,6 +154,11 @@ def valid(row, scene):
 
         if sweep_conflict(op, row["reset"]):
             return False
+    if row["source"] == "envelope":
+        from .flap_evidence import certified
+
+        return (scene.get("envelopes", {}).get(str(i)) == [row["trace"], row["audit"]]
+                and certified(row))
     if row["source"] == "meter":
         from .metered_release import bound_dose
 
@@ -269,6 +274,10 @@ def evaluate(row):
             return None
         # Only the conjunction is a declared DFA predicate.
         return {"compatible_pair": True}
+    if row["rule"] == SWEEP and row.get("source") == "envelope":
+        from .flap_evidence import certified
+
+        return {"fixture_sweep_clear": True} if certified(row) else None
     if row["rule"] == SWEEP and action in ("open", "close"):
         from .appliance_bindings import valid_stance
         from .skin_intervals import verified

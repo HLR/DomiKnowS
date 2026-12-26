@@ -1,0 +1,22 @@
+/home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll: OK
+64 controller contract checks passed
+DROP channels registered
+LIE channels registered
+PLUGIN channels registered
+POUR channels registered
+PULL channels registered
+PUSH channels registered
+PUTOFF channels registered
+PUTON channels registered
+READ channels registered
+RINSE channels registered
+SCRUB channels registered
+SLEEP channels registered
+SQUEEZE channels registered
+TYPE channels registered
+WASH channels registered
+WIPE channels registered
+1463293984800828294a379f45814b841924af7caabff92f2de9d710fdd9f87c  /home/auszok/experiments/eai_igibson_replay/virtualhome/legacy/exec_linux_07_01_Data/Managed/Assembly-CSharp.dll
+d0ab0cf33f8519372bbae118c668e64fdadc33a3cb1cd40e4718dadb1dba2f7c  observation/Actions.dll
+c8f7eb26ed2ebb14c949d4ea9de7863a4c7c808a14179d996326f855b9971a5a  observation/Assembly-CSharp.dll
+01e02d2348f57d70ab0fa96f622a27903f094b0660d73833dd29a59b4d7ba5f2  observation/Observer.dll

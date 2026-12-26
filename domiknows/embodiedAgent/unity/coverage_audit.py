@@ -16,7 +16,7 @@ def candidates(root, plan, index, line, live=False):
                              ("bounded24", plan), ("isolate24", plan+"-op"+str(index)),
                              ("appliance24", plan+"-op"+str(index)))
     if live=="fixtures":
-        sources+=(("extra",plan+"-op"+str(index)),("predecessor",plan+"-op"+str(index)),("sequence",plan+"-op"+str(index)),("wash",plan+"-op"+str(index)))
+        sources+=(("extra",plan+"-op"+str(index)),("predecessor",plan+"-op"+str(index)),("sequence",plan+"-op"+str(index)),("wash",plan+"-op"+str(index)),("contact",plan+"-op"+str(index)))
     for directory,label in sources:
         source = directory.replace("24","28").replace("isolate28","isolated28") if live else directory
         if live=="fixtures":
@@ -25,14 +25,14 @@ def candidates(root, plan, index, line, live=False):
         trace = folder/(label+".tsv.gz")
         if not trace.exists():
             continue
-        if directory in ("appliance24","isolate24","bounded24","extra","predecessor","sequence","wash"):
+        if directory in ("appliance24","isolate24","bounded24","extra","predecessor","sequence","wash","contact"):
             record = json.loads((folder/(label+".json")).read_text())
             if (record.get("key") != plan or record.get("prefix_only") is not True
                     or record.get("diagnostic_only") is not True):
                 raise ValueError("Mismatched prefix "+label)
-            if directory in ("extra","predecessor","sequence","wash") and record.get("status")!="completed":
+            if directory in ("extra","predecessor","sequence","wash","contact") and record.get("status")!="completed":
                 continue
-            if directory in ("predecessor","sequence","wash"):
+            if directory in ("predecessor","sequence","wash","contact"):
                 if record.get("submitted")!=index+1:continue
                 repair=json.loads((folder/(label+".repair.json")).read_text())
                 if not repair.get("geometry_search") or not repair.get("action_plan") or len(repair["indices"])<=index or (directory=="predecessor" and repair["indices"][index]>=index):continue

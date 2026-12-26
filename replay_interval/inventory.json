@@ -1,0 +1,100 @@
+{
+  "grammar": [
+    "plan_requires_eos",
+    "plan_eos_closure",
+    "plan_token_budget",
+    "plan_operation_budget",
+    "plan_progress_positions",
+    "plan_operation_arguments",
+    "plan_pattern_steps",
+    "plan_only_completed_subtasks_end"
+  ],
+  "world": [
+    "anti_self_placement",
+    "button_entity_requires_press_skill",
+    "causal__anti_self_placement",
+    "causal__destinations_stay_put",
+    "causal__distinct_subtask_destinations",
+    "composite_subgoal_completion",
+    "container_destination_consistency",
+    "grounded__affordance",
+    "grounded__capacity",
+    "grounded__compatibility",
+    "grounded__destination",
+    "grounded__goal_completion",
+    "grounded__holding",
+    "grounded__milestone_order",
+    "grounded__preservation",
+    "no_redundant_repeated_picks",
+    "observation_supported_references",
+    "official__instruction_candidates_bound_targets",
+    "official__scene_ids_bound_targets",
+    "open_before_enclosed_placement",
+    "operation_exactly_one_skill",
+    "operation_pointer_is_valid",
+    "operation_schema_is_valid",
+    "operation_starts_subtask_pattern",
+    "pick_excludes_static_fixtures",
+    "plan_completes_subtask_pattern",
+    "press_requires_button_target",
+    "skill_argument__forbidden",
+    "skill_argument__required",
+    "task__default__completion",
+    "task__default__skill_sequence",
+    "task__minimum_length",
+    "task__required_skills",
+    "task_initial_target",
+    "task_sequence_completion",
+    "task_skill_sequence",
+    "transition_matches_subtask_pattern"
+  ],
+  "causal": [
+    "anti_self_placement",
+    "distinct_subtask_destinations",
+    "destinations_stay_put"
+  ],
+  "episode": [
+    "press_answer_single_press",
+    "scene_ids_bound_targets",
+    "chosen_patterns_continue",
+    "chosen_patterns_complete",
+    "instruction_candidates_bound_targets",
+    "observation_supported_references"
+  ],
+  "selection": [
+    "ordinal_selection",
+    "chosen_has_requested_property"
+  ],
+  "complex": [
+    "complex__pick",
+    "complex__destination",
+    "complex__predecessor",
+    "complex__history",
+    "complex__final"
+  ],
+  "articulation": [
+    "articulation__required_goal"
+  ],
+  "physics": [
+    "physics__press_option_membership",
+    "physics__threshold__below",
+    "physics__rank"
+  ],
+  "poker": [
+    "poker__observations",
+    "poker__required_cards"
+  ],
+  "research": [
+    "research__fresh_observed",
+    "research__fresh_current",
+    "research__fresh_dependencies",
+    "research__evidence_known",
+    "research__evidence_holds",
+    "research__grounding_complete",
+    "research__grounding_robust",
+    "research__grounding_joint",
+    "research__grounding_unique",
+    "research__grounding_abstain_match",
+    "research__grounding_available"
+  ]
+}

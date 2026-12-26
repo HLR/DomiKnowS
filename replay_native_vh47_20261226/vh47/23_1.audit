@@ -1,0 +1,17 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	1000	stereo	Radio_1	True	1	True
+positions	Radio_1	20
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1683072	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.5, 0.0, -8.5)	-1	PathComplete	11
+resume	1	448
+wrap	2
+resume	2	456
+wrap	3
+physical-part	3	1000	-1683072	-	-	-	-
+resume	3	545

@@ -1,0 +1,62 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	241	True
+planner-step	1	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	True
+positions	Dish_plate_1	20
+grasp-options	Dish_plate_1	20	20
+planner-step	2	GotoAction
+planner-step	3	WatchAction
+planner-step	4	WatchAction
+planner-step	5	GotoAction
+selection	231	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	6	GotoAction
+selection	1000	plate	Dish_plate_1	True	1	False
+selection	1001	dishsoap	DishWashingLiquid_1	True	1	True
+planner-step	7	GrabAction
+planner-step	8	GotoAction
+planner-step	9	PutAction
+planner-step	10	GotoAction
+wrap	0
+wrap	1
+physical-part	1	1000	-2260832	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-2.8, 0.0, -5.7)	-1	PathComplete	5
+resume	1	361
+wrap	2
+resume	2	370
+wrap	3
+physical-part	3	1000	-2260832	-	-	-	-
+resume	3	378
+wrap	4
+physical-part	4	1000	-2260832	-	-	-	-
+resume	4	386
+wrap	5
+physical-part	5	231	1110438	-	-	-	-
+path	(-2.6, 0.0, -5.8)	(-1.1, 0.0, -2.9)	-1	PathComplete	4
+resume	5	516
+wrap	6
+resume	6	525
+wrap	7
+physical-part	7	1001	-2260846	-	-	-	-
+resume	7	608
+wrap	8
+resume	8	616
+wrap	9
+resume	9	698
+wrap	10
+physical-part	10	1000	-2260832	-	-	-	-
+path	(-1.2, 0.0, -2.9)	(-2.8, 0.0, -5.7)	-1	PathComplete	4
+live-start	10 live-WASH:9 1000
+live-motion	10	wet
+live-motion	10	wash
+live-motion	10	rinse
+live-end	10 live-WASH:9 1000	rinse	complete	1.090392	0	0	0	0	1	0	0	0	0	20	20	0	0
+drive-complete	10 live-WASH:9 1000	rinse	complete	1.090392	0	0	0	0	1	0	0	0	0	20	20	0	0
+live-start	10 live-RINSE:10 1000
+live-motion	10	under_stream
+live-motion	10	rinse
+live-motion	10	drain
+live-end	10 live-RINSE:10 1000	drain	complete	1.090392	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+drive-complete	10 live-RINSE:10 1000	drain	complete	1.090392	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+resume	10	915

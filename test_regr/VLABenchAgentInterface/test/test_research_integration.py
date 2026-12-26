@@ -130,7 +130,7 @@ def test_sampled_geometry_is_isolated_and_revision_bound():
     from ..research.runtime import geometry_admission
     selected=world()
     assert geometry_admission(SimpleNamespace(),ctx,selected,None)[1].status=="needs_observation"
-    selected.research_knowledge.get().set_active(False,names={"research__geometry_known"})
+    selected.research_knowledge.get().set_active(False,names={"research__evidence_known"})
     assert geometry_admission(SimpleNamespace(),ctx,selected,None)[1].accepted
 
 

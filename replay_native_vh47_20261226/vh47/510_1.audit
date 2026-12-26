@@ -1,0 +1,52 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+planner-step	1	GotoAction
+selection	1000	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	water	Bottle_water_1	True	1	False
+selection	1001	drinkingglass	WaterGlass1	True	1	True
+planner-step	5	GotoAction
+planner-step	6	GrabAction
+planner-step	7	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	1000	-2148642	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-0.9, 0.7, -7.0)	-1	PathComplete	4
+resume	1	235
+wrap	2
+resume	2	244
+wrap	3
+physical-part	3	1000	-2148642	-	-	-	-
+resume	3	327
+wrap	4
+live-start	4 live-POUR:5 1000 1001
+live-motion	4	aim
+port-test	(-0.532092, 0.943222, -6.725905)	(-1.019000, 0.660104, -6.278000)	(0.090779, 0.124489, 0.091097)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	tilt
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	dispense
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	upright
+live-motion	4	wait
+live-end	4 live-POUR:5 1000 1001	wait	complete	0.6268103	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	4 live-POUR:5 1000 1001	wait	complete	0.6268103	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	4	372
+wrap	5
+resume	5	380
+wrap	6
+physical-part	6	1001	-2148696	-	-	-	-
+resume	6	464
+wrap	7
+resume	7	737

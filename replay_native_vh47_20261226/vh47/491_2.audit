@@ -1,0 +1,72 @@
+planner-step	0	GotoAction
+selection	1	bathroom	PRE_ROO_Bathroom_01	True	142	True
+planner-step	1	GotoAction
+selection	1000	toothbrush	Toothbrush_1	True	1	True
+positions	Toothbrush_1	9
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	toothbrush	Toothbrush_1	True	1	False
+selection	1001	toothpaste	Toothpaste	True	1	True
+positions	Toothpaste	10
+planner-step	5	GotoAction
+planner-step	6	GrabAction
+wrap	0
+wrap	1
+physical-part	1	1000	-477164	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-8.0, 0.9, 0.7)	-1	PathComplete	6
+resume	1	281
+wrap	2
+resume	2	290
+wrap	3
+physical-part	3	1000	-477164	-	-	-	-
+resume	3	373
+wrap	4
+physical-part	4	1001	-477178	-	-	-	-
+path	(-7.9, 0.0, 0.7)	(-7.9, 0.9, 0.6)	-1	PathComplete	2
+resume	4	458
+wrap	5
+resume	5	466
+wrap	6
+physical-part	6	1001	-477178	-	-	-	-
+live-start	6 live-POUR:7 1001 1000
+live-motion	6	aim
+port-test	(-8.056234, 0.949858, 0.084644)	(-7.855863, 0.944951, 1.219683)	(0.226655, 0.121773, 0.025590)
+port-rejected	6	(0.000000, 0.000000, 0.000000)	range 1.160008
+port-rejected	6	(0.000000, 0.000000, 0.005758)	range 1.165642
+port-rejected	6	(0.000000, 0.000000, -0.005758)	range 1.154374
+port-rejected	6	(0.000000, 0.000000, 0.009596)	range 1.169399
+port-rejected	6	(0.000000, 0.000000, -0.009596)	range 1.15062
+port-rejected	6	(0.050997, 0.000000, 0.000000)	range 1.169896
+port-rejected	6	(0.050997, 0.000000, 0.005758)	range 1.175483
+port-rejected	6	(0.050997, 0.000000, -0.005758)	range 1.16431
+port-rejected	6	(0.050997, 0.000000, 0.009596)	range 1.179208
+port-rejected	6	(0.050997, 0.000000, -0.009596)	range 1.160587
+port-rejected	6	(-0.050997, 0.000000, 0.000000)	range 1.152294
+port-rejected	6	(-0.050997, 0.000000, 0.005758)	range 1.157966
+port-rejected	6	(-0.050997, 0.000000, -0.005758)	intercept PRE_FLO_Tile_07
+port-rejected	6	(-0.050997, 0.000000, 0.009596)	range 1.161748
+port-rejected	6	(-0.050997, 0.000000, -0.009596)	intercept PRE_FLO_Tile_07
+port-rejected	6	(0.084996, 0.000000, 0.000000)	range 1.177669
+port-rejected	6	(0.084996, 0.000000, 0.005758)	range 1.183219
+port-rejected	6	(0.084996, 0.000000, -0.005758)	range 1.17212
+port-rejected	6	(0.084996, 0.000000, 0.009596)	range 1.186921
+port-rejected	6	(0.084996, 0.000000, -0.009596)	range 1.168423
+parcel-hit	6	(-7.940858, 1.080837, 1.219683)	(-7.940858, 0.913823, 1.219683)
+live-motion	6	tilt
+parcel-hit	6	(-7.940842, 1.080837, 1.219711)	(-7.940842, 0.913823, 1.219711)
+live-motion	6	dispense
+parcel-hit	6	(-7.940841, 1.080833, 1.219713)	(-7.940841, 0.913820, 1.219713)
+parcel-hit	6	(-7.940841, 1.080832, 1.219715)	(-7.940841, 0.913818, 1.219715)
+parcel-hit	6	(-7.940841, 1.080832, 1.219715)	(-7.940841, 0.913819, 1.219715)
+parcel-hit	6	(-7.940841, 1.080831, 1.219717)	(-7.940841, 0.913818, 1.219717)
+parcel-hit	6	(-7.940839, 1.080829, 1.219719)	(-7.940839, 0.913815, 1.219719)
+parcel-hit	6	(-7.940839, 1.080837, 1.219720)	(-7.940839, 0.913823, 1.219720)
+parcel-hit	6	(-7.940839, 1.080836, 1.219721)	(-7.940839, 0.913822, 1.219721)
+parcel-hit	6	(-7.940839, 1.080836, 1.219722)	(-7.940839, 0.913823, 1.219722)
+parcel-hit	6	(-7.940840, 1.080836, 1.219723)	(-7.940840, 0.913823, 1.219723)
+live-motion	6	upright
+live-motion	6	wait
+live-end	6 live-POUR:7 1001 1000	wait	complete	0.58298	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	6 live-POUR:7 1001 1000	wait	complete	0.58298	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	6	586

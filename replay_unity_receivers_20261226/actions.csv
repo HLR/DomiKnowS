@@ -1,0 +1,11 @@
+plan,previous,selection_before,stop,deepest,attempted,verb,after,commands,planned,started,endpoints,last_resume,prefix,message
+310_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,15,[PUTBACK] <cereal> (1001) <coffe_maker> (290),POUR,unsuccessful,22,1,0,0,,unsuccessful,EXECUTION_GENERAL: Script is impossible to execute
+31_1,Live actuator blocked: 8 live-POUR:8 1000 231 no clear metering route,False,completed,30,[PUTOBJBACK] <sponge> (1002),POUR,completed,31,5,5,5,30,,
+481_2,PROCESS WALK: Can not select object: paper EXECUTION_GENERAL: Script is impossible to execute,True,completed,10,[SWITCHOFF] <computer> (417),TYPE,completed,11,4,4,4,10,,
+509_2,PROCESS WALK: Can not select object: napkin EXECUTION_GENERAL: Script is impossible to execute,True,selection,1,[WALK] <napkin> (1000),PUTOFF,unsuccessful,17,6,0,0,,unsuccessful,PROCESS WALK: Can not select object: napkin EXECUTION_GENERAL: Script is impossible to execute
+617_2,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute,True,selection,2,[FIND] <nightstand> (100),,unsuccessful,9,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: nightstand EXECUTION_GENERAL: Script is impossible to execute
+670_2,PROCESS WALK: Can not select object: desk EXECUTION_GENERAL: Script is impossible to execute,True,selection,6,[FIND] <desk> (357),TYPE,unsuccessful,24,1,0,0,,unsuccessful,PROCESS WALK: Can not select object: desk EXECUTION_GENERAL: Script is impossible to execute
+699_1,EXECUTION_GENERAL: Script is impossible to execute,False,completed,21,[LOOKAT] <computer> (417),READ,completed,22,3,3,3,21,,
+755_2,EXECUTION_GENERAL: Script is impossible to execute,False,planner,18,[PUTBACK] <cereal> (1001) <sauce_pan> (1003),POUR,unsuccessful,23,1,0,0,,completed,EXECUTION_GENERAL: Script is impossible to execute
+875_1,PROCESS WALK: Can not select object: pillow EXECUTION_GENERAL: Script is impossible to execute,True,selection,1,[WALK] <pillow> (182),LIE,unsuccessful,9,2,0,0,,unsuccessful,PROCESS WALK: Can not select object: pillow EXECUTION_GENERAL: Script is impossible to execute
+896_2,EXECUTION_GENERAL: Script is impossible to execute,False,completed,11,[PUTBACK] <notes> (1001) <novel> (1000),,completed,12,1,1,1,11,,

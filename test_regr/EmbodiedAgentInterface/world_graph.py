@@ -102,12 +102,10 @@ def _default_preconditions(actions):
         "argument_available_in_task": tuple(
             name for name, spec in ACTION_SPECS.items() if spec.min_args > 0 and spec.requires_task_entity
         ),
-        "placement_source_ready": placements,
-        "release_source_ready": tuple(
+        "source_ready": placements + ("pour",) + tuple(
             name for name in actions
             if name in {"drop", "putobjback"} or "release" in name or "realease" in name
         ),
-        "pour_source_ready": ("pour",),
         "destination_open_if_known": tuple(
             name for name in placements if _placement_relation_name(name) == "inside"
         ),
@@ -121,8 +119,9 @@ def _default_preconditions(actions):
 def _declare_precondition_constraints(actions, facts, specifications):
     """Task arguments, occupied hands, idempotence and known container access."""
     from domiknows.embodiedAgent.world import (
-        accessible_destination, argument_checks, required_argument, requirement, source_ready,
+        accessible_destination, argument_checks, required_argument, requirement,
     )
+    from domiknows.embodiedAgent.sources import eligible_source
     from domiknows.graph.logicalConstrain import andL, orL
 
     def observed(name):
@@ -139,21 +138,9 @@ def _declare_precondition_constraints(actions, facts, specifications):
                 required_argument(observed("first_argument_supplied"), observed("first_argument_in_task")),
                 argument_checks((observed("second_argument_supplied"), observed("second_argument_in_task"))),
             )
-        elif kind == "placement_source_ready":
-            # A known source must be held, or already placed at this destination.
+        elif kind == "source_ready":
             antecedent = andL(action, observed("source_state_known"))
-            conclusion = source_ready(
-                observed("selected_hand_occupied"), already_done=observed("matching_placement_exists")
-            )
-        elif kind == "release_source_ready":
-            # Releasing an already placed object is idempotent.
-            antecedent = andL(action, observed("source_state_known"))
-            conclusion = source_ready(
-                observed("selected_hand_occupied"), already_done=observed("matching_release_relation_exists")
-            )
-        elif kind == "pour_source_ready":
-            antecedent = andL(action, observed("source_state_known"))
-            conclusion = orL(observed("left_hand_occupied"), observed("right_hand_occupied"))
+            conclusion = eligible_source(observed)
         elif kind == "destination_open_if_known":
             antecedent, conclusion = accessible_destination(
                 (action,), observed("destination_supplied"),
@@ -262,9 +249,7 @@ def build_eai_world_graph(
         precondition_concepts = {
             kind: action(name=f"precondition__{kind}")
             for kind in (
-                "placement_source_ready",
-                "release_source_ready",
-                "pour_source_ready",
+                "source_ready",
                 "destination_open_if_known",
                 "argument_available_in_task",
             )

@@ -6,6 +6,8 @@ reference-derived PreparedEAIGoal state is deliberately not an input.
 
 from dataclasses import dataclass, replace
 
+from domiknows.generation.grounded_facts import GroundedState
+
 from domiknows.generation.grounded import PlanningFacts, Operation, observations, report, FactState
 from domiknows.generation.dfa.predicate_monitor import (
     PredicateBinding,
@@ -92,7 +94,8 @@ def observed_entity_allowed(entity, entities, indexed_categories):
     from test_regr.EmbodiedAgentInterface.reward import _entity_parts
 
     category, instance = _entity_parts(entity)
-    return entity in entities or (instance is not None and category in indexed_categories)
+    from domiknows.embodiedAgent.execution_lcs import eligible
+    return eligible(entity in entities, instance is not None, category in indexed_categories)
 
 
 @dataclass(frozen=True)
@@ -113,7 +116,9 @@ def valid_placement_arguments(action, args, holdings):
     if not action.endswith("_nextto_ontop"):
         return True
     hand = "left" if action.startswith("left_") else "right"
-    return len(args) == 2 and dict(holdings).get(hand) not in args
+    from domiknows.embodiedAgent.obligations import every, holds
+    return len(args) == 2 and every(holds("distinct", transfer=True, same=dict(holdings).get(hand) == arg)
+                                    for arg in args)
 
 
 def observed_arguments(action, entity, entities, categories, facts):
@@ -125,10 +130,17 @@ def observed_arguments(action, entity, entities, categories, facts):
             return pairs[0]
     parent, sep, index = entity.rpartition("_part_")
     if sep and index in {"0", "1"} and parent in entities:
-        return (entity,) if ("sliced", parent) in facts else None
+        from domiknows.embodiedAgent.obligations import holds
+        return (entity,) if holds("part_exists", parent_known=parent in entities,
+                                  decomposed=("sliced", parent) in facts, part_known=index in {"0", "1"}) else None
     if observed_entity_allowed(entity, entities, categories):
         return (entity,)
     return None
+
+
+@dataclass(frozen=True)
+class EAITransitionState(GroundedState):
+    placements: frozenset = frozenset()
 
 
 class EAIExecutor:
@@ -148,14 +160,6 @@ class EAIExecutor:
             constants=("left", "right", "character"),
         )
         initial = self.planning.initial
-        holdings = dict(initial.holdings)
-        for f in initial.facts.positive:
-            if len(f) == 3 and f[0] in ("holds_lh", "holds_rh"):
-                hand = "left" if f[0] == "holds_lh" else "right"
-                if hand in holdings and holdings[hand] != f[2]:
-                    raise ValueError("contradictory hand observations")
-                holdings[hand] = f[2]
-
         def signed(facts):
             yes, no = set(), set(facts.negative)
             for f in facts.positive:
@@ -163,36 +167,33 @@ class EAIExecutor:
                     no.add((f[0][4:], *f[1:]))
                 else:
                     yes.add(f)
-            for f in tuple(yes):
-                if f[0] == "closed":
-                    no.add(("open", *f[1:]))
-                if f[0] == "open":
-                    no.add(("closed", *f[1:]))
-            return FactState(frozenset(yes), frozenset(no))
+            from domiknows.embodiedAgent.history import signed_closure
+            return FactState(*signed_closure(yes, no))
 
         self.signed = signed
         observed = signed(initial.facts)
-        for hand, obj in holdings.items():
-            predicate = "holds_lh" if hand == "left" else "holds_rh"
-            if obj is not None and observed.truth((predicate, "character", obj)) is False:
-                raise ValueError("contradictory held-object observations")
-            if hand in dict(initial.holdings) and any(
-                len(f) == 3 and f[0] == predicate and f[2] != obj for f in observed.positive
-            ):
-                raise ValueError("contradictory held-object observations")
-        observed = observed.update(
-            (
-                ("holds_lh" if hand == "left" else "holds_rh", "character", obj)
-                for hand, obj in holdings.items()
-                if obj is not None
-            )
-        )
+        from domiknows.embodiedAgent.execution_lcs import hand_evidence
+        holdings, yes, no = hand_evidence(initial.holdings, observed.positive, observed.negative,
+                                         lambda h, x: ("holds_lh" if h == "left" else "holds_rh", "character", x))
+        observed = FactState(frozenset(yes), frozenset(no))
         self.planning = replace(
             self.planning,
             initial=replace(initial, facts=observed, holdings=tuple(sorted(holdings.items()))),
             goals=signed(self.planning.goals),
             preserve=signed(self.planning.preserve),
         )
+
+        from domiknows.embodiedAgent.shared_lcs import SharedMonitor
+        # Signed holds_lh / holds_rh facts and explicit hand maps bind the same resumption evidence.
+        if self.planning.monitors:
+            self.planning = replace(self.planning, monitors=tuple(
+                replace(m, initial=self.planning.initial.holdings) if isinstance(m, SharedMonitor) else m
+                for m in self.planning.monitors))
+        plan = self.planning
+        if plan.required_skill_sequence or plan.skill_cycle:
+            paths = (plan.required_skill_sequence,) if plan.required_skill_sequence else ()
+            sequence = SharedMonitor(paths, plan.skill_cycle, plan.completed_skill_prefix)
+            self.planning = replace(plan, monitors=(*plan.monitors, sequence))
 
     def advance(self, state, name, args, *, include_operation=False):
         from test_regr.EmbodiedAgentInterface.reward import (
@@ -207,66 +208,59 @@ class EAIExecutor:
         holdings = dict(state.holdings)
         grasp = any(word in name for word in ("grasp", "grab", "pickup", "take"))
         explicit = getattr(args, "source", None)
-        if explicit and explicit not in holdings.values():
+        from domiknows.embodiedAgent.sources import matches_source
+        from domiknows.embodiedAgent.obligations import holds, some
+        if explicit and not some(matches_source(obj, explicit) for obj in holdings.values()):
             raise ValueError("Command source is not held")
+        from domiknows.embodiedAgent.history import choose_hand
+        selected = explicit
         if name == "pour":
             from .effect_runtime import pour_source
-
-            source = explicit or pour_source(state.facts.positive, entity)
-            hand = "left" if source and holdings.get("left") == source else "right"
-        if hand is None:
-            hand = (
-                ("right" if holdings.get("right") is None else "left")
-                if grasp
-                else next(
-                    (
-                        h
-                        for h in ("right", "left")
-                        if entity is not None and holdings.get(h) == entity
-                    ),
-                    next((h for h in ("right", "left") if holdings.get(h) is not None), "right"),
-                )
-            )
+            selected = explicit or pour_source(state.facts.positive, entity)
+        hand = hand or choose_hand(holdings, selected or entity, grasp)
         transfer = "transfer_contents" in name
         relation = _placement_relation(name)
         if name.endswith("_nextto_ontop") and len(args) == 2:
             entity = args[1]
         destination = entity if relation or name == "pour" else None
-        if relation and name in {"put", "putback", "putin", "puton", "putontop"}:
+        if relation:
             from .effect_runtime import placement_source
             selected = explicit or placement_source(name, holdings, entity, _side_for_action(name))
             if selected:
-                hand = next(h for h, obj in holdings.items() if obj == selected)
+                hand = _side_for_action(name) or choose_hand(holdings, selected)
                 from ..reward import _entities_match
                 if name == "puton" and entity and _entities_match(selected, entity):
                     destination = "character"
-        subject = holdings.get(hand) if destination is not None else entity
-        water = name == "pour" and subject and subject.rsplit("_", 1)[0] == "water"
-        release = bool(water or (relation and not transfer)) or any(
-            word in name for word in ("release", "realease", "drop", "putobjback")
-        )
-        already = bool(
-            relation
-            and destination
-            and any(
-                len(f) == 3 and f[0] == relation and f[2] == destination
-                for f in state.facts.positive
-            )
-        )
-        if release and not relation and entity is not None:
-            already = any(
-                len(f) == 3
-                and f[0] in {"inside", "nextto", "ontop", "onfloor", "under"}
-                and f[1] == entity
-                for f in state.facts.positive
-            )
-        capabilities = []
-        if grasp:
-            capabilities.append((subject, "graspable"))
-        if name in ("open", "close"):
-            capabilities.append((subject, "openable"))
-        if name == "pour":
-            capabilities.append((subject, "pourable"))
+        subject = selected if destination is not None else entity
+        occupied = (holdings.get(hand),) if _side_for_action(name) else tuple(holdings.values())
+        available = holds("source_available", selected=subject is not None,
+                          occupied=some(x is not None for x in occupied))
+        distinct = holds("distinct", transfer=destination is not None, same=subject == destination)
+        valid_binding = holds("all", a=distinct, b=available if destination is not None else True)
+        from .observed_effects import observed_effects, placement_receipts, releases_hand
+        release = releases_hand(name, relation, subject, holdings.get(hand))
+        from .world_facts import precondition_observations
+        source = set(state.facts.positive)
+        for h, obj in state.holdings:
+            if obj is not None:
+                source.add(("holds_lh" if h == "left" else "holds_rh", "character", obj))
+        receipts = getattr(state, "placements", frozenset())
+        from domiknows.embodiedAgent.interval_lcs import Event
+        witnessed = next((obj for (side, action, roles), obj in receipts
+                          if Event(0, action, "agent", side, obj, roles).matches(
+                              Event(0, name, "agent", hand, obj, tuple(args)))), None)
+        primitive = precondition_observations(
+            name, args, source, self.context["generation_entity_types"],
+            source_known=hand in holdings, selected_hand=hand,
+            selected_source=(subject or witnessed) if destination is not None else None,
+            selection_available=valid_binding,
+            negative=state.facts.negative)
+        from domiknows.embodiedAgent.transitions import decide
+        already = decide("idempotent", placement=primitive["matching_placement_exists"],
+                         release_tuple=primitive["matching_release_relation_exists"])
+        from domiknows.embodiedAgent.execution_lcs import requirements
+        needs_open = holds("needs_open", inside_required=relation == "inside", placement=bool(relation),
+                           enclosed=False)
         observational = name in {"find", "lookat", "watch", "turnto", "read", "pointat"}
         op = Operation(
             name,
@@ -274,55 +268,24 @@ class EAIExecutor:
             destination,
             hand,
             grasp=grasp,
-            requires_held=bool(relation) or release or name == "pour",
             release=release,
-            affordances=tuple(capabilities),
+            **requirements(subject, grasp=grasp, opening=name in ("open", "close"), pour=name == "pour",
+                           placement=bool(relation), carry=name == "pour", inside=relation == "inside",
+                           release_action=name in {"drop", "putobjback", "left_release", "right_release", "right_realease"}),
             writes=() if observational else tuple(x for x in (subject, destination) if x),
             relation=relation,
             idempotent=already,
-            container_required=relation == "inside",
-            preconditions=(("open", destination),) if relation == "inside" else (),
+            preconditions=(("open", destination),) if needs_open else (),
         )
-        source = set(state.facts.positive)
-        for h, obj in state.holdings:
-            if obj is not None:
-                source.add(("holds_lh" if h == "left" else "holds_rh", "character", obj))
-        if transfer:
-            # Transfer the vessel's contents. The vessel remains in hand.
-            predicted = {("inside", fact[1], destination)
-                         if len(fact) == 3 and fact[0] == "inside" and fact[2] == subject
-                         else fact for fact in source}
-        else:
-            predicted = apply_observed_action(_ActionEvent(name, args), source, world_bundle=self.world)
-        if name == "find" and entity:
-            predicted.add(("nextto", "character", entity))
-        if grasp and subject:
-            predicted = {f for f in predicted if not (
-                f[0] in {"nextto", "touching", "under", "onfloor"} and subject in f[1:])}
-        if relation in {"nextto", "under"} and subject and destination:
-            # EvolvingGraph uses the target's support, or the floor itself.
-            if destination.startswith("room_floor_"):
-                predicted.add(("onfloor", subject, destination))
-            else:
-                predicted.update((f[0], subject, f[2]) for f in source
-                                 if len(f) == 3 and f[1] == destination
-                                 and f[0] in {"inside", "ontop", "onfloor"})
-        if subject and (relation == "nextto" or name.endswith("_nextto_ontop")):
-            predicted.add(("nextto", args[0], subject))
-        if self.context.get("behavior_graph_observed") and relation == "ontop":
-            # The benchmark graph has no Touching edges. A support alone
-            # is insufficient to synthesize a measured contact.
-            predicted.discard(("touching", subject, destination))
-        if name == "toggle_on" and entity and entity.startswith("dishwasher_"):
-            contents = {f[1] for f in source if len(f) == 3 and f[0] == "inside" and f[2] == entity}
-            predicted.difference_update(f for f in source if f[0] in {"dusty", "stained"} and f[1] in contents)
-        if name == "slice" and entity:
-            predicted.update((f[0], entity + suffix, *f[2:])
-                             for f in tuple(predicted) if len(f) >= 2 and f[1] == entity
-                             for suffix in ("_part_0", "_part_1"))
+        base = source if transfer else apply_observed_action(_ActionEvent(name, args), source, world_bundle=self.world)
+        predicted = observed_effects(name, args, subject, destination, relation, source, base,
+                                     grasp=grasp, behavior=self.context.get("behavior_graph_observed"))
         predicted_signed = self.signed(FactState(frozenset(predicted)))
         positive = predicted_signed.positive - source
         negative = (source - predicted_signed.positive) | predicted_signed.negative
+        from domiknows.embodiedAgent.shared_lcs import requires_contact
+        from domiknows.embodiedAgent.guidance import physically_possible
+        contact = requires_contact(name)
         revision = ()
         preserve_location = frozenset()
         if self.rule_revision is not None:
@@ -354,7 +317,9 @@ class EAIExecutor:
             op,
             positive=positive,
             negative=negative,
-            revised_precondition=revision,
+            revised_precondition=(*revision, physically_possible(entity, hand, state, contact=contact))
+            if contact else revision,
+            attempted_effects=True,
             holding_fact=lambda hand, obj: (
                 "holds_lh" if hand == "left" else "holds_rh",
                 "character",
@@ -363,39 +328,23 @@ class EAIExecutor:
             clear_relations=tuple(
                 (r, subject)
                 for r in ("inside", "ontop", "under", "onfloor")
-                if subject and (grasp or (relation and not transfer))
+                if holds("invalidate_location", owner=subject is not None, grasp=grasp,
+                         places=bool(relation), changed=not transfer)
             ),
             preserve_clear_facts=preserve_location,
         )
+        if not valid_binding:
+            next_state = state
+        receipts = placement_receipts(receipts, state, next_state, op, args)
+        if receipts and valid_binding:
+            next_state = EAITransitionState(**vars(next_state), placements=receipts)
         values = {"operation": True, **observations(checks)}
         values.update({"action:" + action: name == action for action in self.world.actions})
-        from .world_facts import precondition_observations
-
-        values.update(
-            {
-                "fact:" + key: value
-                for key, value in precondition_observations(
-                    name,
-                    args,
-                    source,
-                    self.context["generation_entity_types"],
-                    source_known=hand in holdings,
-                    selected_hand=hand,
-                    negative=state.facts.negative,
-                ).items()
-            }
-        )
+        values.update({"fact:" + key: truth for key, truth in primitive.items()})
         for kind in self.world.precondition_concepts:
             _applicable, satisfied = _precondition_status(
-                kind, name, args, source, (self.context.get("generation_entity_types") or ())
+                kind, name, args, source, primitive=primitive
             )
-            if (
-                kind in {"placement_source_ready", "release_source_ready", "pour_source_ready"}
-                and hand not in holdings
-            ):
-                satisfied = (
-                    True  # Unknown source state is separately reported, not fabricated as empty.
-                )
             values["precondition:" + kind] = bool(satisfied)
         if include_operation:
             return next_state, checks, values, op
@@ -481,9 +430,10 @@ class EAIAdapter:
         from ..observed_reward import goal_with_entities, observed_goal_outcomes
 
         events = tuple(event for _, event in state.history)
-        states = [facts for facts, _ in state.history] + [state.grounded.facts.positive]
+        states = [facts for facts, _ in state.history] + [state.grounded.facts]
         goal = goal_with_entities(self.goal, state.extra_entities)
-        return goal is not None and all(observed_goal_outcomes(goal, states, events, self.world))
+        from domiknows.embodiedAgent.obligations import every
+        return goal is not None and every(observed_goal_outcomes(goal, states, events, self.world))
 
     def finish(self, state):
         if state.pending is None:
@@ -509,21 +459,21 @@ class EAIAdapter:
         args = bind(self.commands, state.command_index, state.pending, state.args, state.grounded.holdings)
         if args is None:
             return None
-        from domiknows.embodiedAgent.guidance import physically_possible, placement_receipts
+        from domiknows.embodiedAgent.guidance import physically_possible
+        from domiknows.embodiedAgent.shared_lcs import requires_contact
         from ..reward import _side_for_action
         if args and not physically_possible(
                 args[0], _side_for_action(state.pending), state.grounded, placed=state.placed,
                 release=self.check_release and state.pending.endswith(("_release", "_realease")),
-                contact=state.pending in {"switchon", "switchoff", "touch"}):
+                contact=requires_contact(state.pending)):
             return None
         successor, checks, values, operation = self.executor.advance(
             state.grounded, state.pending, args, include_operation=True)
-        placed = placement_receipts(state.placed, state.grounded, successor, operation)
+        placed = tuple(sorted((key[0], obj) for key, obj in getattr(successor, "placements", ())))
         history = state.history
         if self.trace_goal:
-            from ..reward import _ActionEvent
-
-            history += ((state.grounded.facts.positive, _ActionEvent(state.pending, state.args)),)
+            from domiknows.embodiedAgent.history import Witness
+            history += ((state.grounded.facts, Witness.from_operation(operation, state.args)),)
         extra = state.extra_entities
         if self.goal is not None and (self.goal.indexed_categories or self.goal.landmarks):
             extra = extra.union(name for name in state.args if name not in self.goal.types)
@@ -662,17 +612,18 @@ def bind_eai_policy(dfa, vocabulary, context):
     completion = adapter.executor.planning.completion(adapter.start_state.grounded)
     from domiknows.generation.dfa.core import with_initial_completion
 
-    allow_noop = bool(context.get("allow_empty_observed_plan")) or bool(
-        completion.applicable
-        and completion.satisfied is True
-        and not completion.missing
-        and not context.get("task_skill_sequence")
-    )
-    if adapter.goal is not None:
-        allow_noop = adapter.goal_satisfied(adapter.start_state) and not context.get("task_skill_sequence")
+    from domiknows.embodiedAgent.history import proven
+    from domiknows.embodiedAgent.obligations import holds
+    override = bool(context.get("allow_empty_observed_plan"))
+    proof = (adapter.goal_satisfied(adapter.start_state) if adapter.goal is not None
+             else proven(completion, override))
+    allow_noop = holds("empty_plan", proven=proof,
+                       sequence_done=holds("sequence_done", pending_sequence=bool(context.get("task_skill_sequence")),
+                                           override=override, goal_bound=adapter.goal is not None),
+                       history_met=True, length_met=not dfa.requires_nonempty_plan, pending=False)
     eos = vocabulary.label_for_token(vocabulary.eos_token)
     # EOS-padded batches must recognize the same empty plan as a single EOS.
-    grammar = with_initial_completion(dfa, eos, enabled=allow_noop and not dfa.requires_nonempty_plan, repeat=True)
+    grammar = with_initial_completion(dfa, eos, enabled=allow_noop, repeat=True)
     grammar = bind_contextual_dfa(grammar, dfa.generation_graph, context)
     policy = PredicateMonitorDFA(grammar, dfa.constraint_program, adapter)
     if adapter.goal is not None and not adapter.goal.unresolved:

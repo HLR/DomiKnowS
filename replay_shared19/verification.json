@@ -1,0 +1,148 @@
+{
+  "references": {
+    "eai": {
+      "standalone": {
+        "episodes": 438,
+        "outcomes": {
+          "accepted": 427,
+          "goal": 11
+        },
+        "transitions": 4689,
+        "changes": {}
+      },
+      "joint": {
+        "episodes": 438,
+        "outcomes": {
+          "accepted": 427,
+          "goal": 11
+        },
+        "transitions": 4689,
+        "changes": {}
+      },
+      "disagreements": []
+    },
+    "vlabench": {
+      "standalone": {
+        "episodes": 4500,
+        "outcomes": {
+          "accepted": 4500
+        },
+        "transitions": 10770,
+        "changes": {}
+      },
+      "joint": {
+        "episodes": 4500,
+        "outcomes": {
+          "accepted": 4500
+        },
+        "transitions": 10770,
+        "changes": {}
+      },
+      "disagreements": []
+    }
+  },
+  "partial_eai": 416,
+  "shared_cases": 11370,
+  "eai_effects": 3350,
+  "visual_semantics": 13752,
+  "additional_truth_tables": {
+    "contact_action": {
+      "rows": 16,
+      "changed": 15
+    },
+    "effective_write": {
+      "rows": 4,
+      "changed": 1
+    },
+    "interval_covered": {
+      "rows": 32,
+      "changed": 3
+    },
+    "authorized_resume": {
+      "rows": 16,
+      "changed": 1
+    },
+    "resume_binding": {
+      "rows": 8,
+      "changed": 3
+    },
+    "interval_window": {
+      "rows": 8,
+      "changed": 3
+    },
+    "position_proof": {
+      "rows": 8,
+      "changed": 1
+    },
+    "interval_member": {
+      "rows": 4,
+      "changed": 1
+    },
+    "advance_witness": {
+      "rows": 64,
+      "changed": 6
+    },
+    "signed_witness": {
+      "rows": 8,
+      "changed": 4
+    },
+    "count_proven": {
+      "rows": 4,
+      "changed": 1
+    },
+    "part_evidence": {
+      "rows": 8,
+      "changed": 1
+    },
+    "transfer_guard": {
+      "rows": 4,
+      "changed": 1
+    },
+    "expansion_proof": {
+      "rows": 8,
+      "changed": 1
+    },
+    "resource_allowed": {
+      "rows": 16,
+      "changed": 3
+    },
+    "release_allowed": {
+      "rows": 64,
+      "changed": 19
+    }
+  },
+  "existing_ablation_checks": 18,
+  "new_ablation_checks": [
+    "test_disable_restore[29-preferred-<lambda>-apple-None]",
+    "test_disable_restore[30-release_allowed-<lambda>-False-True]",
+    "test_disable_restore[31-contact_action-<lambda>-False-True]",
+    "test_disable_restore[38-interval_window-<lambda>-True-False]",
+    "test_disable_restore[43-receipt-<lambda>-True-False]",
+    "test_disable_restore[46-sequence-<lambda>-True-False]",
+    "test_disable_restore[51-part_evidence-<lambda>-True-False]",
+    "test_disable_restore[55-expansion_agrees-<lambda>-False-True]",
+    "test_disable_restore[56-position_proof-<lambda>-True-False]",
+    "test_disable_restore[58-ordered_witness-<lambda>-True-False]",
+    "test_disable_restore[69-continuation_root-<lambda>-True-False]",
+    "test_disable_restore[71-transfer_guard-transfer-False-True]",
+    "test_disable_restore[74-signed_witness-<lambda>-True-False]",
+    "test_disable_restore[75-possible_truth-<lambda>-None-False]",
+    "test_disable_restore[76-covered-<lambda>-True-False]",
+    "test_disable_restore[77-count_proven-<lambda>-True-False]",
+    "test_disable_restore[80-record_role-<lambda>-True-False]",
+    "test_disable_restore[83-authorized_resume-resume-True-False]",
+    "test_disable_restore[85-history_member-<lambda>-True-False]",
+    "test_disable_restore[55-expansion_proof-expanded-True-False]",
+    "test_disable_restore[55-effective_write-expanded-True-False]",
+    "test_disable_restore[38-interval_member-<lambda>-True-False]",
+    "test_disable_restore[58-advance_witness-<lambda>-True-False]",
+    "test_disable_restore[76-interval_covered-<lambda>-True-False]",
+    "test_disable_restore[83-resume_binding-<lambda>-False-True]"
+  ],
+  "projection_removal_checks": 9,
+  "integration_passed": 97,
+  "regression_passed": 542,
+  "skipped": [
+    "test_live_joint_adapter_against_optional_simulator"
+  ]
+}

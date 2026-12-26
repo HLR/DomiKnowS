@@ -112,8 +112,8 @@ def test_repeated_events_and_missing_interior_samples():
     ("research__grounding_robust",ambiguity()),
     ("research__fresh_observed",freshness("predicted")),
     ("research__fresh_current",freshness(step=2)),
-    ("research__spatial_holds",spatial_raw([2,0,0],[1,0,0])),
-    ("research__spatial_known",spatial_raw([0,0,0],[1,0,0],"camera")),
+    ("research__evidence_holds",spatial_raw([2,0,0],[1,0,0])),
+    ("research__evidence_known",spatial_raw([0,0,0],[1,0,0],"camera")),
 ])
 def test_formula_disable_changes_acceptance_after_recompile(name,raw):
     k=build_research_knowledge();m=monitor(k,raw)

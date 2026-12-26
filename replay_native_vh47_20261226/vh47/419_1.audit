@@ -1,0 +1,33 @@
+planner-step	0	GotoAction
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	2004	knife	Cutlery_Knife_1	True	1	False
+selection	2010	sponge	Sponge_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	2004	knife	Cutlery_Knife_1	True	1	False
+selection	2010	sponge	Sponge_1	True	1	False
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	2004	knife	Cutlery_Knife_1	True	1	False
+selection	2010	sponge	Sponge_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	2004	knife	Cutlery_Knife_1	True	1	False
+selection	2010	sponge	Sponge_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	2001	basketforclothes	Clothes_pile_1	True	1	False
+selection	2002	spoon	Spoon_1	True	1	False
+selection	2004	knife	Cutlery_Knife_1	True	1	False
+selection	2010	sponge	Sponge_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	WatchAction

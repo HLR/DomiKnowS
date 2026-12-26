@@ -1,0 +1,65 @@
+planner-step	0	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	184	True
+planner-step	1	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2018	cup	PRE_PRO_Mug_01	True	1	False
+selection	2020	phone	Cellphone_1b	True	1	False
+selection	2005	napkin	Napkin_2	True	1	False
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+planner-step	6	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	7	GrabAction
+planner-step	8	TouchAction
+planner-step	9	GotoAction
+selection	2003	clothespants	Clothes_pants_1	True	1	False
+selection	2011	oil	Condiment_bottle_1	True	1	False
+selection	2016	check	Paper_2	True	1	False
+selection	2012	oil	Condiment_bottle_1	True	1	False
+selection	2017	pot	CookingPot_1	True	1	False
+selection	2019	pot	CookingPot_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+planner-step	10	GrabAction
+planner-step	11	WatchAction

@@ -1,0 +1,12 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	2	GotoAction
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+positions	PRE_ELE_Keyboard_03	9
+planner-step	3	GotoAction
+planner-step	4	GrabAction
+planner-step	5	GotoAction
+selection	1000	pc	PC	True	3	True
+selection	1000	pc	PC	True	3	True

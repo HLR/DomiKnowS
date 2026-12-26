@@ -121,44 +121,24 @@ def physically_possible(
 ):
     """Use explicit contrary observations only. An absent observation stays unknown."""
     hands = dict(world.holdings)
-    if release:
-        if (
-            hand in hands
-            and hands[hand] != subject
-            and (hands[hand] is not None or dict(placed).get(hand) != subject)
-        ):
-            return False
-        if any(other != hand and held == subject for other, held in hands.items()):
-            return False
-    if contact:
-        positive = world.facts.positive
-        near = any((r, "character", subject) in positive for r in ("nextto", "near"))
-        distant = ("near", "character", subject) in world.facts.negative or (
-            "far",
-            "character",
-            subject,
-        ) in positive
-        if distant and not near:
-            return False
-    return True
+    from .obligations import holds, some
+    allowed = holds("release_allowed", release=release, known=hand in hands,
+                    matches=hands.get(hand) == subject, empty=hands.get(hand) is None,
+                    receipt=dict(placed).get(hand) == subject,
+                    other_holds=some(obj == subject for other, obj in hands.items() if other != hand))
+    positive = world.facts.positive
+    access = holds("accessible", contact=contact, near=("near", "character", subject) in positive,
+                   adjacent=("nextto", "character", subject) in positive,
+                   far=("far", "character", subject) in positive,
+                   negative_near=("near", "character", subject) in world.facts.negative)
+    return holds("all", a=allowed, b=access)
 
 
 def placement_receipts(previous, before, after, operation):
     """Match a separate release acknowledgement to a placement by the same hand."""
-    records = dict(previous)
-    hand = operation.hand
-    if operation.grasp or operation.release:
-        records.pop(hand, None)
-        records = {h: o for h, o in records.items() if o != operation.subject}
-    if (
-        operation.relation
-        and operation.release
-        and operation.subject
-        and dict(before.holdings).get(hand) == operation.subject
-        and dict(after.holdings).get(hand) is None
-    ):
-        records[hand] = operation.subject
-    return tuple(sorted(records.items()))
+    from .history import receipts
+    prior = {((hand, None, ()), obj) for hand, obj in previous}
+    return tuple(sorted((key[0], obj) for key, obj in receipts(prior, before, after, operation, ())))
 
 
 def role_hints(instruction, entities):

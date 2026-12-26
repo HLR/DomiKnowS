@@ -370,6 +370,15 @@ def load_payload(
         if receiver == "sink" and (b[1] - a[1] > 0.04 or min((b - a)[[0, 2]]) < 0.12):
             continue
         floors.append((other, a, b))
+    if receiver == "oven":
+        from .article_fit import oven_surface
+
+        floors = [oven_surface(p, bodies, parts, dest)]
+    if receiver == "dishrack" and len(floors) == 1 and fixed[floors[0][0]] == "papertray":
+        from .drying_platform import attach
+
+        floor, result["board"] = attach(p, floors[0], fixed, body, dest)
+        floors = [floor]
     result.update(kind=kind, supports=len(floors), occupants=sorted(required))
     if not floors or not result["accessible"]:
         return result
@@ -546,6 +555,7 @@ def load_payload(
                     "sink",
                     "dishrack",
                     "bed",
+                    "oven",
                     "mousepad",
                     "washing_machine",
                 ):
@@ -727,6 +737,7 @@ def load_payload(
                 trial.update(bottle_model=bottle.MODEL, mass_trials=len(drift))
             trial.pop("blocker", None)
             trial["support_part"] = (
+                result["board"]["model"] if "board" in result else
                 result["stack"]["model"] if "stack" in result else load_basket.MODEL
                 if "basket" in result
                 else next(parts[j][2] for j, v in bodies.items() if v[0] == support)

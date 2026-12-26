@@ -90,18 +90,14 @@ def test_compiled_complex_rules_reject_what_the_templates_rejected(knowledge, na
 
 def test_rules_are_generated_from_the_tables(knowledge):
     names = set(knowledge.enforce_constraints)
-    assert len(names) == 26
-    assert {n for n in names if n.startswith("complex__cook__")} == {
-        "complex__cook__pick", "complex__cook__destination", "complex__cook__placed", "complex__cook__at",
-    }
-    assert {"complex__book__order", "complex__chemistry__return_after_pour",
-            "complex__hammer__predecessor", "complex__hammer__steps_done"} <= names
+    assert names == {"complex__pick", "complex__destination", "complex__predecessor",
+                     "complex__history", "complex__final"}
 
 
 @pytest.mark.parametrize("rule,name,prefix,step", [
-    ("complex__book__order", "book", (), ("pick", {"target_entity_name": "century19_second_book"})),
-    ("complex__hammer__predecessor", "hammer", (), ("pick", {"target_entity_name": "the night_painting"})),
-    ("complex__chemistry__return_after_pour", "chemistry",
+    ("complex__predecessor", "book", (), ("pick", {"target_entity_name": "century19_second_book"})),
+    ("complex__predecessor", "hammer", (), ("pick", {"target_entity_name": "the night_painting"})),
+    ("complex__predecessor", "chemistry",
      (("pick", {"target_entity_name": "HCl"}),), ("place", {"target_container_name": "table"})),
 ])
 def test_deactivating_a_complex_rule_removes_its_order_violation(rule, name, prefix, step):
@@ -163,5 +159,5 @@ def test_generic_cooking_completion_checks_history_and_location(knowledge):
         return {r.name for check in monitor.completion(state) for r in check.requirements if r.truth is False}
 
     assert violations(required) == set()
-    assert violations(required[:2]) == {"complex__cook__placed"}
-    assert violations(required, ["garlic"]) == {"complex__cook__at"}
+    assert violations(required[:2]) == {"complex__history"}
+    assert violations(required, ["garlic"]) == {"complex__final"}

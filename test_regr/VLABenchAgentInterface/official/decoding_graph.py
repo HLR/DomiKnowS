@@ -81,21 +81,7 @@ def build_decoding_graph(name="vlabench_decoding_knowledge"):
     return DecodingGraph(graph, o, p)
 
 
-def advance_chosen(patterns, prefixes, skill):
-    """Keep both completed and extendible parses of an ambiguous prefix."""
-    following = set()
-    for prefix in prefixes:
-        candidate = prefix + (skill,)
-        for pattern in patterns:
-            if pattern[:len(candidate)] == candidate:
-                following.add(() if len(candidate) == len(pattern) else candidate)
-    return tuple(sorted(following))
-
-
-def can_finish_chosen(patterns, following, remaining):
-    return remaining >= 0 and any(not prefix or any(
-        pattern[:len(prefix)] == prefix and len(pattern) - len(prefix) <= remaining
-        for pattern in patterns) for prefix in following)
+from domiknows.embodiedAgent.history import advance_patterns as advance_chosen, can_finish as can_finish_chosen
 
 
 @lru_cache(maxsize=1)

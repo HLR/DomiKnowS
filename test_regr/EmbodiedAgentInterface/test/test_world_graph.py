@@ -171,16 +171,12 @@ def test_default_precondition_registry_and_verification():
     assert not any(name.startswith("action_effect__") for name in bundle.default_constraint_names)
     assert not any(name.startswith("state_mutex__") for name in bundle.default_constraint_names)
     assert {spec.kind for spec in bundle.default_preconditions} == {
-        "placement_source_ready",
-        "release_source_ready",
-        "pour_source_ready",
+        "source_ready",
         "destination_open_if_known",
         "argument_available_in_task",
     }
     assert set(bundle.precondition_concepts) == {
-        "placement_source_ready",
-        "release_source_ready",
-        "pour_source_ready",
+        "source_ready",
         "destination_open_if_known",
         "argument_available_in_task",
     }
@@ -217,7 +213,7 @@ def test_default_precondition_registry_and_verification():
     blocked_fast = evaluate_default_world_constraints(
         blocked_states, event, bundle
     )
-    holding_name = "action_precondition__placement_source_ready"
+    holding_name = "action_precondition__source_ready"
     open_name = "action_precondition__destination_open_if_known"
     assert blocked_graph.results[holding_name]["satisfied"] == 0.0
     assert blocked_graph.results[open_name]["satisfied"] == 0.0
@@ -317,6 +313,7 @@ def test_complete_benchmark_bypass_and_scale():
     )
     largest = None
     precondition_trajectories = 0
+    violations = {}
     for sample in examples:
         prepared = prepare_eai_goal(sample, vocabulary)
         precondition_evaluation = evaluate_default_world_constraints(
@@ -326,14 +323,11 @@ def test_complete_benchmark_bypass_and_scale():
         )
         if precondition_evaluation is not None:
             precondition_trajectories += 1
-            assert precondition_evaluation.score == 1.0, (
-                sample["task_id"],
-                {
-                    name: result
-                    for name, result in precondition_evaluation.results.items()
+            if precondition_evaluation.score != 1.0:
+                violations[sample["task_id"]] = {
+                    name: result["satisfied"] for name, result in precondition_evaluation.results.items()
                     if result["applicable"] and result["satisfied"] < 100.0
-                },
-            )
+                }
         if largest is None or len(prepared.entity_universe) > len(largest[0].entity_universe):
             largest = (prepared, sample)
         ordinary = evaluate_goal_satisfaction(sample["target_action_tokens"], sample, vocabulary)
@@ -349,6 +343,13 @@ def test_complete_benchmark_bypass_and_scale():
         assert with_world_empty["world_constraint_score"] is None
         assert with_world_empty["rl_reward_score"] == ordinary_empty["is_success"]
 
+    # Both items beside the sink were placed by the right hand. Neither
+    # supplies the missing left-hand source for the last operation.
+    assert violations == {
+        "cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07": {
+            "action_precondition__source_ready": 75.0,
+        },
+    }
     assert precondition_trajectories > 0
 
     prepared, sample = largest

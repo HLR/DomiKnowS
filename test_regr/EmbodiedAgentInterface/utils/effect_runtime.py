@@ -5,38 +5,29 @@ relation tuples are grounding. The DomiKnowS formulas choose which writes run.
 """
 
 from .state_effects import INPUTS, RESULTS, POSTURES, REVERSIBLE_STATES, SINGLE_STATES, state_effect_program
-from domiknows.generation.dfa.predicate_monitor import _evaluate
+from domiknows.embodiedAgent.effects import project
+from domiknows.embodiedAgent.sources import matches_source, choose_source, admissible
+from domiknows.embodiedAgent.transitions import update_facts
 
 
-_SWITCH_ALIASES = {
-    **dict.fromkeys(("toggle_on", "switchon", "switch_on", "turnon"), "turn_on"),
-    **dict.fromkeys(("toggle_off", "switchoff", "switch_off", "turnoff"), "turn_off"),
-}
+from domiknows.embodiedAgent.shared_lcs import _SWITCH_ALIASES
 
 
 def placement_source(action, held, destination, side):
     """The compact VirtualHome label retains the receiver, except PUTON names the garment."""
     from ..reward import _entities_match
-    if side:
-        return held.get(side) or held.get("right") or held.get("left")
-    candidates = [held[h] for h in ("right", "left") if held.get(h)]
-    if action == "puton" and destination:
-        return next((x for x in candidates if _entities_match(x, destination)), next(iter(candidates), None))
-    if action in {"put", "putback", "putin", "putontop"}:
-        other = next((x for x in candidates if x != destination), None)
-        if other:
-            return other
-    return next(iter(candidates), None)
+    candidates = [held.get(h) for h in ((side,) if side else ("right", "left"))]
+    garments = {x for x in candidates if x and destination and _entities_match(x, destination)}
+    return choose_source(candidates, destination, garments if action == "puton" else (),
+                         transfer=action != "puton")
 
 
 def pour_source(facts, destination=None):
-    """Recover the omitted source from held objects, preferring a known pourable."""
+    """Bind the two hands and unary capability evidence."""
     hands = {fact[0]: fact[2] for fact in facts if len(fact) == 3 and fact[1] == "character"
              and fact[0] in {"holds_lh", "holds_rh"}}
-    held = [hands[side] for side in ("holds_rh", "holds_lh") if side in hands]
-    # A vessel being filled may itself be pourable. Never prefer it to a distinct held source.
-    held = [obj for obj in held if obj != destination] or held
-    return next((obj for obj in held if ("pourable", obj) in facts), held[0] if held else None)
+    held = [hands.get(side) for side in ("holds_rh", "holds_lh")]
+    return choose_source(held, destination, {x for x in held if ("pourable", x) in facts})
 
 
 def effect_observations(event, state, held, goal_facts):
@@ -48,20 +39,14 @@ def effect_observations(event, state, held, goal_facts):
     relation = _placement_relation(action)
     grasp = any(word in action for word in ("grasp", "grab", "pickup", "take"))
     release = any(word in action for word in ("release", "realease", "drop", "putobjback"))
-    hand = side or ("right" if held["right"] is None else "left")
+    from domiknows.embodiedAgent.history import choose_hand
+    hand = side or choose_hand(held, obj, grasp=True)
     source = None
     if relation:
         source = placement_source(action, held, obj, side)
     elif release:
-        source = (
-            (
-                held.get(side)
-                if side
-                else next((value for value in held.values() if obj and value == obj), None)
-            )
-            or held.get("right")
-            or held.get("left")
-        )
+        candidates = (held.get(side),) if side else (held.get("right"), held.get("left"))
+        source = next((value for value in candidates if matches_source(value, obj)), None)
     elif action == "pour":
         goal_source = next(
             (
@@ -79,7 +64,7 @@ def effect_observations(event, state, held, goal_facts):
             ),
             None,
         )
-        source = source or pour_source(state, obj) or held.get("right") or held.get("left")
+        source = source or pour_source(state, obj)
     if getattr(event.args, "source", None) is not None:
         source = event.args.source
         if source not in held.values():
@@ -91,6 +76,8 @@ def effect_observations(event, state, held, goal_facts):
     )
     if "nextto_ontop" in action and len(event.args) == 2:
         destination = event.args[1]
+    if source is not None and not admissible(source, None, destination, bool(relation) or action == "pour"):
+        source = None
     effective_relation = (
         "onfloor"
         if relation == "ontop" and destination and destination.startswith("room_floor_")
@@ -162,7 +149,7 @@ def effect_observations(event, state, held, goal_facts):
         if len(fact) >= 2
         and fact[0] in {"inside", "onfloor", "ontop", "under"}
         and source
-        and _entities_match(fact[1], source)
+        and fact[1] == source
     }
     writes["placement"] = {
         (
@@ -186,7 +173,7 @@ def effect_observations(event, state, held, goal_facts):
     writes["floor_goal"] = {
         fact
         for fact in goal_facts
-        if len(fact) == 3 and fact[0] == "onfloor" and source and _entities_match(fact[1], source)
+        if len(fact) == 3 and fact[0] == "onfloor" and source and fact[1] == source
     }
     writes.update(
         poured_inside={("inside", source, obj)},
@@ -203,28 +190,9 @@ def effect_observations(event, state, held, goal_facts):
 def apply_event_effects(event, state, held, goal_facts=(), *, program=None):
     """Execute implication consequences generically; rule names are not read."""
     values, bindings = effect_observations(event, state, held, goal_facts)
-    additions, removals = set(), set()
-
-    def assign(expression, truth=True):
-        operator, *args = expression
-        if operator == "andL" and truth:
-            for child in args:
-                assign(child)
-        elif operator == "notL":
-            assign(args[0], not truth)
-        elif operator == "predicate" and args[0].startswith("result:"):
-            (additions if truth else removals).update(bindings[args[0][len("result:") :]])
-        else:
-            raise ValueError(f"Unsupported effect consequence: {expression}")
-
-    for rule in (program or state_effect_program()).rules:
-        if rule.expression[0] != "ifL":
-            raise ValueError("Effect rules must be implications")
-        if _evaluate(rule.expression[1], values):
-            assign(rule.expression[2])
-    if additions & removals:
-        raise ValueError("Declared effects assign conflicting truth to the same fact")
-    result = (set(state) - removals) | additions
+    additions, removals = project(program or state_effect_program(), values, bindings)
+    positive, _ = update_facts(set(state), set(), additions, removals)
+    result = set(positive)
     for hand_name in ("left", "right"):
         predicate = "holds_lh" if hand_name == "left" else "holds_rh"
         held[hand_name] = next(

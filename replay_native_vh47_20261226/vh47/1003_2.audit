@@ -1,0 +1,45 @@
+planner-step	0	GotoAction
+selection	2008	oil	Condiment_bottle_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2007	foodfood	Cereal_1	True	1	False
+selection	2009	cup	Mug_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2008	oil	Condiment_bottle_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2007	foodfood	Cereal_1	True	1	False
+selection	2009	cup	Mug_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	2	SwitchOnAction
+planner-step	3	GotoAction
+selection	2008	oil	Condiment_bottle_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2007	foodfood	Cereal_1	True	1	False
+selection	2009	cup	Mug_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2005	check	Paper_2	True	1	False
+selection	2008	oil	Condiment_bottle_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2007	foodfood	Cereal_1	True	1	False
+selection	2009	cup	Mug_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	4	SitAction
+planner-step	5	GotoAction
+selection	2008	oil	Condiment_bottle_1	True	1	False
+selection	2010	napkin	Napkin_2	True	1	False
+selection	2011	pencil	mH_BookSet04_Pen	True	1	False
+selection	2003	knife	Cutlery_Knife_1	True	1	False
+selection	2007	foodfood	Cereal_1	True	1	False
+selection	2009	cup	Mug_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	6	GrabAction
+planner-step	7	TouchAction
+planner-step	8	WatchAction

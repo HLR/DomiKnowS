@@ -25,11 +25,11 @@ def measured_step(fields, source):
         return False
 
 
-TURNS = {"clockwise": "7", "counterturn": "8", "wideturn": "9"}
+TURNS = {"clockwise": "7", "counterturn": "8", "wideturn": "9", "wideclock": "11"}
 
 
 def turn_samples(data, owner, index, mode=None):
-    steps = 20 if mode == "wideturn" else 10
+    steps = 20 if mode in ("wideturn", "wideclock") else 10
     parts, _, tracks = data
     found = []
     for key, part in parts.items():
@@ -84,10 +84,10 @@ def measured_turn(row, proof):
         a, b = xyz(start), xyz(end)
         path = proof["turn"]
         if (
-            len(path) != (22 if mode == "9" else 12)
+            len(path) != (22 if mode in ("9", "11") else 12)
             or len(a) != 3
             or len(b) != 3
-            or not 0.01 < math.dist(a, b) < (0.25 if mode == "9" else 0.2)
+            or not 0.01 < math.dist(a, b) < (0.25 if mode in ("9", "11") else 0.2)
         ):
             return False
         if any(

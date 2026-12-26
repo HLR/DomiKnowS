@@ -1,0 +1,62 @@
+planner-step	0	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+planner-step	1	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+planner-step	2	SwitchOnAction
+planner-step	3	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	4	SitAction
+planner-step	5	GotoAction
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	410	853644	-	-	-	-
+physical-part	2	410	853820	-	-	-	-
+physical-part	2	410	854016	-	-	-	-
+resume	2	83
+wrap	3
+physical-part	3	352	852906	-	-	-	-
+physical-part	3	352	852938	-	-	-	-
+physical-part	3	352	852870	-	-	-	-
+physical-part	3	352	852920	-	-	-	-
+physical-part	3	352	854208	-	-	-	-
+physical-part	3	352	853182	-	-	-	-
+physical-part	3	352	854154	-	-	-	-
+path	(5.2, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	3	225
+wrap	4
+physical-part	4	352	852906	-	-	-	-
+physical-part	4	352	852938	-	-	-	-
+physical-part	4	352	852870	-	-	-	-
+physical-part	4	352	852920	-	-	-	-
+physical-part	4	352	854208	-	-	-	-
+physical-part	4	352	853182	-	-	-	-
+physical-part	4	352	854154	-	-	-	-
+resume	4	452
+wrap	5
+physical-part	5	410	853644	-	-	-	-
+physical-part	5	410	853820	-	-	-	-
+physical-part	5	410	854016	-	-	-	-
+physical-part	5	410	-1530748	-	-	-	-
+physical-part	5	410	853644	-	-	-	-
+physical-part	5	410	853820	-	-	-	-
+physical-part	5	410	854016	-	-	-	-
+physical-part	5	410	-1530748	-	-	-	-
+path	(6.9, 0.0, -5.9)	(5.2, 0.0, -7.9)	-1	PathComplete	4
+resume	5	802
+wrap	6
+physical-part	6	410	853644	-	-	-	-
+physical-part	6	410	853820	-	-	-	-
+physical-part	6	410	854016	-	-	-	-
+physical-part	6	410	-1530748	-	-	-	-
+resume	6	810
+wrap	7
+physical-part	7	410	853644	-	-	-	-
+physical-part	7	410	853820	-	-	-	-
+physical-part	7	410	854016	-	-	-	-
+physical-part	7	410	-1530748	-	-	-	-
+resume	7	818

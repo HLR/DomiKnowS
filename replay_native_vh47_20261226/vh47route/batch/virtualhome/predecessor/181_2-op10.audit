@@ -1,0 +1,20 @@
+mounted-fixture	289 PRE_APP_Fridge_01_06 -0.12 1001	(-3.376000, 0.001000, -2.282000)
+selection	2004	check	Paper_2	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	238	True
+selection	2004	check	Paper_2	True	1	False
+selection	1000	waterglass	WaterGlass1	True	1	True
+positions	WaterGlass1	15
+selection	2004	check	Paper_2	True	1	False
+selection	289	freezer	PRE_APP_Fridge_01_06	True	48	True
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	2005	coffeepot	Coffee_pot_1a	True	1	False
+selection	2001	controller	Remote_control_1	True	1	False
+selection	2000	boardgame	Boardgame_1	True	1	False
+selection	2004	check	Paper_2	True	1	False
+selection	289	freezer	PRE_APP_Fridge_01_06	True	48	True
+selection	2004	check	Paper_2	True	1	False
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	0
+planned-after-open	1001	289	(-2.6, 0.0, -2.9)

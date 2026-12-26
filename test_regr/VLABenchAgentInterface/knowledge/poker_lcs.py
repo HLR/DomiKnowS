@@ -37,6 +37,13 @@ def category_expression(features, rank, x):
     return andL(body(rank), notL(orL(*higher))) if higher else body(rank)
 
 
+# Static category vocabulary. The LC joins these policies to classified hands.
+POLICIES = {
+    "largest": (1,), "count2": (2, 3), "count3": (4,), "count4": (8,),
+    "member": (5, 6, 7, 9, 10),
+}
+
+
 def declare_poker(rules):
     from domiknows.graph import Concept
     from domiknows.graph.logicalConstrain import andL, existsL, notL, orL
@@ -44,43 +51,44 @@ def declare_poker(rules):
     known = request(name="observations_known")
     ending = request(name="at_completion")
     hand_for = scoped_relation("hand_for", request, hand=candidate)
-    categories = {r: scoped_relation(f"category_{r}", request, hand=candidate) for r in range(1, 11)}
+    rank = Concept(name="poker_rank")
+    category = scoped_relation("poker_category", request, hand=candidate, rank=rank)
+    higher = scoped_relation("poker_higher", rank, other=rank)
+    policies = {kind: rank(name="requires_" + kind) for kind in POLICIES}
     placed, location_known = (scoped_relation(n, request, card=card) for n in ("at_destination", "location_known"))
 
     def relation(name, left, right):
         return scoped_relation("poker_" + name, request, left=left, right=right)
 
     earlier = relation("earlier", candidate, candidate)
-    members = {n: relation(n, candidate, card) for n in ("member", "count4", "count3", "count2", "largest")}
+    members = {n: relation(n, candidate, card) for n in POLICIES}
 
-    def category(rank, x):
-        return categories[rank]("q", x)
+    def winner():
+        from domiknows.embodiedAgent.obligations import undominated, enabled
+        challenger = andL(hand_for("q", "d"), orL(
+            existsL(andL(category("q", "d", "s"), higher("s", "r"))),
+            andL(category("q", "d", "r"), earlier("q", "d", "c"))))
+        eligible = andL(ending("q"), known("q"), hand_for("q", "c"), category("q", "c", "r"))
+        return undominated(eligible, existsL(challenger)) if enabled("preferred") else andL(
+            eligible, notL(known("q")))
+
+    def all_placed(strict=False):
+        required = orL(*(andL(policies[k]("r"), members[k]("q", "c", "e")) for k in POLICIES))
+        observed = location_known("q", "e")
+        wrong = notL(placed("q", "e"))
+        failure = orL(notL(observed), wrong) if strict else andL(observed, wrong)
+        return notL(existsL(andL(required, failure)))
 
     # Absent faces/order/destination are unknown evidence, not a guessed hand.
     rules.rule("poker__observations", "goal_completion", lambda: ending("q"),
                lambda: orL(known("q"), notL(known("q"))), lambda: known("q"))
-    for rank in range(1, 11):
-        def winner(r=rank):
-            superior = [category(k, "d") for k in range(r + 1, 11)]
-            superior.append(andL(category(r, "d"), earlier("q", "d", "c")))
-            return andL(ending("q"), known("q"), hand_for("q", "c"), category(r, "c"),
-                        notL(existsL(andL(hand_for("q", "d"), orL(*superior)))))
-
-        member_kind = {8: "count4", 4: "count3", 3: "count2", 2: "count2", 1: "largest"}.get(rank, "member")
-        def all_placed(m=member_kind, *, strict=False):
-            # A missing location is undecided. Only a known wrong location
-            # defeats the permissive view, while strict needs every witness.
-            wrong = notL(placed("q", "e"))
-            known_location = location_known("q", "e")
-            failure = (orL(notL(known_location), wrong),) if strict else (known_location, wrong)
-            return notL(existsL(andL(members[m]("q", "c", "e"), *failure)))
-
-        rules.rule(f"poker__category_{rank}__required_cards", "goal_completion",
-                   winner, all_placed, lambda check=all_placed: check(strict=True))
+    rules.rule("poker__required_cards", "goal_completion", winner, all_placed,
+               lambda: all_placed(strict=True))
     rows = [(known, "observations_known"), (ending, "at_completion"), (hand_for, "candidate"),
             (earlier, "earlier"), (placed, "at_destination"), (location_known, "location_known")]
     rows += [(c, n) for n, c in members.items()]
-    rows += [(c, f"category_{r}") for r, c in categories.items()]
+    rows += [(category, "category"), (higher, "higher")]
+    rows += [(c, "requires_" + k) for k, c in policies.items()]
     return [(c, n, "poker_selection", "completion") for c, n in rows]
 
 
@@ -103,17 +111,18 @@ class PokerKnowledge(RelayedKnowledge):
             [PredicateBinding(hand, "candidate", "poker_selection", "completion")]
             + [PredicateBinding(c, n, "poker_selection", "completion") for n, c in features.items()])
         self.classification_graph = graph
-        self.classifiers = {r.name: PredicateConstraintProgram((r,)) for r in program.rules}
+        self.classifiers = {int(r.name.split("_")[-1]): PredicateConstraintProgram((r,)) for r in program.rules}
         self._classification_cache = {}
         super().__init__("vlabench_poker", declare_poker, active=active)
 
-    def relay(self, event, names=None):
+    def classify(self, event):
+        """Materialize the compiled classification queries for the placement LC."""
         values = dict(event.values)
         domains = event.variable_domains
         for q in domains["q"]:
             for candidate in domains["c"]:
                 if not values["candidate", q, candidate]:
-                    values.update({(n, q, candidate): False for n in self.classifiers})
+                    values.update({("category", q, candidate, n): False for n in self.classifiers})
                     continue
                 key = tuple(values[n, q, candidate] for n in FEATURES)
                 if key not in self._classification_cache:
@@ -121,22 +130,22 @@ class PokerKnowledge(RelayedKnowledge):
                     facts.update({(n, candidate): v for n, v in zip(FEATURES, key)})
                     snapshot = PredicateEvent("poker_selection", facts, "completion", variable_domains={"c": (candidate,)})
                     self._classification_cache[key] = {n: p.check(snapshot) for n, p in self.classifiers.items()}
-                values.update({(n, q, candidate): truth for n, truth in self._classification_cache[key].items()})
-        derived = PredicateEvent(event.domain, values, event.phase, variable_domains=domains)
-        if names is None or "poker__observations" in names:
-            yield from super().relay(derived, {"poker__observations"})
-        # The category predicate is a mandatory conjunct of each candidate
-        # guard. Restrict c to its compiled extension, leaving d unrestricted
-        # so the declared dominance and tie-breaking formulas still decide.
-        for category in self.classifiers:
-            name = f"poker__{category}__required_cards"
-            if names is not None and name not in names:
-                continue
-            candidates = tuple(c for c in domains["c"] if any(values[category, q, c] for q in domains["q"]))
-            if candidates:
-                restricted = PredicateEvent(event.domain, values, event.phase,
-                                            variable_domains={**domains, "c": candidates})
-                yield from super().relay(restricted, {name})
+                values.update({("category", q, candidate, n): truth for n, truth in self._classification_cache[key].items()})
+        # Both rank variables require a positive category atom. Project its
+        # support across requests to avoid grounding absent ranks. Keep every
+        # hand and every observed category, including all tied challengers.
+        ranks = tuple(r for r in self.classifiers
+                      if any(values["category", q, c, r] for q in domains["q"] for c in domains["c"]))
+        for r in ranks:
+            for kind, group in POLICIES.items():
+                values["requires_" + kind, r] = r in group
+            for other in ranks:
+                values["higher", r, other] = r > other
+        return PredicateEvent(event.domain, values, event.phase,
+                              variable_domains={**domains, "r": ranks, "s": ranks})
+
+    def relay(self, event, names=None):
+        yield from super().relay(self.classify(event), names)
 
 
 def build_poker_knowledge(active=True):
@@ -237,7 +246,6 @@ class PokerMonitor:
                tuple(lc.active for lc in self.knowledge.enforce_constraints.values()))
         if key not in self._cache:
             observations = tuple(o for _, o in self.knowledge.relay(poker_event(self.selection, state)))
-            truths = [o.truth for o in observations]
-            truth = False if False in truths else None if None in truths else True
-            self._cache[key] = (Check("goal_completion", bool(observations), truth, (), observations),)
+            from domiknows.embodiedAgent.execution_lcs import monitor_check
+            self._cache[key] = (monitor_check("goal_completion", observations),)
         return self._cache[key]

@@ -79,7 +79,7 @@ OFFICIAL_RULES = (
     PromptRule("When the instruction asks for the k-th object of a group in some order, choose the group member "
                "with exactly k - 1 group members before it in that order. For example, for the 2nd object from "
                "left to right among tags 4, 7 and 9, choose tag 7.",
-               tuple(f"ordinal_rank_{k}" for k in range(1, 9))),
+               ("ordinal_selection",)),
     PromptRule("When the instruction asks for an object by something you can read on it, choose only a tag whose "
                "object shows exactly that. For example, for the object marked 7, choose only the tag of the object "
                "marked 7.",

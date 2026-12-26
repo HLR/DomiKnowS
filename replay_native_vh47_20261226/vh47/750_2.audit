@@ -1,0 +1,97 @@
+planner-step	0	GotoAction
+selection	1	bathroom	PRE_ROO_Bathroom_01	True	144	True
+planner-step	1	GotoAction
+selection	42	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	2	GotoAction
+selection	1000	soap	BarSoap_1	True	1	True
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	soap	BarSoap_1	True	1	False
+selection	1001	bottlewater	Bottle_water_1	True	1	True
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	1000	soap	BarSoap_1	True	1	False
+selection	1001	bottlewater	Bottle_water_1	True	1	False
+selection	1002	washingsponge	Sponge_1	True	1	True
+planner-step	7	GotoAction
+planner-step	8	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	9	GotoAction
+planner-step	10	GotoAction
+selection	1000	soap	BarSoap_1	True	1	False
+selection	1001	bottlewater	Bottle_water_1	True	1	False
+selection	1002	washingsponge	Sponge_1	True	1	False
+selection	1003	towel	Towel1	True	1	True
+planner-step	11	GrabAction
+planner-step	12	GotoAction
+wrap	0
+wrap	1
+physical-part	1	42	740492	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-7.9, 0.0, 1.1)	-1	PathComplete	5
+resume	1	235
+wrap	2
+resume	2	243
+wrap	3
+physical-part	3	1000	-1209908	-	-	-	-
+resume	3	327
+wrap	4
+resume	4	335
+wrap	5
+physical-part	5	1001	-1209914	-	-	-	-
+resume	5	418
+wrap	6
+live-start	6 live-POUR:7 1001 1002
+live-motion	6	aim
+port-test	(-7.706012, 0.947770, 0.421702)	(-8.389628, 0.930358, 0.885751)	(0.183460, 0.051134, 0.117860)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+live-motion	6	tilt
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+live-motion	6	dispense
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+parcel-hit	6	(-8.389628, 1.030925, 0.885751)	(-8.389628, 0.955925, 0.885751)
+live-motion	6	upright
+live-motion	6	wait
+live-end	6 live-POUR:7 1001 1002	wait	complete	0.4913059	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	6 live-POUR:7 1001 1002	wait	complete	0.4913059	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	6	463
+wrap	7
+live-start	7 live-SCRUB:9 1002
+live-motion	7	contact
+live-motion	7	scrub
+live-motion	7	withdraw
+live-end	7 live-SCRUB:9 1002	withdraw	complete	0.4912967	0	0	1	1	0	0.1449986	3	0	0	1	20	0	0
+drive-complete	7 live-SCRUB:9 1002	withdraw	complete	0.4912967	0	0	1	1	0	0.1449986	3	0	0	1	20	0	0
+resume	7	503
+wrap	8
+path	(-7.8, 0.0, 1.0)	(-7.9, 0.0, 1.1)	-1	PathComplete	2
+resume	8	625
+wrap	9
+live-start	9 live-RINSE:11 1002
+live-motion	9	under_stream
+live-motion	9	rinse
+live-motion	9	drain
+live-end	9 live-RINSE:11 1002	drain	complete	0.4668432	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+drive-complete	9 live-RINSE:11 1002	drain	complete	0.4668432	0	10.5	1	0	1	0	0	0	0	1	20	0	0
+resume	9	657
+wrap	10
+resume	10	665
+wrap	11
+physical-part	11	1003	-1209978	-	-	-	-
+resume	11	748
+wrap	12
+live-start	12 live-WIPE:14 1002
+live-motion	12	contact
+live-motion	12	wipe
+live-motion	12	withdraw
+live-end	12 live-WIPE:14 1002	withdraw	complete	0.4667358	0	0	1	1	0	0.07999992	1	0	0	1	20	0	0
+drive-complete	12 live-WIPE:14 1002	withdraw	complete	0.4667358	0	0	1	1	0	0.07999992	1	0	0	1	20	0	0
+resume	12	777

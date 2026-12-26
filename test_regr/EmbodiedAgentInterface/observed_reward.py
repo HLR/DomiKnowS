@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from domiknows.embodiedAgent.obligations import every, some, holds
 from .reward import (
     _ActionEvent, _And, _Atom, _Not, _Or, _Quantifier, _Then,
     _canonical_predicate, _contains_then, _entity_parts, _is_action_atom,
@@ -17,6 +18,7 @@ from .utils.constraint_compiler import (
     EAIExecutor, observed_arguments, observed_entity_allowed, valid_placement_arguments,
 )
 from .utils.effect_runtime import pour_source
+from domiknows.embodiedAgent.history import Witness
 from .utils.goal_constraints import evaluate_goal_operator
 from .utils.world_domain import ACTION_SPECS
 
@@ -135,6 +137,14 @@ def _with_native_support(key, scene):
     return dict(scene, types=types, initial=[*scene["initial"], ["onfloor", target, floor]])
 
 
+# Completeness is supplied by the observation profile, never inferred from
+# the requested answer. Live/partial graphs do not inherit snapshot coverage.
+BINARY_FLUENTS = frozenset({"open", "closed", "switchedon", "switchedoff"})
+BEHAVIOR_SNAPSHOT_FLUENTS = BINARY_FLUENTS | {
+    "inside", "ontop", "nextto", "under", "onfloor", "touching", "stained", "dusty",
+}
+
+
 @dataclass(frozen=True)
 class ObservedEAIGoal:
     domain: str
@@ -147,6 +157,9 @@ class ObservedEAIGoal:
     unresolved: tuple
     landmarks: frozenset = frozenset()
     behavior_graph_observed: bool = False
+    # The benchmark treats these binary switches as closed-world fluents.
+    # Other predicates, including spatial relations, require signed evidence.
+    closed_world: frozenset = BINARY_FLUENTS
 
     def policy_context(self, *, planning_facts=None):
         capabilities = {"grabbable": "graspable", "can_open": "openable",
@@ -250,8 +263,11 @@ def prepare_observed_eai_goal(sample, *, world_bundle=None):
         for fact in positive | negative:
             for entity in fact[1:]:
                 types.setdefault(entity, {_category(entity)})
+        profile = (BEHAVIOR_SNAPSHOT_FLUENTS if domain == "igibson" and scene and "types" in scene
+                   and graph is None and sample.get("simulator_snapshot") is None else BINARY_FLUENTS)
         goal = ObservedEAIGoal(domain, ast, types, aliases, indexed_categories,
-                              positive, negative, tuple(sorted(unresolved)), landmarks, graph is not None)
+                              positive, negative, tuple(sorted(unresolved)), landmarks, graph is not None,
+                              frozenset(sample.get("closed_world_predicates", profile)))
 
     actor = goal.aliases.get("character", "character")
     if actor != "character":
@@ -306,42 +322,41 @@ def needs_goal_history(goal, world):
         )
 
 
-def _witness(node, states, events, goal, start=0, bindings=None):
-    """Return the earliest witness, with strict order for successive Then terms."""
+def _interval(node, states, events, goal, start=0, bindings=None):
+    """Signed evidence by completion time. Each THEN join uses strict successor times."""
     bindings = {} if bindings is None else bindings
+    times = tuple(i for i in range(len(states))
+                  if evaluate_goal_operator("temporal_witness", (True, i < start)))
     if isinstance(node, _Then):
-        for child in node.args:
-            found = _witness(child, states, events, goal, start, bindings)
-            if found is None:
-                return None
-            start = found + 1
-        return start - 1
+        prefix = {start - 1: True}
+        for index, child in enumerate(node.args):
+            rows = {}
+            for previous, value in prefix.items():
+                if value is False:  # no viable join
+                    continue
+                for end, evidence in _interval(child, states, events, goal, previous + 1, bindings).items():
+                    later = evaluate_goal_operator("temporal_witness", (True, end <= previous))
+                    eligible = holds("ordered_witness", present=True, first=index == 0, later=later)
+                    rows.setdefault(end, []).append(_combine("and", (eligible, value, evidence)))
+            prefix = {end: _combine("or", values) for end, values in rows.items()}
+        return prefix
     if _contains_then(node):
-        if start >= len(states):
-            return None
-        if isinstance(node, (_And, _Or)):
-            matches = [_witness(child, states, events, goal, start, bindings) for child in node.args]
-            if isinstance(node, _And):
-                return max(matches) if all(value is not None for value in matches) else None
-            return min((value for value in matches if value is not None), default=None)
         if isinstance(node, _Not):
-            found = _witness(node.arg, states, events, goal, start, bindings)
-            return start if evaluate_goal_operator("not", (found is not None,)) else None
-        if isinstance(node, _Quantifier):
+            child = _interval(node.arg, states, events, goal, start, bindings)
+            return {times[0]: _combine("not", (_combine("or", child.values()),))} if times else {}
+        if isinstance(node, (_And, _Or)):
+            kind = "and" if isinstance(node, _And) else "or"
+            children = [_interval(c, states, events, goal, start, bindings) for c in node.args]
+        else:
             domain, body = _quantifier_domain(node, goal)
-            witnesses = [_witness(body, states, events, goal, start, {**bindings, node.variable: name})
-                         for name in domain]
-            matches = [value for value in witnesses if value is not None]
-            if evaluate_goal_operator(node.kind, [value is not None for value in witnesses], node.count or 0):
-                return min(matches) if node.kind == "exists" else max(matches, default=start)
-            return None
-    # Supply the time comparison as evidence. The declared witness formula
-    # decides whether an earlier snapshot is eligible.
-    for index, facts in enumerate(states):
-        holds = _matches(node, facts, events[index], goal, bindings)
-        if evaluate_goal_operator("temporal_witness", (holds, index < start)):
-            return index
-    return None
+            kind = node.kind
+            children = [_interval(body, states, events, goal, start, {**bindings, node.variable: x})
+                        for x in domain]
+        # Each child must have a witness by the chosen completion time.
+        return {t: _combine(kind, (_combine("or", (v for k, v in row.items() if k <= t))
+                                   for row in children), getattr(node, "count", 0) or 0) for t in times}
+    interval = [events[t] for t in times]
+    return {t: _matches(node, states[t], events[t], goal, bindings, interval) for t in times}
 
 
 def _quantifier_domain(node, goal):
@@ -357,42 +372,84 @@ def _quantifier_domain(node, goal):
                 clauses.append(child)
         if kinds and clauses:
             body = clauses[0] if len(clauses) == 1 else _Or(tuple(clauses))
-            return (name for name, types in goal.types.items() if kinds & types), body
+            from domiknows.embodiedAgent.interval_lcs import member
+            return (name for name, types in goal.types.items()
+                    if member(True, (kind in types for kind in kinds))), body
     return goal.types, node.arg
 
 
-def _matches(node, facts, event, goal, bindings):
+def _combine(kind, values, count=0):
+    """Project the editable Boolean LC, withholding an unsupported truth value."""
+    values = tuple(values)
+    definite = tuple(v is True for v in values)
+    result = evaluate_goal_operator(kind, definite, count)
+    if kind == "forn":
+        from domiknows.embodiedAgent.shared_lcs import count_bounds
+        supported = count_bounds(values, count, count)
+        return result if supported is True else supported
+    decisive = holds("witness_group", conjunction=kind in ("and", "forall"),
+                     all_found=False in values,
+                     any_found=holds("all", a=kind in ("or", "exists"), b=True in values))
+    if holds("known_result", decisive=decisive, fully_known=None not in values):
+        return result
+    return None
+
+
+_MISSING_EVENT = object()
+
+
+def _matches(node, facts, event, goal, bindings, interval=None, negative_context=False):
+    from domiknows.embodiedAgent.binding_lcs import atom_evidence, occurrence
     if isinstance(node, _Atom):
         names = tuple(bindings[arg] if arg in bindings else goal.aliases.get(_normalize_name(arg), _normalize_name(arg))
                       for arg in node.args)
         if _is_action_atom(node):
-            return event == _ActionEvent(_normalize_name(node.name), names)
+            # A temporal step binds a single event. A plan clause binds the
+            # entire interval. Neither includes the terminal state as an action.
+            suffix = holds("suffix_scope", negative=negative_context, action=True)
+            timeline = interval if suffix and interval is not None else (event if isinstance(event, list) else [event])
+            def match(item):
+                witness = item if isinstance(item, Witness) else Witness(item.name, item.args, None, None, None)
+                return witness.matches(_normalize_name(node.name), names)
+            seen, absent = occurrence(((True, match(item)) for item in timeline
+                                       if item is not None and item is not _MISSING_EVENT),
+                                      complete=every(item is not _MISSING_EVENT for item in timeline))
+            return atom_evidence(seen, absent)
         if _is_type_atom(node):
-            return len(names) == 1 and _normalize_name(node.name) in goal.types.get(names[0], ())
+            from domiknows.embodiedAgent.interval_lcs import member
+            return member(True, (_normalize_name(node.name) in goal.types.get(name, ())
+                                 for name in names if len(names) == 1))
         predicate = _canonical_predicate(node.name)
-        if len(names) == 2 and predicate in {"nextto", "touching"}:
-            return (predicate, *names) in facts or (predicate, *reversed(names)) in facts
-        if names and predicate != "sliced" and ("sliced", names[0]) in facts:
-            return all((predicate, names[0] + suffix, *names[1:]) in facts
-                       for suffix in ("_part_0", "_part_1"))
-        return (predicate, *names) in facts
+        positive = getattr(facts, "positive", facts)
+        negative = getattr(facts, "negative", ())
+        symmetric = predicate in {"nextto", "touching"}
+        def evidence(args):
+            def matches(rows):
+                return holds("spatial_match", direct=(predicate, *args) in rows,
+                             symmetric=symmetric, reverse=(predicate, *reversed(args)) in rows)
+            return atom_evidence(matches(positive), matches(negative), predicate in goal.closed_world)
+        aggregate = bool(names) and predicate != "sliced" and ("sliced", names[0]) in positive
+        value = (_combine("and", (evidence((names[0] + suffix, *names[1:]))
+                                 for suffix in ("_part_0", "_part_1"))) if aggregate else evidence(names))
+        if value is None:
+            return None
+        return holds("part_property", aggregate=aggregate, both_parts=value, direct=value)
     if isinstance(node, _Not):
-        return evaluate_goal_operator("not", (_matches(node.arg, facts, event, goal, bindings),))
+        polarity = holds("negative_context", outer=negative_context, negation=True)
+        return _combine("not", (_matches(node.arg, facts, event, goal, bindings, interval, polarity),))
     if isinstance(node, (_And, _Or)):
-        return evaluate_goal_operator("and" if isinstance(node, _And) else "or",
-                                      [_matches(child, facts, event, goal, bindings) for child in node.args])
+        return _combine("and" if isinstance(node, _And) else "or",
+                        (_matches(child, facts, event, goal, bindings, interval, negative_context) for child in node.args))
     domain, body = _quantifier_domain(node, goal)
-    return evaluate_goal_operator(node.kind,
-        [_matches(body, facts, event, goal, {**bindings, node.variable: name}) for name in domain],
-        node.count or 0)
+    return _combine(node.kind,
+                    (_matches(body, facts, event, goal, {**bindings, node.variable: name}, interval, negative_context) for name in domain),
+                    node.count or 0)
 
 
 def _top_level_score(node, states, events, goal):
     if _contains_then(node):
-        return _witness(node, states, events, goal) is not None
-    if any(_is_action_atom(atom) for atom, _ in _walk_atoms(node)):
-        return any(_matches(node, states[-1], event, goal, {}) for event in events)
-    return _matches(node, states[-1], None, goal, {})
+        return _combine("or", _interval(node, states, events, goal).values()) is True
+    return _matches(node, states[-1], events, goal, {}) is True
 
 
 def _events(tokens, aliases):
@@ -441,18 +498,26 @@ def observed_goal_outcomes(goal, states, events, world_bundle):
     with _using_world_bundle(world_bundle):
         # Each action leaves the corresponding state. The final state has no action.
         timeline = []
-        for facts, event in zip(states, events):
-            if event.name == "pour" and len(event.args) == 1:
-                source = pour_source(facts, event.args[0])
+        from itertools import zip_longest
+        for facts, event in zip_longest(states[:-1], events):
+            if event is None:
+                timeline.append(_MISSING_EVENT)
+                continue
+            if not isinstance(event, Witness) and event.name == "pour" and len(event.args) == 1:
+                source = pour_source(getattr(facts, "positive", facts), event.args[0])
                 if source:
                     event = _ActionEvent("pour", (source, *event.args))
-            timeline.append(event)
+            if holds("scope", inside_interval=True, event_scope=event is not None, final=False):
+                timeline.append(event)
+            else:
+                timeline.append(_MISSING_EVENT)
         timeline.append(None)
         parts = goal.ast.args if isinstance(goal.ast, _And) else (goal.ast,)
         return tuple(_top_level_score(part, states, timeline, goal) for part in parts)
 
 
-def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule_revision=None):
+def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule_revision=None,
+                            vh_sources=None, planning_facts=None):
     """Score generated effects against the goal using exact scene identities."""
     if goal.unresolved:
         return {"is_success": False, "recall": 0.0, "unresolved": goal.unresolved}
@@ -464,13 +529,21 @@ def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule
         events = _events(tokens, goal.aliases)
         if events is None:
             return {"is_success": False, "recall": 0.0, "unresolved": ()}
-        context = goal.policy_context()
+        context = goal.policy_context(planning_facts=planning_facts)
         entities = frozenset(context["entities"])
         if rule_revision is not None:
             context["rule_revision"] = rule_revision
+        from .utils.constraint_compiler import compile_world_constraints, PredicateEvent
+        from domiknows.generation.grounded import requirement_events
+        from domiknows.embodiedAgent.execution_lcs import execution_step
+        from domiknows.embodiedAgent.guidance import physically_possible
+        from domiknows.embodiedAgent.shared_lcs import requires_contact
+        from .reward import _side_for_action
+        program = compile_world_constraints(world_bundle)
         executor = EAIExecutor(world_bundle, context, entities)
+        executable = True
         state = executor.planning.initial
-        states = [state.facts.positive]
+        states = [state.facts]
         for i, event in enumerate(events):
             args = []
             for name in event.args:
@@ -481,15 +554,29 @@ def score_observed_eai_goal(labels, goal, vocabulary=None, *, world_bundle, rule
                 args.extend(resolved)
             if not valid_placement_arguments(event.name, args, state.holdings):
                 return {"is_success": False, "recall": 0.0, "unresolved": ()}
-            event = events[i] = _ActionEvent(event.name, tuple(args))
-            state, checks, _ = executor.advance(state, event.name, event.args)
-            if rule_revision is not None and any(check.satisfied is False for check in checks):
+            from domiknows.embodiedAgent.unity.commands import bind
+            bound = bind(vh_sources, i, event.name, tuple(args), state.holdings)
+            if bound is None:
                 return {"is_success": False, "recall": 0.0, "unresolved": ()}
-            states.append(state.facts.positive)
+            access = physically_possible(
+                bound[0], _side_for_action(event.name), state,
+                placed=tuple((key[0], obj) for key, obj in getattr(state, "placements", ())),
+                release=event.name.endswith(("_release", "_realease")),
+                contact=requires_contact(event.name)) if bound else True
+            state, checks, values, op = executor.advance(state, event.name, bound, include_operation=True)
+            events[i] = Witness.from_operation(op, args)
+            evidence = (PredicateEvent("operation", values),
+                        *requirement_events(world_bundle.grounded_constraints, checks))
+            executable = execution_step(executable, (), allowed=every((access, *(program.check(ev) for ev in evidence))))
+            states.append(state.facts)
         goal = goal_with_entities(goal, (name for event in events for name in event.args
                                          if name in goal.landmarks or goal.indexed_categories))
+        if executor.planning.monitors:
+            completion = executor.planning.completion(state)
+            executable = holds("all", a=executable, b=completion.satisfied is True)
         outcomes = observed_goal_outcomes(goal, states, events, world_bundle)
-        return {"is_success": all(outcomes), "recall": sum(outcomes) / len(outcomes), "unresolved": ()}
+        return {"is_success": holds("successful_plan", execution=executable, goal=every(outcomes)),
+                "recall": sum(outcomes) / len(outcomes), "unresolved": ()}
 
 
 def prepare_versioned_eai_goals(sample, *, world_bundle, rule_revision, task_scope):

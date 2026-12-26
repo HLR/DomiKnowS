@@ -1,0 +1,85 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	239	True
+planner-step	1	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	13
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	15
+planner-step	5	GotoAction
+selection	231	sink	Sink	True	1	True
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	drinkingglass	WaterGlass1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	6
+search-origin	231	(-1.437000, 0.844000, -2.252000)	(-1.437000, 0.844000, -2.252000)
+reachable-target	231	(-0.730251, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.563957, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-0.977381, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.188256, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.685744, 0.041996, -2.872000)	(-1.437000, 0.844000, -2.252000)	PathComplete
+reachable-target	231	(-1.909235, 0.041996, -2.958749)	(-1.437000, 0.844000, -2.252000)	PathComplete
+search-result	231	28	6
+planner-step	6	PutAction
+planner-step	7	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+selection	1003	drinkingglass	WaterGlass1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+positions	Sponge_1	20
+planner-step	8	GrabAction
+planner-step	9	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	drinkingglass	WaterGlass1	True	1	True
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	drinkingglass	WaterGlass1	True	1	True
+positions	WaterGlass1	15
+wrap	0
+wrap	1
+physical-part	1	1000	-2268654	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-0.9, 0.6, -7.0)	-1	PathComplete	4
+resume	1	235
+wrap	2
+resume	2	244
+wrap	3
+physical-part	3	1000	-2268654	-	-	-	-
+resume	3	327
+wrap	4
+physical-part	4	1001	-2268660	-	-	-	-
+path	(-1.1, 0.0, -6.8)	(-1.3, 0.7, -7.0)	-1	PathComplete	2
+resume	4	372
+wrap	5
+physical-part	5	231	1110438	-	-	-	-
+path	(-1.2, 0.0, -7.0)	(-1.7, 0.0, -2.9)	-1	PathComplete	7
+resume	5	595
+wrap	6
+resume	6	677
+wrap	7
+physical-part	7	1002	-2268714	-	-	-	-
+path	(-1.6, 0.0, -2.9)	(-2.8, 0.0, -5.7)	-1	PathComplete	3
+resume	7	899
+wrap	8
+physical-part	8	1002	-2268714	-	-	-	-
+resume	8	982
+wrap	9
+physical-part	9	1003	-2268728	-	-	-	-
+path	(-2.8, 0.0, -5.6)	(-1.4, 0.6, -6.9)	-1	PathComplete	4
+live-start	9 live-WASH:10 1003
+live-motion	9	wet
+live-motion	9	wash
+live-motion	9	rinse
+live-end	9 live-WASH:10 1003	rinse	complete	0.8952996	0	0	0	0	1	0	0	0	0	20	20	0	0
+drive-complete	9 live-WASH:10 1003	rinse	complete	0.8952996	0	0	0	0	1	0	0	0	0	20	20	0	0
+resume	9	1169

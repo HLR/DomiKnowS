@@ -25,6 +25,7 @@ for source,count in [("reconstructed30",207),("isolated30",87),("appliance30",29
 PY
 if [[ "${1:-}" == --v19 ]]; then
     python -m domiknows.embodiedAgent.unity.asset_trials
+    python -m domiknows.embodiedAgent.unity.insert_trials
 fi
 python bench.py "$V" ids.json --v7 > model.json
 python inventory.py "$V" ids.json items.json --v7 > snapshot.json

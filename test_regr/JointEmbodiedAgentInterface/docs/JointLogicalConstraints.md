@@ -29,28 +29,42 @@ Count one complete formula as one logical constraint: ifL(A, andL(B, C)) counts 
 | Knowledge group | Declarations | Source and activation |
 |---|---:|---|
 | Additional joint rules | 0 | Both graphs specialize the same three parent concepts. |
-| EAI action preconditions | 5 | [Action groups](../../EmbodiedAgentInterface/world_graph.py#L98) cover 54 action memberships. |
+| EAI action preconditions | 3 | [Action groups](../../EmbodiedAgentInterface/world_graph.py#L98) cover 54 action memberships. |
 | EAI grounded requirements | 8 | [Common requirements](../../../domiknows/embodiedAgent/world.py#L51) retain eight independent switches. |
-| EAI world subtotal | 13 | Enabled by `include_eai_default_constraints`. |
+| EAI world subtotal | 11 | Enabled by `include_eai_default_constraints`. |
 | VLABench causal, generic, scene, task and official | 3, 9, 7, 16, 2 | [World declarations](../../VLABenchAgentInterface/world_graph.py) include eight grounded rules in the task group. |
 | VLABench world subtotal | 37 | At the task level the two official rules remain inactive. |
-| World total | 50 | Each benchmark binds its own instances. |
+| World total | 48 | Each benchmark binds its own instances. |
 | EAI generation | 2 to 6 plus configured counts | [Generation builder](../../EmbodiedAgentInterface/graph.py) adds one rule per required or forbidden label entry. |
 | VLABench generation | 8 | [Plan frame and grammar](../../VLABenchAgentInterface/graph.py) contribute four declarations each. |
-| Separate EAI effects and cleaning permission | 15 and 1 | The observed DFA uses 14 effects and excludes legacy placeholder placement. |
+| Separate EAI effects and cleaning permission | 7 and 1 | The observed DFA uses six effects and excludes legacy placeholder placement. |
 | Separate EAI goal templates | 7 operator families | Instantiated by operator, arity and count for each supplied SimpleTL goal. |
 
-With the configured six-rule EAI grammar, the joint world and generation graphs contain **64 declarations** (50 world, 6 EAI generation and 8 VLABench generation). With only the two EAI boundary rules the total is **60**. These counts exclude auxiliary graphs, domain-specific monitors and optional label counts. Disabling a tier changes activation without deleting its declarations.
+With the configured six-rule EAI grammar, the joint world and generation graphs contain **62 declarations** (48 world, 6 EAI generation and 8 VLABench generation). With only the two EAI boundary rules the total is **58**. These counts exclude auxiliary graphs, domain-specific monitors and optional label counts. Disabling a tier changes activation without deleting its declarations.
+
+## Source identity and shared updates
+
+[Source matching](../../../domiknows/embodiedAgent/sources.py), [signed implications](../../../domiknows/embodiedAgent/effects.py) and [transition equations](../../../domiknows/embodiedAgent/transitions.py) implement the additional examples 18-27 in the shared review. Both domains bind the holding requirement, grasp and release, location replacement, conditional signed writes, persistence and conflict detection. EAI supplies a same-hand placement record for compact repeats and checks the current tuple. VLABench visual place still requires a held object.
+
+## Shared obligations and ablation
+
+Examples 28-39 use [compiled equations and count constraints](../../../domiknows/embodiedAgent/obligations.py). The shared review contains 73 examples across 34 EAI and 78 VLABench inventory entries. Auxiliary logic does not add top-level inventory entries. The VLABench causal and generic graphs instantiate the distinct-transfer template directly. EAI binds hand-specific source preference, release, contact and temporal requirements. Both use the shared planning evaluator.
+
+Milestones read predecessor facts before advancing progress. Required milestones and signed final goals use independent checks. Unknown signed facts remain unknown. Generic rank k permits at most k smaller and n-1-k larger known scores. Positive compatibility evidence expires when the geometry is stale. Signed writes are checked for consistency before resolving explicit overrides and again after hand synchronization.
+
+The [tests](../test/test_shared_obligations.py) disable individual auxiliary equations with `ablate` and construct fresh bindings. Removing a permission allows the candidate. Removing a derivation suppresses its conclusion. World and knowledge-level activation remain independent.
 
 ## Representative enforced formulas
 
 The joint runtime compiles the actual domain formulas and their relations; rule names are report labels. It does not implement an independent action-name policy switch. These examples show the same domain constraints, using descriptive aliases to the actual bundle concepts. See the linked domain inventories for every family and concrete expansion.
 
 <table style="width: 100%; table-layout: fixed; border-collapse: collapse;"><colgroup><col style="width: 40%;"><col style="width: 13%;"><col style="width: 47%;"></colgroup><thead><tr><th style="text-align: left; padding: 0.5em;">Family / aliases</th><th style="text-align: left; padding: 0.5em;">Count</th><th style="text-align: left; padding: 0.5em;">Example and source</th></tr></thead><tbody>
-<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">EAI source holding. placement matches any of the 17 placement actions. Other aliases refer to world.eai.facts[name].</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1 placement rule</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Known empty right hand blocks insertion unless a matching placement already exists. <a href="../../EmbodiedAgentInterface/world_graph.py#L141"><code>world_graph.py:141</code></a></td></tr>
-<tr><td colspan="3"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(placement(&quot;operation&quot;), source_state_known(&quot;operation&quot;)),
-    orL(selected_hand_occupied(&quot;operation&quot;), matching_placement_exists(&quot;operation&quot;)),
-    name=&quot;action_precondition__placement_source_ready&quot;)</code></pre></td></tr>
+<tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">EAI source holding. source_action covers 17 placements, five releases and pour. Other aliases refer to world.eai.facts[name].</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1 source rule</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Known empty right hand blocks insertion unless the original source and placement are witnessed. <a href="../../EmbodiedAgentInterface/world_graph.py#L141"><code>world_graph.py:141</code></a></td></tr>
+<tr><td colspan="3"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(source_action("operation"), source_state_known("operation")),
+    orL(andL(either_hand, orL(left_hand_occupied, right_hand_occupied)),
+        andL(notL(either_hand), orL(selected_hand_occupied,
+            matching_placement_exists, matching_release_relation_exists))),
+    name="action_precondition__source_ready")</code></pre></td></tr>
 <tr><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">Grounded destination. destination_requirement, observation_known and fact_holds alias the corresponding grounded concepts in either domain.</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">1 per domain</td><td style="vertical-align: top; padding: 0.5em; overflow-wrap: anywhere;">A supplied apple→bowl destination rejects apple→cooler. <a href="../../../domiknows/embodiedAgent/world.py#L67"><code>world.py:67</code></a></td></tr>
 <tr><td colspan="3"><pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>ifL(andL(destination_requirement(&quot;requirement&quot;), observation_known(&quot;requirement&quot;)),
     fact_holds(&quot;requirement&quot;), name=&quot;grounded__destination&quot;)</code></pre></td></tr>
@@ -101,3 +115,21 @@ New checkpoints store the manifest under compatibility and mark knowledge_manife
 ## Validation
 
 test/test_knowledge_exposure.py covers row/nested/keyword and encoded-context observation propagation, no target-to-context leakage, independent-build fingerprint stability, formula changes, label-only changes, active-tier changes, contextual binding changes, compiled-program drift, explicit ablations, checkpoint rejection before restoration and historical provenance. Existing joint tests cover activation isolation/locking, sampling, replay, losses and checkpoint/model behavior. Validation uses local fake models and deterministic tests, without model downloads, training or simulator assets.
+
+## Shared examples 40-49
+
+Both adapters use shared state, evidence and completion rules. EAI projects bound transfer events into SimpleTL and uses exact release receipts. VLABench projects skill, pick and destination history into task and pattern checks. The combined regression suites passed 451 distinct tests. Only the optional live articulation test was skipped.
+
+See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../../replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
+
+## Shared examples 50-61
+
+The shared program adds 23 auxiliary rules for eligibility, parts, action requirements, initial hand evidence, spatial relations, composite steps, prefix validation, continuation ownership, temporal composition, evidence aggregation, role binding and executable success. Domain adapters bind their own action names, positions and identities.
+
+The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../../replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
+
+## Shared examples 62-73
+
+The shared builder adds 24 auxiliary DomiKnowS equations for event occurrence and absence, signed evidence, temporal scope, required subjects, unique ownership, destination precedence, milestone closure, continuation, spatial matching, composite restrictions, completion and commit eligibility. Domain adapters bind candidates and observed facts.
+
+[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../../replay_binding/README.md) separates replay, sensitivity tests and semantic checks.

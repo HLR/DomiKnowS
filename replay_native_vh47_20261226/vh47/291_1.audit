@@ -1,0 +1,83 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	237	True
+planner-step	1	GotoAction
+selection	1000	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	water	Bottle_water_1	True	1	False
+selection	1001	waterglass	WaterGlass1	True	1	True
+planner-step	5	GrabAction
+planner-step	6	DrinkAction
+planner-step	7	GotoAction
+selection	1000	water	Bottle_water_1	True	1	False
+selection	1001	waterglass	WaterGlass1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	8	GotoAction
+selection	1000	water	Bottle_water_1	True	1	False
+selection	1001	waterglass	WaterGlass1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+planner-step	9	GotoAction
+planner-step	10	SitAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1785098	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-0.9, 0.7, -7.0)	-1	PathComplete	11
+resume	1	352
+wrap	2
+resume	2	360
+wrap	3
+physical-part	3	1000	-1785098	-	-	-	-
+resume	3	443
+wrap	4
+live-start	4 live-POUR:5 1000 1001
+live-motion	4	aim
+port-test	(-0.296509, 0.943224, -6.686669)	(-1.019000, 0.660104, -6.278000)	(0.090779, 0.124489, 0.091097)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	tilt
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	dispense
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+parcel-hit	4	(-1.019000, 0.797349, -6.278000)	(-1.019000, 0.722349, -6.278000)
+live-motion	4	upright
+live-motion	4	wait
+live-end	4 live-POUR:5 1000 1001	wait	complete	0.7946901	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	4 live-POUR:5 1000 1001	wait	complete	0.7946901	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	4	488
+wrap	5
+physical-part	5	1001	-1785152	-	-	-	-
+resume	5	572
+wrap	6
+resume	6	837
+wrap	7
+resume	7	845
+wrap	8
+physical-part	8	352	942586	-	-	-	-
+physical-part	8	352	942618	-	-	-	-
+physical-part	8	352	942550	-	-	-	-
+physical-part	8	352	942600	-	-	-	-
+physical-part	8	352	943888	-	-	-	-
+physical-part	8	352	942862	-	-	-	-
+physical-part	8	352	943834	-	-	-	-
+path	(-0.8, 0.0, -7.0)	(6.9, 0.0, -6.3)	-1	PathComplete	7
+resume	8	1168
+wrap	9
+resume	9	1177
+wrap	10
+physical-part	10	352	942586	-	-	-	-
+physical-part	10	352	942618	-	-	-	-
+physical-part	10	352	942550	-	-	-	-
+physical-part	10	352	942600	-	-	-	-
+physical-part	10	352	943888	-	-	-	-
+physical-part	10	352	942862	-	-	-	-
+physical-part	10	352	943834	-	-	-	-
+resume	10	1185

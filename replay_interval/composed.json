@@ -1,0 +1,92 @@
+{
+  "suffix_scope": {
+    "active": false,
+    "disabled": true,
+    "restored": false
+  },
+  "negative_context": {
+    "active": false,
+    "disabled": true,
+    "restored": false
+  },
+  "covered": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "event_identity": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "possible_truth": {
+    "active": null,
+    "disabled": false,
+    "restored": null
+  },
+  "count_excluded": {
+    "active": false,
+    "disabled": null,
+    "restored": false
+  },
+  "domain_member": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "event_visible": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "record_role": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "ordered_event": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "transition_commit": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "reset_history": {
+    "active": false,
+    "disabled": true,
+    "restored": false
+  },
+  "count_met": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "binding_ready": {
+    "active": false,
+    "disabled": true,
+    "restored": false
+  },
+  "valid_requirement": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "resource_proven": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  },
+  "resource_allowed": {
+    "active": false,
+    "disabled": true,
+    "restored": false
+  },
+  "resume_pick": {
+    "active": true,
+    "disabled": false,
+    "restored": true
+  }
+}

@@ -91,7 +91,7 @@ def test_each_articulation_formula_is_authoritative(kind, desired):
                                         frozenset([fact]) if desired else frozenset()))
     monitor = ArticulationMonitor(knowledge, (), ((kind, fact, desired),))
     assert monitor.completion(state)[0].satisfied is False
-    knowledge.enforce_constraints["articulation__" + kind].active = False
+    knowledge.enforce_constraints["articulation__required_goal"].active = False
     assert ArticulationMonitor(knowledge, (), monitor.requirements).completion(state)[0].satisfied is True
 
 
@@ -161,7 +161,7 @@ def test_articulation_formula_edit_changes_both_verification_and_decoding(runtim
     plan = [op("pick",0), op("place",1)]
     assert not policy.accepts(encoded(runtime, plan))
     knowledge = runtime.world_bundle.articulation_knowledge.get()
-    rule = knowledge.enforce_constraints["articulation__fridge_closed"]
+    rule = knowledge.enforce_constraints["articulation__required_goal"]
     try:
         rule.active = False
         # Bind a fresh monitor to avoid carrying evaluations of an older formula snapshot.

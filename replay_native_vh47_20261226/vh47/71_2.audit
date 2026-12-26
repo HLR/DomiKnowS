@@ -1,0 +1,24 @@
+planner-step	0	GotoAction
+selection	2004	spectacles	mH_PixelSunglasses	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+planner-step	1	GotoAction
+selection	2004	spectacles	mH_PixelSunglasses	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	2	SwitchOnAction
+planner-step	3	GotoAction
+selection	2004	spectacles	mH_PixelSunglasses	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	2003	cup	PRE_PRO_Mug_01	True	1	False
+selection	2004	spectacles	mH_PixelSunglasses	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	4	SitAction
+planner-step	5	GotoAction
+selection	2004	spectacles	mH_PixelSunglasses	True	1	False
+selection	2000	foodfood	Cereal_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	6	GrabAction
+planner-step	7	WatchAction

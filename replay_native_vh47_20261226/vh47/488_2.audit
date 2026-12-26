@@ -1,0 +1,70 @@
+planner-step	0	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+planner-step	1	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	False
+selection	2000	plate	Dish_plate_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+room-confirmed	1000
+positions	PRE_PRO_Mug_01	9
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	5	GotoAction
+selection	2001	wallclock	Clock_1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	7
+planner-step	6	GotoAction
+planner-step	7	GrabAction
+planner-step	8	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	1000	1021828	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(1.7, 1.0, -8.8)	-1	PathComplete	11
+resume	1	325
+wrap	2
+resume	2	333
+wrap	3
+physical-part	3	1000	1021828	-	-	-	-
+resume	3	416
+wrap	4
+physical-part	4	231	1020758	-	-	-	-
+path	(1.9, 0.0, -8.8)	(-1.1, 0.0, -2.9)	-1	PathComplete	6
+resume	4	668
+wrap	5
+physical-part	5	1001	-2005650	-	-	-	-
+path	(-1.2, 0.0, -2.9)	(-2.2, 1.0, -3.3)	-1	PathComplete	2
+resume	5	790
+wrap	6
+resume	6	798
+wrap	7
+physical-part	7	1001	-2005650	-	-	-	-
+live-start	7 live-POUR:8 1001 1000
+live-motion	7	aim
+port-test	(-2.704213, 0.947768, -2.716733)	(-1.885798, 0.944011, -3.527008)	(0.178823, 0.169843, 0.147674)
+port-rejected	7	(0.000000, 0.000000, 0.000000)	range 1.162212
+parcel-hit	7	(-1.885798, 1.103932, -3.493782)	(-1.885798, 1.021962, -3.493782)
+live-motion	7	tilt
+parcel-hit	7	(-1.885792, 1.103927, -3.493789)	(-1.885792, 1.021957, -3.493789)
+live-motion	7	dispense
+parcel-hit	7	(-1.885792, 1.103928, -3.493789)	(-1.885792, 1.021957, -3.493789)
+parcel-hit	7	(-1.885792, 1.103925, -3.493791)	(-1.885792, 1.021954, -3.493791)
+parcel-hit	7	(-1.885793, 1.103934, -3.493791)	(-1.885793, 1.021964, -3.493791)
+parcel-hit	7	(-1.885792, 1.103932, -3.493791)	(-1.885792, 1.021962, -3.493791)
+parcel-hit	7	(-1.885793, 1.103929, -3.493792)	(-1.885793, 1.021959, -3.493792)
+parcel-hit	7	(-1.885793, 1.103928, -3.493794)	(-1.885793, 1.021958, -3.493794)
+parcel-hit	7	(-1.885792, 1.103927, -3.493796)	(-1.885792, 1.021957, -3.493796)
+parcel-hit	7	(-1.885791, 1.103923, -3.493797)	(-1.885791, 1.021953, -3.493797)
+parcel-hit	7	(-1.885790, 1.103934, -3.493796)	(-1.885790, 1.021964, -3.493796)
+live-motion	7	upright
+live-motion	7	wait
+live-end	7 live-POUR:8 1001 1000	wait	complete	0.4752592	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	7 live-POUR:8 1001 1000	wait	complete	0.4752592	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	7	918
+wrap	8
+resume	8	1186

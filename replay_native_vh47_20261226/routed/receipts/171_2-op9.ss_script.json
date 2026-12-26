@@ -1,0 +1,158 @@
+{
+    "states": [
+        {
+            "frame": 0,
+            "objects": [
+                {
+                    "type": "kitchencabinets",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "mug",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "kitchencabinets",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "sink",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "faucet",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "kitchencounter",
+                            "placement": "top"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 61,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Bedroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 131,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 322,
+            "objects": [
+                {
+                    "type": "kitchencabinets",
+                    "open": true,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": []
+        },
+        {
+            "frame": 376,
+            "objects": [
+                {
+                    "type": "mug",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "mug"
+                }
+            ]
+        },
+        {
+            "frame": 528,
+            "objects": [
+                {
+                    "type": "mug",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        }
+    ]
+}

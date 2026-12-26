@@ -1,0 +1,72 @@
+{
+  "cross_mode_differences": 0,
+  "episodes": 4500,
+  "input_blocks": {},
+  "joint": {
+    "baseline": {
+      "accepted": 4500
+    },
+    "changed_records": 0,
+    "changed_verdicts": 0,
+    "current": {
+      "accepted": 4500
+    }
+  },
+  "standalone": {
+    "baseline": {
+      "accepted": 4500
+    },
+    "changed_records": 0,
+    "changed_verdicts": 0,
+    "current": {
+      "accepted": 4500
+    }
+  },
+  "tasks": {
+    "add_condiment": 100,
+    "add_condiment_common_sense": 100,
+    "add_condiment_semantic": 100,
+    "add_condiment_spatial": 100,
+    "book_rearrange": 100,
+    "cook_dishes": 100,
+    "density_qa": 100,
+    "friction_qa": 100,
+    "hammer_nail_and_hang_picture": 100,
+    "insert_bloom_flower": 100,
+    "insert_flower": 100,
+    "insert_flower_common_sense": 100,
+    "insert_flower_semantic": 100,
+    "magnetism_qa": 100,
+    "reflection_qa": 100,
+    "select_billiards": 100,
+    "select_billiards_common_sense": 100,
+    "select_billiards_semantic": 100,
+    "select_billiards_spatial": 100,
+    "select_book": 100,
+    "select_book_semantic": 100,
+    "select_book_spatial": 100,
+    "select_chemistry_tube": 100,
+    "select_chemistry_tube_common_sense": 100,
+    "select_chemistry_tube_semantic": 100,
+    "select_chemistry_tube_spatial": 100,
+    "select_drink": 100,
+    "select_drink_common_sense": 100,
+    "select_drink_semantic": 100,
+    "select_fruit": 100,
+    "select_fruit_common_sense": 100,
+    "select_fruit_semantic": 100,
+    "select_fruit_spatial": 100,
+    "select_nth_largest_poker": 100,
+    "select_poker": 100,
+    "select_poker_semantic": 100,
+    "select_poker_spatial": 100,
+    "select_toy": 100,
+    "select_toy_common_sense": 100,
+    "select_toy_semantic": 100,
+    "select_toy_spatial": 100,
+    "speed_of_sound_qa": 100,
+    "take_chemistry_experiment": 100,
+    "texas_holdem": 100,
+    "thermal_expansion_qa": 100
+  }
+}

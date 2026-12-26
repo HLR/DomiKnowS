@@ -1,0 +1,35 @@
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	251	True
+selection	169	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	8
+wrap	0
+wrap	1
+physical-part	1	411	372056	-	-	-	-
+physical-part	1	411	370752	-	-	-	-
+physical-part	1	411	372136	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(1.6, 1.2, -7.7)	-1	PathComplete	13
+resume	1	404
+wrap	2
+resume	2	412
+wrap	3
+physical-part	3	411	372056	-	-	-	-
+physical-part	3	411	370752	-	-	-	-
+physical-part	3	411	372136	-	-	-	-
+resume	3	500
+wrap	4
+resume	4	509
+wrap	5
+physical-part	5	169	370972	-	-	-	-
+physical-part	5	169	371964	-	-	-	-
+physical-part	5	169	370794	-	-	-	-
+path	(1.5, 0.0, -7.8)	(-4.2, 1.2, -5.7)	-1	PathComplete	10
+resume	5	739
+wrap	6
+resume	6	747
+wrap	7
+physical-part	7	169	370972	-	-	-	-
+physical-part	7	169	371964	-	-	-	-
+physical-part	7	169	370794	-	-	-	-
+resume	7	835

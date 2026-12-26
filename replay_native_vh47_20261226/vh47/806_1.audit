@@ -1,0 +1,139 @@
+planner-step	0	GotoAction
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+planner-step	4	GrabAction
+planner-step	5	GotoAction
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+positions	PRE_FUR_Sofa_01_02_02	8
+planner-step	6	GotoAction
+planner-step	7	SitAction
+planner-step	8	GotoAction
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2005	soap	BarSoap_1	True	1	False
+selection	2002	foodbread	Bread_slice_1	True	1	False
+selection	2011	broom	mH_Broomstick01	True	1	False
+selection	2013	shoes	Slippers_1	True	1	False
+selection	2003	foodcarrot	Carrot_1	True	1	False
+selection	2004	alcohol	Alcohol_1	True	1	False
+selection	2009	plate	Dish_plate_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	9	WatchAction
+planner-step	10	WatchAction
+planner-step	11	SwitchOnAction
+planner-step	12	WatchAction
+wrap	0
+wrap	1
+physical-part	1	1000	921546	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	1	333
+wrap	2
+resume	2	342
+wrap	3
+physical-part	3	1000	921546	-	-	-	-
+path	(6.2, 0.0, -7.9)	(6.0, 0.5, -7.8)	-1	PathComplete	2
+resume	3	400
+wrap	4
+physical-part	4	1000	921546	-	-	-	-
+resume	4	483
+wrap	5
+physical-part	5	352	920166	-	-	-	-
+physical-part	5	352	920198	-	-	-	-
+physical-part	5	352	920130	-	-	-	-
+physical-part	5	352	920180	-	-	-	-
+physical-part	5	352	921468	-	-	-	-
+physical-part	5	352	920442	-	-	-	-
+physical-part	5	352	921414	-	-	-	-
+path	(6.0, 0.0, -7.9)	(6.9, 0.0, -6.3)	-1	PathComplete	3
+resume	5	682
+wrap	6
+physical-part	6	352	920166	-	-	-	-
+physical-part	6	352	920198	-	-	-	-
+physical-part	6	352	920130	-	-	-	-
+physical-part	6	352	920180	-	-	-	-
+physical-part	6	352	921468	-	-	-	-
+physical-part	6	352	920442	-	-	-	-
+physical-part	6	352	921414	-	-	-	-
+path	(6.9, 0.0, -6.4)	(6.5, 0.0, -5.8)	-1	PathComplete	3
+resume	6	747
+wrap	7
+physical-part	7	352	920166	-	-	-	-
+physical-part	7	352	920198	-	-	-	-
+physical-part	7	352	920130	-	-	-	-
+physical-part	7	352	920180	-	-	-	-
+physical-part	7	352	921468	-	-	-	-
+physical-part	7	352	920442	-	-	-	-
+physical-part	7	352	921414	-	-	-	-
+resume	7	878
+wrap	8
+physical-part	8	410	920904	-	-	-	-
+physical-part	8	410	921080	-	-	-	-
+physical-part	8	410	921276	-	-	-	-
+physical-part	8	410	920904	-	-	-	-
+physical-part	8	410	921080	-	-	-	-
+physical-part	8	410	921276	-	-	-	-
+path	(6.6, 0.0, -5.9)	(5.9, 0.5, -7.9)	-1	PathComplete	4
+resume	8	1225
+wrap	9
+physical-part	9	410	920904	-	-	-	-
+physical-part	9	410	921080	-	-	-	-
+physical-part	9	410	921276	-	-	-	-
+resume	9	1233
+wrap	10
+physical-part	10	410	920904	-	-	-	-
+physical-part	10	410	921080	-	-	-	-
+physical-part	10	410	921276	-	-	-	-
+resume	10	1242
+wrap	11
+physical-part	11	410	920904	-	-	-	-
+physical-part	11	410	921080	-	-	-	-
+physical-part	11	410	921276	-	-	-	-
+resume	11	1330
+wrap	12
+physical-part	12	410	920904	-	-	-	-
+physical-part	12	410	921080	-	-	-	-
+physical-part	12	410	921276	-	-	-	-
+physical-part	12	410	-1737688	-	-	-	-
+resume	12	1338

@@ -1,0 +1,31 @@
+planner-step	0	GotoAction
+selection	170	computer	PRE_ELE_CPU_case_02	True	1	True
+selection	170	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	1	SwitchOnAction
+planner-step	2	GotoAction
+selection	166	mouse	PRE_ELE_Mouse_02	True	1	True
+selection	166	mouse	PRE_ELE_Mouse_02	True	1	True
+positions	PRE_ELE_Mouse_02	10
+planner-step	3	TouchAction
+planner-step	4	GotoAction
+selection	168	keyboard	PRE_ELE_Keyboard_05	True	1	True
+planner-step	5	TouchAction
+wrap	0
+physical-part	0	170	641108	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-5.7, 0.7, -6.8)	-1	PathComplete	3
+resume	0	141
+wrap	1
+physical-part	1	170	641108	-	-	-	-
+resume	1	230
+wrap	2
+physical-part	2	166	641122	-	-	-	-
+path	(-5.7, 0.0, -6.6)	(-4.9, 1.0, -8.8)	-1	PathComplete	3
+resume	2	350
+wrap	3
+physical-part	3	166	641122	-	-	-	-
+resume	3	438
+wrap	4
+resume	4	446
+wrap	5
+physical-part	5	168	640850	-	-	-	-
+resume	5	535

@@ -1,0 +1,67 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+positions	PRE_FUR_CPU_chair_03_06	17
+planner-step	2	GotoAction
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+planner-step	5	GotoAction
+planner-step	6	GotoAction
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	7	GotoAction
+planner-step	8	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	9	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	356	506538	-	-	-	-
+physical-part	1	356	506536	-	-	-	-
+physical-part	1	356	505366	-	-	-	-
+physical-part	1	356	505710	-	-	-	-
+physical-part	1	356	505702	-	-	-	-
+physical-part	1	356	506304	-	-	-	-
+physical-part	1	356	506242	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(3.5, 0.0, -10.9)	-1	PathComplete	8
+resume	1	342
+wrap	2
+physical-part	2	356	506538	-	-	-	-
+physical-part	2	356	506536	-	-	-	-
+physical-part	2	356	505366	-	-	-	-
+physical-part	2	356	505710	-	-	-	-
+physical-part	2	356	505702	-	-	-	-
+physical-part	2	356	506304	-	-	-	-
+physical-part	2	356	506242	-	-	-	-
+path	(3.4, 0.0, -11.1)	(2.9, 0.0, -10.3)	-1	PathComplete	3
+resume	2	415
+wrap	3
+physical-part	3	356	506538	-	-	-	-
+physical-part	3	356	506536	-	-	-	-
+physical-part	3	356	505366	-	-	-	-
+physical-part	3	356	505710	-	-	-	-
+physical-part	3	356	505702	-	-	-	-
+physical-part	3	356	506304	-	-	-	-
+physical-part	3	356	506242	-	-	-	-
+resume	3	625
+wrap	4
+resume	4	633
+wrap	5
+physical-part	5	415	505302	-	-	-	-
+physical-part	5	415	505302	-	-	-	-
+path	(2.7, 0.0, -10.3)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+drive-complete	5 plug 415	engaged
+resume	5	855
+wrap	6
+resume	6	863
+wrap	7
+physical-part	7	413	506634	-	-	-	-
+path	(2.6, 0.0, -10.3)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+drive-complete	7 plug 413	engaged
+resume	7	928
+wrap	8
+resume	8	937
+wrap	9
+physical-part	9	417	506652	-	-	-	-
+live-start	9 live-TYPE:10 415
+live-end	9 live-TYPE:10 415		no connected keyboard acknowledgement	0.4039612	0	0	1	1	1	0	0	0	0	0	20	0	0

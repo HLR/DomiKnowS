@@ -1,0 +1,255 @@
+{
+    "states": [
+        {
+            "frame": 0,
+            "objects": [
+                {
+                    "type": "waterglass",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "bench",
+                            "placement": "top"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "fridge",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "bottlewater",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "fridge",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "door",
+                    "open": true,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 57,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Bedroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 130,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 239,
+            "objects": [
+                {
+                    "type": "waterglass",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "waterglass"
+                }
+            ]
+        },
+        {
+            "frame": 424,
+            "objects": [
+                {
+                    "type": "fridge",
+                    "open": true,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": []
+        },
+        {
+            "frame": 548,
+            "objects": [
+                {
+                    "type": "bottlewater",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "bottlewater",
+                    "hand_right": "waterglass"
+                }
+            ]
+        },
+        {
+            "frame": 712,
+            "objects": [
+                {
+                    "type": "waterglass",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "bench",
+                            "placement": "top"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "bottlewater",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 917,
+            "objects": [
+                {
+                    "type": "bottlewater",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "fridge",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 1098,
+            "objects": [
+                {
+                    "type": "waterglass",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "waterglass"
+                }
+            ]
+        },
+        {
+            "frame": 1353,
+            "objects": [
+                {
+                    "type": "fridge",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": []
+        }
+    ]
+}

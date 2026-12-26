@@ -1,0 +1,15 @@
+inputs 27964
+visual 42592
+visual2 52716
+standaloneeai 46116
+core 42948
+target 36204
+checks 43272
+execution 7716
+repeat 25640
+finaljoint 25300
+finalstandalone 36408
+rerun 30332
+jointvlabench 6724
+standalonevlabench 9312
+score 54888

@@ -103,14 +103,26 @@ class RecordedClient:
                     if os.environ.get("VH_ACTIONS")=="1" and (not fit or os.environ.get("VH_SELECTION")=="1" or live_prefix(script) or os.environ.get("VH_PREDECESSORS")=="1"):
                         from virtualhome.live_actions import bind_actions
                         self.repair["action_plan"]=list(script)
-                        script,drives,self.indices=bind_actions(script,self.observed,drives,self.indices)
+                        original=self.original if os.environ.get("VH_RECEIVERS")=="1" else None
+                        script,drives,self.indices=bind_actions(script,self.observed,drives,self.indices,original=original)
+                        if original is not None:
+                            from virtualhome.selection_routes import keyboard_links
+                            links=keyboard_links(self.observed,script)
+                            Path(str(self.trace)+".links").write_text(links)
+                            self.repair["keyboard_links"]=links.splitlines()
+                            bookmarks={n["id"] for n in original["nodes"] if n["class_name"]=="bookmark"}
+                            notes=[str(n["id"]) for n in self.observed["nodes"]
+                                   if n["class_name"]=="notes" and n["id"] in bookmarks]
+                            Path(str(self.trace)+".bookmarks").write_text("\n".join(notes))
+                            self.repair["bookmark_proxies"]=notes
                         if os.environ.get("VH_SELECTION")=="1":
                             from virtualhome.selection_routes import selection_routes
                             self.repair["before_routes"]=list(script)
                             script,drives,self.indices=selection_routes(script,drives,self.indices,self.observed)
                             if os.environ.get("VH_INTERACTIONS")=="1":
                                 from virtualhome.selection_routes import interaction_routes
-                                script,drives,self.indices=interaction_routes(script,drives,self.indices,self.observed)
+                                script,drives,self.indices=interaction_routes(script,drives,self.indices,self.observed,
+                                    receivers=os.environ.get("VH_RECEIVERS")=="1")
                     if os.environ.get("VH_METER")=="1":
                         from virtualhome.metered_release import approach_plate, plate_meter
                         script,self.indices=approach_plate(script,self.indices)

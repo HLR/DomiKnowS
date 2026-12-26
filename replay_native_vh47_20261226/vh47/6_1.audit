@@ -1,0 +1,59 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+planner-step	1	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	5	SitAction
+planner-step	6	WatchAction
+planner-step	7	WatchAction
+wrap	0
+wrap	1
+physical-part	1	410	999374	-	-	-	-
+physical-part	1	410	999550	-	-	-	-
+physical-part	1	410	999746	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(5.9, 0.5, -7.9)	-1	PathComplete	5
+resume	1	340
+wrap	2
+resume	2	349
+wrap	3
+physical-part	3	410	999374	-	-	-	-
+physical-part	3	410	999550	-	-	-	-
+physical-part	3	410	999746	-	-	-	-
+resume	3	437
+wrap	4
+physical-part	4	352	998636	-	-	-	-
+physical-part	4	352	998668	-	-	-	-
+physical-part	4	352	998600	-	-	-	-
+physical-part	4	352	998650	-	-	-	-
+physical-part	4	352	999938	-	-	-	-
+physical-part	4	352	998912	-	-	-	-
+physical-part	4	352	999884	-	-	-	-
+path	(6.1, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	554
+wrap	5
+physical-part	5	352	998636	-	-	-	-
+physical-part	5	352	998668	-	-	-	-
+physical-part	5	352	998600	-	-	-	-
+physical-part	5	352	998650	-	-	-	-
+physical-part	5	352	999938	-	-	-	-
+physical-part	5	352	998912	-	-	-	-
+physical-part	5	352	999884	-	-	-	-
+resume	5	717
+wrap	6
+physical-part	6	410	999374	-	-	-	-
+physical-part	6	410	999550	-	-	-	-
+physical-part	6	410	999746	-	-	-	-
+physical-part	6	410	-1946136	-	-	-	-
+resume	6	824
+wrap	7
+physical-part	7	410	999374	-	-	-	-
+physical-part	7	410	999550	-	-	-	-
+physical-part	7	410	999746	-	-	-	-
+physical-part	7	410	-1946136	-	-	-	-
+live-start	7 live-SLEEP:8
+live-end	7 live-SLEEP:8		no tracked wearable or supported body pose	0	0	0	1	1	1	0	0	0	0	0	20	0	0

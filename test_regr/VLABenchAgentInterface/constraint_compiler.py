@@ -143,7 +143,7 @@ class VLABenchPredicateAdapter:
         if completed_in_plan:
             events.append(PredicateEvent("transition", values))
         return SemanticTransition(
-            PlanDecodingState(self.semantics.advance(state.semantic, state.skill, params, grounded=successor),
+            PlanDecodingState(self.semantics.advance(state.semantic, state.skill, params, grounded=successor, checks=grounded_checks),
                               last_values=tuple(sorted(values.items())), pattern_state=next_pattern,
                               chosen_prefixes=prefixes), tuple(events),
         )
@@ -171,7 +171,7 @@ class VLABenchPredicateAdapter:
         return {
             "task_sequence_complete": not eos or self.requirements.sequence_complete(semantic.completed_operations),
             "premature_composite_eos": False,
-            **self.knowledge_values(semantic.completed_operations - 1, final=eos, history=semantic.completed_skills),
+            **self.knowledge_values(semantic.completed_operations - 1, final=eos, history=semantic.skill_history or semantic.completed_skills),
         }
 
     def knowledge_values(self, index, *, choice=False, final=False, history=(), params=None):
@@ -317,7 +317,8 @@ def task_completion_bounds(base_dfa, vocabulary, adapter, program):
         key = (history, eos)
         if key not in completions:
             semantic = PlanSemanticState(completed_operations=len(prefix) + len(history),
-                                         completed_skills=frozenset(prefix) | frozenset(history))
+                                         completed_skills=frozenset(prefix) | frozenset(history),
+                                         skill_history=tuple(prefix) + tuple(history))
             values = {"operation": True, **adapter.task_completion_values(semantic, eos=eos),
                       **{"skill:" + skill: history[-1] == skill for skill in adapter.world.skills}}
             completions[key] = projected.check(PredicateEvent("operation", values, "completion"))

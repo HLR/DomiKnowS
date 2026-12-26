@@ -1,0 +1,42 @@
+{
+  "cases": {
+    "62": 1031,
+    "63": 26,
+    "64": 8,
+    "65": 8,
+    "66": 43,
+    "67": 31,
+    "68": 1036,
+    "69": 8,
+    "70": 16,
+    "71": 192,
+    "72": 24,
+    "73": 4
+  },
+  "changed": {
+    "occurs": 1,
+    "absent": 1,
+    "known_atom": 7,
+    "negative_atom": 3,
+    "known_result": 3,
+    "scope": 3,
+    "binding_ready": 1,
+    "unique_owner": 1,
+    "preferred_destination": 1,
+    "cycle_free": 1,
+    "path": 5,
+    "continuation_root": 3,
+    "spatial_match": 5,
+    "alias_match": 5,
+    "self_transfer": 7,
+    "fixture_pick": 1,
+    "repeat_pick": 1,
+    "wrong_destination": 1,
+    "blocked_container": 7,
+    "history_complete": 1,
+    "schema_complete": 7,
+    "sequence_done": 5,
+    "pending_request": 3,
+    "commit_step": 1
+  }
+}

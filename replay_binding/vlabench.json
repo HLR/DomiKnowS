@@ -1,0 +1,19 @@
+{
+  "standalone": {
+    "episodes": 4500,
+    "outcomes": {
+      "accepted": 4500
+    },
+    "transitions": 10770,
+    "changes": {}
+  },
+  "joint": {
+    "episodes": 4500,
+    "outcomes": {
+      "accepted": 4500
+    },
+    "transitions": 10770,
+    "changes": {}
+  },
+  "disagreements": []
+}

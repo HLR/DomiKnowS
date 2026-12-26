@@ -234,13 +234,19 @@ def materialize_world_trajectory(
             for action_name, concept in world_bundle.actions.items():
                 _set_truth(event_node, concept, action_name == name)
             source_state = normalized_states[source_index]
+            from .world_facts import precondition_observations
+
+            primitive = precondition_observations(
+                name, args, source_state, getattr(prepared_goal, "task_entity_types", ()),
+                selected_source=getattr(event.args, "source", None),
+            )
             for kind, concept in world_bundle.precondition_concepts.items():
                 _applicable, satisfied = _precondition_status(
                     kind,
                     name,
                     args,
                     source_state,
-                    getattr(prepared_goal, "task_entity_types", ()),
+                    getattr(prepared_goal, "task_entity_types", ()), primitive=primitive,
                 )
                 _set_truth(
                     event_node,
@@ -251,11 +257,6 @@ def materialize_world_trajectory(
                         else satisfied
                     ),
                 )
-            from .world_facts import precondition_observations
-
-            primitive = precondition_observations(
-                name, args, source_state, getattr(prepared_goal, "task_entity_types", ())
-            )
             for key, concept in world_bundle.facts.items():
                 _set_truth(
                     event_node,
@@ -522,7 +523,7 @@ from functools import lru_cache
 
 @lru_cache(maxsize=1)
 def _compatibility_precondition_program():
-    """Legacy scalar fields are projections of the same five declared formulas."""
+    """Legacy scalar fields are projections of the same three declared formulas."""
     from domiknows.graph import Concept, Graph
     from domiknows.generation.dfa.predicate_monitor import (
         PredicateBinding,
@@ -534,9 +535,7 @@ def _compatibility_precondition_program():
 
     kinds = (
         "argument_available_in_task",
-        "placement_source_ready",
-        "release_source_ready",
-        "pour_source_ready",
+        "source_ready",
         "destination_open_if_known",
     )
     with Graph("eai_compatibility_preconditions") as graph:
@@ -552,7 +551,7 @@ def _compatibility_precondition_program():
     return {rule.name: rule for rule in compile_predicate_constraints(graph, bindings).rules}
 
 
-def _precondition_status(kind, action, args, source_state, task_entity_types=()):
+def _precondition_status(kind, action, args, source_state, task_entity_types=(), *, primitive=None):
     """Compatibility API; no second Python implementation of the policies."""
     from .world_facts import precondition_observations
     from domiknows.generation.dfa.predicate_monitor import _evaluate
@@ -563,6 +562,6 @@ def _precondition_status(kind, action, args, source_state, task_entity_types=())
         raise ValueError(f"Unknown EAI action precondition kind: {kind!r}") from None
     values = {
         "operation": True,
-        **precondition_observations(action, args, source_state, task_entity_types),
+        **(primitive if primitive is not None else precondition_observations(action, args, source_state, task_entity_types)),
     }
     return _evaluate(rule.expression[1], values), _evaluate(rule.expression, values)

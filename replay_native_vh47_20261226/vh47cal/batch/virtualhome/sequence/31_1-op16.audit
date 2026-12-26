@@ -1,0 +1,116 @@
+planner-step	0	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	242	True
+planner-step	1	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+planner-step	2	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	232	faucet	Faucet	True	1	True
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+positions	DishWashingLiquid_1	6
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	True
+positions	Dish_bowl_1	20
+planner-step	7	GrabAction
+planner-step	8	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	9	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+selection	1003	papertray	Paper_tray_1	True	1	False
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	True
+positions	Sponge_1	19
+planner-step	10	GrabAction
+planner-step	11	PutBackAction
+release-hand	1001	LEFT_HAND_OBJECT
+planner-step	12	GotoAction
+planner-step	13	GrabAction
+planner-step	14	GotoAction
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	True
+selection	1004	plate	Dish_plate_1	True	1	False
+selection	2002	pot	CookingPot_1	True	1	False
+selection	2007	coffeepot	Coffee_pot_1a	True	1	False
+selection	2011	check	Paper_2	True	1	False
+selection	2001	novel	Book_1	True	1	False
+selection	2006	foodsalt	Condiment_shaker_1	True	1	False
+selection	2013	foodcarrot	Carrot_1	True	1	False
+selection	2003	stereo	Radio_1	True	1	False
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	bowl	Dish_bowl_1	True	1	False
+selection	1002	sponge	Sponge_1	True	1	False
+selection	1003	papertray	Paper_tray_1	True	1	True
+positions	Paper_tray_1	18
+planner-step	15	PutAction
+wrap	0
+wrap	1
+physical-part	1	231	370578	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-0.4, 0.8, -3.0)	-1	PathComplete	6
+resume	1	278
+wrap	2
+resume	2	283
+wrap	3
+physical-part	3	232	-145496	-	-	-	-
+resume	3	368
+wrap	4
+physical-part	4	1000	-158790	-	-	-	-
+path	(-0.4, 0.0, -3.0)	(-0.9, 0.6, -7.0)	-1	PathComplete	5
+resume	4	565
+wrap	5
+physical-part	5	1000	-158790	-	-	-	-
+resume	5	645
+wrap	6
+physical-part	6	1001	-158800	-	-	-	-
+path	(-1.1, 0.0, -7.1)	(-2.5, 0.0, -5.7)	-1	PathComplete	4
+resume	6	785
+wrap	7
+physical-part	7	1001	-158800	-	-	-	-
+live-start	7 live-POUR:8 1000 231
+live-end	7 live-POUR:8 1000 231		out of reach	3.373716	0	0	1	1	1	0	0	0	0	0	20	0	0

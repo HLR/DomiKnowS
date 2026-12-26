@@ -1,0 +1,41 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	235	True
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+room-confirmed	1000
+positions	PRE_PRO_Mug_01	9
+selection	232	faucet	Faucet	True	1	True
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	232	faucet	Faucet	True	1	True
+positions	Faucet	7
+selection	231	sink	Sink	True	1	True
+positions	Sink	6
+wrap	0
+wrap	1
+physical-part	1	1000	539798	-	-	-	-
+path	(5.2, 0.0, -7.9)	(1.7, 1.0, -8.8)	-1	PathComplete	3
+resume	1	128
+wrap	2
+resume	2	136
+wrap	3
+physical-part	3	1000	539798	-	-	-	-
+resume	3	220
+wrap	4
+physical-part	4	232	-622348	-	-	-	-
+path	(1.8, 0.0, -8.8)	(-1.4, 1.1, -2.9)	-1	PathComplete	6
+resume	4	483
+wrap	5
+physical-part	5	231	538728	-	-	-	-
+path	(-1.4, 0.0, -2.9)	(-1.7, 0.8, -3.0)	-1	PathComplete	2
+resume	5	543
+wrap	6
+resume	6	625
+wrap	7
+physical-part	7	232	-622348	-	-	-	-
+resume	7	713
+wrap	8
+physical-part	8	232	-622348	-	-	-	-
+resume	8	801
+wrap	9
+physical-part	9	1000	539798	-	-	-	-
+resume	9	885
+wrap	10
+resume	10	1136

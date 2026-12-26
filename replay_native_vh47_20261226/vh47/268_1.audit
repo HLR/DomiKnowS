@@ -1,0 +1,43 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	180	True
+planner-step	1	GotoAction
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+positions	PRE_ELE_Light_switch_01	9
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	5	SitAction
+wrap	0
+wrap	1
+physical-part	1	411	1100706	-	-	-	-
+physical-part	1	411	1099402	-	-	-	-
+physical-part	1	411	1100786	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(1.6, 1.2, -7.7)	-1	PathComplete	6
+resume	1	226
+wrap	2
+resume	2	235
+wrap	3
+physical-part	3	411	1100706	-	-	-	-
+physical-part	3	411	1099402	-	-	-	-
+physical-part	3	411	1100786	-	-	-	-
+resume	3	323
+wrap	4
+physical-part	4	352	1099526	-	-	-	-
+physical-part	4	352	1099558	-	-	-	-
+physical-part	4	352	1099490	-	-	-	-
+physical-part	4	352	1099540	-	-	-	-
+physical-part	4	352	1100828	-	-	-	-
+physical-part	4	352	1099802	-	-	-	-
+physical-part	4	352	1100774	-	-	-	-
+path	(1.8, 0.0, -7.6)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	506
+wrap	5
+physical-part	5	352	1099526	-	-	-	-
+physical-part	5	352	1099558	-	-	-	-
+physical-part	5	352	1099490	-	-	-	-
+physical-part	5	352	1099540	-	-	-	-
+physical-part	5	352	1100828	-	-	-	-
+physical-part	5	352	1099802	-	-	-	-
+physical-part	5	352	1100774	-	-	-	-
+resume	5	651

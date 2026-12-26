@@ -79,25 +79,25 @@ TASK_RULES = (
                "options are above it as below it. To float in water, its material is below water in the density "
                "order. For magnetic, choose a magnetic option; for non-magnetic, a non-magnetic one. For a sliding "
                "question the order is the cost of sliding, so the fastest option has the lowest cost.",
-               ("physics__*__max", "physics__*__min", "physics__*__n[0-9]*", "physics__threshold__below")),
+               ("physics__rank", "physics__threshold__below")),
     PromptRule("Pick only ingredients requested by the instruction or required by the recipe. Place each one on the "
                "plate. The plan ends when every required ingredient is on the plate.",
-               ("complex__cook__*",)),
+               ("complex__*",)),
     PromptRule("To rearrange books, pick each book and push it to the shelf before you pick the next one, in the "
                "order of their years given in the facts (the reverse order when the instruction asks for it). Every "
                "book ends on the shelf.",
-               ("complex__book__*",)),
+               ("complex__*",)),
     PromptRule("For a chemistry experiment, pick only the reagents named in the instruction, pour each one into the "
                "flask, then place it back on the table. Every named reagent is poured and returned.",
-               ("complex__chemistry__*",)),
+               ("complex__*",)),
     PromptRule("To hang a picture, in this order: pick the hammer, push it to the nail, place it on the counter, pick "
                "the painting, and push the painting to the nail.",
-               ("complex__hammer__*",)),
+               ("complex__*",)),
     PromptRule("For a poker hand, find the best hand among the candidate cards: royal flush, then straight flush, "
                "four of a kind, full house, flush, straight, three of a kind, two pairs, one pair and high card. When "
                "two hands tie, the first one wins. Move the cards that make that hand to the destination (for a "
                "high card, the highest card).",
-               ("poker__observations", "poker__category_*__required_cards")),
+               ("poker__observations", "poker__required_cards")),
     PromptRule("When the task puts a drink in the fridge, the drink ends inside and the fridge ends closed. When it "
                "takes a book out, the book ends outside. A door, drawer or lid the task sets ends in its required "
                "position.",

@@ -1,0 +1,13 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	252	True
+planner-step	1	GotoAction
+selection	1000	stereo	Radio_1	True	1	True
+planner-step	2	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	1000	-1656858	-	-	-	-
+path	(5.2, 0.0, -7.9)	(-7.2, 0.3, -4.6)	-1	PathComplete	11
+resume	1	390
+wrap	2
+physical-part	2	1000	-1656858	-	-	-	-
+resume	2	478

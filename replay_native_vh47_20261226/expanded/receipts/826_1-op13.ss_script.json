@@ -1,0 +1,285 @@
+{
+    "states": [
+        {
+            "frame": 0,
+            "objects": [
+                {
+                    "type": "dishwasher",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "plate",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "plate",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 62,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Bedroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 134,
+            "objects": [],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 292,
+            "objects": [
+                {
+                    "type": "dishwasher",
+                    "open": true,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": []
+        },
+        {
+            "frame": 366,
+            "objects": [
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "cutleryfork"
+                }
+            ]
+        },
+        {
+            "frame": 418,
+            "objects": [
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "cutleryfork",
+                    "hand_right": "cutleryfork"
+                }
+            ]
+        },
+        {
+            "frame": 470,
+            "objects": [
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "cutleryfork",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 521,
+            "objects": [
+                {
+                    "type": "cutleryfork",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 603,
+            "objects": [
+                {
+                    "type": "plate",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "plate"
+                }
+            ]
+        },
+        {
+            "frame": 655,
+            "objects": [
+                {
+                    "type": "plate",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "dishwasher",
+                            "placement": "inside"
+                        },
+                        {
+                            "type": "Kitchen",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Kitchen",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        }
+    ]
+}

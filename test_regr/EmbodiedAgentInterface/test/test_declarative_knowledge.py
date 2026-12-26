@@ -120,7 +120,7 @@ def test_editing_precondition_changes_decoding_fast_and_graph_verification():
     rule = next(
         lc
         for lc in world.default_constraints
-        if lc.name == "action_precondition__placement_source_ready"
+        if lc.name == "action_precondition__source_ready"
     )
     for lc in world.default_constraints:
         lc.active = lc is rule
@@ -213,7 +213,7 @@ def test_removing_effect_formula_changes_state_without_action_name_dispatch():
     event = _ActionEvent("open", ("bowl",))
     original = compile_state_effects(bundle)
     rule = next(
-        lc for lc in bundle.graph.logicalConstrains.values() if lc.name == "effect__reversible_transition"
+        lc for lc in bundle.graph.logicalConstrains.values() if lc.name == "signed_state_effects"
     )
     rule.name = "name_is_only_a_label"
     assert ("open", "bowl") in apply_event_effects(
@@ -238,13 +238,11 @@ def test_documented_declaration_counts_match_the_configured_graphs():
     from ..graph import create_generation_graph
 
     world = build_eai_world_graph("documented_eai", include_default_constraints=True)
-    assert len(world.default_constraints) == 13
-    assert len(world.default_preconditions) == 5
+    assert len(world.default_constraints) == 11
+    assert len(world.default_preconditions) == 3
     assert {spec.kind: len(spec.actions) for spec in world.default_preconditions} == {
         "argument_available_in_task": 26,
-        "placement_source_ready": 17,
-        "release_source_ready": 5,
-        "pour_source_ready": 1,
+        "source_ready": 23,
         "destination_open_if_known": 5,
     }
     graph, _ = create_generation_graph(
@@ -258,7 +256,7 @@ def test_documented_declaration_counts_match_the_configured_graphs():
     assert Counter(type(lc).__name__ for lc in rules) == {"ifL": 4, "atMostAL": 1, "andL": 1}
     effects = build_state_effect_graph()
     effects = [lc for lc in effects.graph.logicalConstrains.values() if lc.headLC]
-    assert len(effects) == 15
+    assert len(effects) == 7
     document = unescape(
         (Path(__file__).parents[1] / "docs/EAILogicalConstraints.md").read_text(encoding="utf-8")
     )
@@ -314,13 +312,10 @@ def test_generic_precondition_guards_cover_exactly_the_original_actions():
             places | {"clean", "close", "cook", "freeze", "open", "slice", "soak", "unfreeze",
                       "switch_off", "switch_on", "toggle_off", "toggle_on", "turn_off", "turn_on"},
             {"task_entities_supplied"}),
-        "placement_source_ready": (
-            places | {"put", "putback", "putin", "puton", "right_transfer_contents_inside"},
+        "source_ready": (
+            places | {"put", "putback", "putin", "puton", "right_transfer_contents_inside",
+                      "drop", "left_release", "putobjback", "right_realease", "right_release", "pour"},
             {"source_state_known"}),
-        "release_source_ready": (
-            {"drop", "left_release", "putobjback", "right_realease", "right_release"},
-            {"source_state_known"}),
-        "pour_source_ready": ({"pour"}, {"source_state_known"}),
         "destination_open_if_known": (
             {"left_place_inside", "put", "putin", "right_place_inside", "right_transfer_contents_inside"},
             {"destination_supplied", "destination_observed_closed"}),

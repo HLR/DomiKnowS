@@ -827,6 +827,7 @@ def build(folder, plans=None):
                 continue
             scene.pop("calibrated_trials", None)
             scene.pop("meter", None)
+            scene.pop("envelopes", None)
             retained = {}
             cache = {}
             ledger = []
@@ -869,6 +870,17 @@ def build(folder, plans=None):
                             ledger.append((key, dose))
                             continue
                         scene["meter"].pop(key)
+                if rule == SWEEP and identities(row)[0] == "mail":
+                    from .flap_evidence import candidate as envelope_trial
+
+                    flap = envelope_trial(root, row)
+                    if flap:
+                        scene.setdefault("envelopes", {})[key] = [flap["trace"], flap["audit"]]
+                        if valid(flap, scene) and evaluate(flap):
+                            scene.setdefault("calibrated_trials", {})[key] = flap
+                            ledger.append((key, flap))
+                            continue
+                        scene["envelopes"].pop(key)
                 m = motions.get((k, i))
                 if rule == POWER:
                     full = root / "reconstructed30" / (k + ".json")
@@ -909,7 +921,7 @@ def build(folder, plans=None):
                         row["source"] = None
                         ledger.append((key, row))
                     continue
-                if source in ("predecessor", "sequence", "wash") and not any(
+                if source in ("predecessor", "sequence", "wash", "contact") and not any(
                     x["source"] == source and x.get("independent_window")
                     for x in op["sources"]
                 ):
@@ -1122,7 +1134,7 @@ def build(folder, plans=None):
                                 source = row["source"]
                                 trace = recovered
                                 t = row["measurement"]
-                        if source == "reconstructed30" and grasp_sources(action, identities(row)[1]):
+                        if source in ("reconstructed30", "isolated30") and grasp_sources(action, identities(row)[1]):
                             from .grasp_trials import recover as grasp_retry
 
                             retry_trace = grasp_retry(

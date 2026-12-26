@@ -1,0 +1,67 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	237	True
+planner-step	1	GotoAction
+selection	1000	waterglass	WaterGlass1	True	1	True
+positions	WaterGlass1	15
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	1000	waterglass	WaterGlass1	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	20
+planner-step	5	GotoAction
+planner-step	6	GrabAction
+planner-step	7	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	8	GotoAction
+planner-step	9	GrabAction
+planner-step	10	DrinkAction
+wrap	0
+wrap	1
+physical-part	1	1000	-2013638	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(-0.7, 0.6, -6.9)	-1	PathComplete	10
+resume	1	248
+wrap	2
+resume	2	256
+wrap	3
+physical-part	3	1000	-2013638	-	-	-	-
+resume	3	340
+wrap	4
+physical-part	4	1001	-2013644	-	-	-	-
+path	(-0.9, 0.0, -7.0)	(-0.8, 0.7, -7.0)	-1	PathComplete	2
+resume	4	410
+wrap	5
+resume	5	418
+wrap	6
+physical-part	6	1001	-2013644	-	-	-	-
+resume	6	501
+wrap	7
+path	(-0.9, 0.0, -7.0)	(-0.7, 0.6, -6.9)	-1	PathComplete	2
+resume	7	620
+wrap	8
+live-start	8 live-POUR:7 1001 1000
+live-motion	8	aim
+port-test	(-0.764384, 0.947776, -6.318463)	(-1.119000, 0.660104, -6.277999)	(0.103106, 0.124489, 0.102836)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+live-motion	8	tilt
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+live-motion	8	dispense
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+parcel-hit	8	(-1.119000, 0.797349, -6.277999)	(-1.119000, 0.722349, -6.277999)
+live-motion	8	upright
+live-motion	8	wait
+live-end	8 live-POUR:7 1001 1000	wait	complete	0.7562768	5	0	1	1	1	0	0	0	0	1	15	0	5
+drive-complete	8 live-POUR:7 1001 1000	wait	complete	0.7562768	5	0	1	1	1	0	0	0	0	1	15	0	5
+resume	8	665
+wrap	9
+physical-part	9	1000	-2013638	-	-	-	-
+resume	9	748
+wrap	10
+resume	10	986

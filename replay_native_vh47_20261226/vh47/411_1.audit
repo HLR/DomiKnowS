@@ -1,0 +1,19 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	183	True
+planner-step	1	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+positions	PRE_ELE_TV_01	20
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	4	SitAction
+planner-step	5	GotoAction
+selection	2001	check	Paper_3	True	1	False
+selection	2003	check	Paper_2	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	2001	check	Paper_3	True	1	False
+selection	2003	check	Paper_2	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	20
+planner-step	6	GrabAction
+planner-step	7	WatchAction

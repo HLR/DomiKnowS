@@ -1,0 +1,45 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	357	desk	PRE_FUR_CPU_table_01_04	True	5	True
+positions	PRE_FUR_CPU_table_01_04	7
+planner-step	2	GotoAction
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+selection	356	chair	PRE_FUR_CPU_chair_03_06	True	7	True
+planner-step	3	SitAction
+planner-step	4	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+planner-step	5	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	357	629628	-	-	-	-
+physical-part	1	357	629698	-	-	-	-
+physical-part	1	357	629234	-	-	-	-
+physical-part	1	357	629616	-	-	-	-
+physical-part	1	357	629514	-	-	-	-
+path	(-7.6, 0.0, -4.6)	(2.8, 0.0, -10.9)	-1	PathComplete	15
+resume	1	455
+wrap	2
+physical-part	2	356	629848	-	-	-	-
+physical-part	2	356	629846	-	-	-	-
+physical-part	2	356	628676	-	-	-	-
+physical-part	2	356	629020	-	-	-	-
+physical-part	2	356	629012	-	-	-	-
+physical-part	2	356	629614	-	-	-	-
+physical-part	2	356	629552	-	-	-	-
+path	(2.8, 0.0, -10.9)	(2.9, 0.0, -10.3)	-1	PathComplete	2
+resume	2	502
+wrap	3
+physical-part	3	356	629848	-	-	-	-
+physical-part	3	356	629846	-	-	-	-
+physical-part	3	356	628676	-	-	-	-
+physical-part	3	356	629020	-	-	-	-
+physical-part	3	356	629012	-	-	-	-
+physical-part	3	356	629614	-	-	-	-
+physical-part	3	356	629552	-	-	-	-
+resume	3	620
+wrap	4
+resume	4	629
+wrap	5
+physical-part	5	417	629962	-	-	-	-
+resume	5	717

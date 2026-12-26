@@ -1,0 +1,49 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	WatchAction
+planner-step	5	WatchAction
+planner-step	6	GotoAction
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	7	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+wrap	0
+wrap	1
+physical-part	1	417	686012	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(2.8, 0.0, -9.6)	-1	PathComplete	13
+resume	1	456
+wrap	2
+resume	2	465
+wrap	3
+physical-part	3	417	686012	-	-	-	-
+resume	3	553
+wrap	4
+physical-part	4	417	686012	-	-	-	-
+resume	4	561
+wrap	5
+physical-part	5	417	686012	-	-	-	-
+resume	5	570
+wrap	6
+live-start	6 live-PUSH:7 413
+live-motion	6	reach
+live-motion	6	press
+live-motion	6	retract
+live-end	6 live-PUSH:7 413	retract	complete	0.7975965	0	0	1	1	1	0	0	0	1	5	20	0	0
+drive-complete	6 live-PUSH:7 413	retract	complete	0.7975965	0	0	1	1	1	0	0	0	1	5	20	0	0
+resume	6	590
+wrap	7
+physical-part	7	1000	686136	-	-	-	-
+path	(2.8, 0.0, -9.5)	(6.0, 0.5, -7.8)	-1	PathComplete	3
+live-start	7 live-PUSH:9 1000
+live-motion	7	reach
+live-motion	7	press
+live-motion	7	retract
+live-end	7 live-PUSH:9 1000	retract	complete	0.7727988	0	0	1	1	1	0	0	0	1	5	20	0	0
+drive-complete	7 live-PUSH:9 1000	retract	complete	0.7727988	0	0	1	1	1	0	0	0	1	5	20	0	0
+resume	7	808

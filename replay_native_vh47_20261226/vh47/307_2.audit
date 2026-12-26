@@ -1,0 +1,73 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	2	GotoAction
+planner-step	3	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+planner-step	4	WatchAction
+planner-step	5	WatchAction
+planner-step	6	SwitchOnAction
+planner-step	7	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	8	SitAction
+planner-step	9	WatchAction
+planner-step	10	WatchAction
+wrap	0
+wrap	1
+physical-part	1	1000	887916	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(6.0, 0.5, -7.8)	-1	PathComplete	6
+resume	1	333
+wrap	2
+resume	2	341
+wrap	3
+resume	3	350
+wrap	4
+physical-part	4	410	887274	-	-	-	-
+physical-part	4	410	887450	-	-	-	-
+physical-part	4	410	887646	-	-	-	-
+resume	4	396
+wrap	5
+physical-part	5	410	887274	-	-	-	-
+physical-part	5	410	887450	-	-	-	-
+physical-part	5	410	887646	-	-	-	-
+resume	5	405
+wrap	6
+physical-part	6	410	887274	-	-	-	-
+physical-part	6	410	887450	-	-	-	-
+physical-part	6	410	887646	-	-	-	-
+resume	6	493
+wrap	7
+physical-part	7	352	886536	-	-	-	-
+physical-part	7	352	886568	-	-	-	-
+physical-part	7	352	886500	-	-	-	-
+physical-part	7	352	886550	-	-	-	-
+physical-part	7	352	887838	-	-	-	-
+physical-part	7	352	886812	-	-	-	-
+physical-part	7	352	887784	-	-	-	-
+path	(6.2, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	7	605
+wrap	8
+physical-part	8	352	886536	-	-	-	-
+physical-part	8	352	886568	-	-	-	-
+physical-part	8	352	886500	-	-	-	-
+physical-part	8	352	886550	-	-	-	-
+physical-part	8	352	887838	-	-	-	-
+physical-part	8	352	886812	-	-	-	-
+physical-part	8	352	887784	-	-	-	-
+resume	8	761
+wrap	9
+physical-part	9	410	887274	-	-	-	-
+physical-part	9	410	887450	-	-	-	-
+physical-part	9	410	887646	-	-	-	-
+physical-part	9	410	-1642590	-	-	-	-
+resume	9	868
+wrap	10
+physical-part	10	410	887274	-	-	-	-
+physical-part	10	410	887450	-	-	-	-
+physical-part	10	410	887646	-	-	-	-
+physical-part	10	410	-1642590	-	-	-	-
+resume	10	975

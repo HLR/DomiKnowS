@@ -1,0 +1,70 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	2	GotoAction
+planner-step	3	GrabAction
+planner-step	4	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	5	SitAction
+planner-step	6	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	410	television	PRE_ELE_TV_01	True	3	True
+planner-step	7	SwitchOnAction
+planner-step	8	WatchAction
+planner-step	9	WatchAction
+wrap	0
+wrap	1
+physical-part	1	1000	551616	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(6.0, 0.5, -7.8)	-1	PathComplete	13
+resume	1	535
+wrap	2
+resume	2	544
+wrap	3
+physical-part	3	1000	551616	-	-	-	-
+resume	3	627
+wrap	4
+physical-part	4	352	550236	-	-	-	-
+physical-part	4	352	550268	-	-	-	-
+physical-part	4	352	550200	-	-	-	-
+physical-part	4	352	550250	-	-	-	-
+physical-part	4	352	551538	-	-	-	-
+physical-part	4	352	550512	-	-	-	-
+physical-part	4	352	551484	-	-	-	-
+path	(6.1, 0.0, -7.9)	(6.9, 0.0, -5.8)	-1	PathComplete	3
+resume	4	752
+wrap	5
+physical-part	5	352	550236	-	-	-	-
+physical-part	5	352	550268	-	-	-	-
+physical-part	5	352	550200	-	-	-	-
+physical-part	5	352	550250	-	-	-	-
+physical-part	5	352	551538	-	-	-	-
+physical-part	5	352	550512	-	-	-	-
+physical-part	5	352	551484	-	-	-	-
+resume	5	912
+wrap	6
+physical-part	6	410	550974	-	-	-	-
+physical-part	6	410	551150	-	-	-	-
+physical-part	6	410	551346	-	-	-	-
+physical-part	6	410	550974	-	-	-	-
+physical-part	6	410	551150	-	-	-	-
+physical-part	6	410	551346	-	-	-	-
+path	(6.9, 0.0, -6.0)	(5.6, 0.6, -7.8)	-1	PathComplete	3
+resume	6	1220
+wrap	7
+physical-part	7	410	550974	-	-	-	-
+physical-part	7	410	551150	-	-	-	-
+physical-part	7	410	551346	-	-	-	-
+resume	7	1309
+wrap	8
+resume	8	1370
+wrap	9
+live-start	9 live-PUSH:10 1000
+live-motion	9	reach
+live-motion	9	press
+live-motion	9	retract
+live-end	9 live-PUSH:10 1000	retract	complete	0.523907	0	0	1	1	1	0	0	0	1	5	20	0	0
+drive-complete	9 live-PUSH:10 1000	retract	complete	0.523907	0	0	1	1	1	0	0	0	1	5	20	0	0
+resume	9	1452

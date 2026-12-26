@@ -6,6 +6,9 @@ is guarded explicitly. A missing guard means an unconditional obligation.
 from domiknows.graph.logicalConstrain import andL, ifL, notL, orL
 
 
+from .sources import source_ready
+
+
 def all_of(terms):
     terms = tuple(terms)
     if not terms:
@@ -26,12 +29,6 @@ def argument_checks(*roles):
 def required_argument(present, valid):
     """A mandatory role must be supplied and resolve to an admissible value."""
     return andL(present, valid)
-
-
-def source_ready(occupied, *, already_done=None, matches=None):
-    """Permit an idempotent operation, otherwise require an appropriate source."""
-    ready = occupied if matches is None else andL(occupied, matches)
-    return ready if already_done is None else orL(already_done, ready)
 
 
 def accessible_destination(scope, supplied, *, opened, closed=(), evidence=None):

@@ -1,0 +1,17 @@
+planner-step	0	GotoAction
+selection	67	bedroom	PRE_ROO_Bedroom_01	True	252	True
+planner-step	1	GotoAction
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+positions	PRE_LAM_Table_lamp_02_01	17
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+wrap	0
+wrap	1
+physical-part	1	1000	-255298	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-6.3, 0.2, -5.5)	-1	PathComplete	3
+resume	1	112
+wrap	2
+resume	2	120
+wrap	3
+physical-part	3	1000	-255298	-	-	-	-
+resume	3	208

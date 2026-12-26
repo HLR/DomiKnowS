@@ -193,7 +193,7 @@ of sweetness and smoke" tells them nothing. When a rule isn't sure, it abstains 
 |---|---|---|
 | [`instruction_clauses`](../object_grounding.py#L108) | an action verb such as "pick" or "add", then the source and destination clauses | instruction candidates |
 | [`selection_request`](../official/selection_observations.py#L40) | a group, a position and an order ("1st condiment from bottom", "the largest poker"), or a card face ("poker 2 of clubs") | selection rules |
-| [`instruction_phrases`](../knowledge/physics_lcs.py#L158) | fixed phrases from [`PHYSICS_PHRASES`](../knowledge/tables.py#L91), such as "medium" or "fastest" | physics rules |
+| [`instruction_phrases`](../knowledge/physics_lcs.py#L97) | fixed phrases from [`PHYSICS_PHRASES`](../knowledge/tables.py#L91), such as "medium" or "fastest" | physics rules |
 | [`complex_observations`](../complex_grounding.py#L24) | recipe names, reagents and the painting named, plus phrases such as "latest to earliest" | complex-task rules |
 
 The first two parsers run on any task. Across the 4,500 instructions they found:
@@ -246,7 +246,7 @@ tasks need them to judge an answer, such as which object is densest. They are re
 | `button2` | metal sphere | metal |
 
 "moderately" gives the phrase `medium`. [`PHYSICS_PROPERTIES`](../knowledge/tables.py#L80) ranks sound speed as wood, then
-stone, then metal, so only `button0` is allowed. [`PhysicsMonitor`](../knowledge/physics_lcs.py#L188) applies this rule
+stone, then metal, so only `button0` is allowed. [`PhysicsMonitor`](../knowledge/physics_lcs.py#L153) applies this rule
 when the plan presses a button, and here it allows the same button as the reference plan.
 
 **Reflection is the exception:** reflectance isn't saved in the scene, so `reflection_qa` needs an
@@ -325,19 +325,19 @@ Two more details affect how to read this source:
 | Scene | `operation_pointer_is_valid`, button rules, `pick_excludes_static_fixtures`, `container_destination_consistency`, `open_before_enclosed_placement` | [`_declare_scene_rules`](../world_graph.py#L209) | entity names from the episode configuration (for example, a [button](../semantics.py#L275) is a name containing "button"), planning facts | no |
 | Scene | `observation_supported_references` | [`_declare_scene_rules`](../world_graph.py#L209) | a supplied visible set ([`visible_entity_ids`](../visibility.py#L10)), which normally comes from image perception | only through perception |
 | Task | `task__*`, grounded families | [`declare_task_concepts`](../knowledge/task_lcs.py#L126) | task identity, declared tables, planning facts | no |
-| Task: physics | physics selection rules | [`build_physics_knowledge`](../knowledge/physics_lcs.py#L154) | option buttons from the configuration ([`visual_qa_planning_facts`](../physics_grounding.py#L43)) and instruction phrases; property values only with `metadata-assisted` | no |
-| Task: complex | complex-task rules | [`build_complex_knowledge`](../knowledge/complex_lcs.py#L186) | instruction text and entity names, bound to roles by [`complex_observations`](../complex_grounding.py#L24) | no |
+| Task: physics | physics selection rules | [`build_physics_knowledge`](../knowledge/physics_lcs.py#L93) | option buttons from the configuration ([`visual_qa_planning_facts`](../physics_grounding.py#L43)) and instruction phrases; property values only with `metadata-assisted` | no |
+| Task: complex | complex-task rules | [`build_complex_knowledge`](../knowledge/complex_lcs.py#L156) | instruction text and entity names, bound to roles by [`complex_observations`](../complex_grounding.py#L24) | no |
 | Decoding | `press_answer_single_press` | [`build_decoding_graph`](../official/decoding_graph.py#L52) | answer from [`says_yes`](../official/official_protocol.py#L565) | yes |
 | Decoding | `scene_ids_bound_targets` | [`build_decoding_graph`](../official/decoding_graph.py#L52) | answer from [`read_entity_count`](../official/official_protocol.py#L576) | yes |
 | Decoding | `chosen_patterns_continue`, `chosen_patterns_complete` | [`build_decoding_graph`](../official/decoding_graph.py#L52) | answer from [`choose_patterns`](../official/official_protocol.py#L589) | yes |
 | Decoding | `instruction_candidates_bound_targets` | [`build_decoding_graph`](../official/decoding_graph.py#L52) | image perception and instruction text ([`perceived_observations`](../official/perception_observations.py#L180)) in the official decoder; see the note below for the internal decoder | depends on the path |
 | Decoding | `observation_supported_references` | [`build_decoding_graph`](../official/decoding_graph.py#L52) | a complete visible set the caller supplies; perception does not ground it, because correct targets can lack a visible tag | no |
-| Selection | `ordinal_rank_1..8`, `chosen_has_requested_property` | [`build_selection_graph`](../official/selection_graph.py#L61) | instruction text gives the request ([`selection_request`](../official/selection_observations.py#L40)); image perception gives the group, order and card faces ([`selection_constraints`](../official/selection_observations.py#L115)) | yes |
+| Selection | `ordinal_selection`, `chosen_has_requested_property` | [`build_selection_graph`](../official/selection_graph.py#L61) | instruction text gives the request ([`selection_request`](../official/selection_observations.py#L40)); image perception gives the group, order and card faces ([`selection_constraints`](../official/selection_observations.py#L115)) | yes |
 | Official | `official__scene_ids_bound_targets` | [`_declare_official_rules`](../world_graph.py#L187) | image perception's largest visible tag | yes |
 | Official | `official__instruction_candidates_bound_targets` | [`_declare_official_rules`](../world_graph.py#L187) | image perception, instruction text and the selection rules | yes |
 | Research | `research__grounding_*` | [`declare_research`](../knowledge/research_lcs.py#L5) | image perception's role hypotheses, or research input | through perception |
-| Research | `research__fresh_*`, `research__spatial_*`, `research__temporal_*` | [`declare_research`](../knowledge/research_lcs.py#L5) | evidence records from [`compile_evidence`](../research/perception.py#L237) or research input, read by [`ResearchMonitor`](../research/monitor.py#L20) | through perception |
-| Research | `research__geometry_*` | [`declare_research`](../knowledge/research_lcs.py#L5) | a certificate from the environment's geometry backend ([`geometry_admission`](../research/runtime.py#L278)) | no |
+| Research | `research__fresh_*`, `research__evidence_*` | [`declare_research`](../knowledge/research_lcs.py#L5) | evidence records from [`compile_evidence`](../research/perception.py#L237) or research input, read by [`ResearchMonitor`](../research/monitor.py#L20) | through perception |
+| Research | `research__evidence_*` | [`declare_research`](../knowledge/research_lcs.py#L5) | a certificate from the environment's geometry backend ([`geometry_admission`](../research/runtime.py#L278)) | no |
 
 The decoding and selection rules are compiled for plan decoding by [`KnowledgePlanDFA`](../official/knowledge_dfa.py#L30).
 The physics and complex rules reach the decoder through [`knowledge_monitors`](../task_policy.py#L64).
@@ -405,7 +405,7 @@ Each part of the reply feeds different constraints:
 |---|---|---|
 | Confident object ids | largest visible tag | `scene_ids_bound_targets`, `official__scene_ids_bound_targets` |
 | `category` | kind of each tag, such as "tomato" | `instruction_candidates_bound_targets`, and the group in the selection rules |
-| `bbox` | order of the tags in the image | `ordinal_rank_1..8` |
+| `bbox` | order of the tags in the image | `ordinal_selection` |
 | `card` | card face, the reading source in use ([`card_observations.py`](../official/card_observations.py)) | `chosen_has_requested_property`, and value ranks |
 | `hypotheses`, `requests`, `complete` | which objects fill the instruction's roles | `research__grounding_*`, only with a `--grounding-policy` |
 | `states` | open or closed doors | existing door rules on the internal paths; the official decoder keeps no world state |

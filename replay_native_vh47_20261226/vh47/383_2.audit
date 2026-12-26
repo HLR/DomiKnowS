@@ -1,0 +1,67 @@
+planner-step	0	GotoAction
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+planner-step	1	GotoAction
+selection	352	couch	PRE_FUR_Sofa_01_02_02	True	7	True
+planner-step	2	SitAction
+planner-step	3	GotoAction
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+planner-step	4	GrabAction
+planner-step	5	GotoAction
+selection	410	television	PRE_ELE_TV_01	True	3	True
+planner-step	6	SwitchOnAction
+planner-step	7	PutBackAction
+release-hand	1000	RIGHT_HAND_OBJECT
+planner-step	8	WatchAction
+planner-step	9	WatchAction
+wrap	0
+wrap	1
+physical-part	1	352	920166	-	-	-	-
+physical-part	1	352	920198	-	-	-	-
+physical-part	1	352	920130	-	-	-	-
+physical-part	1	352	920180	-	-	-	-
+physical-part	1	352	921468	-	-	-	-
+physical-part	1	352	920442	-	-	-	-
+physical-part	1	352	921414	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(6.9, 0.0, -5.8)	-1	PathComplete	14
+resume	1	537
+wrap	2
+physical-part	2	352	920166	-	-	-	-
+physical-part	2	352	920198	-	-	-	-
+physical-part	2	352	920130	-	-	-	-
+physical-part	2	352	920180	-	-	-	-
+physical-part	2	352	921468	-	-	-	-
+physical-part	2	352	920442	-	-	-	-
+physical-part	2	352	921414	-	-	-	-
+resume	2	655
+wrap	3
+physical-part	3	1000	921546	-	-	-	-
+physical-part	3	1000	921546	-	-	-	-
+path	(6.9, 0.0, -5.9)	(6.0, 0.5, -7.8)	-1	PathComplete	4
+resume	3	955
+wrap	4
+physical-part	4	1000	921546	-	-	-	-
+resume	4	1039
+wrap	5
+resume	5	1047
+wrap	6
+physical-part	6	410	920904	-	-	-	-
+physical-part	6	410	921080	-	-	-	-
+physical-part	6	410	921276	-	-	-	-
+resume	6	1135
+wrap	7
+path	(6.0, 0.0, -7.9)	(6.0, 0.5, -7.8)	-1	PathComplete	2
+resume	7	1249
+wrap	8
+physical-part	8	410	920904	-	-	-	-
+physical-part	8	410	921080	-	-	-	-
+physical-part	8	410	921276	-	-	-	-
+physical-part	8	410	-1716962	-	-	-	-
+resume	8	1304
+wrap	9
+physical-part	9	410	920904	-	-	-	-
+physical-part	9	410	921080	-	-	-	-
+physical-part	9	410	921276	-	-	-	-
+physical-part	9	410	-1716962	-	-	-	-
+resume	9	1312
