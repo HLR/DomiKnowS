@@ -1,0 +1,42 @@
+selection	2004	towel	Towel1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	182	True
+selection	2004	towel	Towel1	True	1	False
+selection	399	filingcabinet	Cabinet_1	True	9	True
+positions	Cabinet_1	10
+selection	2004	towel	Towel1	True	1	False
+selection	1000	remotecontrol	Remote_control_1	True	1	True
+selection	2004	towel	Towel1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+selection	1000	remotecontrol	Remote_control_1	True	1	False
+selection	2003	newspaper	Magazine_4	True	1	False
+selection	2004	towel	Towel1	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+wrap	0
+wrap	1
+physical-part	1	399	404332	-	-	-	-
+physical-part	1	399	405862	-	-	-	-
+physical-part	1	399	405876	-	-	-	-
+physical-part	1	399	405882	-	-	-	-
+physical-part	1	399	405860	-	-	-	-
+physical-part	1	399	405868	-	-	-	-
+physical-part	1	399	405894	-	-	-	-
+physical-part	1	399	405896	-	-	-	-
+physical-part	1	399	405852	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(2.0, 0.0, -6.0)	-1	PathComplete	7
+resume	1	286
+wrap	2
+resume	2	291
+wrap	3
+physical-part	3	1000	405886	-	-	-	-
+resume	3	371
+wrap	4
+physical-part	4	411	405686	-	-	-	-
+physical-part	4	411	404382	-	-	-	-
+physical-part	4	411	405766	-	-	-	-
+path	(2.2, 0.0, -5.9)	(1.9, 1.2, -7.4)	-1	PathComplete	3
+resume	4	466
+wrap	5
+physical-part	5	411	405686	-	-	-	-
+physical-part	5	411	404382	-	-	-	-
+physical-part	5	411	405766	-	-	-	-
+resume	5	551

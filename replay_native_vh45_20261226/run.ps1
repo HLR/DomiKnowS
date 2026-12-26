@@ -6,7 +6,7 @@ try {
         & $python "$PSScriptRoot/$check.py"
         if ($LASTEXITCODE) {throw "Failed $check"}
     }
-    foreach ($run in 'replay.ps1','final.ps1') {
+    foreach ($run in 'replay.ps1','validated.ps1') {
         $ids=@(& "$PSScriptRoot/$run" eai)
         if ($run -eq 'replay.ps1') { $ids+=@(& "$PSScriptRoot/$run" vlabench) }
         foreach ($jobId in $ids) {

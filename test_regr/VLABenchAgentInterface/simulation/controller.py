@@ -314,7 +314,8 @@ class MultiViewController(nn.Module):
         state = state[..., : self.state_dim]
         if state.shape[-1] < self.state_dim:
             state = F.pad(state, (0, self.state_dim - state.shape[-1]))
-        state_features = self.state_projection(state.float())
+        from domiknows.embodiedAgent.control_learning import policy_state
+        state_features = self.state_projection(policy_state(state.float()))
         temporal, _ = self.temporal(torch.cat((vision, state_features), dim=-1))
         return self.fusion(torch.cat((temporal[:, -1], task), dim=-1)), wrist_features
 
@@ -412,6 +413,7 @@ def controller_loss(
     *,
     state: torch.Tensor | None = None,
     pose_step_scale: Sequence[float] | None = None,
+    contact=None,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     if prediction.shape != target.shape:
         raise ValueError(f"controller prediction {prediction.shape} does not match target {target.shape}")
@@ -444,6 +446,11 @@ def controller_loss(
             predicted_delta / scale,
             (target_delta / scale).clamp(-1.0, 1.0),
         )
-    gripper = F.binary_cross_entropy_with_logits(prediction[..., -1], target[..., -1].float())
+    if state is not None and state.shape[-1] == 7 and pose_step_scale is not None:
+        from domiknows.embodiedAgent.control_learning import phase_objective
+        gripper, reach = phase_objective(prediction, target, state, scale, contact)
+        pose = pose + .5 * reach
+    else:
+        gripper = F.binary_cross_entropy_with_logits(prediction[..., -1], target[..., -1].float())
     loss = pose + gripper
     return loss, {"loss": float(loss.detach()), "pose_loss": float(pose.detach()), "gripper_loss": float(gripper.detach())}

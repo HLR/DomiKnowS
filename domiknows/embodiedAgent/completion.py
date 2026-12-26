@@ -12,51 +12,48 @@ def certified_choices(policy, state, remaining, logits, emittable=None, prefix=(
     guide = getattr(policy, "decision_guide", None)
     if remaining is None or not isinstance(guide, CompletionGuide) or guide.policy is not policy:
         return policy.allowed_tokens(state, remaining_steps=remaining)
-    if (emittable is None or guide.eos in emittable) and guide.verify(state, (guide.eos,)):
-        return {guide.eos}
-    path = guide.witness(state, remaining + 1)
+    budget = remaining + 1
+    path = guide.witness(state, budget)
     if not path or (emittable is not None and not set(path) <= emittable):
         return policy.allowed_tokens(state, remaining_steps=remaining)
     allowed = {path[0]}
-    if len(path) == 1:
+    sem = getattr(state, "semantic", None)
+    if sem is None:
         return allowed
-    # Allow a bounded approach to the goal, then require strict suffix descent.
-    # A hand-written witness must not decide which room the model walks to.
-    approach = {"find", "walk", "turnto", "lookat"}
-    for label in logits.detach().argsort(descending=True)[:12].tolist():
+    # Rank by the network. A constructive proof is a fallback, not an
+    # instruction to choose the shortest trajectory. Keep enough slack for EOS.
+    history = tuple(prefix)
+    for label in logits.detach().argsort(descending=True)[:16].tolist():
         if label == path[0]:
             break
         if emittable is not None and label not in emittable:
             continue
+        if len(history) >= 3 and history[-3:-1] == (history[-1], label):
+            continue
+        if len(history) >= 7 and history[-7:-4] == history[-3:] and history[-4] == label:
+            continue
         child = policy.step(state, label)
         if child is None:
             continue
-        if (getattr(state, "semantic", None) is not None and
-                getattr(state.semantic, "pending", None) in approach and prefix):
-            if label not in guide.scene_labels or (prefix[-1], label) in zip(prefix, prefix[1:]):
-                continue
-            if guide.verify(child, path[1:]):
+        # A transition can complete the goal or replace a witness action.
+        def proves(tail):
+            return (len(tail) < budget and
+                    (emittable is None or all(x in emittable for x in tail)) and
+                    guide.verify(child, tail))
+        if proves(()) or proves((guide.eos,)) or proves(path) or proves(path[1:]):
+            allowed.add(label)
+            break
+        pending = getattr(child.semantic, "pending", None)
+        if pending and not child.semantic.args and budget > len(path) + 1:
+            # Try scene arguments for an inserted operation, including navigation.
+            if any(proves((arg, *path)) for arg in dict.fromkeys((*path[:-1], *guide.scene_labels))):
                 allowed.add(label)
                 break
-        if (guide.name(label) in approach and len(prefix) < 10 and len(path) + 1 <= remaining
-                and getattr(getattr(child, "semantic", None), "pending", None)):
-            for arg in dict.fromkeys(path[:-1]):
-                if (label, arg) not in zip(prefix, prefix[1:]) and guide.verify(child, (arg, *path)):
-                    allowed.add(label)
-                    break
-            if label not in allowed:
-                # The goal may name only the destination while its room is an
-                # observation. Never substitute unobserved vocabulary entities.
-                for arg in guide.scene_labels:
-                    if emittable is not None and arg not in emittable:
-                        continue
-                    if (label, arg) not in zip(prefix, prefix[1:]) and guide.verify(child, (arg, *path)):
-                        allowed.add(label)
-                        break
-            if label in allowed:
-                break
-        tail = guide.witness(child, len(path) - 1)
-        if tail is not None and (emittable is None or set(tail) <= emittable):
+        if any(proves(path[k:]) for k in range(2, min(len(path), 8))):
+            allowed.add(label)
+            break
+        tail = guide.witness(child, remaining)
+        if tail is not None and proves(tail):
             allowed.add(label)
             break
     guide.ranked_state = state
@@ -74,6 +71,8 @@ class CompletionGuide:
         self.eos = vocabulary.eos_label
         self.propose = propose
         self.paths = {}
+        self.failed_budget = {}
+        self.rejected = set()
         self.ranked_state = None
         goal = getattr(getattr(policy, "adapter", None), "goal", None)
         self.scene_labels = tuple(i for i, token in enumerate(getattr(vocabulary, "tokens", ()))
@@ -85,22 +84,35 @@ class CompletionGuide:
         known = self.paths.get(state)
         if known is not None and len(known) <= budget:
             return known
+        if self.failed_budget.get(state, -1) >= budget:
+            return None
         for path in self.propose(state):
             if len(path) > budget:
                 continue
             if self.verify(state, path):
                 return self.paths.get(state, path)
+        self.failed_budget[state] = budget
         return None
 
     def verify(self, state, path):
+        path = tuple(path)
+        key = (state, path)
+        if key in self.rejected:
+            return False
+        if self.paths.get(state) == path:
+            return True
+        if len(self.rejected) >= 2048:
+            self.rejected.clear()
         visited = []
         current = state
         for label in path:
             visited.append(current)
             current = self.policy.step(current, label)
             if current is None:
+                self.rejected.add(key)
                 return False
         if not self.policy.is_accepting(current):
+            self.rejected.add(key)
             return False
         for index, key in enumerate(visited):
             suffix = path[index:]
@@ -183,9 +195,11 @@ class ManipulationGoals:
 
     def proposals(self, policy, state):
         """Ground public action, placement and posture goals. Proposals are never certificates."""
-        if state != policy.start_state:
+        if state != policy.start_state and policy.adapter.trace_goal:
             return
         for literals in self.alternatives:
+            if not policy.adapter.trace_goal:
+                literals = tuple(dict.fromkeys(literals))
             named = [x for _, _, args in literals for x in args if x in self.entities]
             targets = list(dict.fromkeys(named + list(self.entities)))
             facts = state.semantic.grounded.facts.positive
@@ -240,8 +254,18 @@ class ManipulationGoals:
                                         else:
                                             add("putback" if name == "ontop" else "putin", args[-1])
                                     else:
-                                        add(hand + "_grasp", obj)
+                                        if dict(state.semantic.grounded.holdings).get(hand) != obj:
+                                            add(hand + "_grasp", obj)
+                                        receiver = args[-1]
+                                        if name == "inside" and ("closed", receiver) in facts:
+                                            actions.insert(-1 if actions else 0, ("open", receiver))
                                         add(hand + "_place_" + name.replace("next_to", "nextto"), args[-1])
+                            elif name in {"sliced", "cooked", "frozen", "soaked", "dusty", "stained", "dirty"}:
+                                action = {"sliced":"slice", "cooked":"cook", "frozen":"freeze", "soaked":"soak"}.get(name)
+                                if positive and action:
+                                    add(action, obj)
+                                elif not positive and not action:
+                                    add("clean", obj)
                             elif name == "facing" and positive:
                                 add("turnto", args[-1])
                             elif name in ("open", "closed"):
@@ -311,8 +335,8 @@ class ManipulationGoals:
         sem = state.semantic
         if sem.ended:
             return
-        if state == policy.start_state:
-            yield (self.eos,)
+        yield (self.eos,)
+        if state == policy.start_state or not sem.pending:
             yield from self.proposals(policy, state)
         if sem.pending and not sem.args:
             ids = policy.base_dfa.allowed_tokens(state.grammar)
@@ -336,6 +360,11 @@ class ManipulationGoals:
                 yield prefix
                 continue
             yield prefix + (self.eos,)
+            if not policy.adapter.trace_goal and sem.pending and sem.args and self.alternatives:
+                from types import SimpleNamespace
+                # finish() folds the pending action into the observed world.
+                # All continuations still start verification from the real DFA state.
+                yield from self.proposals(policy, SimpleNamespace(semantic=finished.state))
             for hand in ("right", "left"):
                 tokens = tuple(chain.from_iterable(self.actions(finished.state, hand)))
                 if tokens and all(token in self.labels for token in tokens):

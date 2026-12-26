@@ -72,14 +72,19 @@ def test_missing_dishwasher_grade_cannot_be_substituted():
 
 def test_meter_requires_complete_mass_balance_and_target_hits():
     spec = "1 live-POUR:2 8 9"
-    values = "upright\tcomplete\t0.6\t5\t0\t1\t1\t1\t0\t0\t0\t0\t1\t15\t0\t5"
+    values = "wait\tcomplete\t0.6\t5\t0\t1\t1\t1\t0\t0\t0\t0\t1\t15\t0\t5"
     lines = (
         ["live-start\t" + spec]
-        + ["parcel-hit\t1\tpoint"] * 11
+        + ["live-motion\t1\taim", "parcel-hit\t1\tpoint",
+           "live-motion\t1\ttilt", "live-motion\t1\tdispense"]
+        + ["parcel-hit\t1\tpoint"] * 10
+        + ["live-motion\t1\tupright", "live-motion\t1\twait"]
         + [tag + "\t" + spec + "\t" + values for tag in ("live-end", "drive-complete")]
     )
     audit = "\n".join(lines)
     assert asset_trials.dose_receipt(audit, spec)
+    assert not asset_trials.dose_receipt(audit.replace("wait", "upright"), spec)
+    assert not asset_trials.dose_receipt(audit.replace("parcel-hit\t1\tpoint\n", "", 1), spec)
     assert not asset_trials.dose_receipt(audit.replace("15\t0", "15\t1"), spec)
     assert not asset_trials.dose_receipt(
         audit.replace("parcel-hit\t1", "parcel-hit\t2"), spec
@@ -164,3 +169,18 @@ def test_only_navigation_can_separate_live_and_native_actions():
     assert valid_window(proof, 2, 2, plan[2])
     proof["native_commands"][1] = "[PUTOBJBACK] <plate> (1)"
     assert not valid_window(proof, 2, 2, plan[2])
+
+
+def test_basin_alternative_ends_at_identical_grasp_before_obstructed_release():
+    grab = "[GRAB] <soap> (7)"
+    old = {
+        "indices": [0, 1],
+        "native_commands": [grab, "[PUTBACK] <soap> (7) <sink> (2)"],
+    }
+    alt = {"indices": [0], "native_commands": [grab]}
+    assert basin_reach.same_prefix(old, alt, 1)
+    assert not basin_reach.same_prefix(
+        old, dict(alt, native_commands=["[GRAB] <soap> (8)"]), 1
+    )
+    assert not basin_reach.same_prefix(dict(old, indices=[1, 0]), alt, 1)
+    assert not basin_reach.same_prefix(dict(old, drives=["other"]), alt, 1)

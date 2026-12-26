@@ -1,0 +1,7 @@
+plan,index,rule,command,baseline,calibrated,trial_passed
+26_1,9,transfer_compatible,[PUTBACK] <cup> (1.1000) <sink> (1.231),unknown,passed,True
+383_1,9,transfer_compatible,[PUTBACK] <plate> (2.1002) <dishwasher> (1.1000),unknown,passed,True
+429_2,8,transfer_compatible,[PUTBACK] <dish_soap> (1.1001) <sink> (1.231),unknown,passed,True
+488_2,8,transfer_compatible,[POUR] <water> (1.1001) <cup> (1.1000),unknown,passed,True
+750_2,7,transfer_compatible,[POUR] <water> (1.1001) <hands_both> (1.1002),unknown,passed,True
+850_1,6,transfer_compatible,[PUTBACK] <clothes_pants> (1.1001) <washing_machine> (1.1000),unknown,passed,True

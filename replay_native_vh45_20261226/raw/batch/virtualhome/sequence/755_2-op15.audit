@@ -1,0 +1,41 @@
+planner-step	0	GotoAction
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	256	True
+planner-step	1	GotoAction
+cabinet-mount	1000	PRE_FUR_Kitchen_cabinets_01	0.014
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	True
+positions	PRE_FUR_Kitchen_cabinets_01	7
+planner-step	2	GotoAction
+planner-step	3	OpenAction
+planner-step	4	GotoAction
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	False
+selection	1001	cereal	Cereal_1	True	1	True
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1003	saucepan	FryingPan_1	True	2	False
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	False
+selection	1001	cereal	Cereal_1	True	1	True
+positions	Cereal_1	0
+planned-after-open	1001	1000	(-2.6, 0.0, -4.9)
+planner-step	5	GrabAction
+planner-step	6	GotoAction
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	False
+selection	1001	cereal	Cereal_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	True
+planner-step	7	GrabAction
+planner-step	8	GotoAction
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	False
+selection	1001	cereal	Cereal_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1003	saucepan	FryingPan_1	True	2	True
+planner-step	9	GotoAction
+selection	295	oven	Stove_17	True	8	True
+selection	1000	kitchencabinet	PRE_FUR_Kitchen_cabinets_01	True	18	False
+selection	1001	cereal	Cereal_1	True	1	False
+selection	1002	water	Bottle_water_1	True	1	False
+selection	1003	saucepan	FryingPan_1	True	2	False
+selection	295	oven	Stove_17	True	8	True
+positions	Stove_17	4
+planner-step	10	PutBackAction
+release-hand	1002	LEFT_HAND_OBJECT
+planner-step	11	GotoAction
+planner-step	12	SwitchOnAction
+planner-step	13	PutAction

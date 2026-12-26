@@ -12,7 +12,7 @@ from .session import digest
 
 
 def recover(client, root, scene, row, repair, retained, windows):
-    if (row["measurement"] or {}).get("blocker") != "obstructed grasp":
+    if (row["measurement"] or {}).get("blocker") not in ("obstructed grasp", "reserved grasp access"):
         return None
     i = row["index"]
     if (
@@ -70,7 +70,13 @@ def recover(client, root, scene, row, repair, retained, windows):
         if sha256(audit).hexdigest() != records[0]["audit_sha256"]:
             continue
         subject = row["subject"].rsplit("_", 1)[1]
-        tag = "reach-result" if source == "reach" else "wrist-candidate"
+        tag = "reach-result" if source in ("reach", "inward", "outward") else "wrist-candidate"
+        if source in ("leftstep", "rightstep"):
+            tag = "clearance-step"
+        from .clearance import TURNS, turn_samples
+
+        if source in TURNS:
+            tag = "carry-turn"
         receipts = [
             fields
             for line in audit.decode().splitlines()
@@ -78,8 +84,8 @@ def recover(client, root, scene, row, repair, retained, windows):
             and len(fields) >= 5
             and fields[2] == subject
             and fields[1].isdigit()
-            and int(fields[1]) < i
-            and (source == "reach" or fields[-1] == "True")
+            and (int(fields[1]) == i if source in TURNS else int(fields[1]) < i)
+            and (source != "wrist" or fields[-1] == "True")
         ]
         if not receipts:
             continue
@@ -102,6 +108,15 @@ def recover(client, root, scene, row, repair, retained, windows):
                 "window": markers[0],
             },
         )
+        if source in TURNS:
+            from .clearance import measured_turn
+
+            grabs = [n for n, event in enumerate(row["events"]) if event == ["grab", [row["subject"]]]]
+            if len(receipts) != 1 or not grabs:
+                continue
+            proposed["grasp_trial"].update(grab=grabs[-1], turn=turn_samples(data, subject, i, source))
+            if not measured_turn(proposed, proposed["grasp_trial"]):
+                continue
         proposed["measurement"] = trial(
             client, data, i, proposed, identities(row), retained
         )

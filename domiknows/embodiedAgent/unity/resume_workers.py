@@ -47,7 +47,7 @@ def resume(stage, name, directory, jobs, flag, workers):
                     "worker.sh",
                     str(i),
                     "--v19"
-                    if stage.name.startswith("vh45")
+                    if stage.name.startswith(("vh45", "vh46cal"))
                     else "--v18"
                     if stage.name.startswith("vh44")
                     else "--v17"
@@ -56,6 +56,7 @@ def resume(stage, name, directory, jobs, flag, workers):
                     flag,
                 ],
                 cwd=stage,
+                env=dict(os.environ, VH_REPLAY_RETRY="1"),
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 check=True,
@@ -76,7 +77,7 @@ def resume(stage, name, directory, jobs, flag, workers):
 if __name__ == "__main__":
     root = Path(os.environ["R"])
     version = os.getenv("VH_STAGE_VERSION", "42")
-    if version not in {"42", "43", "44", "45"}:
+    if version not in {"42", "43", "44", "45", "46cal"}:
         raise ValueError("Unsupported replay stage")
     stage = root / ("vh" + version)
     for name in (

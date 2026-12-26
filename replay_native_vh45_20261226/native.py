@@ -68,31 +68,62 @@ print(
 )
 
 assert not any(r.get("materials") or r.get("contact_materials") for r in ig)
+
+
 def by_index(data):
-    index={(r['key'],r.get('index')):r for r in data}
-    assert len(index)==len(data)
+    index = {(r["key"], r.get("index")): r for r in data}
+    assert len(index) == len(data)
     return index
-old=by_index(rows(before/'ig.jsonl'))
-current=by_index(ig)
-assert current.keys()==old.keys()
-for f in ('executed','goal','prefix_ok','action','target'):
-    print(f,'changes',sum(old[k].get(f)!=r.get(f) for k,r in current.items()))
-for f in ('motor','settle'):
-    print(f,'status changes',sum(old[k].get(f,{}).get('status')!=r.get(f,{}).get('status') for k,r in current.items()))
-probes=[]
+
+
+old = by_index(rows(before / "ig.jsonl"))
+current = by_index(ig)
+assert current.keys() == old.keys()
+for f in ("executed", "goal", "prefix_ok", "action", "target"):
+    print(f, "changes", sum(old[k].get(f) != r.get(f) for k, r in current.items()))
+for f in ("motor", "settle"):
+    print(
+        f,
+        "status changes",
+        sum(
+            old[k].get(f, {}).get("status") != r.get(f, {}).get("status")
+            for k, r in current.items()
+        ),
+    )
+probes = []
 for r in ig:
-    if 'motor' not in r:continue
-    m=r['motor']
-    probes.append(dict(reference=r['key'],index=r['index'],fixture=r['target'],status=m['status'],
-                       tick=m['ticks'],gap_mm=m['minimum_m']*1000,contact='mount' if m.get('parent_hit') else 'same body' if m.get('same_body') else 'external',
-                       links=' | '.join(m.get('links',[])),shape_counts=m.get('shapes')))
-print('obstacle',Counter(p['contact'] for p in probes))
-print('initial hits',sum(p['tick']==0 for p in probes))
-with (d/'sweeps.csv').open('w',newline='') as f:
-    w=csv.DictWriter(f,fieldnames=probes[0].keys());w.writeheader();w.writerows(probes)
-vla=rows(d/'flasks.jsonl')
-response=[r.pop('response') for r in vla]
-assert len(response)==100 and vla==rows(before/'flasks.jsonl')
-print('identical response settings',len({json.dumps(x,sort_keys=True) for x in response})==1)
+    if "motor" not in r:
+        continue
+    m = r["motor"]
+    probes.append(
+        dict(
+            reference=r["key"],
+            index=r["index"],
+            fixture=r["target"],
+            status=m["status"],
+            tick=m["ticks"],
+            gap_mm=m["minimum_m"] * 1000,
+            contact="mount"
+            if m.get("parent_hit")
+            else "same body"
+            if m.get("same_body")
+            else "external",
+            links=" | ".join(m.get("links", [])),
+            shape_counts=m.get("shapes"),
+        )
+    )
+print("obstacle", Counter(p["contact"] for p in probes))
+print("initial hits", sum(p["tick"] == 0 for p in probes))
+with (d / "sweeps.csv").open("w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=probes[0].keys())
+    w.writeheader()
+    w.writerows(probes)
+vla = rows(d / "flasks.jsonl")
+response = [r.pop("response") for r in vla]
+assert len(response) == 100 and vla == rows(before / "flasks.jsonl")
+print(
+    "identical response settings",
+    len({json.dumps(x, sort_keys=True) for x in response}) == 1,
+)
 print(response[0])
-assert not any(x['receiver_pairs'] for x in response)
+assert not any(x["receiver_pairs"] for x in response)

@@ -15,6 +15,13 @@ from virtualhome.extensions import split_script
 FIXTURES = os.environ.get("VH_FIXTURES") == "1"
 
 
+def processing_budget():
+    """Only infrastructure retries receive a longer Unity wall-clock allowance."""
+    if os.environ.get("VH_ACTIONS") != "1":
+        return 180
+    return 960 if os.environ.get("VH_REPLAY_RETRY") == "1" else 480
+
+
 class RecordedClient:
     def __init__(self, client, catalog):
         self.client = client
@@ -83,7 +90,8 @@ class RecordedClient:
                         geometry = os.environ.get("VH_GEOMETRY") == "1"
                         slots = candidates(
                             self.observed, self.full_commands, geometry=geometry,
-                            selection=os.environ.get("VH_SELECTION") == "1",
+                            selection=(os.environ.get("VH_SELECTION") == "1"
+                                       or os.environ.get("VH_SHELF_VIEW") == "1"),
                         )
                         if geometry and os.environ.get("VH_DETAIL")=="1":
                             from virtualhome.fixture_slots import textile_requests
@@ -100,8 +108,12 @@ class RecordedClient:
                             from virtualhome.selection_routes import selection_routes
                             self.repair["before_routes"]=list(script)
                             script,drives,self.indices=selection_routes(script,drives,self.indices,self.observed)
+                            if os.environ.get("VH_INTERACTIONS")=="1":
+                                from virtualhome.selection_routes import interaction_routes
+                                script,drives,self.indices=interaction_routes(script,drives,self.indices,self.observed)
                     if os.environ.get("VH_METER")=="1":
-                        from virtualhome.metered_release import plate_meter
+                        from virtualhome.metered_release import approach_plate, plate_meter
+                        script,self.indices=approach_plate(script,self.indices)
                         spec=plate_meter(script,self.original)
                         if not spec or drives:
                             return False, "Unbound metered release"
@@ -131,7 +143,7 @@ class RecordedClient:
             from virtualhome.extensions import live_steps
             from uuid import uuid4
             Path(str(self.trace)+".steps").write_text(live_steps(script,self.original,self.observed,uuid4().hex))
-        options.update(output_folder=str(self.output)+"/", processing_time_limit=480 if os.environ.get("VH_ACTIONS")=="1" else 180,
+        options.update(output_folder=str(self.output)+"/", processing_time_limit=processing_budget(),
                        save_pose_data=False, save_scene_states=True,
                        capture_screenshot=True, frame_rate=30)
         result=self.client.render_script(script, **options)
@@ -168,7 +180,7 @@ class RecordedClient:
 
 
 def main():
-    requests.post = functools.partial(requests.post, timeout=520 if os.environ.get("VH_ACTIONS")=="1" else 220)
+    requests.post = functools.partial(requests.post, timeout=processing_budget()+40)
     root = Path("virtualhome")
     prefix_only = "--prefix" in sys.argv
     short = "--short" in sys.argv

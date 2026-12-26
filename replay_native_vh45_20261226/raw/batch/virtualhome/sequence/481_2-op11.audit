@@ -1,0 +1,70 @@
+planner-step	0	GotoAction
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	188	True
+planner-step	1	GotoAction
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	417	computer	PRE_ELE_CPU_case_02	True	1	True
+positions	PRE_ELE_CPU_case_02	6
+planner-step	2	GotoAction
+planner-step	3	SwitchOnAction
+planner-step	4	GotoAction
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	413	mouse	PRE_ELE_Mouse_01	True	1	True
+planner-step	5	GotoAction
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	415	keyboard	PRE_ELE_Keyboard_03	True	1	True
+planner-step	6	GotoAction
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	1000	paper	Paper_2	True	1	True
+missing-switch	Paper_2
+selection	1001	remotecontrol	Remote_control_1	True	1	False
+selection	2003	pencil	mH_BookSet04_Pen	True	1	False
+selection	2004	stereo	Radio_1	True	1	False
+selection	2009	soap	BarSoap_1	True	1	False
+selection	2011	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2012	boardgame	Boardgame_2	True	1	False
+selection	2000	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2008	detergent	DishWashingLiquid_1	True	1	False
+selection	2016	phone	PRE_ELE_Wall_phone_01	True	2	False
+selection	2018	diary	mH_JournalBook	True	1	False
+selection	2006	foodfood	Cereal_1	True	1	False
+selection	2007	plate	Dish_plate_1	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	1000	paper	Paper_2	True	1	True
+missing-switch	Paper_2
+selection	1001	remotecontrol	Remote_control_1	True	1	False
+selection	2003	pencil	mH_BookSet04_Pen	True	1	False
+selection	2004	stereo	Radio_1	True	1	False
+selection	2009	soap	BarSoap_1	True	1	False
+selection	2011	keyboard	PRE_ELE_Keyboard_01	True	1	False
+selection	2012	boardgame	Boardgame_2	True	1	False

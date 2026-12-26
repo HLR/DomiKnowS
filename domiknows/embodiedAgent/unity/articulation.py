@@ -49,14 +49,14 @@ def measure(row, reset, data, motion):
             continue
         label = token(part[2] + " " + shapes[j][1])
         if not (
-            ("reservoirlid" in label)
-            if fixture == "coffe_maker"
+            ("reservoirlid" in label) if fixture == "coffe_maker"
+            else ("envelopeflap" in label or "mailflap" in label) if fixture == "mail"
             else ("drawer" in label)
         ):
             raise ValueError("Moving collider is not the requested component")
         if len(before) < 2 or any(v[2] != "pose" for v in before):
             raise ValueError("Incomplete moving component")
-        if fixture != "coffe_maker":
+        if fixture not in ("coffe_maker", "mail"):
             initial = [v for v in seq if v[0] < before[0][0]]
             if not initial or initial[-1][2] != "pose":
                 raise ValueError("Missing initial drawer pose")
@@ -85,6 +85,8 @@ def measure(row, reset, data, motion):
         "housing": sorted(housing),
         "slides": slides,
     }
+    if fixture in ("coffe_maker", "mail"):
+        proof["labels"] = [token(parts[j][2] + " " + shapes[j][1]) for j in sorted(moving)]
     if not verified(row, proof, motion["tracks"]):
         raise ValueError("Incomplete fixture assembly")
     return proof
@@ -98,6 +100,7 @@ def verified(row, proof, tracks):
         "nightstand",
         "desk",
         "coffe_maker",
+        "mail",
     ):
         return False
     moving = [t["part"] for t in tracks]
@@ -117,7 +120,14 @@ def verified(row, proof, tracks):
         ]
         if not history or history[-1] != "open":
             return False
-    if fixture == "coffe_maker":
+    if fixture in ("coffe_maker", "mail"):
+        labels = proof.get("labels", [])
+        if fixture == "mail" or "labels" in proof:
+            expected = ("envelopeflap", "mailflap") if fixture == "mail" else ("reservoirlid",)
+            if len(labels) != len(moving) or not all(
+                any(name in label for name in expected) for label in labels
+            ):
+                return False
         return proof.get("slides") == []
     try:
         slides = np.asarray(proof.get("slides"), dtype=float)

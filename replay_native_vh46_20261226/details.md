@@ -1,0 +1,13 @@
+# Native checks for the two dish-soap applications
+
+The two measured prefixes reached the original plate at the original step. Both ran in Unity with the calibrated metering attachment. The measurements describe delivered volume at first impact. They do not measure subsequent spreading or chemical reaction.
+
+* [594_2](measured/meter/594_2-op4.audit) initially tried to start the pour before FIND moved the avatar into range. The controller now walks to the same plate before FIND. The reference commands remain in order. The added navigation action has a separate native index.
+* [397_1](measured/meter/397_1-op6.audit) holds both objects. The held plate's collider reported zero bounds, so a ray aimed at its center could miss the plate and hit the floor. A temporary collider uses the same native mesh at the measured world transform only during synchronous queries. The controller checks upward-facing triangles, keeps the successful aim offset, and checks the first collision for each gravity parcel. The temporary collider is disabled before dynamics advance. No extra release or re-grasp is inserted.
+* The Unity controller checks upright orientation before the final mass-balance phase. Receipt validation checks the ordered phases through `wait`, one dry alignment, ten half-unit deliveries, no spill, the remaining 15 units out of 20, and matching controller endpoints. It also checks the reset, object IDs, grasp history, native command mapping and final PUTBACK animation window. [Negative controls](test_meter.py) include a wrong plate, missing observations, a mismatched release and missing held geometry.
+
+## iGibson and VLABench
+
+The fresh iGibson run on gpu2 GPU 6 used seed 46 and covered 98 pending plans with 1,460 actions. The [observations](native.log) matched vh45 for every action result, goal, placement status and motor status. 97 plans achieved the task goal and 75 both executed every action and achieved the goal. The [118 sweep observations](sweeps.csv) include 109 direct mount contacts and nine external contacts. The data do not establish which joint contacts can be excluded safely. None of the 294 asset records supplied material compatibility. Contact and settle probes alone do not certify the full approach.
+
+[100 fresh MuJoCo resets](flasks.jsonl) reproduced the scene hashes and 200 reagent bindings. Each flask still had 78 collision geometries with unassigned material and no explicit receiver interaction pair, chemical-response sensor or plugin. No material assumption was made. Both VLABench replays used the same 610 replacement episodes and reset-bound instruments. Both output files matched the corresponding vh45 files byte for byte.

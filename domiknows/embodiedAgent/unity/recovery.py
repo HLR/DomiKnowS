@@ -73,6 +73,11 @@ def recover(root, base, row):
                     ).hexdigest(),
                 }
                 return live
+    from .selection_evidence import candidate
+
+    selected = candidate(root, base, row)
+    if selected is not None:
+        return selected
     alternate = root / "retry" / base.name
     result = Path(str(alternate) + ".json")
     if (
@@ -110,6 +115,10 @@ def verified(row):
     receipt = row.get("recovery")
     if receipt is None:
         return True
+    if receipt.get("method") == "selection-route":
+        from .selection_evidence import bound
+
+        return bound(row, receipt)
     if receipt.get("method") == "basin-reach":
         from .basin_reach import bound
 

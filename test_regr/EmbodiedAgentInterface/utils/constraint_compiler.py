@@ -619,25 +619,29 @@ def _goal_choices(goal):
     from ..reward import _And, _Or, _Then, _Quantifier, _Not, _Atom, _normalize_name
     from ..observed_reward import _quantifier_domain
 
+    from domiknows.embodiedAgent.quantified import combine, selections
+
     def visit(node, bindings):
         if isinstance(node, (_And, _Then)):
-            groups = [visit(x, bindings) for x in node.args]
-        elif isinstance(node, _Or):
-            return list(islice((p for x in node.args for p in visit(x, bindings)), 8))
-        elif isinstance(node, _Quantifier):
-            if node.kind == "exists":
-                return visit(node.arg, bindings)
-            if node.kind != "forall":
-                return []
+            return combine([visit(x, bindings) for x in node.args])
+        if isinstance(node, _Or):
+            return list(islice((p for x in node.args for p in visit(x, bindings)), 32))
+        if isinstance(node, _Quantifier):
             domain, body = _quantifier_domain(node, goal)
-            groups = [visit(body, {**bindings, node.variable: x}) for x in sorted(domain)]
-        else:
-            atom = node.arg if isinstance(node, _Not) else node
-            if not isinstance(atom, _Atom):
-                return []
-            args = tuple(_normalize_name(bindings.get(x, x)) for x in atom.args)
-            return [((node is atom, _normalize_name(atom.name), args),)]
-        return [sum(choice, ()) for choice in islice(product(*groups), 8)]
+            if node.kind == "exists" and body is node.arg:
+                # The manipulation planner filters unrestricted action variables by role.
+                return visit(node.arg, bindings)
+            choices = []
+            for group in selections(node.kind, sorted(domain), node.count):
+                choices.extend(combine([visit(body, {**bindings, node.variable: x}) for x in group]))
+                if len(choices) >= 32:
+                    break
+            return choices[:32]
+        atom = node.arg if isinstance(node, _Not) else node
+        if not isinstance(atom, _Atom):
+            return []
+        args = tuple(_normalize_name(bindings.get(x, x)) for x in atom.args)
+        return [((node is atom, _normalize_name(atom.name), args),)]
 
     return visit(goal.ast, {})
 

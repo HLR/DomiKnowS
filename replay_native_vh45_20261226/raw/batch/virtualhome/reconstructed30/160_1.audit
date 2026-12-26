@@ -1,0 +1,35 @@
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	189	True
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	1000	controller	Remote_control_1	True	1	True
+positions	Remote_control_1	18
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	1000	controller	Remote_control_1	True	1	False
+selection	1001	controller	Remote_control_1	True	1	True
+selection	1002	light	LightSwitch_1	True	3	False
+selection	2007	newspaper	Magazine_4	True	1	False
+selection	2010	cup	Mug_1	True	1	False
+selection	2016	toothbrush	Toothbrush_1	True	1	False
+selection	2019	stereo	Radio_1	True	1	False
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	1000	controller	Remote_control_1	True	1	False
+selection	1001	controller	Remote_control_1	True	1	True
+positions	Remote_control_1	20
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	411	light	PRE_ELE_Light_switch_01	True	3	True
+selection	2013	detergent	DishWashingLiquid_1	True	1	False
+selection	2003	hanger	Hanger_1	True	1	False
+selection	2015	newspaper	Magazine_4	True	1	False
+selection	1000	controller	Remote_control_1	True	1	False
+selection	1001	controller	Remote_control_1	True	1	False
+selection	1002	light	LightSwitch_1	True	3	True

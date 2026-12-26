@@ -112,7 +112,8 @@ class ControllerMetrics:
 class RolloutDiagnostics:
     """Measure motion toward task targets independently of the planner's choice."""
 
-    def __init__(self):
+    def __init__(self, *, closed_bit=False):
+        self.closed_bit = closed_bit
         self.targets = {}
         self.containers = {}
         self.counts = Counter()
@@ -122,7 +123,8 @@ class RolloutDiagnostics:
 
     def observe(self, env, world_state, *, command_gripper=None):
         state = np.asarray(world_state)
-        grip = bool(state[6] >= 0.5)
+        from domiknows.embodiedAgent.control_learning import open_state
+        grip = bool((open_state(state[6]) if self.closed_bit else state[6]) >= 0.5)
         self.counts["observations"] += 1
         self.counts["observed_open"] += int(grip)
         if self.previous_grip is not None:

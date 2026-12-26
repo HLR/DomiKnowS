@@ -1,41 +1,78 @@
-import csv,json,hashlib,sys
+import csv, json, hashlib, sys
 from pathlib import Path
 from collections import Counter
-d=Path(__file__).parent
-sys.path.insert(0,str(d.resolve().parent))
-before=d.parent/"replay_native_vh44_20261226"
+
+d = Path(__file__).parent
+sys.path.insert(0, str(d.resolve().parent))
+before = d.parent / "replay_native_vh44_20261226"
+
+
 def table(path):
     with path.open() as stream:
-        rows=list(csv.DictReader(stream))
-    data={(x["plan"],x["index"],x["rule"]):x for x in rows}
-    assert len(rows)==len(data)
+        rows = list(csv.DictReader(stream))
+    data = {(x["plan"], x["index"], x["rule"]): x for x in rows}
+    assert len(rows) == len(data)
     return data
-assert (d/"raw/scripts13.json").read_bytes()==(before/"raw/scripts13.json").read_bytes()
-a=table(before/"outstanding.csv")
-b=table(d/"raw/remaining.csv")
-ops=table(d/"raw/operations.csv")
-assert len(a)==121 and len(ops)==457 and (a.keys()|b.keys()) <= ops.keys()
-for k,x in a.items():
-    assert x["command"]==ops[k]["command"]
-cup=("26_1","9","transfer_compatible")
-assert cup in b and b[cup]["command"]==ops[cup]["command"]
-profile=json.loads((d/"release/calibrated-reconstruction.json").read_text())["profile"]
-from domiknows.embodiedAgent.unity.calibrated_fixtures import valid,evaluate
-for k in (cup,):
-    scene=profile["scenes"][k[0]]
-    r=scene["calibrated_trials"][k[1]]
-    assert valid(r,scene) and evaluate(r) and r["command"]==ops[k]["command"]
-    del b[k]
-    ops[k].update(calibrated="passed",trial_passed="True")
-print("reopened",b.keys()-a.keys())
-print("pending",len(b),len({k[0] for k in b}),Counter(k[2] for k in b))
-def write(path,rows):
+
+
+assert (d / "raw/scripts13.json").read_bytes() == (
+    before / "raw/scripts13.json"
+).read_bytes()
+a = table(before / "outstanding.csv")
+
+
+def checks(mode):
+    rows = list(map(json.loads, (d / "operations" / (mode + ".jsonl")).open()))
+    assert len({r["plan"] for r in rows}) == len(rows) == 207
+    out = {}
+    for row in rows:
+        for c in row["checks"]:
+            key = row["plan"], str(c["operation"]), c["rule"]
+            assert out.setdefault(key, c["status"]) == c["status"]
+    return out
+
+
+now = checks("standalone")
+assert now == checks("joint") and set(now.values()) == {"passed", "unknown"}
+ops = table(before / "raw/operations.csv")
+assert len(a) == 121 and len(ops) == 457 and ops.keys() == now.keys()
+profile = json.loads((d / "validated/calibrated-reconstruction.json").read_text())[
+    "profile"
+]
+from domiknows.embodiedAgent.unity.calibrated_fixtures import valid, evaluate
+
+b = {}
+raw = table(d / "raw/remaining.csv")
+for k, status in now.items():
+    plan, i, rule = k
+    scene = profile["scenes"][plan]
+    r = scene.get("calibrated_trials", {}).get(i)
+    ops[k].update(
+        baseline="unknown" if k in a else "passed",
+        calibrated=status,
+        trial_passed=bool(r and r["rule"] == rule),
+    )
+    if status == "unknown":
+        assert k in a, k
+        b[k] = raw[k]
+    elif k in a:
+        assert (
+            r and valid(r, scene) and evaluate(r) and r["command"] == ops[k]["command"]
+        )
+print("reopened", b.keys() - a.keys())
+print("pending", len(b), len({k[0] for k in b}), Counter(k[2] for k in b))
+
+
+def write(path, rows):
     with path.open("w", newline="") as stream:
-        writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-write(d/"outstanding.csv",list(b.values()))
-write(d/"changes.csv",[ops[k] for k in sorted(a.keys()-b.keys())])
-for k in sorted(a.keys()-b.keys()):
-    print(k[:2],ops[k]["command"])
-    assert ops[k]["calibrated"]=="passed"
+
+
+write(d / "operations.csv", list(ops.values()))
+write(d / "outstanding.csv", list(b.values()))
+write(d / "changes.csv", [ops[k] for k in sorted(a.keys() - b.keys())])
+for k in sorted(a.keys() - b.keys()):
+    print(k[:2], ops[k]["command"])
+    assert ops[k]["calibrated"] == "passed"

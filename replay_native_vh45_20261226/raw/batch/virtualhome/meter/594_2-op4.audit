@@ -1,0 +1,24 @@
+planner-step	0	GotoAction
+selection	42	sink	Sink	True	1	True
+positions	Sink	0
+basin-approach	Sink	6
+planner-step	1	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	True
+planner-step	2	GrabAction
+planner-step	3	GotoAction
+selection	1000	dishsoap	DishWashingLiquid_1	True	1	False
+selection	1001	plate	Dish_plate_1	True	1	True
+planner-step	4	PutAction
+wrap	0
+physical-part	0	42	392982	-	-	-	-
+path	(-5.1, 0.0, 0.7)	(-7.9, 0.0, 1.1)	-1	PathComplete	2
+resume	0	90
+wrap	1
+resume	1	95
+wrap	2
+physical-part	2	1000	-222074	-	-	-	-
+resume	2	175
+wrap	3
+live-start	3 live-POUR:4 1000 1001
+live-motion	3	aim
+live-end	3 live-POUR:4 1000 1001	aim	no clear metering route	1.279909	0	0	1	1	1	0	0	0	0	1	20	0	0

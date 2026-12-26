@@ -129,6 +129,8 @@ def valid_window(proof, logical, native, command):
             # navigation can intervene. Returning/regrasping an object changes
             # occupancy and must have an independent transfer assay.
             routed = proof["native_commands"]
+            if len(proof["indices"]) != len(indices):
+                return False
             mapping = [proof["indices"][indices.index(i)] for i in range(len(commands))]
             if (mapping != sorted(set(mapping)) or mapping[0] < 0
                     or mapping[-1] != len(routed)-1
@@ -176,14 +178,26 @@ def valid_window(proof, logical, native, command):
         # It cannot establish the logical state of a reference that omitted it.
         if set(indices[: logical + 1]) != set(range(native + 1)) - navigation:
             return False
-        (marker,) = proof["windows"]
+        if not native_window(proof["windows"], native, original.split("]")[0][1:]):
+            return False
         (resume,) = proof["resumes"]
-        slot, verb, start, end = marker.split()
-        return (
-            slot == str(native)
-            and verb == original.split("]")[0][1:]
-            and 0 <= int(start) < int(end)
-            and resume.startswith(f"resume\t{native}\t")
-        )
+        return resume.startswith(f"resume\t{native}\t")
     except (ValueError, KeyError, TypeError, IndexError, AttributeError):
         return False
+
+
+def native_window(markers, native, action):
+    """Unity can emit an approach and the target motion under one script index."""
+    if not markers or len(markers) > 2:
+        return False
+    last = -1
+    try:
+        for i, marker in enumerate(markers):
+            slot, verb, start, end = marker.split()
+            if (slot != str(native) or verb != (action if i == len(markers)-1 else "WALK")
+                    or not last < int(start) < int(end)):
+                return False
+            last = int(end)
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return True

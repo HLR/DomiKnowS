@@ -88,7 +88,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                                         stage="$R/vh44"
                                         if [[ "$VH_STAGE_VERSION" == 45 ]]; then
                                             stage="$R/vh45"
-                                            mounts+=(-e VH_BASIN=1 -e VH_DETAIL="${VH_DETAIL:-0}")
+                                            mounts+=(-e VH_REPLAY_RETRY="${VH_REPLAY_RETRY:-0}" -e VH_BASIN=1 -e VH_DETAIL="${VH_DETAIL:-0}")
                                             if [[ "${VH_METER:-0}" == 1 ]]; then
                                                 touch "$R/virtualhome/metered_release.py"
                                                 mounts+=(-e VH_METER=1 -v "$stage/metered_release.py":/app/virtualhome/metered_release.py:ro)
@@ -103,6 +103,7 @@ if [[ "${2:-}" == --v2 || "${2:-}" == --v3 || "${2:-}" == --v4 || "${2:-}" == --
                             if [[ "${VH_ACTIONS:-0}" == 1 ]]; then
                                 mounts+=(-e VH_ACTIONS=1 -e VH_SELECTION="${VH_SELECTION:-0}" -v "$stage/live_actions.py":/app/virtualhome/live_actions.py:ro)
                                 if [[ "${VH_SELECTION:-0}" == 1 ]]; then
+                                    mounts+=(-e VH_INTERACTIONS="${VH_INTERACTIONS:-0}")
                                     touch "$R/virtualhome/selection_routes.py"
                                     mounts+=(-v "$stage/selection_routes.py":/app/virtualhome/selection_routes.py:ro)
                                 fi

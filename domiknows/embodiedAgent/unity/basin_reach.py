@@ -38,6 +38,20 @@ def bound(row, proof):
     )
 
 
+def same_prefix(original, alternate, i):
+    """Allow a native prefix to include the blocked release after the shared grasp."""
+    commands = original.get("native_commands", [])
+    indices = original.get("indices", [])
+    return (
+        not original.get("drives")
+        and len(commands) in (i, i + 1)
+        and indices == list(range(len(commands)))
+        and alternate.get("indices") == list(range(i))
+        and alternate.get("native_commands") == commands[:i]
+        and (len(commands) == i or commands[i].startswith("[PUTBACK] "))
+    )
+
+
 def retry(client, root, scene, row, repair, retained, windows):
     if (
         identities(row)[1] != "sink"
@@ -61,13 +75,10 @@ def retry(client, root, scene, row, repair, retained, windows):
     if (
         not alt.get("geometry_search")
         or alt.get("drives")
-        or alt["indices"] != list(range(i))
-        or len(alt["native_commands"]) != i
+        or not same_prefix(repair, alt, i)
         or any(
             alt.get(k) != repair.get(k)
             for k in (
-                "native_commands",
-                "indices",
                 "layout",
                 "mounts",
                 "slot_requests",
@@ -96,7 +107,10 @@ def retry(client, root, scene, row, repair, retained, windows):
     if not data:
         return None
     proposal = dict(
-        row, trace=sha256(path.read_bytes()).hexdigest(), audit=sha256(raw).hexdigest()
+        row,
+        source="checkpoint",
+        trace=sha256(path.read_bytes()).hexdigest(),
+        audit=sha256(raw).hexdigest(),
     )
     proposal["checkpoint"] = snapshot(proposal, alt, result, windows(base), data)
     proposal["recovery"] = {

@@ -1,0 +1,22 @@
+selection	2000	stereo	Radio_1	True	1	False
+selection	2010	foodfood	Cereal_1	True	1	False
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2008	foodcarrot	Carrot_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	185	True
+selection	2000	stereo	Radio_1	True	1	False
+selection	2010	foodfood	Cereal_1	True	1	False
+selection	2001	pot	CookingPot_1	True	1	False
+selection	2003	foodfood	Cereal_1	True	1	False
+selection	2008	foodcarrot	Carrot_1	True	1	False
+selection	2009	check	Paper_3	True	1	False
+selection	2013	check	Paper_2	True	1	False
+selection	1000	tablelamp	PRE_LAM_Table_lamp_02_01	True	1	True
+wrap	0
+wrap	1
+physical-part	1	1000	-384400	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(3.1, 0.0, -8.0)	-1	PathComplete	5
+resume	1	293
+wrap	2
+physical-part	2	1000	-384400	-	-	-	-
+resume	2	378

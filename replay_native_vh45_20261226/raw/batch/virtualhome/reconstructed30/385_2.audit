@@ -1,0 +1,18 @@
+selection	1000	cdplayer	Radio_1	True	1	True
+selection	2004	foodfood	Cereal_1	True	1	False
+selection	2005	alcohol	Alcohol_1	True	1	False
+selection	2002	phone	Cellphone_1b	True	1	False
+selection	2001	drawing	WallPictureFrame_1	True	1	False
+selection	1000	cdplayer	Radio_1	True	1	True
+positions	Radio_1	10
+wrap	0
+physical-part	0	1000	-1814174	-	-	-	-
+path	(-2.5, 0.0, -5.1)	(-0.9, 0.6, -7.0)	-1	PathComplete	4
+resume	0	145
+wrap	1
+physical-part	1	1000	-1814174	-	-	-	-
+path	(-0.9, 0.0, -7.0)	(-0.4, 0.7, -6.2)	-1	PathComplete	3
+resume	1	251
+wrap	2
+physical-part	2	1000	-1814174	-	-	-	-
+resume	2	336

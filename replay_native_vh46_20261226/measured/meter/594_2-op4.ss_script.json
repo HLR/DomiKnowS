@@ -1,0 +1,98 @@
+{
+    "states": [
+        {
+            "frame": 0,
+            "objects": [
+                {
+                    "type": "sink",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Bathroom",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "dishwashingliquid",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Bathroom",
+                            "placement": "inside"
+                        }
+                    ]
+                },
+                {
+                    "type": "plate",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Bathroom",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        },
+        {
+            "frame": 79,
+            "objects": [
+                {
+                    "type": "dishwashingliquid",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Male1",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": "dishwashingliquid"
+                }
+            ]
+        },
+        {
+            "frame": 273,
+            "objects": [
+                {
+                    "type": "dishwashingliquid",
+                    "open": false,
+                    "power": false,
+                    "parents": [
+                        {
+                            "type": "Bathroom",
+                            "placement": "inside"
+                        }
+                    ]
+                }
+            ],
+            "characters": [
+                {
+                    "room": "Bathroom",
+                    "sitting_on": "",
+                    "hand_left": "",
+                    "hand_right": ""
+                }
+            ]
+        }
+    ]
+}

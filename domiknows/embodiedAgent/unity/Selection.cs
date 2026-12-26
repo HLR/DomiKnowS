@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 public sealed partial class Observer {
+    static bool Interactions {get{return SelectionRecovery && Environment.GetEnvironmentVariable("VH_INTERACTIONS")=="1";}}
+
     // ProcessPutBack marks the item ungrabbed but unlike ProcessPutAction
     // leaves the hand occupied in the successor. Never mutate the parent.
     public static void RestoreHand(object next,GameObject released){

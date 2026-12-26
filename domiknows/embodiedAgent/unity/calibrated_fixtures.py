@@ -61,9 +61,11 @@ def identities(row):
 def grasp_sources(action, receiver):
     """Only enable grasp controllers with a corresponding release assay."""
     if (action, receiver) == ("putback", "dishwasher"):
-        return ("wrist", "reach")
+        return ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
     if (action, receiver) == ("putin", "freezer"):
-        return ("reach",)
+        return ("reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
+    if (action, receiver) == ("putback", "cupboard"):
+        return ("leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
     return ()
 
 
@@ -95,11 +97,21 @@ def valid(row, scene):
         raise ValueError("Unbound fixture trial")
     if (row["source"] == "grip") != (action in ("pour", "puton")):
         raise ValueError("Wrong assay")
-    if row["source"] in ("wrist", "reach"):
+    if row["source"] in ("wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn"):
         receipt = row.get("grasp_trial") or {}
         fields = receipt.get("receipt", [])
         window = receipt.get("window", [])
         subject = row["subject"].rsplit("_", 1)[-1]
+        from .clearance import TURNS, measured_turn
+
+        turning = row["source"] in TURNS
+        if turning and not measured_turn(row, receipt):
+            return False
+        if row["source"] in ("leftstep", "rightstep"):
+            from .clearance import measured_step
+
+            if not measured_step(fields, row["source"]):
+                return False
         if action == "putin":
             # Compare the native article to the reset's explicit substitution.
             # A matching controller tag alone cannot identify the payload.
@@ -126,16 +138,27 @@ def valid(row, scene):
             or len(fields) < 5
             or fields[2] != subject
             or fields[0]
-            != ("reach-result" if row["source"] == "reach" else "wrist-candidate")
+            != ("carry-turn" if turning else "clearance-step" if row["source"] in ("leftstep", "rightstep")
+                else "reach-result" if row["source"] in ("reach", "inward", "outward", "clockwise", "counterturn", "wideturn") else "wrist-candidate")
             or (row["source"] == "wrist" and fields[-1] != "True")
             or not fields[1].isdigit()
-            or not 0 <= int(fields[1]) < i
-            or (action == "putin" and int(fields[1]) != i - 1)
-            or row["events"][int(fields[1])] != ["grab", [row["subject"]]]
+            or (not turning and (not 0 <= int(fields[1]) < i
+                or (action == "putin" and int(fields[1]) != i - 1)
+                or row["events"][int(fields[1])] != ["grab", [row["subject"]]]))
             or len(window) != 2
             or not 0 <= window[0] < window[1]
         ):
             return False
+    if row["rule"] == SWEEP:
+        from .assembly_evidence import sweep_conflict
+
+        if sweep_conflict(op, row["reset"]):
+            return False
+    if row["source"] == "meter":
+        from .metered_release import bound_dose
+
+        binding = scene.get("meter", {}).get(str(i))
+        return binding == [row["trace"], row["audit"]] and bound_dose(row)
     if row["source"] == "checkpoint":
         from .checkpoints import bound
 
@@ -192,6 +215,10 @@ def evaluate(row):
             return None
         return {"device_needs_cord": False}
     if row["rule"] == TRANSFER:
+        if row.get("source") == "meter":
+            from .metered_release import bound_dose
+
+            return {"compatible_pair": True} if bound_dose(row) else None
         if action == "pour":
             if (
                 pair[1] not in SLEEVES.get(pair[0], ())
@@ -219,7 +246,10 @@ def evaluate(row):
                 return None
         elif action in ("putback", "putin") and pair not in SUPPORTS:
             from .payload_trials import admissible, bound_load
+            from .appliance_assay import verified as verified_delivery
 
+            if not verified_delivery(row, pair):
+                return None
             if not admissible(*pair, action, t) or not bound_load(row, t):
                 return None
         elif action == "putback":
@@ -258,7 +288,7 @@ def evaluate(row):
             "freezer": 14,
         }
         drawer = pair[0] in ("nightstand", "desk")
-        if drawer or pair[0] == "coffe_maker":
+        if drawer or pair[0] in ("coffe_maker", "mail"):
             from .articulation import verified as assembly_verified
 
             if not assembly_verified(row, t.get("assembly"), t["tracks"]):

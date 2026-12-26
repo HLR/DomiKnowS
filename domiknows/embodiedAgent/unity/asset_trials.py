@@ -24,7 +24,15 @@ def dose_receipt(audit, spec):
     )
     fields = lines[end].split("\t")
     # Unity meters ten half-unit parcels plus a dry alignment test.
-    if len(fields) != 18 or fields[2:4] != ["upright", "complete"]:
+    # ActionDriver checks flow_stopped at upright, then mass_balanced at wait.
+    if len(fields) != 18 or fields[2:4] != ["wait", "complete"]:
+        return False
+    step = spec.split()[0]
+    motions = [s for s in lines[start:end] if s.startswith("live-motion\t")]
+    if motions != [f"live-motion\t{step}\t{phase}" for phase in
+                   ("aim", "tilt", "dispense", "upright", "wait")]:
+        return False
+    if "drive-complete\t" + "\t".join(fields[1:]) not in lines[end+1:]:
         return False
     hits = [
         s
@@ -33,7 +41,9 @@ def dose_receipt(audit, spec):
     ]
     try:
         return (
-            len(hits) >= 11
+            len(hits) == 11
+            and lines.index(motions[0]) < lines.index(hits[0]) < lines.index(motions[1])
+            and sum(s in hits for s in lines[lines.index(motions[1]):lines.index(motions[3])]) == 10
             and 0 <= float(fields[4]) <= 1.3
             and [float(fields[i]) for i in [5, 15, 16, 17]] == [5, 15, 0, 5]
         )
@@ -79,7 +89,7 @@ def inspect(root, mode, job, scripts):
     row["reset"] = digest(reset)
     n = repair["indices"][i]
     row["native"] = repair["native_commands"][n]
-    if mode == "meter":
+    if mode in ("meter", "face", "held"):
         graph = json.loads((root / "inputs" / (plan + ".json")).read_text())
         spec = plate_meter(repair["native_commands"], graph)
         row["metered"] = bool(
@@ -111,7 +121,9 @@ def build(folder):
     root = folder / "batch/virtualhome"
     scripts = json.loads((folder / "scripts13.json").read_text())
     records = []
-    for mode in ("detail", "meter", "textiles"):
+    for mode in ("detail", "meter", "textiles", "held", "face"):
+        if mode in ("held", "face") and not (root / mode).is_dir():
+            continue
         jobs = json.loads(
             (root / mode).resolve().parents[2].joinpath("isolates.json").read_text()
         )

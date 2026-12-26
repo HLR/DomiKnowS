@@ -290,6 +290,15 @@ public sealed partial class Observer {
                 }
             }
         }
+        if(Interactions && original.Count>0 && target.name=="Sink"){
+            var walker=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+            if(walker && walker.isOnNavMesh){
+                var basinPoints=new System.Collections.Generic.List<Vector3>();
+                FindApproaches(basinPoints,target,walker);
+                basinPoints.Sort((a,b)=>(a-target.transform.position).sqrMagnitude.CompareTo((b-target.transform.position).sqrMagnitude));
+                if(basinPoints.Count>0)original.Insert(0,basinPoints[0]);
+            }
+        }
         if(original.Count!=0) return original;
         if(Environment.GetEnvironmentVariable("VH_BASIN")=="1" && target.name=="Sink"){
         var navProbe=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();

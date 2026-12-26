@@ -37,8 +37,10 @@ public sealed partial class Observer {
             for(int i=0;i<160 && !result.HasValue;i++){
                 yield return new WaitForFixedUpdate();
                 Physics.SyncTransforms();
-                using(var query=new HeldQuery(ids))rig.Advance();
-                result=driver.Step();
+                using(var query=new HeldQuery(ids,verb=="PUTON" && Interactions)){
+                    rig.Advance();
+                    result=driver.Step();
+                }
             }
         }
         rig.RestorePose();
@@ -58,10 +60,36 @@ public sealed partial class Observer {
     sealed class HeldQuery : IDisposable {
         readonly List<Collider> changed=new List<Collider>();
         readonly List<Rigidbody> bodies=new List<Rigidbody>();
-        public HeldQuery(int[] ids){
+        // Disabled animated meshes can have empty bounds even after SyncTransforms.
+        // For those, issue synchronous queries against the original mesh at its
+        // measured world transform. No proxy survives the current query.
+        static readonly Dictionary<Collider,Transform> queryOwners=new Dictionary<Collider,Transform>();
+        public static IEnumerable<MeshCollider> Surfaces(Transform owner){
+            foreach(var pair in queryOwners){
+                var mesh=pair.Key as MeshCollider;
+                if(pair.Value==owner && mesh && !mesh.convex && mesh.sharedMesh.isReadable)
+                    yield return mesh;
+            }
+        }
+        readonly List<Collider> mirrors=new List<Collider>();
+        public static bool Owns(Collider c,Transform owner){
+            Transform original;
+            return c.transform==owner || c.transform.IsChildOf(owner) ||
+                (queryOwners.TryGetValue(c,out original) && original==owner);
+        }
+        public static bool Measured(Transform owner,ref Bounds bounds){
+            bool found=false;
+            foreach(var pair in queryOwners){
+                if(pair.Value!=owner)continue;
+                if(!found)bounds=pair.Key.bounds;else bounds.Encapsulate(pair.Key.bounds);
+                found=true;
+            }
+            return found;
+        }
+        public HeldQuery(int[] ids,bool wearing=false){
             foreach(int id in ids){
                 var obj=Instance(id);
-                if(!obj || !LiveTool.Held(obj))continue;
+                if(!obj || (!wearing && !LiveTool.Held(obj)))continue;
                 foreach(var body in obj.GetComponentsInChildren<Rigidbody>()){
                     if(body.detectCollisions)continue;
                     bodies.Add(body);
@@ -74,8 +102,33 @@ public sealed partial class Observer {
                 }
             }
             if(changed.Count+bodies.Count>0)Physics.SyncTransforms();
+            if(Environment.GetEnvironmentVariable("VH_DETAIL")!="1")return;
+            foreach(int id in ids){
+                var obj=Instance(id);
+                if(!obj || !LiveTool.Held(obj))continue;
+                foreach(var c in obj.GetComponentsInChildren<MeshCollider>()){
+                    if(c.isTrigger || !c.sharedMesh || !c.enabled || c.bounds.size.sqrMagnitude>1e-10f)continue;
+                    var tr=c.transform;
+                    var clone=new GameObject("HeldMeshQuery");
+                    clone.transform.position=tr.position;clone.transform.rotation=tr.rotation;
+                    clone.transform.localScale=tr.lossyScale;
+                    var m=clone.AddComponent<MeshCollider>();
+                    mirrors.Add(m);
+                    m.convex=c.convex;m.sharedMesh=c.sharedMesh;
+                    bool exact=true;
+                    for(int j=0;j<16;j++)
+                        if(Mathf.Abs(clone.transform.localToWorldMatrix[j]-tr.localToWorldMatrix[j])>.00001f)exact=false;
+                    Physics.SyncTransforms();
+                    if(!exact || m.bounds.size.sqrMagnitude<1e-10f){m.enabled=false;continue;}
+                    queryOwners.Add(m,obj);
+                    Audit("held-mesh-query\t"+id+"\t"+c.GetInstanceID()+"\t"+Vec27(m.bounds.size));
+                }
+            }
         }
         public void Dispose(){
+            foreach(var m in mirrors){
+                queryOwners.Remove(m);m.enabled=false;UnityEngine.Object.Destroy(m.gameObject);
+            }
             foreach(var c in changed)if(c)c.enabled=false;
             foreach(var body in bodies)if(body)body.detectCollisions=false;
             if(changed.Count+bodies.Count>0)Physics.SyncTransforms();
@@ -87,9 +140,10 @@ public sealed partial class Observer {
         string verb, phase;
         int index,ticks,strokes,keys;
         Transform source,target;
-        Transform trackedHead;
-        Quaternion rest;
+        Transform trackedHead,trackedNeck;
+        Quaternion rest,neckRest;
         public void RestorePose(){
+            if(trackedNeck)trackedNeck.localRotation=neckRest;
             if(trackedHead){trackedHead.localRotation=rest;Physics.SyncTransforms();}
         }
         NavMeshAgent agent;
@@ -110,9 +164,9 @@ public sealed partial class Observer {
         }
         static bool BoundsOf(Transform obj,out Bounds bounds){
             bounds=new Bounds();
-            bool found=false;
+            bool found=HeldQuery.Measured(obj,ref bounds);
             foreach(var c in obj.GetComponentsInChildren<Collider>()){
-                if(!c.enabled || c.isTrigger)continue;
+                if(!c.enabled || c.isTrigger || c.bounds.size.sqrMagnitude<1e-10f)continue;
                 if(!found)bounds=c.bounds; else bounds.Encapsulate(c.bounds);
                 found=true;
             }
@@ -121,7 +175,7 @@ public sealed partial class Observer {
         bool Stop(string why){failure=why;blocked=true;return false;}
         public bool Bind(int op,string action,int[] ids){
             index=op;verb=action;
-            if(ids.Length==0 || action=="LIE" || action=="PUTOFF" || action=="PUTON")
+            if(ids.Length==0 || action=="LIE" || action=="PUTOFF" || (action=="PUTON" && !Interactions))
                 return Stop("no tracked wearable or supported body pose");
             source=Instance(ids[0]);target=Instance(ids[ids.Length-1]);
             agent=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
@@ -131,6 +185,7 @@ public sealed partial class Observer {
             if(verb=="READ" && !Held(target))return Stop("reading target not held");
             Bounds b;
             if(!BoundsOf(target,out b))return Stop("no target collider");
+            if(verb=="PUTON" && !BindEyewear(ids[0],b))return false;
             reach=Vector3.Distance(b.ClosestPoint(agent.transform.position+Vector3.up*1.1f),agent.transform.position+Vector3.up*1.1f);
             if(reach>1.3f)return Stop("out of reach");
             failure="waiting";ready=true;
@@ -148,6 +203,61 @@ public sealed partial class Observer {
             return true;
         }
 
+        Transform wearHead;
+        int wearId;
+        Vector3 wearOffset;
+        bool BindEyewear(int id,Bounds b){
+            var n=Identify(target);
+            Audit("wear-bind\t"+id+"\t"+Held(target)+"\t"+target.name+"\t"+Vec27(b.size)+"\t"+(target.parent?target.parent.name:"-"));
+            if(!Held(target) || n==null || n.id!=id || n.class_name!="glasses" ||
+               !target.name.Contains("Sunglasses"))
+                return Stop("no held eyewear");
+            // Use the physical frame dimensions. The world AABB expands when
+            // the hand turns and is unsuitable for checking the frame size.
+            var frame=target.GetComponentInChildren<BoxCollider>();
+            if(!frame || Vector3.Scale(frame.size,frame.transform.lossyScale).magnitude>.35f)
+                return Stop("unverified eyewear dimensions");
+            foreach(var actor in agent.GetComponentsInChildren<Animator>()){
+                if(!actor.isHuman)continue;
+                wearHead=actor.GetBoneTransform(HumanBodyBones.Head);
+                if(wearHead)break;
+            }
+            if(!wearHead)return Stop("no tracked head");
+            foreach(var child in wearHead.GetComponentsInChildren<Transform>())
+                if(child.name.Contains("Glasses") || child.name.Contains("Sunglasses"))
+                    return Stop("eyewear site occupied");
+            wearId=id;
+            wearOffset=wearHead.InverseTransformPoint(wearHead.position+agent.transform.forward*.085f+Vector3.up*.085f);
+            Audit("wear-site\t"+id+"\t"+Vec27(wearHead.position)+"\t"+Vec27(b.center));
+            return true;
+        }
+        bool Worn(){
+            Bounds b;
+            return wearHead && target.parent==wearHead && !Held(target) && BoundsOf(target,out b)
+                && Vector3.Distance(b.center,wearHead.TransformPoint(wearOffset))<.012f;
+        }
+        void FitEyewear(Bounds b){
+            var site=wearHead.TransformPoint(wearOffset);
+            if(phase=="align_wearable"){
+                if(!Held(target) || (site-b.center).magnitude>.95f){Stop("eyewear out of reach");return;}
+                var next=Vector3.MoveTowards(b.center,site,.025f);
+                foreach(var c in Physics.OverlapBox(next,b.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore)){
+                    if(c.transform==target || c.transform.IsChildOf(target) || c.transform.IsChildOf(agent.transform))continue;
+                    Stop("eyewear obstructed");return;
+                }
+                target.position+=next-b.center;
+                Physics.SyncTransforms();
+                aligned=Vector3.Distance(next,site)<.001f;
+            }else if(phase=="attach"){
+                if(!Held(target) || Vector3.Distance(site,b.center)>.012f){Stop("lost alignment");return;}
+                target.SetParent(wearHead,true);
+                target.rotation=Quaternion.LookRotation(agent.transform.forward,Vector3.up);
+                Physics.SyncTransforms();
+                if(!BoundsOf(target,out b)){Stop("lost frame");return;}
+                target.position+=site-b.center;
+                Physics.SyncTransforms();
+            }else if(Worn() && ticks==5)Audit("wear-verified\t"+wearId+"\t"+Vec27(b.center)+"\t"+Vec27(site));
+        }
         // Surface probe at the wrist tool. Only the first solid collider counts.
         bool Probe(Bounds b,float offset,out Vector3 hit){
             hit=Vector3.zero;
@@ -176,7 +286,7 @@ public sealed partial class Observer {
                     if(Physics.CheckSphere(start,.002f,~0,QueryTriggerInteraction.Ignore))continue;
                     RaycastHit first;
                     if(Physics.Raycast(start,-dir,out first,b.extents.magnitude+.055f,~0,QueryTriggerInteraction.Ignore)
-                       && (first.collider.transform==target || first.collider.transform.IsChildOf(target))){
+                       && HeldQuery.Owns(first.collider,target)){
                         probeDirection=dir;patch=strip;hit=first.point;return true;
                     }
                 }
@@ -187,6 +297,31 @@ public sealed partial class Observer {
         // collection port. Check each gravity parcel against Unity colliders.
         Vector3 relativePort;
         bool PathClear(Bounds b){
+            if(Interactions && phase=="aim"){
+                Bounds src;
+                if(BoundsOf(source,out src))Audit("port-test\t"+Vec27(src.center)+"\t"+Vec27(b.center)+"\t"+Vec27(b.size));
+            }
+            // A tilted held plate can have an empty region above its bounds
+            // center. Aim at measured upward faces, then keep the chosen port.
+            if(phase=="aim" && Held(target) && Environment.GetEnvironmentVariable("VH_METER")=="1"){
+                foreach(var c in HeldQuery.Surfaces(target)){
+                    var vertices=c.sharedMesh.vertices;
+                    var triangles=c.sharedMesh.triangles;
+                    for(int j=0;j<triangles.Length;j+=3){
+                        var a=c.transform.TransformPoint(vertices[triangles[j]]);
+                        var l=c.transform.TransformPoint(vertices[triangles[j+1]]);
+                        var r=c.transform.TransformPoint(vertices[triangles[j+2]]);
+                        var normal=Vector3.Cross(l-a,r-a).normalized;
+                        if(normal.y<.3f)continue;
+                        var center=(a+l+r)/3f;
+                        var offset=center-b.center-Vector3.up*b.extents.y;
+                        if(!TestPort(b,offset))continue;
+                        Audit("selected-face\t"+index+"\t"+j+"\t"+Vec27(center)+"\t"+Vec27(normal));
+                        relativePort=offset;
+                        return true;
+                    }
+                }
+            }
             if(!SelectionRecovery || phase!="aim")return TestPort(b,relativePort);
             foreach(float x in new[]{0f,.45f,-.45f,.75f,-.75f})
             foreach(float z in new[]{0f,.45f,-.45f,.75f,-.75f}){
@@ -197,13 +332,18 @@ public sealed partial class Observer {
             }
             return false;
         }
+        bool RejectPort(Vector3 offset,string reason){
+            if(phase=="aim" && SelectionRecovery)
+                Audit("port-rejected\t"+index+"\t"+Vec27(offset)+"\t"+reason);
+            return false;
+        }
         bool TestPort(Bounds b,Vector3 offset){
             Bounds a;
-            if(!Held(source) || !BoundsOf(source,out a))return false;
+            if(!Held(source) || !BoundsOf(source,out a))return RejectPort(offset,"unbound source");
             Vector3 port=b.center+offset+Vector3.up*b.extents.y;
             Vector3 tip=port+Vector3.up*.075f;
             Vector3 delta=tip-a.center;
-            if(delta.magnitude>1.15f || delta.sqrMagnitude<.0001f)return false;
+            if(delta.magnitude>1.15f || delta.sqrMagnitude<.0001f)return RejectPort(offset,"range "+delta.magnitude);
             if(!ClearSegment(a.center,tip)){
                 if(!SelectionRecovery)return false;
                 bool clear=false;
@@ -214,30 +354,50 @@ public sealed partial class Observer {
                         !ClearSegment(a.center,bend) || !ClearSegment(bend,tip))continue;
                     clear=true;break;
                 }
-                if(!clear)return false;
+                if(!clear)return RejectPort(offset,"approach obstructed");
             }
-            if(Physics.CheckSphere(tip,.002f,~0,QueryTriggerInteraction.Ignore))return false;
+            if(Physics.CheckSphere(tip,.002f,~0,QueryTriggerInteraction.Ignore))return RejectPort(offset,"tip occupied");
             // Integrate a gravity parcel with continuous segment tests. The
             // receiver port captures over its top surface, not arbitrary sides.
             Vector3 p=tip,velocity=Vector3.zero;
+            var sink=Interactions ? Identify(target) : null;
+            bool plane=sink!=null && sink.class_name=="sink" && b.size.y<.00001f &&
+                b.size.x>.1f && b.size.z>.1f && Instance(sink.id)==target;
             for(int i=0;i<60;i++){
                 velocity+=Physics.gravity*.01f;
                 Vector3 move=velocity*.01f;
+                bool crossing=plane && p.y>=port.y && p.y+move.y<=port.y;
+                if(crossing)move=port-p;
                 RaycastHit first;
                 if(Physics.Raycast(p,move.normalized,out first,move.magnitude,~0,QueryTriggerInteraction.Ignore)){
-                    if(first.collider.transform!=target && !first.collider.transform.IsChildOf(target))return false;
-                    if(first.normal.y<.3f)return false;
+                    if(!HeldQuery.Owns(first.collider,target))return RejectPort(offset,"intercept "+first.collider.name);
+                    if(first.normal.y<.3f)return RejectPort(offset,"surface "+first.normal.y);
                     Audit("parcel-hit\t"+index+"\t"+Vec27(tip)+"\t"+Vec27(first.point));
                     return true;
                 }
+                // A zero-thickness basin mesh can be authored with downward
+                // normals. Probe that same face from below only after checking
+                // every segment on the way down for obstructions.
+                if(crossing){
+                    foreach(var face in target.GetComponentsInChildren<MeshCollider>()){
+                        if(!face.enabled || face.isTrigger || face.bounds.size.y>.00001f)continue;
+                        RaycastHit underside;
+                        if(!face.Raycast(new Ray(port-Vector3.up*.005f,Vector3.up),out underside,.01f) ||
+                           Vector3.Distance(port,underside.point)>.0001f || Mathf.Abs(underside.normal.y)<.99f)continue;
+                        Audit("basin-crossing\t"+sink.id+"\t"+Vec27(underside.point)+"\t"+Vec27(underside.normal));
+                        Audit("parcel-hit\t"+index+"\t"+Vec27(tip)+"\t"+Vec27(underside.point));
+                        return true;
+                    }
+                    return false;
+                }
                 p+=move;
             }
-            return false;
+            return RejectPort(offset,"miss");
         }
         bool ClearSegment(Vector3 start,Vector3 end){
             var delta=end-start;
             foreach(var h in Physics.RaycastAll(start,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)){
-                if(h.collider.transform!=source && !h.collider.transform.IsChildOf(source))return false;
+                if(!HeldQuery.Owns(h.collider,source))return false;
             }
             return true;
         }
@@ -247,6 +407,7 @@ public sealed partial class Observer {
             if(!source || !target || !agent || !BoundsOf(target,out b)){Stop("lost instance");return;}
             Vector3 hit;
             switch(verb){
+            case "PUTON":FitEyewear(b);break;
             case "POUR":
                 if(phase=="aim"){
                     aligned=PathClear(b);
@@ -306,12 +467,33 @@ public sealed partial class Observer {
                     if(SelectionRecovery && gaze.magnitude>.15f && gaze.magnitude<.95f){
                         if(!trackedHead){trackedHead=head;rest=head.localRotation;}
                         head.localRotation=rest;
-                        // Limit the neck to a 50 degree turn from the animated pose.
-                        var direction=Vector3.RotateTowards(head.forward,gaze.normalized,50f*Mathf.Deg2Rad,0f);
-                        head.rotation=Quaternion.FromToRotation(head.forward,direction)*head.rotation;
+                        // Humanoid bone axes are rig-specific. Calibrate neutral
+                        // forward from the actor and articulate the separate neck
+                        // joint only when it is a real parent of the head.
+                        if(trackedNeck)trackedNeck.localRotation=neckRest;
+                        var forward=Interactions ? agent.transform.forward : head.forward;
+                        var axis=head.InverseTransformDirection(forward);
+                        var neck=Interactions ? actor.GetBoneTransform(HumanBodyBones.Neck) : null;
+                        if(neck && neck!=head && head.IsChildOf(neck)){
+                            if(!trackedNeck){trackedNeck=neck;neckRest=neck.localRotation;}
+                            var neckGoal=Vector3.RotateTowards(forward,gaze.normalized,12f*Mathf.Deg2Rad,0f);
+                            neck.rotation=Quaternion.FromToRotation(forward,neckGoal)*neck.rotation;
+                            forward=head.TransformDirection(axis);
+                            gaze=b.center-head.position;
+                        }
+                        var direction=Vector3.RotateTowards(forward,gaze.normalized,50f*Mathf.Deg2Rad,0f);
+                        head.rotation=Quaternion.FromToRotation(forward,direction)*head.rotation;
                         Physics.SyncTransforms();
+                        if(Interactions){
+                            float error=Vector3.Angle(head.TransformDirection(axis),gaze);
+                            aligned=error<35f && Visible(target,head.position,-1);
+                            if(ticks==1 || ticks*Time.fixedDeltaTime>=.5f)Audit("read-view\t"+Vec27(head.position)+"\t"+Vec27(b.center)+"\t"+error+"\t"+aligned);
+                            if(!aligned)ticks=0;
+                            return;
+                        }
                     }
                     aligned=Vector3.Angle(head.forward,gaze)<35f && Visible(target,head.position,-1);
+                    if(Interactions && ticks==1)Audit("read-view\t"+Vec27(head.position)+"\t"+Vec27(b.center)+"\t"+Vector3.Angle(head.forward,gaze)+"\t"+Visible(target,head.position,-1));
                     if(!aligned)ticks=0;
                     return;
                 }
@@ -322,6 +504,9 @@ public sealed partial class Observer {
         public bool Sense(string channel){
             switch(channel){
             case "tracking_valid":return ready && !blocked;
+            case "held_and_site_free":return wearHead && Held(target);
+            case "worn":return Worn();
+            case "attached_free":return ticks>=5 && Worn();
             case "forbidden_contact":return blocked;
             case "metered_source_ready":case "dispenser_held":case "readable":
             case "tool_ready":case "water_available":case "wipe_ready":case "pushable":return ready;

@@ -34,7 +34,7 @@ for mode in "${modes[@]}";do
     case "$mode" in
         detail) export VH_DETAIL=1 VH_PREDECESSORS=1 ;;
         textiles) export VH_DETAIL=1 ;;
-        meter) export VH_METER=1 VH_SELECTION=1 ;;
+        meter) export VH_METER=1 VH_SELECTION=1 VH_DETAIL=1 ;;
         *) exit 2 ;;
     esac
     dest="$R/vh45$mode"

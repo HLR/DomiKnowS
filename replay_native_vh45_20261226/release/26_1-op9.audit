@@ -1,0 +1,54 @@
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+selection	247	phone	PRE_ELE_Wall_phone_04	True	1	True
+positions	PRE_ELE_Wall_phone_04	8
+selection	1001	water	Bottle_water_1	True	1	False
+selection	319	homeoffice	PRE_ROO_Livingroom_01	True	181	True
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	True
+positions	PRE_PRO_Mug_01	8
+selection	201	diningroom	PRE_ROO_Kitchen_01	True	236	True
+selection	232	faucet	Faucet	True	1	True
+selection	1001	water	Bottle_water_1	True	1	True
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	1001	water	Bottle_water_1	True	1	True
+positions	Bottle_water_1	18
+selection	231	sink	Sink	True	1	True
+selection	1001	water	Bottle_water_1	True	1	False
+selection	1000	cup	PRE_PRO_Mug_01	True	1	False
+selection	231	sink	Sink	True	1	True
+positions	Sink	2
+basin-approach	Sink	1
+wrap	0
+wrap	1
+wrap	2
+physical-part	2	247	382212	-	-	-	-
+path	(2.7, 0.0, -10.5)	(-3.4, 1.2, -4.9)	-1	PathComplete	8
+resume	2	390
+wrap	3
+resume	3	395
+wrap	4
+physical-part	4	1000	382858	-	-	-	-
+path	(-3.4, 0.0, -4.9)	(1.7, 1.0, -8.8)	-1	PathComplete	4
+resume	4	623
+wrap	5
+resume	5	628
+wrap	6
+physical-part	6	1000	382858	-	-	-	-
+resume	6	708
+wrap	7
+resume	7	713
+wrap	8
+physical-part	8	232	-175296	-	-	-	-
+path	(1.9, 0.0, -8.7)	(-1.4, 1.1, -2.7)	-1	PathComplete	6
+resume	8	967
+wrap	9
+physical-part	9	232	-175296	-	-	-	-
+resume	9	1052
+wrap	10
+physical-part	10	1001	-188582	-	-	-	-
+path	(-1.4, 0.0, -2.9)	(-0.9, 0.7, -7.0)	-1	PathComplete	6
+resume	10	1272
+wrap	11
+physical-part	11	231	381788	-	-	-	-
+path	(-1.0, 0.0, -7.1)	(-1.9, 0.0, -2.9)	-1	PathComplete	7
+resume	11	1492

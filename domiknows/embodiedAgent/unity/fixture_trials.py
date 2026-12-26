@@ -584,6 +584,7 @@ def sweep(p, base, row, r, angle, history, repair):
         "desk",
         "nightstand",
         "coffe_maker",
+        "mail",
     }:
         return None
     motion, avatar = r["motion"], r["avatar"]
@@ -612,6 +613,7 @@ def sweep(p, base, row, r, angle, history, repair):
         "nightstand": "nightstand",
         "desk": "desk",
         "coffe_maker": "coffemaker",
+        "mail": "mail",
     }.get(obj, "kitchencabinets")
     if (
         obj == "freezer"
@@ -655,7 +657,7 @@ def sweep(p, base, row, r, angle, history, repair):
     audit = content(base, ".audit").read_text()
     target = row["subject"].rsplit("_", 1)[1]
     assembly = None
-    if drawer or obj == "coffe_maker":
+    if drawer or obj in ("coffe_maker", "mail"):
         from .articulation import measure
 
         with gzip.open(content(base, ".graph.gz"), "rt") as f:
@@ -824,6 +826,7 @@ def build(folder, plans=None):
             if plans is not None and k not in plans:
                 continue
             scene.pop("calibrated_trials", None)
+            scene.pop("meter", None)
             retained = {}
             cache = {}
             ledger = []
@@ -855,6 +858,17 @@ def build(folder, plans=None):
                         row["destination"],
                         row["subject"],
                     )
+                if rule == TRANSFER and identities(row) == ("dish_soap", "plate"):
+                    from .meter_trials import candidate
+
+                    dose = candidate(root, row, scene)
+                    if dose is not None:
+                        scene.setdefault("meter", {})[key] = [dose["trace"], dose["audit"]]
+                        if valid(dose, scene) and evaluate(dose):
+                            scene.setdefault("calibrated_trials", {})[key] = dose
+                            ledger.append((key, dose))
+                            continue
+                        scene["meter"].pop(key)
                 m = motions.get((k, i))
                 if rule == POWER:
                     full = root / "reconstructed30" / (k + ".json")
@@ -895,7 +909,7 @@ def build(folder, plans=None):
                         row["source"] = None
                         ledger.append((key, row))
                     continue
-                if source in ("predecessor", "sequence") and not any(
+                if source in ("predecessor", "sequence", "wash") and not any(
                     x["source"] == source and x.get("independent_window")
                     for x in op["sources"]
                 ):
@@ -972,6 +986,9 @@ def build(folder, plans=None):
                             data_for_load,
                             reset if repair.get("geometry_search") else None,
                         )
+                        from .appliance_assay import bind
+
+                        bind(row, identities(row), content(base, ".audit").read_bytes(), None)
                         t = trial(
                             p, data_for_load, None, row, identities(row), retained
                         )
@@ -1025,10 +1042,19 @@ def build(folder, plans=None):
                                 row["events"],
                             )
                         elif rule == SWEEP:
-                            if identities(row)[0] == "coffe_maker" and repair.get(
-                                "bound"
+                            from .assembly_evidence import motion_identity, sweep_conflict
+
+                            conflict = sweep_conflict(op, row["reset"])
+                            if conflict:
+                                raise ValueError(conflict)
+                            if identities(row)[0] == "coffe_maker" and (
+                                repair.get("bound") or not motion_identity(cmd, repair["native_commands"][n])
                             ):
                                 raise ValueError("Coffee pot is not a reservoir lid")
+                            if identities(row)[0] in ("desk", "nightstand", "mail") and not motion_identity(
+                                cmd, repair["native_commands"][n]
+                            ):
+                                raise ValueError("Mismatched fixture or proxy")
                             if source == "appliance30":
                                 from .recovery import mounted_prefix
 
@@ -1063,6 +1089,9 @@ def build(folder, plans=None):
                                     data_for_load,
                                     reset if repair.get("geometry_search") else None,
                                 )
+                                from .appliance_assay import bind
+
+                                bind(row, identities(row), content(base, ".audit").read_bytes(), n)
                                 try:
                                     t = trial(p, data_for_load, n, row, identities(row), retained)
                                 except ValueError as exc:
@@ -1085,11 +1114,12 @@ def build(folder, plans=None):
 
                         from .calibrated_fixtures import grasp_sources
 
-                        if source == "checkpoint" and identities(row)[1] == "sink":
+                        if source in ("checkpoint", "reconstructed30/prefix") and identities(row)[1] == "sink":
                             from .basin_reach import retry as basin_retry
 
                             recovered = basin_retry(p, root, scene, row, repair, retained, windows)
                             if recovered is not None:
+                                source = row["source"]
                                 trace = recovered
                                 t = row["measurement"]
                         if source == "reconstructed30" and grasp_sources(action, identities(row)[1]):

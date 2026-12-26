@@ -457,7 +457,9 @@ public sealed partial class Observer {
         bool wrist=cmd[0]=="OPEN" && target.name.Contains("Dishwasher") &&
             Environment.GetEnvironmentVariable("VH_WRIST")=="1";
         foreach(float side in wrist ? new[]{0f,-.08f,.08f,-.16f,.16f,-.24f,.24f} : new[]{0f,.12f,-.12f}){
-            var end=nav.nextPosition+normal*Mathf.Min(.34f,goal-best)+Vector3.Cross(normal,Vector3.up)*side;
+            bool compact=cmd[0]=="OPEN" && target.name.Contains("Dishwasher") &&
+                Environment.GetEnvironmentVariable("VH_WRIST")=="10";
+            var end=nav.nextPosition+normal*Mathf.Min(compact ? .245f : .34f,goal-best)+Vector3.Cross(normal,Vector3.up)*side;
             NavMeshHit hit;
             if(!NavMesh.SamplePosition(end,out hit,.14f,nav.areaMask) ||
                Vector3.Dot(hit.position-nav.nextPosition,normal)<.025f)continue;
@@ -482,14 +484,71 @@ public sealed partial class Observer {
                 if(nav && nav.isOnNavMesh){nav.ResetPath();nav.updateRotation=turn;nav.isStopped=stopped;nav.stoppingDistance=stop;}
             }
             Physics.SyncTransforms();
+            if(compact && line+1<commands.Length && commands[line+1].StartsWith("PUTBACK\t")){
+                int payload;
+                if(int.TryParse(commands[line+1].Split('\t')[1],out payload)){
+                    var carried=Instance(payload);
+                    if(carried && LiveTool.Held(carried))
+                        Audit("carry-stance\t"+line+"\t"+payload+"\t"+id+"\t"+Vec27(start)+"\t"+Vec27(hip.position));
+                }
+            }
             Audit("stand-off\t"+line+"\t"+Vector3.Dot(hip.position-start,normal)+"\t"+Vec27(hip.position));
             yield break;
         }
     }
     // A lateral stance can snap back to the same navmesh edge. Try an
     // oblique reach while the avatar is stopped, before native pickup.
+    // A separate replay for an obstructed pickup. Move the agent along a
+    // short native path and leave the article and all scene poses untouched.
+    static IEnumerator ClearanceApproach(int line){
+        string mode=Environment.GetEnvironmentVariable("VH_WRIST");
+        if((mode!="3" && mode!="4") || commands==null || line<0 ||
+           line>=commands.Length || !commands[line].StartsWith("GRAB\t"))yield break;
+        int id;
+        if(!int.TryParse(commands[line].Split('\t')[1],out id))yield break;
+        var item=Instance(id);
+        var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        if(!item || !nav || !nav.isOnNavMesh)yield break;
+        Audit("clearance-start\t"+line+"\t"+id+"\t"+nav.updatePosition+"\t"+nav.pathPending+"\t"+nav.velocity.magnitude+"\t"+Vec27(nav.nextPosition)+"\t"+Vec27(item.position));
+        if(!nav.updatePosition || nav.pathPending ||
+           nav.velocity.sqrMagnitude>.001f || (item.position-nav.nextPosition).magnitude>2f)yield break;
+        var from=nav.nextPosition;
+        var dir=item.position-from;dir.y=0f;
+        if(dir.sqrMagnitude<.01f)yield break;
+        var lateral=Vector3.Cross(Vector3.up,dir.normalized)*(mode=="3"?1f:-1f);
+        foreach(float step in new[]{.08f,.055f,.12f,.035f}){
+            var goal=from+lateral*step-dir.normalized*.025f;
+            NavMeshHit hit;
+            if(!NavMesh.SamplePosition(goal,out hit,.035f,nav.areaMask) ||
+               Vector3.Dot(hit.position-from,lateral)<.025f ||
+               !(Visible(item,hit.position+Vector3.up*1.1f,-1) ||
+                 Visible(item,hit.position+Vector3.up*1.35f,-1) ||
+                 Visible(item,hit.position+Vector3.up*.85f,-1)))continue;
+            var path=new NavMeshPath();
+            if(!nav.CalculatePath(hit.position,path) || path.status!=NavMeshPathStatus.PathComplete ||
+               path.corners.Length!=2)continue;
+            var stopped=nav.isStopped;var turn=nav.updateRotation;var stop=nav.stoppingDistance;
+            try{
+                nav.updateRotation=false;nav.stoppingDistance=.003f;
+                if(!nav.SetPath(path))continue;
+                nav.isStopped=false;
+                for(int t=0;t<60 && nav.isOnNavMesh && nav.hasPath;t++){
+                    if(!nav.pathPending && nav.remainingDistance<.008f)break;
+                    yield return null;
+                }
+            }finally{
+                if(nav && nav.isOnNavMesh){nav.ResetPath();nav.updateRotation=turn;nav.isStopped=stopped;nav.stoppingDistance=stop;}
+            }
+            Physics.SyncTransforms();
+            if(nav && nav.isOnNavMesh && Vector3.Distance(nav.nextPosition,hit.position)<.02f &&
+               Vector3.Dot(nav.nextPosition-from,lateral)>.02f && CheckSight(line))
+                Audit("clearance-step\t"+line+"\t"+id+"\t"+mode+"\t"+Vec27(from)+"\t"+Vec27(nav.nextPosition));
+            yield break;
+        }
+    }
     static IEnumerator ObliqueReach(int line){
-        if(Environment.GetEnvironmentVariable("VH_WRIST")!="2" || commands==null ||
+        var wristMode=Environment.GetEnvironmentVariable("VH_WRIST");
+        if((wristMode!="2" && wristMode!="5" && wristMode!="6") || commands==null ||
            line<0 || line>=commands.Length || !commands[line].StartsWith("GRAB\t"))yield break;
         int id;
         if(!int.TryParse(commands[line].Split('\t')[1],out id))yield break;
@@ -504,7 +563,8 @@ public sealed partial class Observer {
             if(c.enabled && !c.isTrigger)
                 radius=Mathf.Max(radius,Mathf.Max(c.bounds.extents.x,c.bounds.extents.z));
         }
-        foreach(float yaw in new[]{0f,-20f,20f,-30f,30f,-40f,40f}){
+        var turns=wristMode=="5"?new[]{-8f,-12f,-16f,-24f}:wristMode=="6"?new[]{8f,12f,16f,24f}:new[]{0f,-20f,20f,-30f,30f,-40f,40f};
+        foreach(float yaw in turns){
             var q=Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.LookRotation(facing);
             var tip=nav.nextPosition+q*new Vector3(.56f,.90f,.1f);
             var origin=nav.nextPosition+q*new Vector3(.17f,1.05f,.1f);
@@ -525,9 +585,41 @@ public sealed partial class Observer {
                 }
             }finally{nav.updateRotation=turn;}
             Physics.SyncTransforms();
+            if(wristMode!="2" && Quaternion.Angle(nav.transform.rotation,q)>.1f)yield break;
             Audit("reach-result\t"+line+"\t"+id+"\t"+Vec27(tip)+"\t"+Quat27(nav.transform.rotation));
             yield break;
         }
+    }
+    // Reorient the stationary avatar carrying the original object. A WALK
+    // can share the PUTBACK index, so change stance only at the put action.
+    static IEnumerator CarryTurn(IEnumerator action,int line){
+        string mode=Environment.GetEnvironmentVariable("VH_WRIST");
+        if((mode!="7" && mode!="8" && mode!="9") || commands==null || line<0 || line>=commands.Length)yield break;
+        var cmd=commands[line].Split('\t');
+        if(cmd[0]!="PUTBACK" && cmd[0]!="PUTIN")yield break;
+        int id;
+        if(!int.TryParse(cmd[1],out id))yield break;
+        var item=Instance(id);
+        var nav=UnityEngine.Object.FindObjectOfType<NavMeshAgent>();
+        var label=action.GetType().Name;
+        Audit("carry-window\t"+line+"\t"+id+"\t"+label);
+        if(!label.Contains("Put") || !item || !LiveTool.Held(item) || !nav ||
+           !nav.isOnNavMesh || nav.pathPending || nav.velocity.sqrMagnitude>.001f)yield break;
+        var initial=item.position;
+        var rotation=nav.transform.rotation;
+        var target=Quaternion.AngleAxis(mode=="7"?10f:mode=="9"?-20f:-10f,Vector3.up)*rotation;
+        var restore=nav.updateRotation;
+        try{
+            nav.updateRotation=false;
+            for(int t=0;t<26 && Quaternion.Angle(nav.transform.rotation,target)>.05f;t++){
+                nav.transform.rotation=Quaternion.RotateTowards(nav.transform.rotation,target,1f);
+                yield return new WaitForFixedUpdate();
+            }
+        }finally{nav.updateRotation=restore;}
+        Physics.SyncTransforms();
+        if(LiveTool.Held(item) && Quaternion.Angle(nav.transform.rotation,target)<.1f &&
+           Vector3.Distance(item.position,initial)>.01f)
+            Audit("carry-turn\t"+line+"\t"+id+"\t"+mode+"\t"+Vec27(initial)+"\t"+Vec27(item.position));
     }
     static IEnumerator Boundary(IEnumerator action,int line,Recorder recorder){
         if(Planner && line>=0 && commands!=null && line<commands.Length &&
@@ -543,7 +635,9 @@ public sealed partial class Observer {
         }
         if(RetryView)Audit("view-retry\t"+line);
         if(Adaptive)yield return StandOff(line);
-        if(Environment.GetEnvironmentVariable("VH_WRIST")=="2")yield return ObliqueReach(line);
+        yield return ClearanceApproach(line);
+        if(Array.IndexOf(new[]{"2","5","6"},Environment.GetEnvironmentVariable("VH_WRIST"))>=0)yield return ObliqueReach(line);
+        yield return CarryTurn(action,line);
         yield return action;
         if(!recorder.BreakExecution() && Environment.GetEnvironmentVariable("VH_FIT")=="1"
            && line>=0 && commands!=null && line<commands.Length

@@ -1560,7 +1560,9 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         termination_reason = "max_steps"
         previous_progress = previous_intention = 0.0
         last_progress_report = time.monotonic()
-        diagnostics = RolloutDiagnostics()
+        from domiknows.embodiedAgent.control_learning import ProgressWindow
+        motion_window = ProgressWindow()
+        diagnostics = RolloutDiagnostics(closed_bit=True)
         cameras = None
         pick_assist_steps = grasp_assist_steps = pull_assist_steps = pour_assist_steps = 0
         place_assist_steps = insert_assist_steps = lift_assist_steps = 0
@@ -3016,8 +3018,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         # it as recovery creates long no-op loops that look
                         # executable while providing no controller progress.
                         if command is None:
-                            from domiknows.embodiedAgent.controller import pose_retries
-                            for attempt, (recovery_scale, recovered) in enumerate(pose_retries(
+                            for attempt, (recovery_scale, recovered) in enumerate(motion_window.retries(
                                 current, bounded, independent=not assistance_enabled
                             )):
                                 ik_tol = (
@@ -3327,6 +3328,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         progress_source != "target_distance"
                         and (delta_progress > 1e-6 or delta_intention > 1e-6)
                     )
+                    physically_grasped = None
                     grasp_advance = False
                     if operation_cursor == 0 and active_skill == "pick":
                         task = getattr(env, "task", None)
@@ -3511,6 +3513,13 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     if _last(timestep):
                         termination_reason = "terminal"
                         break
+                    if not assistance_enabled:
+                        if physically_grasped is not None:
+                            diagnostics.counts["contact_samples"] += 1
+                            diagnostics.counts["grasp_contacts"] += int(physically_grasped)
+                        if motion_window.observe(progress, physically_grasped, chunk_advanced):
+                            diagnostics.counts["stagnation_replans"] += 1
+                            refresh_pose = True
                     if refresh_pose or measured_completion or (revision_dispatch and chunk_advanced):
                         break
                     if steps >= self.max_steps:

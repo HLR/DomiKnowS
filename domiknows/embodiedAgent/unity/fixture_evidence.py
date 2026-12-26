@@ -131,11 +131,11 @@ def audit(root, reference, plans):
             "isolated30",
             "appliance30",
             "extra",
-            "predecessor", "sequence", "textiles", "wrist", "reach",
+            "predecessor", "sequence", "wash", "textiles", "wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn",
         ):
             suffix = (
                 "-op" + str(i)
-                if directory in ("isolated30", "appliance30", "extra", "predecessor", "sequence", "textiles", "wrist", "reach")
+                if directory in ("isolated30", "appliance30", "extra", "predecessor", "sequence", "wash", "textiles", "wrist", "reach", "leftstep", "rightstep", "inward", "outward", "clockwise", "counterturn", "wideturn")
                 else ""
             )
             base = root / directory / (plan + suffix)
@@ -149,7 +149,7 @@ def audit(root, reference, plans):
             indices = binding["indices"]
             if i >= len(indices):
                 continue
-            if directory in ("predecessor","sequence","textiles","wrist","reach"):
+            if directory in ("predecessor","sequence","wash","textiles","wrist","reach","leftstep","rightstep","inward","outward","clockwise","counterturn","wideturn"):
                 record_path=base.with_suffix(".json")
                 candidate=json.loads(record_path.read_text())
                 if (candidate.get("key")!=plan or candidate.get("status")!="completed"
@@ -160,7 +160,7 @@ def audit(root, reference, plans):
                     continue
                 if directory=="predecessor" and (not binding.get("action_plan") or indices[i]>=i):
                     continue
-                if directory in ("wrist","reach") and (indices!=list(range(i+1)) or binding.get("action_plan")):
+                if directory in ("wrist","reach","leftstep","rightstep","inward","outward","clockwise","counterturn","wideturn") and (indices!=list(range(i+1)) or binding.get("action_plan")):
                     continue
             if binding.get("action_plan") and any(
                 spec.startswith(f"{indices[i]} live-") for spec in binding.get("drives", [])
@@ -169,9 +169,9 @@ def audit(root, reference, plans):
             path = base.with_suffix(".audit")
             raw = path.read_bytes() if path.exists() else b""
             sweep = observe(raw.decode().splitlines(), indices[i])
-            if directory=="sequence" or (binding.get("action_plan") and indices[i] < i):
+            if directory in ("sequence","wash") or (binding.get("action_plan") and indices[i] < i):
                 # A compacted prefix needs its own completed native action window.
-                if directory not in ("reconstructed30","predecessor","sequence") or not row["command"].startswith(("[PUTBACK]", "[OPEN]", "[CLOSE]")):
+                if directory not in ("reconstructed30","predecessor","sequence","wash") or not row["command"].startswith(("[PUTBACK]", "[OPEN]", "[CLOSE]")):
                     continue
                 result_path = base.with_suffix(".json")
                 marker_path = base.with_suffix(".ftaa_script.txt")
@@ -190,10 +190,10 @@ def audit(root, reference, plans):
                     continue
                 markers = marker_path.read_text().splitlines()
                 proof={key:binding[key] for key in ("action_plan","native_commands","indices","drives")}
-                if directory=="sequence":
+                if directory in ("sequence","wash"):
                     if not binding.get("before_routes"):continue
                     proof["before_routes"]=binding["before_routes"]
-                if directory in ("predecessor","sequence") and len(ids)==2:
+                if directory in ("predecessor","sequence","wash") and len(ids)==2:
                     proxy=result.get("proxies",{}).get(str(ids[-1]))
                     if (proxy=={"original":"dishrack","proxy":"papertray"} and
                         any(n["id"]==ids[-1] and n["class_name"]=="papertray" for n in reset["nodes"])):
@@ -219,6 +219,11 @@ def audit(root, reference, plans):
             "rule": row["rule"],
             "sources": sources,
         }
+    if __package__:
+        from .assembly_evidence import include
+    else:
+        from assembly_evidence import include
+    include(root, output)
     return output
 
 

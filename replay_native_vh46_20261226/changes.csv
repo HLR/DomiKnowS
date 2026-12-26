@@ -1,0 +1,3 @@
+plan,index,rule,command,baseline,calibrated,trial_passed
+397_1,6,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,passed,True
+594_2,4,transfer_compatible,[PUTBACK] <dish_soap> (1.1000) <plate> (1.1001),unknown,passed,True

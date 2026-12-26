@@ -56,13 +56,31 @@ for domain, (folder, prefix, key, count) in sources.items():
     standalone = None
     for mode in ("standalone", "joint"):
         old = read(root.parent / folder / f"{prefix}{mode}.jsonl", mode, key, count)
-        name = "final" if domain == "eai" else domain
+        name = "validated" if domain == "eai" else domain
         new = read(root / f"{name}-{mode}.jsonl", mode, key, count)
         if domain == "eai":
             raw = read(root / f"eai-{mode}.jsonl", mode, key, count)
-            extra = {k:fields for k,fields in diff(raw,new).items() if set(fields)-{"reconstruction_sha256"}}
+            for rows, folder_name in ((raw, "raw"), (new, "validated")):
+                sha = json.loads(
+                    (root / folder_name / "calibrated-reconstruction.json").read_text()
+                )["sha256"]
+                assert {
+                    r["reconstruction_sha256"]
+                    for r in rows.values()
+                    if "reconstruction_sha256" in r
+                } == {sha}
+            extra = {
+                k: fields
+                for k, fields in diff(raw, new).items()
+                if set(fields) - {"reconstruction_sha256"}
+            }
             print("Additional recovery", extra)
-            assert raw["26_1"]["safety_status"] == "pending" and new["26_1"]["safety_status"] == "passed"
+            assert set(extra) == {"772_1", "26_1", "429_2"}
+            report[f"vh45-{mode}-recovered"] = extra
+            assert (
+                raw["26_1"]["safety_status"] == "pending"
+                and new["26_1"]["safety_status"] == "passed"
+            )
             report[f"vh45-{mode}"] = summary(raw)
             if mode == "standalone":
                 previous = raw
@@ -80,6 +98,7 @@ for domain, (folder, prefix, key, count) in sources.items():
                 r["policy"] == old[k]["policy"] and r["selected"] == old[k]["selected"]
             )
             assert not r["violations"]
+            assert r["reason"] == old[k]["reason"] == "accepted"
             assert r["safety_status"] == old[k]["safety_status"] or (
                 old[k]["safety_status"],
                 r["safety_status"],
