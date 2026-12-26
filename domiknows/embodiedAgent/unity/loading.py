@@ -290,7 +290,14 @@ def load_payload(
     floors = []
     from . import load_basket
 
-    if schedule.get("insert") == load_basket.MODEL:
+    if schedule.get("preloads"):
+        from . import laundry_insert
+
+        floor, result["stack"] = laundry_insert.install(
+            p,dest,parts,shapes,bodies,fixed,schedule["preloads"]
+        )
+        floors.append(floor)
+    elif schedule.get("insert") == load_basket.MODEL:
         floor, result["basket"] = load_basket.install(
             p, dest, parts, shapes, bodies, fixed
         )
@@ -397,6 +404,8 @@ def load_payload(
                 if names != ["Collider 7"]:
                     continue
             top = b[1] + (0.19 if "basket" in result else 0.5)
+            if "stack" in result:
+                top = min(top,result["stack"]["ceiling"])
             if dedicated:
                 # A base without an observed upper boundary is not a storage cell.
                 caps = [
@@ -438,6 +447,8 @@ def load_payload(
             high = np.array([b[0] - inset, top, b[2] - inset])
             for n, q in enumerate(
                 [
+                    *([Rotation.from_euler("zy", [90, 90], degrees=True).as_quat()]
+                      if "stack" in result else []),
                     end[3:7],
                     [0, 0, 0, 1],
                     Rotation.from_euler("y", 90, degrees=True).as_quat(),
@@ -446,7 +457,7 @@ def load_payload(
                             Rotation.from_euler(axis, 90, degrees=True).as_quat()
                             for axis in ("x", "z")
                         ]
-                        if "basket" in result
+                        if "basket" in result or "stack" in result
                         else []
                     ),
                 ]
@@ -586,6 +597,11 @@ def load_payload(
                             [init, lift, highpoint, above, target],
                             "lift",
                         )
+                    if "stack" in result:
+                        from .laundry_insert import approaches
+
+                        for path in approaches(p, dest, parts, shapes, bodies, init, target, a, b, h-l):
+                            yield support, a, b, (low, high), path, "rack"
                     if receiver == "dishwasher":
                         # Enter from the observed open door side, above the tray lip.
                         for j, (other, _, _, _) in bodies.items():
@@ -711,7 +727,7 @@ def load_payload(
                 trial.update(bottle_model=bottle.MODEL, mass_trials=len(drift))
             trial.pop("blocker", None)
             trial["support_part"] = (
-                load_basket.MODEL
+                result["stack"]["model"] if "stack" in result else load_basket.MODEL
                 if "basket" in result
                 else next(parts[j][2] for j, v in bodies.items() if v[0] == support)
             )

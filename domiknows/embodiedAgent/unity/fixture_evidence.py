@@ -131,11 +131,11 @@ def audit(root, reference, plans):
             "isolated30",
             "appliance30",
             "extra",
-            "predecessor", "sequence", "wrist", "reach",
+            "predecessor", "sequence", "textiles", "wrist", "reach",
         ):
             suffix = (
                 "-op" + str(i)
-                if directory in ("isolated30", "appliance30", "extra", "predecessor", "sequence", "wrist", "reach")
+                if directory in ("isolated30", "appliance30", "extra", "predecessor", "sequence", "textiles", "wrist", "reach")
                 else ""
             )
             base = root / directory / (plan + suffix)
@@ -149,12 +149,14 @@ def audit(root, reference, plans):
             indices = binding["indices"]
             if i >= len(indices):
                 continue
-            if directory in ("predecessor","sequence","wrist","reach"):
+            if directory in ("predecessor","sequence","textiles","wrist","reach"):
                 record_path=base.with_suffix(".json")
                 candidate=json.loads(record_path.read_text())
                 if (candidate.get("key")!=plan or candidate.get("status")!="completed"
                     or candidate.get("prefix_only") is not True or candidate.get("submitted")!=i+1
                     or not binding.get("geometry_search")):
+                    continue
+                if directory=="textiles" and (not row["command"].startswith("[PUTBACK] <clothes_") or indices!=list(range(i+1))):
                     continue
                 if directory=="predecessor" and (not binding.get("action_plan") or indices[i]>=i):
                     continue

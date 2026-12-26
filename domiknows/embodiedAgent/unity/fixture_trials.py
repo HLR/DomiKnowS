@@ -1063,14 +1063,18 @@ def build(folder, plans=None):
                                     data_for_load,
                                     reset if repair.get("geometry_search") else None,
                                 )
-                                t = trial(
-                                    p,
-                                    data_for_load,
-                                    n,
-                                    row,
-                                    identities(row),
-                                    retained,
-                                )
+                                try:
+                                    t = trial(p, data_for_load, n, row, identities(row), retained)
+                                except ValueError as exc:
+                                    if str(exc) != "Basket interferes with scene":
+                                        raise
+                                    from .laundry_insert import retry as laundry_retry
+
+                                    retried = laundry_retry(p, root, row, scene, repair, windows, retained)
+                                    if retried is None:
+                                        raise
+                                    trace = retried
+                                    t = row["measurement"]
                     row["measurement"] = t
                     if (
                         rule == TRANSFER

@@ -133,7 +133,13 @@ def bound_load(row, result, scene=None):
         requirement = model((row["subject"].rsplit("_", 1)[0], receiver))
         from . import load_basket
 
-        if requirement and (row.get("component") or {}).get("insert"):
+        if row.get("source")=="textiles" or result.get("stack") or row.get("preloads"):
+            from .laundry_insert import verified
+            if (not requirement or requirement[0]!="drum" or row.get("source")!="textiles"
+                or row.get("component")!={"insert":load_basket.MODEL,"component":"drum","article":requirement[1]}
+                or not verified(row,result)):
+                return False
+        elif requirement and (row.get("component") or {}).get("insert"):
             if (
                 requirement[0] != "drum"
                 or row["component"]
@@ -175,7 +181,7 @@ def bound_load(row, result, scene=None):
         "rack",
     }:
         return False
-    if result["route"] == "rack" and receiver != "dishwasher":
+    if result["route"] == "rack" and receiver != "dishwasher" and not result.get("stack"):
         return False
     if result["route"] in ("lift", "rack") and len(result.get("waypoints", [])) != (
         5 if result["route"] == "lift" else 6
@@ -288,6 +294,7 @@ def trial(p, data, n, row, pair, retained=None):
             result,
             dict(
                 row.get("schedule") or {"loads": [], "grabs": []},
+                preloads=row.get("preloads"),
                 insert=(row.get("component") or {}).get("insert"),
                 attachment=(row.get("component") or {}).get("attachment"),
                 walls=(row.get("component") or {}).get("walls",[]),
