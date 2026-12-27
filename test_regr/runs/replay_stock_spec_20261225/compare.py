@@ -4,8 +4,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from replay_stock_wall_20261225.compare import HERE as BASE
-from replay_stock_wall_20261225.compare import exposures, load, read, totals
+from test_regr.runs.replay_stock_wall_20261225.compare import HERE as BASE
+from test_regr.runs.replay_stock_wall_20261225.compare import exposures, load, read, totals
 
 HERE = Path(__file__).resolve().parent
 

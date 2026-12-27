@@ -1,6 +1,6 @@
 import json,sys,hashlib,urllib.request,io,zipfile,struct,zlib
 from pathlib import Path
-sys.path.insert(0,"replay_native_flask_20261225")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "replay_native_flask_20261225"))
 from inspect_native import fetch,sha
 d=Path(__file__).parent
 url="https://huggingface.co/datasets/jirufengyu/VLABench_assets/resolve/9723a6b75cba70cd368c97a9ab17399a191deaff/obj.zip"
@@ -16,7 +16,7 @@ data=get(f'{offset}-')
 z=zipfile.ZipFile(io.BytesIO(data))
 files=[i for i in z.infolist() if '/tube/flask/' in i.filename]
 
-native=json.loads(Path("replay_native_flask_20261225/asset-review.json").read_text())
+native=json.loads((Path(__file__).resolve().parent.parent / "replay_native_flask_20261225" / "asset-review.json").read_text())
 selected=[f for f in files if 'collision' not in f.filename and not f.is_dir()]
 archive={}
 start=min(f.header_offset for f in selected)

@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-Push-Location (Split-Path $PSScriptRoot)
+Push-Location (Join-Path $PSScriptRoot '../../..')
 try {
     $python='.venv/Scripts/python.exe'
     foreach ($check in 'native','unity','final_audit') {

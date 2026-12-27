@@ -1,10 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $d = $PSScriptRoot
 $before = Join-Path (Split-Path $d) 'replay_eai_actuation_20261225'
-$python = Join-Path (Split-Path $d) '.venv/Scripts/python.exe'
-Push-Location (Split-Path $d)
+$repo = (Resolve-Path (Join-Path $d '../../..')).Path
+$python = Join-Path $repo '.venv/Scripts/python.exe'
+Push-Location $repo
 try {
-    & $python -m replay_eai_support_20261225.bind extended complete.json
+    & $python -m test_regr.runs.replay_eai_support_20261225.bind extended complete.json
     if ($LASTEXITCODE) {throw 'Failed to bind readings'}
     foreach ($tag in 'grasp','current') {
         $archive = if ($tag -eq 'grasp') {$before} else {$d}

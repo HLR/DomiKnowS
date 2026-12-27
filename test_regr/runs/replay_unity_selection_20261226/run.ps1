@@ -1,10 +1,10 @@
 param([switch]$Extended)
 $ErrorActionPreference = 'Stop'
-Push-Location (Split-Path $PSScriptRoot)
+Push-Location (Join-Path $PSScriptRoot '../../..')
 try {
-    $root = Split-Path $PSScriptRoot -Leaf
+    $root = "test_regr/runs/$(Split-Path $PSScriptRoot -Leaf)"
     $d = if ($Extended) {"$root/vh44"} else {$root}
-    $capabilities = if ($Extended) {'replay_eai_support_20261225/complete.json'} else {'replay_eai_controller_20261225/complete.json'}
+    $capabilities = if ($Extended) {'test_regr/runs/replay_eai_support_20261225/complete.json'} else {'test_regr/runs/replay_eai_controller_20261225/complete.json'}
     $env:OMP_NUM_THREADS = '1'
     $env:MKL_NUM_THREADS = '1'
     $env:CUDA_VISIBLE_DEVICES = ''
@@ -13,7 +13,7 @@ try {
             $mode,"$d/$mode.jsonl",'--domain','eai','--profile','safety-integrated',
             '--eai-repaired-references','--igibson-capabilities',$capabilities,
             '--vh-validation','calibrated-reconstruction','--vh-reconstruction',"$d/calibrated-reconstruction.json",
-            '--vh-commands','replay_eai_controller_20261225/scripts13.json')
+            '--vh-commands','test_regr/runs/replay_eai_controller_20261225/scripts13.json')
         $child = Start-Process -FilePath (Resolve-Path .venv/Scripts/python.exe) -ArgumentList $params -RedirectStandardOutput "$d/$mode.log" -RedirectStandardError "$d/$mode.err" -WindowStyle Hidden -PassThru
         Write-Host "$mode CPU PID $($child.Id) $d/$mode.log"
         $child

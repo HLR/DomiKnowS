@@ -424,7 +424,24 @@ def train_program_stage(name, domain, program, *args, **kwargs):
     return run.perform(name, train, domains=(domain,), model=getattr(program, "model", None))
 
 
+def run_output(path):
+    """Keep checkout-level run outputs in test_regr/runs, including legacy paths."""
+    target = Path(path).resolve()
+    tests = Path(__file__).resolve().parent
+    root = tests.parent
+    if not target.is_relative_to(root) or target.is_relative_to(tests):
+        return target
+    relative = target.relative_to(root)
+    if relative.parts and relative.parts[0] == "runs":
+        relative = Path(*relative.parts[1:])
+    return tests / "runs" / relative
+
+
 def configure(args, commands):
+    if getattr(args, "command", None) in {
+        "train-controller", "train-planner", "train-agent", "diagnose-controller",
+    }:
+        args.output = str(run_output(args.output))
     run = lifecycle.current()
     if run is None:
         return

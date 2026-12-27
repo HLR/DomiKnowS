@@ -1,8 +1,9 @@
 $ErrorActionPreference = 'Stop'
 $d = $PSScriptRoot
 $before = Join-Path (Split-Path $d) 'replay_eai_controller_20261225'
-$python = Join-Path (Split-Path $d) '.venv/Scripts/python.exe'
-Push-Location (Split-Path $d)
+$repo = (Resolve-Path (Join-Path $d '../../..')).Path
+$python = Join-Path $repo '.venv/Scripts/python.exe'
+Push-Location $repo
 try {
     & $python "$d/bind.py"
     if ($LASTEXITCODE) {throw 'Failed to bind readings'}

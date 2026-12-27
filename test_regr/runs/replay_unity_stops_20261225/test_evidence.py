@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from replay_unity_stops_20261225.compare import BASE, HERE, index, verify_extraction
+from test_regr.runs.replay_unity_stops_20261225.compare import BASE, HERE, index, verify_extraction
 
 
 def observation():

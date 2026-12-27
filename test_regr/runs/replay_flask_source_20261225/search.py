@@ -1,7 +1,7 @@
 """Stream Objaverse annotations and find candidate source geometry."""
 from pathlib import Path
 import json,gzip,sys,re,concurrent.futures as cf
-sys.path.insert(0,"replay_native_flask_20261225")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "replay_native_flask_20261225"))
 from inspect_native import fetch,sha
 d=Path(__file__).parent
 repo="https://huggingface.co/datasets/allenai/objaverse"

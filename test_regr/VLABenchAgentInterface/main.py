@@ -1198,7 +1198,9 @@ def command_evaluate_official(args) -> None:
     if prompt_level:
         decoding = f"greedy+prompt-constraints-{prompt_level}"
         suffix += f"_prompt_{prompt_level}"
-    output_dir = args.official_output_dir or Path("official_vlm_results") / f"{model_label}_{args.few_shot_num}shot{cot_label}{suffix}"
+    output_dir = agents.run_output(
+        args.official_output_dir or Path("official_vlm_results") / f"{model_label}_{args.few_shot_num}shot{cot_label}{suffix}"
+    )
     generate = (make_grammar_dfa_generator(planner, args.max_new_tokens, press_question=args.press_question, scene_ids=args.scene_ids,
                                            pattern_first=args.pattern_first,
                                            hmm=hmm, weight=args.hmm_weight, causal=causal, perception=perception,

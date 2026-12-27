@@ -7,7 +7,7 @@ from test_regr.JointEmbodiedAgentInterface.transfer.safety.audit import audit_vl
 d=Path(__file__).parent
 counts=Counter()
 import csv
-ids={r['episode_id'] for r in csv.DictReader(Path('replay_pending_20261224/placement-review.csv').open())}
+ids={r['episode_id'] for r in csv.DictReader((Path(__file__).resolve().parent.parent / "replay_pending_20261224" / "placement-review.csv").open())}
 with (d/'diagnostic.jsonl').open('w',encoding='utf8') as out:
     for l in (d.parent/'replay_fit_20261224'/'inventory.jsonl').read_text().splitlines():
         id,cs,plan=json.loads(l)

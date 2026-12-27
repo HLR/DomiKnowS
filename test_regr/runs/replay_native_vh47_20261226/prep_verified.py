@@ -1,6 +1,6 @@
 from pathlib import Path
 import zlib,base64
-u=Path("replay_native_vh47_20261226/verified")
+u = Path(__file__).resolve().parent / "verified"
 p=Path("domiknows/embodiedAgent/unity")
 s=(u/"initial/operations.sh").read_text()
 files=[(f,"dfa/"+f.as_posix()) for f in p.glob("*.py")]

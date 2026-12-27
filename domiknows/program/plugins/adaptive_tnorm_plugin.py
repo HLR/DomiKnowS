@@ -300,7 +300,8 @@ class AdaptiveTNormPlugin:
 
         train_portion = getattr(self.args, 'train_portion', 'unknown')
         epochs = getattr(self.args, 'epochs', 0)
-        logs_dir = "logs"
+        from domiknows.utils import _default_log_dir
+        logs_dir = _default_log_dir()
         os.makedirs(logs_dir, exist_ok=True)
         csv_filename = os.path.join(logs_dir, f"adaptive_tnorm_details_{train_portion}_epoch{epochs}.csv")
         csv_exported = False

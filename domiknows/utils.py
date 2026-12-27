@@ -21,6 +21,13 @@ init(autoreset=True, convert=True)        # enable Windows console colours
 from domiknows.config import config
 
 
+def _logs_under(directory):
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if pathlib.Path(directory).resolve() == root and (root / "test_regr").is_dir():
+        return str(root / "test_regr" / "runs" / "logs")
+    return os.path.join(directory, 'logs')
+
+
 def _default_log_dir():
     """Return the ``logs`` directory for the currently running program.
 
@@ -33,7 +40,8 @@ def _default_log_dir():
          from the script's directory the path is namespaced by the working
          directory, so two workers running the same script from different
          directories do not share solver output files.
-      3. Current working directory as fallback.
+      3. Current working directory as fallback. At the repository root,
+         default logs go to test_regr/runs/logs.
     """
     override = os.environ.get('DOMIKNOWS_LOG_DIR')
     if override:
@@ -47,7 +55,7 @@ def _default_log_dir():
             script_dir = os.path.dirname(os.path.abspath(main_file))
             in_packages = 'site-packages' in pathlib.Path(script_dir).parts
             if os.path.isdir(script_dir) and not in_packages:
-                log_dir = os.path.join(script_dir, 'logs')
+                log_dir = _logs_under(script_dir)
                 if os.path.normcase(os.path.abspath(cwd)) != os.path.normcase(script_dir):
                     digest = hashlib.sha1(
                         os.path.normcase(os.path.abspath(cwd)).encode('utf-8')).hexdigest()[:8]
@@ -55,7 +63,7 @@ def _default_log_dir():
                 return log_dir
     except (ImportError, AttributeError):
         pass
-    return os.path.join(cwd, 'logs')
+    return _logs_under(cwd)
 
 def extract_args(*args, **kwargs):
     if '_stack_back_level_' in kwargs and kwargs['_stack_back_level_']:

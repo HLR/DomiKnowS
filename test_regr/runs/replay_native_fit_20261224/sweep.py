@@ -6,9 +6,9 @@ from domiknows.embodiedAgent.placement import bind_scene
 d=Path("test_regr/JointEmbodiedAgentInterface/transfer/safety")
 hulls=load_hulls(d/"native_hulls.npz")
 assets=json.loads((d/"placement_catalog.json").read_text())
-remaining={r["episode_id"] for r in map(json.loads,Path("replay_pending_20261224/standalone.jsonl").read_text().splitlines()) if "pair_fit" in r["missing"]}
+remaining={r["episode_id"] for r in map(json.loads,(Path(__file__).resolve().parent.parent / "replay_pending_20261224" / "standalone.jsonl").read_text().splitlines()) if "pair_fit" in r["missing"]}
 def cases():
- for row in Path('replay_fit_20261224/inventory.jsonl').read_text().splitlines():
+ for row in (Path(__file__).resolve().parent.parent / "replay_fit_20261224" / "inventory.jsonl").read_text().splitlines():
     i,cs,p=json.loads(row)
     if i not in remaining:continue
     scene=bind_scene({'geometry':[[c[k] for k in ('name','class','xml_path','position','orientation')] for c in cs]}, {c["name"]:c["class"] for c in cs},assets)

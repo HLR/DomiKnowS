@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+from test_regr.embodied_runtime import run_output
 
 from test_regr.EmbodiedAgentInterface.utils import evaluate_settings as settings
 from test_regr.EmbodiedAgentInterface.utils.audit_reference_plans import replay
@@ -68,7 +69,7 @@ def main(argv=None, *, mode=None, domain=None):
         parser.add_argument("mode", choices=["joint", "standalone"])
     if domain is None:
         parser.add_argument("--domain", choices=["eai", "vlabench"])
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=run_output, help="Replay file under test_regr/runs or an external path")
     parser.add_argument("--root", type=Path, default=Path("test_regr/VLABenchAgentInterface/data/planning"))
     parser.add_argument("--limit", type=int)
     parser.add_argument("--eai-repaired-references", action="store_true",
@@ -126,6 +127,7 @@ def main(argv=None, *, mode=None, domain=None):
         rows = load_eai_dataset("all", max_steps=args.max_steps, **options)
         if mode == "joint":
             runtime = joint(rows, args.max_steps)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf8") as out:
         counts = Counter()
 
