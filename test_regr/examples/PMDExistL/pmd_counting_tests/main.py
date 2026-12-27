@@ -16,10 +16,14 @@ from domiknows.program.lossprogram import GumbelSampleLossProgram
 from domiknows.program.model.pytorch import SolverModel
 from domiknows import setProductionLogMode
 
-from utils import TestTrainLearner, return_contain, create_dataset, evaluate_model, train_model
+if __package__:
+    from .graph import get_graph
+    from .utils import TestTrainLearner, return_contain, create_dataset, evaluate_model, train_model
+else:
+    from graph import get_graph
+    from utils import TestTrainLearner, return_contain, create_dataset, evaluate_model, train_model
 
 import traceback
-torch.autograd.set_detect_anomaly(True)
 
 is_ci = os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS')
 if is_ci:
@@ -31,9 +35,9 @@ def excepthook(exc_type, exc_value, exc_traceback):
         return
     traceback.print_exception(exc_type, exc_value, exc_traceback)
 
-sys.excepthook = excepthook
-
-from graph import get_graph
+if __name__ == "__main__":
+    torch.autograd.set_detect_anomaly(True)
+    sys.excepthook = excepthook
 
 Sensor.clear()
 

@@ -1,30 +1,8 @@
 import sys
-import importlib.util
 import torch
 from pathlib import Path
 
 RUN_DIR = Path(__file__).resolve().parent
-
-
-def _load_local_module(module_name: str, filename: str):
-    """Load an example module without colliding with another test directory."""
-    qualified_name = f"domiknows_hard_example_{module_name}"
-    existing = sys.modules.get(qualified_name)
-    if existing is not None:
-        return existing
-
-    module_path = RUN_DIR / filename
-    spec = importlib.util.spec_from_file_location(qualified_name, module_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load {module_name!r} from {module_path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[qualified_name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-def _local_graph_module():
-    return _load_local_module("graph", "graph.py")
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -35,11 +13,8 @@ def _find_repo_root(start: Path) -> Path:
 
 
 REPO_ROOT = _find_repo_root(RUN_DIR)
-for path in (RUN_DIR, REPO_ROOT):
-    path_str = str(path)
-    if path_str not in sys.path:
-        sys.path.insert(0, path_str)
-
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import argparse
 from domiknows.program import POIProgram, SolverPOIProgram, IMLProgram, CallbackProgram
@@ -54,8 +29,8 @@ from domiknows.sensor.pytorch.learners import ModuleLearner
 from domiknows.sensor.pytorch.relation_sensors import CompositionCandidateSensor, EdgeSensor, \
     CompositionCandidateReaderSensor
 import re
-from reader import conll4_reader
-from reward import reward_from_generator
+from test_regr.Reinforcement.hard_example.reader import conll4_reader
+from test_regr.Reinforcement.hard_example.reward import reward_from_generator
 from domiknows.program import ReinforcementProgram
 import numpy as np
 
@@ -277,10 +252,10 @@ def yesno_answer_decoder(samples, targets, datanode, data_item):
 
 
 def program_declaration(train, args, device='auto'):
-    from graph import graph, sentence, word, phrase, pair
-    from graph import people, organization, location, other, o
-    from graph import work_for, located_in, live_in, orgbase_on, kill
-    from graph import rel_sentence_contains_word, rel_phrase_contains_word, rel_pair_phrase1, rel_pair_phrase2, \
+    from test_regr.Reinforcement.hard_example.graph import graph, sentence, word, phrase, pair
+    from test_regr.Reinforcement.hard_example.graph import people, organization, location, other, o
+    from test_regr.Reinforcement.hard_example.graph import work_for, located_in, live_in, orgbase_on, kill
+    from test_regr.Reinforcement.hard_example.graph import rel_sentence_contains_word, rel_phrase_contains_word, rel_pair_phrase1, rel_pair_phrase2, \
         rel_sentence_contains_phrase
 
     graph.detach()
@@ -469,18 +444,6 @@ def parse_arguments():
 
 
 def main(args):
-    graph_module = _local_graph_module()
-    graph = graph_module.graph
-    sentence = graph_module.sentence
-    word = graph_module.word
-    phrase = graph_module.phrase
-    pair = graph_module.pair
-    people = graph_module.people
-    organization = graph_module.organization
-    location = graph_module.location
-    other = graph_module.other
-    o = graph_module.o
-
     # Resolve a concrete device (the sensors/modules cannot take 'auto').
     device = args.device
     if device == 'auto':

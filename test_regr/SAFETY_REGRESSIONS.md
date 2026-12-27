@@ -1,5 +1,9 @@
 # Safety and replay regressions
 
+After the one-time setup below, running `pytest` from `test_regr` discovers
+the safety, replay and path tests alongside the rest of the regression suite.
+No custom import mode or separate runner is needed for normal discovery.
+
 From the repository root on Windows with the project Python 3.12 x64 environment,
 NumPy 2, uv and SSH access to gpu2, run
 
@@ -24,5 +28,5 @@ The temporary source copy is removed after the run.
 To route marked cases during direct pytest calls too, enable this once per checkout
 with `git config --local domiknows.safetyGpu2 true`. The full command always enables
 routing. Direct pytest calls without routing use the local VLABench installation
-when available. Use `--import-mode=importlib` when combining archived replay
-directories because some contain tests with identical filenames.
+when available. Keep replay folders containing duplicate test filenames as
+Python packages with an `__init__.py` so pytest imports each module separately.

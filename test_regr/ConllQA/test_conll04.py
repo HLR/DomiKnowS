@@ -28,18 +28,14 @@ def run_test(args_list):
         return result.returncode
     else:
         # Direct call for debugging
-        sys.argv = ['main.py'] + args_list
-        # Change to test directory for imports
-        original_dir = Path.cwd()
-        os.chdir(test_dir)
-        try:
-            from main import main, parse_arguments
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(sys, "argv", ["main.py", *args_list])
+            patch.chdir(test_dir)
+            from test_regr.ConllQA.main import main, parse_arguments
             args = parse_arguments()
             result = main(args)
             assert result == 0
             return result
-        finally:
-            os.chdir(original_dir)
 
 def test_zero_counting_godel():
     run_test(["--epochs", "1", "--train_portion", "zero_counting_YN"])

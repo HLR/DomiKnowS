@@ -3,8 +3,8 @@ import sys
 import torch
 from pathlib import Path
 
-sys.path.append('.')
-sys.path.append('../..')
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import argparse
 from domiknows.program import POIProgram, SolverPOIProgram, IMLProgram, CallbackProgram
@@ -18,7 +18,7 @@ from domiknows.sensor.pytorch.sensors import FunctionalSensor, JointSensor, Modu
 from domiknows.sensor.pytorch.learners import ModuleLearner
 from domiknows.sensor.pytorch.relation_sensors import CompositionCandidateSensor, EdgeSensor, \
     CompositionCandidateReaderSensor
-from reader import conll4_reader
+from test_regr.ConllQA.reader import conll4_reader
 import numpy as np
 
 import json
@@ -189,10 +189,10 @@ def resolve_device(name):
 
 
 def program_declaration(train, args, device='auto'):
-    from graph import graph, sentence, word, phrase, pair
-    from graph import people, organization, location, other, o
-    from graph import work_for, located_in, live_in, orgbase_on, kill
-    from graph import rel_sentence_contains_word, rel_phrase_contains_word, rel_pair_phrase1, rel_pair_phrase2, \
+    from test_regr.ConllQA.graph import graph, sentence, word, phrase, pair
+    from test_regr.ConllQA.graph import people, organization, location, other, o
+    from test_regr.ConllQA.graph import work_for, located_in, live_in, orgbase_on, kill
+    from test_regr.ConllQA.graph import rel_sentence_contains_word, rel_phrase_contains_word, rel_pair_phrase1, rel_pair_phrase2, \
         rel_sentence_contains_phrase
 
     graph.detach()
@@ -352,8 +352,8 @@ def parse_arguments():
 
 
 def main(args):
-    from graph import graph, sentence, word, phrase, pair
-    from graph import people, organization, location, other, o
+    from test_regr.ConllQA.graph import graph, sentence, word, phrase, pair
+    from test_regr.ConllQA.graph import people, organization, location, other, o
 
     # Find the data file automatically (will use extracted file if exists)
     data_file_path = find_data_file(args.data_path, args.train_portion)

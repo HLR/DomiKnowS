@@ -1,12 +1,8 @@
 import pytest
 import torch
 import numpy as np
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-
-from main import main
+from .main import main
 
 
 @pytest.fixture

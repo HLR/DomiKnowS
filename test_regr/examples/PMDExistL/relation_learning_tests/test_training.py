@@ -1,10 +1,6 @@
 import pytest
 import torch
-import sys
 from pathlib import Path
-
-# Add the test directory to path so we can import the modules
-sys.path.insert(0, str(Path(__file__).parent))
 
 import tempfile
 import shutil
@@ -33,8 +29,8 @@ class TestTraining:
             import domiknows
             from domiknows.program.model.base import Mode
             from domiknows.graph import Graph, Concept, Relation
-            from utils import create_dataset_relation
-            from graph_rel import get_graph
+            from .utils import create_dataset_relation
+            from .graph_rel import get_graph
         except ImportError as e:
             pytest.fail(f"Failed to import required modules: {e}")
 
@@ -46,7 +42,7 @@ class TestTraining:
 
     def test_dataset_creation(self):
         """Test dataset creation functionality"""
-        from utils import create_dataset_relation
+        from .utils import create_dataset_relation
         import argparse
         
         # Create minimal args
@@ -76,7 +72,7 @@ class TestTraining:
 
     def test_graph_creation(self):
         """Test graph construction"""
-        from graph_rel import get_graph
+        from .graph_rel import get_graph
         import argparse
         
         args = argparse.Namespace()
@@ -99,8 +95,8 @@ class TestTraining:
         import argparse
         import numpy as np
         import random
-        from utils import create_dataset_relation
-        from graph_rel import get_graph
+        from .utils import create_dataset_relation
+        from .graph_rel import get_graph
         from domiknows.program.lossprogram import InferenceProgram
         from domiknows.program.model.pytorch import SolverModel
         from domiknows.sensor.pytorch import ModuleLearner

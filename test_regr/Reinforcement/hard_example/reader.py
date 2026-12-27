@@ -4,7 +4,10 @@ import re
 import spacy
 import copy
 import numpy as np
-from reward import make_reward_function
+if __package__:
+    from .reward import make_reward_function
+else:
+    from reward import make_reward_function
 
 nlp = spacy.load('en_core_web_sm')  # English()
 

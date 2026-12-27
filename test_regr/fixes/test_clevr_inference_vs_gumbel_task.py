@@ -7,13 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-TASK_DIR = Path(__file__).resolve().parents[2] / "Tasks" / "clevr_inference_vs_gumbel"
-if str(TASK_DIR) not in sys.path:
-    sys.path.insert(0, str(TASK_DIR))
+from Tasks.clevr_inference_vs_gumbel.clevr_constraints import (
+    answer_to_query_label, prepare_logic_fields, translate_program_to_constraint,
+)
+from Tasks.clevr_inference_vs_gumbel.graph import create_graph
 
-from clevr_constraints import answer_to_query_label, prepare_logic_fields, translate_program_to_constraint
-from graph import create_graph
-import main as clevr_main
+from test_regr.fixes.clevr_task import clevr_main
+
+TASK_DIR = Path(clevr_main.__file__).parent
 
 
 def test_query_program_translates_to_query_iota_constraint():

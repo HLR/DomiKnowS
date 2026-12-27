@@ -1,0 +1,1 @@
+"""Equality example tests."""

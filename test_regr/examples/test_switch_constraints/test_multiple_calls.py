@@ -15,7 +15,7 @@ from domiknows.sensor.pytorch.sensors import ReaderSensor
 from domiknows import setProductionLogMode
 setProductionLogMode(no_UseTimeLog=True)
 
-from test_main import setup_graph
+from .test_main import setup_graph
 
 
 def parameterized_dataset(seed: int, size: int):

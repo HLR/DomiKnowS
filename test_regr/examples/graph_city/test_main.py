@@ -1,8 +1,4 @@
-import sys
 import pytest
-
-sys.path.append('.')
-sys.path.append('../..')
 
 
 @pytest.fixture(scope="module")
@@ -15,12 +11,12 @@ def program():
     from domiknows.program import LearningBasedProgram
     from domiknows.program.model.pytorch import PoiModel
 
-    from graph import (
+    from .graph import (
         graph, world, city, world_contains_city, cityLink, city1, city2, 
         firestationCity, mainFirestation, ancillaryFirestation, 
         emergencyService, groceryShop
     )
-    from sensor import (
+    from .sensor import (
         DummyCityLearner, MainFirestationLearner, AncillaryFirestationLearner,
         EmergencyServiceLearner, GroceryShopLearner
     )
@@ -74,14 +70,14 @@ def program():
 
 @pytest.fixture(scope="module")
 def dataset():
-    from reader import CityReader
+    from .reader import CityReader
     return CityReader().run()
 
 
 @pytest.mark.gurobi
 def test_comparison_constraints(program, dataset):
     """Test comparison constraints like greaterL, lessL, equalCountsL, etc."""
-    from graph import (
+    from .graph import (
         city, firestationCity, mainFirestation, ancillaryFirestation,
         emergencyService, groceryShop, cityLink
     )
@@ -149,7 +145,7 @@ def test_comparison_constraints(program, dataset):
 @pytest.mark.gurobi
 def test_sumL_constraints(program, dataset):
     """Test sumL (summation) constraints"""
-    from graph import (
+    from .graph import (
         city, firestationCity, mainFirestation, ancillaryFirestation,
         emergencyService, groceryShop
     )

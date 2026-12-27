@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 from collections import OrderedDict
 from types import SimpleNamespace
-import sys
 
 import pytest
 import torch
@@ -11,11 +9,7 @@ import torch
 from domiknows.program.loss import NBCrossEntropyLoss
 from domiknows.program.model.lossModel import InferenceModel
 
-TASK_DIR = Path(__file__).resolve().parents[2] / "Tasks" / "clevr_inference_vs_gumbel"
-if str(TASK_DIR) not in sys.path:
-    sys.path.insert(0, str(TASK_DIR))
-
-import main as clevr_main
+from test_regr.fixes.clevr_task import clevr_main
 
 
 def _device():

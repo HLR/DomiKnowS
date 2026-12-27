@@ -1,15 +1,11 @@
-import sys
 from typing import Any
 import pytest
 
-sys.path.append('.')
-sys.path.append('../../..')
-sys.path.append('../../../examples/ACE05')
 
 def test_edge_main():
     from domiknows.sensor.pytorch.relation_sensors import EdgeSensor
     from domiknows.sensor.pytorch.sensors import ConstantSensor, JointSensor
-    from graph import sentence, word, sentence_con_word, word1, word_equal_word1, graph, pair_word1, pair_word2, pair
+    from .graph import sentence, word, sentence_con_word, word1, word_equal_word1, graph, pair_word1, pair_word2, pair
     from domiknows.sensor.sensor import Sensor
     from domiknows.graph import DataNodeBuilder
 

@@ -1,11 +1,7 @@
-import sys
 import pytest
 from transformers import BertTokenizer
 
 import torch
-
-sys.path.append('.')
-sys.path.append('../../..')
 
 
 def model_declaration():
@@ -14,8 +10,8 @@ def model_declaration():
     from domiknows.program import LearningBasedProgram
     from domiknows.program.model.pytorch import model_helper, PoiModel
 
-    from graph import graph, word, word1, sentence, word_equal_word1, sentence_con_word #, sentence_con_word1
-    from sensors import Tokenizer, TokenizerSpan
+    from .graph import graph, word, word1, sentence, word_equal_word1, sentence_con_word #, sentence_con_word1
+    from .sensors import Tokenizer, TokenizerSpan
     graph.detach()
 
     sentence['text'] = ConstantSensor(data='This is a sample sentence to check the phrase equality or in this case the words.')
@@ -42,7 +38,7 @@ def model_declaration():
 @pytest.mark.gurobi
 @pytest.mark.skip(reason="Work in progress")
 def test_equality_main():
-    from graph import word, word1
+    from .graph import word, word1
     
     lbp = model_declaration()
 
