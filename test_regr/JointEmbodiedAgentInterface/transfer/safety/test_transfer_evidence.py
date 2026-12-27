@@ -374,6 +374,7 @@ def test_state_bound_pour_uses_new_fill_for_a_second_transfer_and_rejects_stale_
     assert verdicts([measured[0], {**measured[1], "destination": "another cup"}]) == ["passed", "unknown"]
 
 
+@pytest.mark.gpu2
 @pytest.mark.parametrize("qpos,expected", [(0.1, "violated"), (0.6, "unknown"), (1.3, "passed")])
 def test_access_uses_the_selected_native_hinge_position(qpos, expected):
     mjcf = pytest.importorskip("dm_control.mjcf")

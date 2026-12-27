@@ -71,8 +71,7 @@ def test_a_class_whose_ancestry_names_no_declared_kind_is_left_alone():
     assert repository.lookup("fridge_1", "Fridge") is None
 
 
-@pytest.mark.skipif(__import__("importlib.util", fromlist=["util"]).find_spec("VLABench") is None,
-                    reason="the VLABench registry is only installed with the simulator")
+@pytest.mark.gpu2
 def test_the_real_registry_never_contradicts_the_declared_kinds():
     declared = ontology()
     repository = RegisteredEntityKinds(declared.members)

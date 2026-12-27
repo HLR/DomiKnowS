@@ -2,7 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 import json
 import pytest
-from validate_route import verify_capture
+from test_regr.runs.replay_native_vh47_20261226.validate_route import verify_capture
 from domiknows.embodiedAgent.unity.reconstruction import Reconstruction
 from domiknows.embodiedAgent.unity.calibrated_fixtures import evaluate
 from domiknows.embodiedAgent.unity.selection_evidence import same_operations
