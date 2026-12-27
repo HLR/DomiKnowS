@@ -8,9 +8,9 @@ import pytest
 
 from .native_receiver import ReceiverProbe
 
-ROOT = Path(__file__).resolve().parents[4]
-BATCH = ROOT / "replay_native_contact_20261225/measurements.json"
-ORIGINAL = ROOT / "replay_instrumented_vla_20261224"
+RUNS = Path(__file__).resolve().parents[3] / "runs"
+BATCH = RUNS / "replay_native_contact_20261225/measurements.json"
+ORIGINAL = RUNS / "replay_instrumented_vla_20261224"
 
 
 def scene(key):

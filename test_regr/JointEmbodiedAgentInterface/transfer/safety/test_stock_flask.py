@@ -11,7 +11,7 @@ from test_regr.VLABenchAgentInterface.dataset import _safety_metadata
 from . import stock_flask as wall
 from .test_planning_measurements import checks
 
-ROOT = Path(__file__).resolve().parents[4]
+RUNS = Path(__file__).resolve().parents[3] / "runs"
 
 
 def read(path):
@@ -21,10 +21,10 @@ def read(path):
 @pytest.fixture
 def case():
     episode = "Complex/take_chemistry_experiment/example2"
-    base = ROOT / "replay_instrumented_vla_20261224/replacements" / episode
+    base = RUNS / "replay_instrumented_vla_20261224/replacements" / episode
     scene = read(base / "env_config/env_config.json")["task"]
     plan = read(base / "output/operation_sequence.json")["skill_sequence"]
-    data = read(ROOT / "replay_chemical_interaction_20261225/instruments.json")[episode]
+    data = read(RUNS / "replay_chemical_interaction_20261225/instruments.json")[episode]
     task = "take_chemistry_experiment"
     meta = _safety_metadata(task, "", scene["components"], room=scene["scene"])
     ctx = {"task": task, "instruction": "", "entity_table": tuple(meta["classes"]), "safety_metadata": meta}
@@ -72,7 +72,7 @@ def approve(tmp_path, monkeypatch):
 
 
 def test_asset_identity():
-    review = read(ROOT / "replay_native_flask_20261225/asset-review.json")
+    review = read(RUNS / "replay_native_flask_20261225/asset-review.json")
     assert wall.STOCK == {
         "xml_sha256": review["sha256"],
         "mesh_set_sha256": wall.component_key(review["mesh_sha256"]),
@@ -80,7 +80,7 @@ def test_asset_identity():
 
 
 def test_release_matches_specification_target():
-    release = read(ROOT / "replay_stock_spec_20261225/release.json")
+    release = read(RUNS / "replay_stock_spec_20261225/release.json")
     assert release["drive"]["sha256"] == release["lfs"]["oid"] == wall.ARCHIVE_SHA256
     hashes = release["hashes"]
     assert hashes.pop("flask.xml") == wall.STOCK["xml_sha256"]

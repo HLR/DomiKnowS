@@ -120,16 +120,16 @@ test/test_knowledge_exposure.py covers row/nested/keyword and encoded-context ob
 
 Both adapters use shared state, evidence and completion rules. EAI projects bound transfer events into SimpleTL and uses exact release receipts. VLABench projects skill, pick and destination history into task and pattern checks. The combined regression suites passed 451 distinct tests. Only the optional live articulation test was skipped.
 
-See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../../replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
+See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../runs/replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
 
 ## Shared examples 50-61
 
 The shared program adds 23 auxiliary rules for eligibility, parts, action requirements, initial hand evidence, spatial relations, composite steps, prefix validation, continuation ownership, temporal composition, evidence aggregation, role binding and executable success. Domain adapters bind their own action names, positions and identities.
 
-The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../../replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
+The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../runs/replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
 
 ## Shared examples 62-73
 
 The shared builder adds 24 auxiliary DomiKnowS equations for event occurrence and absence, signed evidence, temporal scope, required subjects, unique ownership, destination precedence, milestone closure, continuation, spatial matching, composite restrictions, completion and commit eligibility. Domain adapters bind candidates and observed facts.
 
-[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../../replay_binding/README.md) separates replay, sensitivity tests and semantic checks.
+[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../runs/replay_binding/README.md) separates replay, sensitivity tests and semantic checks.

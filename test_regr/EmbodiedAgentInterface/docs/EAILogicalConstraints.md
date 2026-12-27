@@ -404,16 +404,16 @@ The twelve-pattern update matched the preceding results on all 438 EAI plans in 
 
 A supplied VirtualHome transfer source is retained in the executed action witness and its effects. The scorer accepts explicit command bindings via `vh_sources`. A test with two pourable objects checks both hand arrangements. Both replay modes matched all 438 prior records and 4,689 transition fingerprints per mode. The same 11 final-goal failures remained. All 3,350 separate effect comparisons matched the twelve-pattern baseline.
 
-See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../../replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
+See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../runs/replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
 
 ## Shared examples 50-61
 
 Observed success now requires valid execution and a satisfied goal. Goal recall remains a separate measure. Forbidden opening and pouring fail even with full recall. Scoring the 438 reference traces from the published goals and initial observations agreed with both decoders on all 427 successes and 11 failures. Temporal composition reuses the editable operator. Parsing contradictory effects respects the runtime consistency switch.
 
-The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../../replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
+The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../runs/replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
 
 ## Shared examples 62-73
 
 Action occurrence is aggregated before negation. Signed temporal snapshots preserve missing evidence. Stored BEHAVIOR scenes use the declared snapshot profile. Explicit partial observations require negative spatial evidence. A narrower sensitivity run accepted 416/438 plans in both modes. With benchmark coverage restored, both modes matched the preceding 427/438 and all 4,689 transition fingerprints. The scorer agreed on every task.
 
-[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../../replay_binding/README.md) separates replay, sensitivity tests and semantic checks.
+[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../runs/replay_binding/README.md) separates replay, sensitivity tests and semantic checks.

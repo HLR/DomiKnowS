@@ -1433,16 +1433,16 @@ These counts and examples preserve the tier meaning and historical-results cavea
 
 The grounded successor supplies holding and open facts. Compiled predicates project subtask history, explicit sequences, cycles, chosen patterns and completion. Distinctness ablation reaches the causal verifier and decoder. Each replay mode accepted all 4,500 visual references across 45 tasks and matched all 10,770 prior transition fingerprints. All 13,752 separate comparisons matched, including poker, physics and evidence cases absent from the visual inputs.
 
-See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../../replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
+See the [shared history rules](../../../domiknows/embodiedAgent/history.py), [counterexamples](../../JointEmbodiedAgentInterface/test/test_shared_history.py) and [verification record](../../runs/replay_history/README.md). The shared semantic suite covers 701 new cases and 2,076 earlier cases. Reference acceptance measures supplied plans only.
 
 ## Shared examples 50-61
 
 Completed skills must match the sequence and cycle at each position. Place or insert discharges an earlier pick. A later press leaves it discharged. Only an occupied right hand supports a standard held-object continuation. Complex tasks, poker and physics share three-valued evidence. Revised skills validate the expanded steps and compare signed effects before dispatch.
 
-The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../../replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
+The [compiled declarations](../../../domiknows/embodiedAgent/execution_lcs.py) passed 2,927 new cases. All 23 switches had observable effects in isolated ablations. The [verification record](../../runs/replay_execution/README.md) separates reference replay from semantic tests and rule ablations.
 
 ## Shared examples 62-73
 
 An unbound occupied transfer is blocked before state mutation, including in the causal verifier. Composite restrictions, door and lid aliases, destination precedence, required history and completion now use the shared projections. Untargeted push and pull no longer require a holding to construct continuation roots.
 
-[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../../replay_binding/README.md) separates replay, sensitivity tests and semantic checks.
+[Compiled declarations](../../../domiknows/embodiedAgent/binding_lcs.py) passed 2,427 new semantic cases. All 24 switches changed decisions in isolated ablations. The [verification record](../../runs/replay_binding/README.md) separates replay, sensitivity tests and semantic checks.

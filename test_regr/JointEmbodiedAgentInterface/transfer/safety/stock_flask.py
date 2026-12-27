@@ -10,7 +10,7 @@ from domiknows.embodiedAgent.native_assets import component_key
 from .flask_fixture import validate_fixture
 from .receiver_contact import FLASK, TUBE
 
-# Frozen identity from replay_native_flask_20261225/asset-review.json.
+# Frozen identity from test_regr/runs/replay_native_flask_20261225/asset-review.json.
 STOCK = {
     "xml_sha256": "7b36cccba72b7478223417596cb4f9823f11fc8fc356e2706309fd170f781128",
     "mesh_set_sha256": "50b595f323f4d9da474bd64e048955d0888c1b482a895a7fcc89ec14f8b1ffad",
