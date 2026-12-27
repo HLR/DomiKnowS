@@ -92,12 +92,18 @@ def test_complete_native_receipts():
 
 
 def test_alternate_grasp_scope():
-    assert grasp_sources("putin", "freezer") == ("reach",)
+    # VH44 used reach. Later controllers must not change this receipt's identity.
+    r = deepcopy(trials["17"])
+    assert r["source"] == "reach"
+    assert r["grasp_trial"]["receipt"][0] == "reach-result"
+    sources = grasp_sources("putin", "freezer")
+    assert sources[0] == r["source"]
+    assert "wrist" not in sources
     assert not grasp_sources("putback", "freezer")
     assert not grasp_sources("putin", "dishwasher")
     assert not grasp_sources("putin", "cupboard")
-    r = deepcopy(trials["17"])
     assert valid(r, scene)
+    assert not valid(dict(r, source="leftstep"), scene)
     r["grasp_trial"]["receipt"][1] = "14"
     assert not valid(r, scene)
 

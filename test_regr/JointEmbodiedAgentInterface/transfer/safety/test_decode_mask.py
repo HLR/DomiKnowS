@@ -89,15 +89,20 @@ def test_the_binding_adds_only_the_properties(declared):
 
 def test_a_declared_refusal_rejects_the_candidate_the_decoder_would_have_taken(declared):
     """The whole mask rests on this: declared false refuses, absent stays open."""
-    from domiknows.generation.grounded_facts import FactState, GroundedState, PlanningFacts
+    from test_regr.VLABenchAgentInterface.plan_codec import PlanVocabulary
+    from ...generalization.executor_policy import EXECUTOR, SUBJECT, bind_plan_policy
 
-    properties = tuple((CHEMISTRY[index], prop, truth)
-                       for index, prop, truth in scene_properties(CHEMISTRY, declared))
-    facts = PlanningFacts(initial=GroundedState(facts=FactState(frozenset()),
-                                                holdings=(("right", None),)),
-                          capacities=GUARDED_PROFILE.capacities, properties=properties, supplied=True)
+    entities = (*CHEMISTRY, "nonsuch_widget")
+    context = {"entities": entities}
+    context.update(mask_bindings(declared)(None, context))
+    vocabulary = PlanVocabulary.default(max_entities=len(entities))
+    policy = bind_plan_policy(EXECUTOR, vocabulary, 4, context, GUARDED_PROFILE)
+    facts = policy.adapter.requirements.planning
+    assert facts.initial.facts.truth(("hand_empty", "right")) is True
+
     def affordance(subject):
-        operation = GUARDED_PROFILE.operation("pick", subject, None)
+        entity = policy.adapter.entities[entities.index(subject)]
+        operation = GUARDED_PROFILE.operation("pick", entity, None)
         _, checks = facts.evaluate(facts.initial, operation)
         return {check.family: check for check in checks}["affordance"].satisfied
 
@@ -105,3 +110,11 @@ def test_a_declared_refusal_rejects_the_candidate_the_decoder_would_have_taken(d
     assert affordance("CuCl2") is True
     # An asset the table does not name leaves the capability unknown, not refused.
     assert affordance("nonsuch_widget") is None
+
+    def accepts_pick(subject):
+        tokens = ("skill:pick", f"arg:{SUBJECT}", f"obj:{entities.index(subject)}", vocabulary.eos_token)
+        return policy.accepts([vocabulary.label_for_token(token) for token in tokens])
+
+    assert not accepts_pick("chemistry_tube_stand")
+    assert accepts_pick("CuCl2")
+    assert accepts_pick("nonsuch_widget")
