@@ -556,7 +556,8 @@ class ConstraintsActuallyTrainTest(unittest.TestCase):
         )
         tensor = losses[key]["lossTensor"]
         self.assertIsNotNone(tensor)
-        self.assertGreater(tensor.numel(), 0)
+        # Three events give six ordered triples with all three edges present.
+        self.assertEqual(tensor.numel(), 6)
 
     def test_constraint_loss_reaches_model_parameters(self):
         """closs must be differentiable *and* touch a learnable weight."""

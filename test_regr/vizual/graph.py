@@ -58,7 +58,7 @@ with graph:
 
     # Step 1: THE small blue cube
     the_small_blue_cube = iotaL(
-        andL(small('x'), blue(path='x'), cube(path='x')),
+        andL(small('x'), blue('x'), cube('x')),
         name="the_small_blue_cube",
     )
 
@@ -66,9 +66,9 @@ with graph:
     the_target_object = iotaL(
         andL(
             large('z'),
-            red(path='z'),
-            sphere(path='z'),
-            right_of('r1', path=('z', rel_arg1.reversed)),
+            red('z'),
+            sphere('z'),
+            right_of('z', 'x'),
             the_small_blue_cube,
         ),
         name="the_target_object",

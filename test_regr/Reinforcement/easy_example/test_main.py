@@ -8,9 +8,9 @@ RUN_DIR = Path(__file__).resolve().parent
 if str(RUN_DIR) not in sys.path:
     sys.path.insert(0, str(RUN_DIR))
 
-from graph import get_graph
-from main import main, build_program
-from utils import create_dataset
+from .graph import get_graph
+from .main import main, build_program
+from .utils import create_dataset
 
 
 class _Args:

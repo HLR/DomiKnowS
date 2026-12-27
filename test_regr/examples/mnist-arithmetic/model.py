@@ -4,7 +4,7 @@ import torch.nn.functional as F
 from domiknows.sensor.pytorch.sensors import FunctionalSensor, ReaderSensor, JointSensor
 from domiknows.sensor.pytorch.learners import ModuleLearner
 
-from graph import *
+from importlib import import_module
 
 import time
 
@@ -133,6 +133,11 @@ class SumLayerExplicit(torch.nn.Module):
         return out
 
 def build_program(sum_setting=None, digit_labels=False, device='cpu', use_fixedL=True, test=False):
+    # The hyphenated example directory cannot be named in a normal import.
+    schema = import_module("test_regr.examples.mnist-arithmetic.graph")
+    graph, image, image_pair, image_batch = schema.graph, schema.image, schema.image_pair, schema.image_batch
+    image_contains, pair_d0, pair_d1 = schema.image_contains, schema.pair_d0, schema.pair_d1
+    digit, s = schema.digit, schema.s
     image['pixels'] = ReaderSensor(keyword='pixels')
 
     def make_batch(pixel):

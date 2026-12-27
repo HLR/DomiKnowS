@@ -234,20 +234,8 @@ def create_temporal_graph(instance_or_dataset=None, graph_name="temporal_relatio
                 # Kept on by default; ``--no-transitivity``
                 # disables it, and the trainer warns when it cannot ground.
                 ifL(
-                    andL(
-                        before("xy"),
-                        before(
-                            "yz",
-                            path=("xy", pair_event2, pair_event1.reversed),
-                        ),
-                    ),
-                    before(
-                        "xz",
-                        path=(
-                            ("xy", pair_event1, pair_event1.reversed),
-                            ("yz", pair_event2, pair_event2.reversed),
-                        ),
-                    ),
+                    andL(before("x", "y"), before("y", "z")),
+                    before("x", "z"),
                     name="temporal_before_transitive",
                 )
 
@@ -273,20 +261,8 @@ def create_temporal_graph(instance_or_dataset=None, graph_name="temporal_relatio
                     if first is None or second is None or result is None:
                         continue  # relation absent from the active vocabulary
                     ifL(
-                        andL(
-                            first("xy"),
-                            second(
-                                "yz",
-                                path=("xy", pair_event2, pair_event1.reversed),
-                            ),
-                        ),
-                        result(
-                            "xz",
-                            path=(
-                                ("xy", pair_event1, pair_event1.reversed),
-                                ("yz", pair_event2, pair_event2.reversed),
-                            ),
-                        ),
+                        andL(first("x", "y"), second("y", "z")),
+                        result("x", "z"),
                         name=rule_name,
                     )
 

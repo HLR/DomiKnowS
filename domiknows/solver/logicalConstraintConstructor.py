@@ -1180,6 +1180,7 @@ class LogicalConstraintConstructor:
         # loss format:   [[col, col, ...]]  one group, 1-D tensors over rows
         # verify format: [[v], [v], ...]    one group per row, scalar values
         normalised = {}
+        sparse_rows = {}
         for name, groups in useLcVariables.items():
             if name not in bound:
                 continue
@@ -1198,6 +1199,18 @@ class LogicalConstraintConstructor:
                             for c in groups[0])):
                 normalised[name] = ("loss", [c for c in groups[0]])
             elif len(groups) == rows and all(g and len(g) == 1 for g in groups):
+                # A sparse relation (e.g. distinct event pairs) has no
+                # prediction for some tuples. Keep the keys aligned, then
+                # exclude those tuples from every operand of the join.
+                if any(g[0] is None for g in groups):
+                    present = [g[0] is not None for g in groups]
+                    values = [g[0] for g in groups if g[0] is not None]
+                    if values and all(torch.is_tensor(v) and v.shape == (1,) for v in values):
+                        zero = values[0].new_zeros(1)
+                        col = torch.cat([g[0] if ok else zero for g, ok in zip(groups, present)])
+                        normalised[name] = ("loss", [col])
+                        sparse_rows[name] = present
+                        continue
                 try:
                     col = torch.stack([torch.as_tensor(g[0]) for g in groups])
                 except Exception:
@@ -1300,6 +1313,13 @@ class LogicalConstraintConstructor:
                 [tuple(k) for k in span_keys], dtype=torch.long, device=device
             )).reshape(-1, len(joint))
             empty = False
+
+        for name, present in sparse_rows.items():
+            names, keys = bound[name]
+            mask = torch.zeros([domains[v] for v in names], dtype=torch.bool, device=device)
+            indices = torch.as_tensor(keys, dtype=torch.long, device=device)
+            mask[tuple(indices.T)] = torch.tensor(present, device=device)
+            grid = grid[mask[tuple(grid[:, joint.index(v)] for v in names)]]
 
         # --- gather every operand onto the joint rows ----------------------
         expanded = OrderedDict()

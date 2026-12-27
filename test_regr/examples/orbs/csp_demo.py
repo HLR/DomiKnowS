@@ -5,7 +5,7 @@ def main():
     from domiknows.sensor.pytorch.relation_sensors import EdgeSensor, CompositionCandidateReaderSensor
     from domiknows.program import SolverPOIProgram
     from domiknows.sensor.pytorch.learners import TorchLearner
-    from graph import get_graph
+    from test_regr.examples.orbs.graph import get_graph
 
     parser = argparse.ArgumentParser(description='Check a csp structure and atmostal/atleastal constraint in domiknows')
     parser.add_argument('--colored', dest='colored', default=False,action='store_true',help="color every orb")
@@ -73,6 +73,7 @@ def main():
 
     program = SolverPOIProgram(graph, poi=[orbs[colored_orbs],csp_range[enforce_csp_range],csp_range[csp_contains_csp_range],orbs[csp_range_contains_orbs]])
 
+    counts = []
     for datanode in program.populate(dataset=dataset):
         print("before inference")
         print("orb color: ",end="")
@@ -84,11 +85,14 @@ def main():
         print("\n\nafter inference")
         print("orb color:",end="")
         for csp_range_datanode in datanode.getChildDataNodes():
-            print(*[int(orb_node.getAttribute('<colored_orbs>',"ILP").item()) for orb_node in csp_range_datanode.getChildDataNodes()],end=" | ")
-
-            if not sum([int(orb_node.getAttribute('<colored_orbs>',"ILP").item()) for orb_node in csp_range_datanode.getChildDataNodes()])==2:
+            colors = [int(orb.getAttribute('<colored_orbs>', "ILP").item())
+                      for orb in csp_range_datanode.getChildDataNodes()]
+            print(*colors, end=" | ")
+            counts.append(sum(colors))
+            if args.constraint == "exactL" and counts[-1] != 2:
                 print("ERROR: number of predicted orbs is not 2 and exactL is not working")
     print()
+    return counts
 
 if __name__ == '__main__':
     main()

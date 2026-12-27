@@ -31,12 +31,18 @@ def test_known_violations_survive_missing_other_grounding(raw, operation, family
 
 
 def test_goals_and_invariants_use_post_effect_state():
-    facts, state, checks = check({
+    raw = {
         "initial_state": {"positive": [["open", "cooler"]]},
         "goals": {"positive": [["at", "apple", "bowl"]]},
         "preserve": {"positive": [["open", "cooler"]]},
-    }, Operation("place", "apple", "bowl"), positive=(("at", "apple", "bowl"),), negative=(("open", "cooler"),))
+    }
+    op = Operation("place", "apple", "bowl")
+    effects = (("at", "apple", "bowl"),)
+    facts, state, checks = check(raw, op, positive=effects)
     assert facts.completion(state).satisfied is True
+    assert checks["preservation"].satisfied is True
+    facts, state, checks = check(raw, op, positive=effects, negative=(("open", "cooler"),))
+    assert state == facts.initial
     assert checks["preservation"].satisfied is False
 
 

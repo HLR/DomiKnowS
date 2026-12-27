@@ -1,13 +1,12 @@
 import importlib
-import sys
-from pathlib import Path
+import pytest
 
 import torch
 
 from domiknows.generation.learners import GraphHMMGenerationHead, GraphSpectralGenerationHead
 
 
-COLLIE_DIR = Path(__file__).resolve().parents[2] / "Tasks" / "collie"
+pytestmark = pytest.mark.usefixtures("collie_modules")
 
 
 class FakeTokenizer:
@@ -67,14 +66,7 @@ class ScriptedBackbone(torch.nn.Module):
 
 
 def import_collie_program():
-    sys.path.insert(0, str(COLLIE_DIR))
-    try:
-        return importlib.import_module("program"), importlib.import_module("tokens")
-    finally:
-        try:
-            sys.path.remove(str(COLLIE_DIR))
-        except ValueError:
-            pass
+    return importlib.import_module("program"), importlib.import_module("tokens")
 
 
 def build_collie_program(kind, *, graph_hmm_source="target", backbone=None):

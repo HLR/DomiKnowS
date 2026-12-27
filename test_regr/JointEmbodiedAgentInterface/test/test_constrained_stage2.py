@@ -76,6 +76,10 @@ def test_behavior_typed_counting_uses_pddl_entities(eai_world):
                 carton_n_02_1 - carton_n_02)
             (:init (inside book_n_02_1 carton_n_02_1)) (:goal (open carton_n_02_1)))""",
     }
+    # An unobserved second book leaves the exact count unknown.
+    assert not score(row, [], eai_world)["is_success"]
+    row["transition_model"] = row["transition_model"].replace(
+        "(:init ", "(:init (not (inside book_n_02_2 carton_n_02_1)) ")
     assert score(row, [], eai_world)["is_success"]
     row["tl_goal"] = row["tl_goal"].replace("forn 1.", "forn 2.")
     assert not score(row, [], eai_world)["is_success"]

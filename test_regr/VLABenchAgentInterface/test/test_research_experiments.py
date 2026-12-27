@@ -36,7 +36,13 @@ def test_matched_commands_parse_and_keep_budgets_and_fixed_checkpoints(tmp_path)
         assert train.research_perception=="image-vlm"
         assert train.eval_rollouts_per_task==1 and train.rl_preflight_min_successful_tasks==1
         evaluations=evaluation_matrix(row,spec)
-        assert len(evaluations)==(18 if row["profile"]=="research_v1" else 1)
+        expected = {"heldout_robust"}
+        if row["profile"] == "research_v1":
+            from ..knowledge.research_lcs import build_research_knowledge
+            expected.update(("heldout_joint", "heldout_abstain"))
+            expected.update("without_" + name for name in build_research_knowledge().enforce_constraints)
+        assert len(evaluations) == len(expected)
+        assert {evaluation["name"] for evaluation in evaluations} == expected
         paths=set()
         for evaluation in evaluations:
             args=parser.parse_args(evaluation["arguments"][3:]);paths.add(args.agent_checkpoint)

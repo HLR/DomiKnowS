@@ -46,7 +46,7 @@ def build_visual_reasoning_graph(
         color_concepts = {c:  object_node(name=c)  for c in colors}
         shape_concepts = {s:  object_node(name=s)  for s in shapes}
         size_concepts  = {sz: object_node(name=sz) for sz in sizes}
-        material = EnumConcept(name="material", values=materials)
+        material = object_node(name="material", ConceptClass=EnumConcept, values=materials)
 
         # ==============================================================
         # 4. Directed pair nodes  (reification + OWL inverse properties)

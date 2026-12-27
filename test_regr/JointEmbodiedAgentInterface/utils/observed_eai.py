@@ -26,9 +26,10 @@ def input_and_goal(item, world, *, archived_prompt=False):
         prompt = {"instruction": item.get("natural_language_description") or item.get("instruction") or "",
                   "goal": item["tl_goal"]}
     scene = goal.policy_context(planning_facts=item.get("planning_facts"))
-    for key in ("generation_entity_types", "semantic_action_permissions", "task_target_container"):
-        if key in item:
-            scene[key] = item[key]
+    # Entity bindings come from the observed scene. Dataset annotations can
+    # include reference-only entities and the target container.
+    if "semantic_action_permissions" in item:
+        scene["semantic_action_permissions"] = item["semantic_action_permissions"]
     return {**prompt, **scene}, goal
 
 

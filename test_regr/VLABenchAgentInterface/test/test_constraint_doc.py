@@ -96,6 +96,6 @@ def test_full_constraint_inventory_across_profiles(grammar):
                           ("selection", build_selection_graph)):
         counts[name] = sum(bool(lc.headLC) for lc in builder().graph.logicalConstrains.values())
     assert counts == {"causal": 3, "generic": 9, "scene": 7, "task": 16, "official": 2,
-                      "complex": 26, "physics": 15, "articulation": 4, "poker": 11, "research": 15,
-                      "id_causal": 3, "episode": 6, "selection": 9}
+                      "complex": 5, "physics": 3, "articulation": 1, "poker": 2, "research": 11,
+                      "id_causal": 3, "episode": 6, "selection": 2}
     assert f"**{len(grammar) + sum(counts.values())} declarations**" in DOC

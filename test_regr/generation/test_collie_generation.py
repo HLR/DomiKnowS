@@ -1,5 +1,4 @@
 import importlib.util
-import sys
 from pathlib import Path
 
 import pytest
@@ -12,18 +11,17 @@ from domiknows.generation import (
 )
 
 
+pytestmark = pytest.mark.usefixtures("collie_modules")
+
+
 def load_collie_module(filename, module_name):
     collie_dir = Path(__file__).resolve().parents[2] / "Tasks" / "collie"
     module_path = collie_dir / filename
-    sys.path.insert(0, str(collie_dir))
-    try:
-        spec = importlib.util.spec_from_file_location(module_name, module_path)
-        module = importlib.util.module_from_spec(spec)
-        assert spec.loader is not None
-        spec.loader.exec_module(module)
-        return module
-    finally:
-        sys.path.remove(str(collie_dir))
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_collie_graph():

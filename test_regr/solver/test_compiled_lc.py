@@ -51,7 +51,7 @@ def extra_constraints():
         # Reversed path: a people phrase must head at least one work_for pair.
         # Exercises impactLinks traversal and one-to-many expansion.
         ifL(people('x'),
-            existsL(work_for(path=('x', rel_pair_phrase1.reversed.name))),
+            existsL(work_for(path=('x', rel_pair_phrase1.reversed))),
             active=True)
 
         # conll04-style label exclusivity via variable re-binding.

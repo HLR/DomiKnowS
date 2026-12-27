@@ -111,6 +111,27 @@ def best_of(repeats,fn):
     return min(times),result
 
 
+def test_timer_filter_does_not_accumulate_per_node(monkeypatch):
+    import logging
+    import domiknows.utils as utils
+
+    timer = logging.Logger("test_timer")
+    monkeypatch.setattr(utils, "myLoggerTime", timer)
+    monkeypatch.setattr(utils, "productionMode", False)
+    monkeypatch.setattr(utils, "reuseModel", False)
+    monkeypatch.setattr(utils, "noUseTimeLog", False)
+    for name in ("ilpOntSolver", "dataNode", "dataNodeBuilder"):
+        monkeypatch.setattr(logging.getLogger(name), "filters", [])
+    for _ in range(2):
+        utils.setProductionLogMode(no_UseTimeLog=True)
+        for _ in range(100):
+            assert utils.getRegrTimer_logger() is timer
+    assert len(timer.filters) == 1
+    assert not timer.filter(logging.makeLogRecord({}))
+    utils.setProductionLogMode(no_UseTimeLog=False)
+    assert timer.filter(logging.makeLogRecord({}))
+
+
 def test_D10_datanode_construction_scales_roughly_linearly(record_property):
     """Quadratic list-membership tests made 4x the nodes cost ~16x (12 s at 14.5k nodes).
 

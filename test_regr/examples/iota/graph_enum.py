@@ -47,10 +47,10 @@ with Graph('visual_qa_enum') as graph:
         iotaL(
             andL(
                 big('z'), # z is the big object
-                iotaL(andL(brown('x'), cylinder('x'))), # x is the brown cylinder
-                iotaL(andL(large('y'), brown('y'), sphere('y'))), # y is the large brown sphere
-                right_of('z', 'x'), # z is right of x
-                left_of('z', 'y') # z is left of y
+                right_of('z', 'x'),
+                left_of('z', 'y'),
+                iotaL(andL(brown('x'), cylinder('x'))),
+                iotaL(andL(large('y'), brown('y'), sphere('y')))
             )
         )
     )

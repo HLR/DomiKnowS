@@ -17,8 +17,8 @@ from domiknows.sensor.pytorch.relation_sensors import EdgeSensor
 from domiknows.sensor.pytorch.learners import ModuleLearner
 from domiknows.program import ReinforcementProgram
 
-from graph import get_graph
-from utils import create_dataset, TestTrainLearner, return_contain
+from test_regr.Reinforcement.easy_example.graph import get_graph
+from test_regr.Reinforcement.easy_example.utils import create_dataset, TestTrainLearner, return_contain
 
 
 def parse_arguments() -> argparse.Namespace:

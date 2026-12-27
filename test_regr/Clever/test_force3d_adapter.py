@@ -169,7 +169,7 @@ def test_structure_baseline_is_chance_on_contrastive_pairs_and_catches_length_bi
 
 
 def test_boxes_in_backbone_frame():
-    from modules import BACKBONE_INPUT_SIZE, boxes_in_backbone_frame
+    from test_regr.Clever.modules import BACKBONE_INPUT_SIZE, boxes_in_backbone_frame
     img = Image.new("RGB", (1024, 768))
     boxes = np.array([[512.0, 384.0, 1024.0, 768.0]], dtype=np.float32)
     out = boxes_in_backbone_frame(boxes, img)

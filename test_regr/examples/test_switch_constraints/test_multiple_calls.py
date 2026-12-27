@@ -135,6 +135,8 @@ def test_compile_logic_variable_dsets(setup_graph, n_datasets: int = 3):
         SolverModel,
         poi=[root, x, y, graph.constraint],
         device="cpu",
+        # These Boolean formulas train through t-norms, without ILP answer queries.
+        inferTypes=['local/softmax'],
         tnorm='G'
     )
 
@@ -162,7 +164,8 @@ def test_compile_logic_variable_dsets(setup_graph, n_datasets: int = 3):
             found_lc_name = lbl_key.split('/')[0] # LC{x}
             found_lc_label = constraint_attr[lbl_key] # tensor(...)
             
-            # Get the active LCs
+            # Bind the row's label before inspecting its executable constraint.
+            dn.setActiveExecutableLCs()
             active_LCs = []
             for (key, lc) in graph.executableLCs.items():
                 if lc.active:

@@ -50,11 +50,12 @@ def test_verified_progress_distinguishes_wrong_instance_and_destination(eai_worl
         outcome = score(row, tokens, eai_world)
         return verified_progress({**outcome, "success": outcome["is_success"], "initial_recall": initial})
 
-    assert reward("grab", "apple_1", "putback", "fridge") == .125
-    assert reward("grab", "apple_2", "putback", "fridge") == 0.
-    assert reward("grab", "apple_1", "putback", "cabinet") == 0.
-    assert reward("grab", "apple_1", "putback", "fridge",
-                  "grab", "apple_2", "putback", "cabinet") == 1.
+    assert reward("grab", "apple_1", "putback", "fridge") == 0.
+    assert reward("grab", "apple_1", "putin", "fridge") == .125
+    assert reward("grab", "apple_2", "putin", "fridge") == 0.
+    assert reward("grab", "apple_1", "putin", "cabinet") == 0.
+    assert reward("grab", "apple_1", "putin", "fridge",
+                  "grab", "apple_2", "putin", "cabinet") == 1.
     assert verified_progress({"success": False, "recall": .5, "initial_recall": .5}) == 0.
     assert verified_progress({"success": True, "execution_error": "invalid_action"}) == 0.
 

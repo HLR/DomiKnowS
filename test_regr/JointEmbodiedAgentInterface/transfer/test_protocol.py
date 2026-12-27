@@ -120,7 +120,7 @@ def test_evaluator_cli_has_no_inherited_option_conflict():
     import sys
     result = subprocess.run([sys.executable, '-m',
         'test_regr.JointEmbodiedAgentInterface.transfer.evaluate', '--help'],
-        capture_output=True, text=True, timeout=60)
+        cwd=Path(__file__).resolve().parents[3], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr
     assert '--method' in result.stdout and '--manifest' in result.stdout
 

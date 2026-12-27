@@ -423,19 +423,24 @@ def setup_logger(config=None, default_filename='app.log'):
 
 noUseTimeLog = False
 myLoggerTime = None
+
+
+def _suppress_production_log(record):
+    # Logger.addFilter deduplicates by identity. Reuse this filter across runs.
+    return False
+
+
 def getRegrTimer_logger(_config=None):
     global noUseTimeLog
     global myLoggerTime
     
     if myLoggerTime:
-        if noUseTimeLog:
-            myLoggerTime.addFilter(lambda record: False)
         return myLoggerTime
     
     myLoggerTime = setup_logger(_config, 'regrTimer.log')
     
     if noUseTimeLog:
-        myLoggerTime.addFilter(lambda record: False)
+        myLoggerTime.addFilter(_suppress_production_log)
     else:
         myLoggerTime.info('--- Starting new run ---')
     
@@ -451,16 +456,18 @@ def setProductionLogMode(no_UseTimeLog = False, reuse_model=True):
     productionMode = True
     reuseModel = reuse_model
     ilpOntSolverLog = logging.getLogger("ilpOntSolver")
-    ilpOntSolverLog.addFilter(lambda record: False)
+    ilpOntSolverLog.addFilter(_suppress_production_log)
     dataNodeLog = logging.getLogger("dataNode")
-    dataNodeLog.addFilter(lambda record: False)
+    dataNodeLog.addFilter(_suppress_production_log)
     dataNodeBuilderLog = logging.getLogger("dataNodeBuilder")
-    dataNodeBuilderLog.addFilter(lambda record: False)
+    dataNodeBuilderLog.addFilter(_suppress_production_log)
     
     noUseTimeLog = no_UseTimeLog
-    if noUseTimeLog:
-        if myLoggerTime != None:
-            myLoggerTime.addFilter(lambda record: False)
+    if myLoggerTime is not None:
+        if noUseTimeLog:
+            myLoggerTime.addFilter(_suppress_production_log)
+        else:
+            myLoggerTime.removeFilter(_suppress_production_log)
     
 def getProductionModeStatus():
     return productionMode

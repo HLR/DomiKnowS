@@ -59,6 +59,14 @@ def constraint_signature(lc):
 
 
 def _relation_name(value):
+    from domiknows.graph.relation import Contains
+
+    # DataNode stores child links under a shared key, not the graph's
+    # generated relation name. Preserve that mapping when compiling hops.
+    if isinstance(value, Contains):
+        return "contains"
+    if isinstance(getattr(value, "reversed", None), Contains):
+        return "contains.reversed"
     if isinstance(value, str):
         return value
     return getattr(value, "name", None) or getattr(value, "fullname", None)

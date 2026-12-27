@@ -1,5 +1,6 @@
 import pytest
 import subprocess
+from tempfile import TemporaryDirectory
 import sys
 import os
 from pathlib import Path
@@ -21,7 +22,13 @@ def run_test(args_list):
     
     if USE_SUBPROCESS:
         command = [sys.executable, str(main_script)] + args_list
-        result = subprocess.run(command, capture_output=True, text=True, cwd=str(test_dir))
+        # Keep each training process's checkpoints and solver files separate.
+        runs = test_dir.parent / "runs"
+        runs.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=runs, prefix=".safety-conll-") as work:
+            env = dict(os.environ, DOMIKNOWS_LOG_DIR=str(Path(work) / "logs"))
+            env.setdefault("OMP_NUM_THREADS", "1")
+            result = subprocess.run(command, capture_output=True, text=True, cwd=work, env=env)
         print(result.stdout)
         print(result.stderr)
         assert result.returncode == 0, result.stderr[result.stderr.find("Traceback"):] if "Traceback" in result.stderr else result.stderr

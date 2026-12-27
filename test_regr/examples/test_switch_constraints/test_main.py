@@ -93,6 +93,8 @@ def test_graph_compilation_and_training(setup_graph, dataset):
         SolverModel,
         poi=[root, x, y, graph.constraint],
         device="cpu",
+        # These Boolean formulas train through t-norms, without ILP answer queries.
+        inferTypes=['local/softmax'],
         tnorm='G'
     )
     

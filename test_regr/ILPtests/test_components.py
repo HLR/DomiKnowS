@@ -115,6 +115,7 @@ def test_D06_hard_witness_survives_joint_expansion(n):
 def test_D07_same_script_workers_do_not_share_solution_path(tmp_path, monkeypatch):
     """Path collision repro, not a probabilistic write-race test."""
     from domiknows.utils import _default_log_dir
+    monkeypatch.delenv('DOMIKNOWS_LOG_DIR', raising=False)
     script = tmp_path / 'runner.py'
     script.touch()
     monkeypatch.setattr(__main__, '__file__', str(script), raising=False)

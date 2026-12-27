@@ -164,7 +164,7 @@ def test_eai_inventory_by_enforcement_stage():
              for op in ("and", "or", "not", "exists", "forall", "forn", "temporal_witness")]
     counts = [len(generation), len(compile_world_constraints(world).rules), len(effects),
               len(_task_program().rules), sum(len(x.rules) for x in goals)]
-    assert counts == [8, 13, 15, 1, 7] and sum(counts) == 44
+    assert counts == [8, 11, 7, 1, 7] and sum(counts) == 34
 
 
 def test_direct_safety_template_and_explicit_recovery():
@@ -219,7 +219,7 @@ def test_replan_from_current_state_without_repeating_completed_actions():
     ("puton", {"left": "shirt"}, "shirt", ("shirt", "character")),
     ("putback", {"left": "soap", "right": "plate"}, "plate", ("soap", "plate")),
     ("pour", {"left": "water", "right": "glass"}, "glass", ("water", "glass")),
-    ("putback", {"left": "plate"}, "plate", ("plate", "plate")),
+    ("putback", {"left": "plate"}, "plate", (None, "plate")),
 ])
 def test_virtualhome_grounding_agrees_with_guard(joint_fixture, name, held, target, expected):
     from test_regr.EmbodiedAgentInterface.utils.constraint_compiler import EAIExecutor
@@ -228,7 +228,9 @@ def test_virtualhome_grounding_agrees_with_guard(joint_fixture, name, held, targ
     executor = EAIExecutor(runtime.world.eai, {"planning_facts": facts}, set(held.values()))
     state, _, _, op = executor.advance(executor.planning.initial, name, (target,), include_operation=True)
     assert (op.subject, op.destination) == expected
-    if expected[0] != expected[1]:
+    if expected[0] is None:
+        assert ('ontop', target, target) not in state.facts.positive
+    else:
         assert (("inside" if name == "pour" else "ontop"), *expected) in state.facts.positive
 
 
