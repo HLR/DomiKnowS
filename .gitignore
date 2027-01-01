@@ -296,4 +296,10 @@ test_regr/Clever/generated/*.json
 test_regr/Clever/generated/*.log
 test_regr/JointEmbodiedAgentInterface/results/
 test_regr/JointEmbodiedAgentInterface/docs/BASELINE_RETEST_20261027.md
-/test_regr/runs/.safety-*/
+# Local experiments, test workspaces and downloaded datasets
+/test_regr/runs/*
+/test_regr/data/MNIST/
+
+# Native Studio exports are curated in the joint interface docs.
+/domiknows/embodiedAgent/agent_studio/native[0-9]*_*.csv
+/domiknows/embodiedAgent/agent_studio/native[0-9]*_*.json
