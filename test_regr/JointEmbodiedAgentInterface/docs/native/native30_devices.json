@@ -1,0 +1,212 @@
+{
+  "0efeda56d8d654b0a55a5776d6745e7f": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798553272.9162617,
+    "pid": 333,
+    "log": "~/.agent-studio/jobs/0efeda56d8d654b0a55a5776d6745e7f/log"
+  },
+  "13e76cf65c245a1a9736fdc470da31bf": {
+    "id": 0,
+    "uuid": "GPU-46d27bfc-9d6c-eac5-6b33-9633886f804e",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798563470.4341786,
+    "pid": 52284,
+    "log": "~/.agent-studio/jobs/13e76cf65c245a1a9736fdc470da31bf/log"
+  },
+  "1a1011ec8320507889a271258da124dc": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798561055.2371628,
+    "pid": 39616,
+    "log": "~/.agent-studio/jobs/1a1011ec8320507889a271258da124dc/log"
+  },
+  "22c7f3a52bac5d8796fe4f919992d3bf": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798569484.9993148,
+    "pid": 79880,
+    "log": "~/.agent-studio/jobs/22c7f3a52bac5d8796fe4f919992d3bf/log"
+  },
+  "271e0f30a623539ab79d2da11901fc15": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798555296.1120243,
+    "pid": 11414,
+    "log": "~/.agent-studio/jobs/271e0f30a623539ab79d2da11901fc15/log"
+  },
+  "310786a71165548e84155a11e0de7b8d": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798560411.9118567,
+    "pid": 36195,
+    "log": "~/.agent-studio/jobs/310786a71165548e84155a11e0de7b8d/log"
+  },
+  "4765eef8dd73565084f92e3f12f0c12a": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798554176.6381748,
+    "pid": 6003,
+    "log": "~/.agent-studio/jobs/4765eef8dd73565084f92e3f12f0c12a/log"
+  },
+  "4e448471e201572197282cecfe8460c8": {
+    "id": 0,
+    "uuid": "GPU-46d27bfc-9d6c-eac5-6b33-9633886f804e",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798553238.4307778,
+    "pid": 105,
+    "log": "~/.agent-studio/jobs/4e448471e201572197282cecfe8460c8/log"
+  },
+  "647bd535c6245cd9b7650e1da197bc59": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798559285.9317589,
+    "pid": 29998,
+    "log": "~/.agent-studio/jobs/647bd535c6245cd9b7650e1da197bc59/log"
+  },
+  "686109f92c7c5e31b507abcb8289f599": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798536398.465264,
+    "pid": 700077,
+    "log": "~/.agent-studio/jobs/686109f92c7c5e31b507abcb8289f599/log"
+  },
+  "6dfa0ab6bdb8535e9f05dc1dd37ef474": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 1,
+    "load": 0,
+    "verified": 1798563280.6107492,
+    "pid": 50968,
+    "log": "~/.agent-studio/jobs/6dfa0ab6bdb8535e9f05dc1dd37ef474/log"
+  },
+  "6f6d3b70915a58a48801fa36744597c6": {
+    "id": 0,
+    "uuid": "GPU-46d27bfc-9d6c-eac5-6b33-9633886f804e",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798536029.140771,
+    "pid": 696307,
+    "log": "~/.agent-studio/jobs/6f6d3b70915a58a48801fa36744597c6/log"
+  },
+  "868cbca313dc5612b4b47ed3cbe3d9fe": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798561633.1764948,
+    "pid": 42780,
+    "log": "~/.agent-studio/jobs/868cbca313dc5612b4b47ed3cbe3d9fe/log"
+  },
+  "8c14cf94e2e85dbb9b65606f09ae8492": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798556432.5182855,
+    "pid": 16749,
+    "log": "~/.agent-studio/jobs/8c14cf94e2e85dbb9b65606f09ae8492/log"
+  },
+  "90f30e388eb754888aa916ef98bb4dd7": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798536515.0519404,
+    "pid": 701378,
+    "log": "~/.agent-studio/jobs/90f30e388eb754888aa916ef98bb4dd7/log"
+  },
+  "9974f1adcabf51e39c0abdc6e3b2facb": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798559756.512643,
+    "pid": 32642,
+    "log": "~/.agent-studio/jobs/9974f1adcabf51e39c0abdc6e3b2facb/log"
+  },
+  "ad9bd4eb83575a818b23bcb8b3b60506": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798536091.2195325,
+    "pid": 696787,
+    "log": "~/.agent-studio/jobs/ad9bd4eb83575a818b23bcb8b3b60506/log"
+  },
+  "aea3a0f49ba358428bddf5bc6be3136b": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798553303.0603933,
+    "pid": 958,
+    "log": "~/.agent-studio/jobs/aea3a0f49ba358428bddf5bc6be3136b/log"
+  },
+  "b9bdbc0eb0ed519ab53c2cc09567cb89": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798536062.794478,
+    "pid": 696542,
+    "log": "~/.agent-studio/jobs/b9bdbc0eb0ed519ab53c2cc09567cb89/log"
+  },
+  "ccfb2e9fa1c751e68594a1a2cd04c070": {
+    "id": 6,
+    "uuid": "GPU-af277ecb-2e4a-ff8d-a0ed-bd743d14d004",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798540278.8929186,
+    "pid": 717552,
+    "log": "~/.agent-studio/jobs/ccfb2e9fa1c751e68594a1a2cd04c070/log"
+  },
+  "f57c72adadba5dc9b977576c72501522": {
+    "id": 5,
+    "uuid": "GPU-f1ffcf33-15e9-956d-c69e-40892f2aeb86",
+    "free": 95330,
+    "used": 0,
+    "load": 0,
+    "verified": 1798557587.2828069,
+    "pid": 22228,
+    "log": "~/.agent-studio/jobs/f57c72adadba5dc9b977576c72501522/log"
+  }
+}

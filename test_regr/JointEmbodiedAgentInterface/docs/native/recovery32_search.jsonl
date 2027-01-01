@@ -1,0 +1,23 @@
+{"id": "assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37", "direct": false, "found": false, "path": [], "proposals": 322}
+{"id": "preserving_food_0_Rs_int_0_2021-08-25_15-53-33", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08", "direct": false, "found": false, "path": [], "proposals": 132}
+{"id": "sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16", "direct": false, "found": false, "path": [], "proposals": 34}
+{"id": "preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24", "direct": false, "found": false, "path": [], "proposals": 162}
+{"id": "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17", "direct": false, "found": false, "path": [], "proposals": 164}
+{"id": "serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22", "direct": false, "found": false, "path": [], "proposals": 164}
+{"id": "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59", "direct": false, "found": false, "path": [], "proposals": 18}
+{"id": "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01", "direct": false, "found": false, "path": [], "proposals": 36}
+{"id": "chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16", "direct": true, "found": true, "path": ["right_grasp", "tomato_61", "right_place_inside", "casserole_71", "slice", "tomato_61", "right_grasp", "tomato_62", "right_place_inside", "casserole_71", "slice", "tomato_62", "right_grasp", "mushroom_63", "right_place_inside", "casserole_71", "slice", "mushroom_63", "right_grasp", "mushroom_64", "right_place_inside", "casserole_71", "slice", "mushroom_64", "right_grasp", "chestnut_65", "right_place_inside", "casserole_71", "slice", "chestnut_65", "right_grasp", "chestnut_66", "right_place_inside", "casserole_71", "slice", "chestnut_66", "right_grasp", "vidalia_onion_67", "right_place_inside", "casserole_71", "slice", "vidalia_onion_67", "right_grasp", "vidalia_onion_68", "right_place_inside", "casserole_71", "slice", "vidalia_onion_68", "<eos>"], "proposals": 6}
+{"id": "cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32", "direct": false, "found": false, "path": [], "proposals": 10}
+{"id": "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11", "direct": false, "found": false, "path": [], "proposals": 6}
+{"id": "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59", "direct": false, "found": false, "path": [], "proposals": 36}
+{"id": "cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48", "direct": false, "found": false, "path": [], "proposals": 20}
+{"id": "filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54", "direct": false, "found": false, "path": [], "proposals": 322}
+{"id": "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47", "direct": false, "found": false, "path": [], "proposals": 8}
+{"id": "429_2", "direct": true, "found": true, "path": ["grab", "dish_soap_1001", "rinse", "kitchen_counter_230", "<eos>"], "proposals": 34}

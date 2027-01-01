@@ -1,0 +1,201 @@
+profile,task,seed,previous,outcome,steps,failed,skipped,trailing_failures,last_error,confirmed,lost,contacts_in_trace
+joint,select_drink,4078,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4079,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4080,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4081,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4082,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4083,ik_failure,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4084,ik_failure,ik_failure,190,46,24,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_drink,4085,ik_failure,max_steps,400,0,0,0,,0,0,0
+joint,select_drink,4086,max_steps,ik_failure,192,15,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_drink,4087,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_fruit,5087,ik_failure,ik_failure,211,20,18,9,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5088,max_steps,ik_failure,334,19,20,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5089,ik_failure,ik_failure,194,20,20,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5090,max_steps,max_steps,400,267,104,0,,0,0,0
+joint,select_fruit,5091,max_steps,ik_failure,242,27,26,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5092,max_steps,ik_failure,355,307,133,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5093,max_steps,ik_failure,239,56,31,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5094,max_steps,ik_failure,192,44,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_fruit,5095,max_steps,max_steps,400,221,78,0,,0,0,0
+joint,select_fruit,5096,max_steps,max_steps,400,106,19,0,,0,0,0
+joint,select_mahjong,6096,max_steps,ik_failure,143,14,26,5,VLABench inverse-kinematics conversion failed,3,1,0
+joint,select_mahjong,6097,max_steps,ik_failure,189,15,18,9,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6098,max_steps,ik_failure,167,35,33,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6099,max_steps,ik_failure,278,139,72,2,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6100,physics_failure,ik_failure,161,22,21,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6101,max_steps,ik_failure,321,15,20,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6102,ik_failure,ik_failure,207,78,24,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_mahjong,6103,max_steps,max_steps,400,84,63,0,,0,0,0
+joint,select_mahjong,6104,max_steps,max_steps,400,422,515,0,,0,0,0
+joint,select_mahjong,6105,ik_failure,max_steps,400,863,324,0,,0,0,0
+joint,select_painting,7105,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7106,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7107,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7108,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7109,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7110,max_steps,success,62,0,0,0,,0,0,0
+joint,select_painting,7111,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7112,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_painting,7113,max_steps,success,57,0,0,0,,0,0,0
+joint,select_painting,7114,max_steps,ik_failure,233,91,98,4,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8114,max_steps,ik_failure,378,8,26,3,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8115,max_steps,ik_failure,194,17,22,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8116,max_steps,ik_failure,319,17,20,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8117,max_steps,ik_failure,247,9,23,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8118,max_steps,max_steps,400,0,0,0,,3,1,0
+joint,select_poker,8119,max_steps,ik_failure,261,13,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8120,max_steps,max_steps,400,345,320,0,,0,0,0
+joint,select_poker,8121,max_steps,ik_failure,379,27,25,4,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_poker,8122,max_steps,max_steps,400,83,10,0,,0,0,0
+joint,select_poker,8123,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_toy,9123,max_steps,max_steps,400,840,259,0,,0,0,0
+joint,select_toy,9124,max_steps,ik_failure,204,23,23,4,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_toy,9125,max_steps,max_steps,400,51,13,0,,0,0,0
+joint,select_toy,9126,max_steps,ik_failure,260,13,23,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_toy,9127,max_steps,ik_failure,200,28,29,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_toy,9128,ik_failure,ik_failure,211,80,35,2,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_toy,9129,max_steps,max_steps,400,24,0,0,,0,0,0
+joint,select_toy,9130,max_steps,max_steps,400,532,227,0,,0,0,0
+joint,select_toy,9131,max_steps,ik_failure,175,63,21,6,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_toy,9132,max_steps,max_steps,400,551,270,0,,0,0,0
+standalone,select_drink,4078,max_steps,max_steps,400,1079,37,0,,0,0,0
+standalone,select_drink,4079,max_steps,max_steps,400,1010,63,0,,0,0,0
+standalone,select_drink,4080,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_drink,4081,max_steps,ik_failure,195,24,21,8,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_drink,4082,max_steps,max_steps,400,752,36,0,,0,0,0
+standalone,select_drink,4083,max_steps,max_steps,400,788,51,0,,0,0,0
+standalone,select_drink,4084,max_steps,max_steps,400,893,96,0,,0,0,0
+standalone,select_drink,4085,max_steps,max_steps,400,1013,55,0,,0,0,0
+standalone,select_drink,4086,max_steps,ik_failure,293,724,40,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_drink,4087,max_steps,ik_failure,389,1007,88,8,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_fruit,5087,max_steps,max_steps,400,710,75,0,,0,0,0
+standalone,select_fruit,5088,max_steps,max_steps,400,391,21,0,,0,0,0
+standalone,select_fruit,5089,max_steps,max_steps,400,478,123,0,,0,0,0
+standalone,select_fruit,5090,max_steps,ik_failure,142,41,31,4,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_fruit,5091,max_steps,max_steps,400,387,26,0,,0,0,0
+standalone,select_fruit,5092,max_steps,ik_failure,343,41,27,3,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_fruit,5093,max_steps,ik_failure,268,98,43,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_fruit,5094,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_fruit,5095,max_steps,ik_failure,135,30,24,6,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_fruit,5096,ik_failure,ik_failure,130,19,22,6,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_mahjong,6096,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_mahjong,6097,max_steps,max_steps,400,588,28,0,,0,0,0
+standalone,select_mahjong,6098,max_steps,max_steps,400,211,77,0,,0,0,0
+standalone,select_mahjong,6099,max_steps,ik_failure,99,20,23,4,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_mahjong,6100,max_steps,max_steps,400,634,24,0,,0,0,0
+standalone,select_mahjong,6101,max_steps,max_steps,400,384,5,0,,0,0,0
+standalone,select_mahjong,6102,max_steps,max_steps,400,411,11,0,,0,0,0
+standalone,select_mahjong,6103,max_steps,ik_failure,392,535,71,5,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_mahjong,6104,max_steps,ik_failure,91,29,35,2,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_mahjong,6105,max_steps,max_steps,400,712,38,0,,0,0,0
+joint,add_condiment,42,max_steps,max_steps,400,450,35,0,,0,0,0
+joint,add_condiment,43,ik_failure,max_steps,400,789,11,0,,0,0,0
+joint,add_condiment,44,max_steps,max_steps,400,568,2,0,,0,0,0
+joint,add_condiment,45,ik_failure,max_steps,400,840,44,0,,0,0,0
+joint,add_condiment,46,ik_failure,max_steps,400,846,32,0,,0,0,0
+joint,add_condiment,47,max_steps,max_steps,400,550,24,0,,0,0,0
+joint,add_condiment,48,max_steps,max_steps,400,584,31,0,,0,0,0
+joint,add_condiment,49,ik_failure,max_steps,400,828,19,0,,0,0,0
+joint,add_condiment,50,ik_failure,max_steps,400,657,0,0,,0,0,0
+joint,add_condiment,51,max_steps,max_steps,400,549,6,0,,0,0,0
+joint,insert_flower,1051,max_steps,ik_failure,203,26,20,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1052,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,insert_flower,1053,ik_failure,max_steps,400,92,780,0,,0,0,0
+joint,insert_flower,1054,max_steps,ik_failure,204,21,26,5,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1055,max_steps,ik_failure,253,14,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1056,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,insert_flower,1057,ik_failure,ik_failure,258,14,21,6,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1058,max_steps,ik_failure,120,28,18,9,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1059,max_steps,ik_failure,351,18,19,9,VLABench inverse-kinematics conversion failed,0,0,0
+joint,insert_flower,1060,max_steps,ik_failure,270,22,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_book,2060,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2061,max_steps,ik_failure,318,44,24,7,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_book,2062,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2063,max_steps,max_steps,400,16,145,0,,0,0,0
+joint,select_book,2064,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2065,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2066,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2067,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2068,success,max_steps,400,0,0,0,,0,0,0
+joint,select_book,2069,max_steps,ik_failure,270,28,22,6,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_chemistry_tube,3069,ik_failure,success,180,0,0,0,,0,0,4
+joint,select_chemistry_tube,3070,max_steps,max_steps,400,588,238,0,,0,0,0
+joint,select_chemistry_tube,3071,success,success,243,0,0,0,,0,0,0
+joint,select_chemistry_tube,3072,max_steps,max_steps,400,158,5,0,,0,0,0
+joint,select_chemistry_tube,3073,ik_failure,ik_failure,261,20,19,8,VLABench inverse-kinematics conversion failed,0,0,0
+joint,select_chemistry_tube,3074,ik_failure,max_steps,400,0,0,0,,0,0,0
+joint,select_chemistry_tube,3075,max_steps,max_steps,400,0,0,0,,0,0,0
+joint,select_chemistry_tube,3076,max_steps,max_steps,400,472,87,0,,0,0,0
+joint,select_chemistry_tube,3077,success,success,273,0,0,0,,0,0,0
+joint,select_chemistry_tube,3078,success,success,243,0,0,0,,0,0,0
+standalone,select_painting,7105,max_steps,max_steps,400,662,44,0,,0,0,0
+standalone,select_painting,7106,success,ik_failure,367,45,55,1,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_painting,7107,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_painting,7108,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_painting,7109,max_steps,max_steps,400,717,93,0,,0,0,0
+standalone,select_painting,7110,success,max_steps,400,0,0,0,,0,0,0
+standalone,select_painting,7111,success,max_steps,400,0,0,0,,0,0,0
+standalone,select_painting,7112,max_steps,max_steps,400,170,13,0,,0,0,0
+standalone,select_painting,7113,success,success,71,0,0,0,,0,0,0
+standalone,select_painting,7114,max_steps,max_steps,400,304,108,0,,0,0,0
+standalone,select_poker,8114,ik_failure,ik_failure,57,13,20,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_poker,8115,max_steps,max_steps,400,632,279,0,,0,0,0
+standalone,select_poker,8116,max_steps,max_steps,400,551,77,0,,0,0,0
+standalone,select_poker,8117,max_steps,ik_failure,91,27,25,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_poker,8118,max_steps,max_steps,400,543,112,0,,0,0,0
+standalone,select_poker,8119,max_steps,max_steps,400,372,20,0,,0,0,0
+standalone,select_poker,8120,max_steps,max_steps,400,813,209,0,,0,0,0
+standalone,select_poker,8121,max_steps,ik_failure,237,47,59,5,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_poker,8122,max_steps,max_steps,400,499,103,0,,0,0,0
+standalone,select_poker,8123,max_steps,max_steps,400,806,82,0,,0,0,0
+standalone,select_toy,9123,max_steps,ik_failure,124,91,86,4,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_toy,9124,max_steps,max_steps,400,692,208,0,,0,0,0
+standalone,select_toy,9125,max_steps,max_steps,400,604,233,0,,0,0,0
+standalone,select_toy,9126,max_steps,max_steps,400,567,7,0,,0,0,0
+standalone,select_toy,9127,max_steps,max_steps,400,240,77,0,,0,0,0
+standalone,select_toy,9128,max_steps,max_steps,400,519,65,0,,0,0,0
+standalone,select_toy,9129,max_steps,max_steps,400,663,82,0,,0,0,0
+standalone,select_toy,9130,max_steps,ik_failure,114,73,42,5,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_toy,9131,ik_failure,ik_failure,168,36,58,3,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_toy,9132,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,42,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,43,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,44,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,45,max_steps,max_steps,400,701,36,0,,0,0,0
+standalone,add_condiment,46,max_steps,max_steps,400,696,75,0,,0,0,0
+standalone,add_condiment,47,max_steps,max_steps,400,319,13,0,,0,0,0
+standalone,add_condiment,48,max_steps,max_steps,400,84,17,0,,0,0,0
+standalone,add_condiment,49,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,50,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,add_condiment,51,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,insert_flower,1051,max_steps,ik_failure,120,22,28,4,VLABench inverse-kinematics conversion failed,8,2,1
+standalone,insert_flower,1052,max_steps,ik_failure,102,38,47,6,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,insert_flower,1053,max_steps,max_steps,400,482,18,0,,0,0,0
+standalone,insert_flower,1054,max_steps,ik_failure,146,98,92,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,insert_flower,1055,max_steps,max_steps,400,610,34,0,,0,0,0
+standalone,insert_flower,1056,max_steps,max_steps,400,638,38,0,,0,0,0
+standalone,insert_flower,1057,max_steps,max_steps,400,80,2,0,,0,0,0
+standalone,insert_flower,1058,max_steps,max_steps,400,0,0,0,,23,7,0
+standalone,insert_flower,1059,max_steps,max_steps,400,0,0,0,,7,2,0
+standalone,insert_flower,1060,max_steps,max_steps,400,643,24,0,,0,0,0
+standalone,select_book,2060,ik_failure,max_steps,400,0,0,0,,0,0,0
+standalone,select_book,2061,max_steps,ik_failure,226,79,22,8,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_book,2062,ik_failure,max_steps,400,855,55,0,,0,0,0
+standalone,select_book,2063,max_steps,max_steps,400,600,12,0,,0,0,0
+standalone,select_book,2064,ik_failure,max_steps,400,0,0,0,,0,0,0
+standalone,select_book,2065,max_steps,max_steps,400,0,0,0,,0,0,0
+standalone,select_book,2066,ik_failure,max_steps,400,30,0,0,,0,0,0
+standalone,select_book,2067,max_steps,ik_failure,281,575,186,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_book,2068,max_steps,ik_failure,399,62,27,8,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_book,2069,max_steps,ik_failure,224,76,21,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_chemistry_tube,3069,max_steps,max_steps,400,470,113,0,,0,0,0
+standalone,select_chemistry_tube,3070,max_steps,ik_failure,102,30,21,7,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_chemistry_tube,3071,success,success,243,235,23,0,,0,0,0
+standalone,select_chemistry_tube,3072,max_steps,ik_failure,145,17,20,8,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_chemistry_tube,3073,max_steps,max_steps,400,795,172,0,,0,0,0
+standalone,select_chemistry_tube,3074,max_steps,max_steps,400,712,130,0,,0,0,0
+standalone,select_chemistry_tube,3075,max_steps,ik_failure,319,563,164,5,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_chemistry_tube,3076,ik_failure,ik_failure,114,80,32,2,VLABench inverse-kinematics conversion failed,0,0,0
+standalone,select_chemistry_tube,3077,max_steps,success,273,284,44,0,,0,0,0
+standalone,select_chemistry_tube,3078,success,success,243,87,13,0,,0,0,0

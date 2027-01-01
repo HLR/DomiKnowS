@@ -1,0 +1,1458 @@
+{
+  "jobs": {
+    "35cef096efd0573694ea3e749882e449": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--output",
+        "standalone",
+        "--sft-epochs",
+        "3",
+        "--progress-margin",
+        "0.15"
+      ],
+      "log": "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/log",
+      "operation": "native-train",
+      "physical_gpu": 6,
+      "pid": 380050,
+      "predictions": 11,
+      "profile": "vlabench",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 264
+    },
+    "4ef6210abc7a5de89c011e28dff3d20d": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--controller-steps",
+        "1750",
+        "--batch-size",
+        "1",
+        "--grad-accumulation",
+        "1",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--output",
+        "bc"
+      ],
+      "log": "~/.agent-studio/jobs/4ef6210abc7a5de89c011e28dff3d20d/log",
+      "operation": "native-train",
+      "physical_gpu": 6,
+      "pid": 383415,
+      "predictions": 0,
+      "profile": "vlabench",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 1750
+    },
+    "52f0bd8f01bf54f494653e2dcd27343a": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--evaluation-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "0",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/52f0bd8f01bf54f494653e2dcd27343a/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 0,
+      "pid": 469140,
+      "predictions": 88,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "58a465f2a4b4577785e210ab46abaf2f": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--evaluation-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "1",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/58a465f2a4b4577785e210ab46abaf2f/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 472839,
+      "predictions": 88,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "5f272ac5688859fa9c8267f93a9cbfc9": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/standalone.pth",
+        "--num-generations",
+        "0",
+        "--show-predictions",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "1",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/5f272ac5688859fa9c8267f93a9cbfc9/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 454518,
+      "predictions": 88,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "780894bf24af52bba27467e67c81c1a1": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/standalone.pth",
+        "--num-generations",
+        "0",
+        "--show-predictions",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "0",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/780894bf24af52bba27467e67c81c1a1/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 5,
+      "pid": 449763,
+      "predictions": 88,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "7acaf6c41fbd50a18bbf4d120fad68ce": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/standalone.pth",
+        "--num-generations",
+        "0",
+        "--show-predictions",
+        "--archive-decisions"
+      ],
+      "log": "~/.agent-studio/jobs/7acaf6c41fbd50a18bbf4d120fad68ce/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 5,
+      "pid": 444992,
+      "predictions": 88,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "7d93252c6f255a6892d2a8032a3c2ac1": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--simulator-rollouts",
+        "10",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--controller-checkpoint",
+        "~/.agent-studio/jobs/4ef6210abc7a5de89c011e28dff3d20d/bc/controller.pt",
+        "--vocab",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/vocab.json",
+        "--resume-adapter",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/planner_stage1",
+        "--archive-decisions",
+        "--rollout-start",
+        "7",
+        "--rollout-stop",
+        "10"
+      ],
+      "log": "~/.agent-studio/jobs/7d93252c6f255a6892d2a8032a3c2ac1/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 493552,
+      "predictions": 0,
+      "profile": "vlabench",
+      "rollouts": 30,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "875c4fa7b7c352ce88c7877dd0d24c70": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--simulator-rollouts",
+        "10",
+        "--archive-decisions",
+        "--rollout-start",
+        "7",
+        "--rollout-stop",
+        "10"
+      ],
+      "log": "~/.agent-studio/jobs/875c4fa7b7c352ce88c7877dd0d24c70/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 0,
+      "pid": 544287,
+      "predictions": 0,
+      "profile": "joint",
+      "rollouts": 30,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "88b3bcb4269e5f428df454243e03fb78": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--simulator-rollouts",
+        "10",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--controller-checkpoint",
+        "~/.agent-studio/jobs/4ef6210abc7a5de89c011e28dff3d20d/bc/controller.pt",
+        "--vocab",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/vocab.json",
+        "--resume-adapter",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/planner_stage1",
+        "--archive-decisions",
+        "--rollout-start",
+        "4",
+        "--rollout-stop",
+        "7"
+      ],
+      "log": "~/.agent-studio/jobs/88b3bcb4269e5f428df454243e03fb78/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 0,
+      "pid": 491451,
+      "predictions": 0,
+      "profile": "vlabench",
+      "rollouts": 30,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "9d13d7428631548995e3c1832d2b0495": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--evaluation-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "2",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/9d13d7428631548995e3c1832d2b0495/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 0,
+      "pid": 475449,
+      "predictions": 87,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "cc705c2ee5cb504e91d5c593e2a1db50": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/standalone.pth",
+        "--num-generations",
+        "0",
+        "--show-predictions",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "3",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/cc705c2ee5cb504e91d5c593e2a1db50/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 460561,
+      "predictions": 87,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "d11f94ff33255f5fb79e98b98a183445": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--simulator-rollouts",
+        "10",
+        "--archive-decisions",
+        "--rollout-start",
+        "0",
+        "--rollout-stop",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/d11f94ff33255f5fb79e98b98a183445/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 5,
+      "pid": 512492,
+      "predictions": 0,
+      "profile": "joint",
+      "rollouts": 40,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "d50f9e7ac804510281fb1295dd9750ee": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "standalone.pth",
+        "--show-predictions",
+        "--progress-margin",
+        "0.15"
+      ],
+      "log": "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/log",
+      "operation": "native-train",
+      "physical_gpu": 5,
+      "pid": 379806,
+      "predictions": 0,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 1750
+    },
+    "d72fd127987252119d28098b2fc854bc": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--baseline-model",
+        "causal-lm",
+        "--llm-backbone-path",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--use-lora",
+        "--max-steps",
+        "135",
+        "--epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--model",
+        "~/.agent-studio/jobs/d50f9e7ac804510281fb1295dd9750ee/standalone.pth",
+        "--num-generations",
+        "0",
+        "--show-predictions",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "2",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/d72fd127987252119d28098b2fc854bc/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 5,
+      "pid": 455764,
+      "predictions": 87,
+      "profile": "eai",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "dc222820add558e2a3b30b93b70e6452": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--evaluation-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--archive-decisions"
+      ],
+      "log": "~/.agent-studio/jobs/dc222820add558e2a3b30b93b70e6452/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 5,
+      "pid": 466300,
+      "predictions": 4588,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "ddb1b012d835503ba547a5cdff1510d8": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--simulator-rollouts",
+        "10",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--controller-checkpoint",
+        "~/.agent-studio/jobs/4ef6210abc7a5de89c011e28dff3d20d/bc/controller.pt",
+        "--vocab",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/vocab.json",
+        "--resume-adapter",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/planner_stage1",
+        "--archive-decisions",
+        "--rollout-start",
+        "0",
+        "--rollout-stop",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/ddb1b012d835503ba547a5cdff1510d8/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 401242,
+      "predictions": 0,
+      "profile": "vlabench",
+      "rollouts": 40,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "e4a44882695d5c608e1b0a300dcf3d10": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--simulator-rollouts",
+        "10",
+        "--archive-decisions",
+        "--rollout-start",
+        "4",
+        "--rollout-stop",
+        "7"
+      ],
+      "log": "~/.agent-studio/jobs/e4a44882695d5c608e1b0a300dcf3d10/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 531980,
+      "predictions": 0,
+      "profile": "joint",
+      "rollouts": 30,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "e6daf1c0547e560996a9bd964a59a410": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--stage1-epochs",
+        "5",
+        "--batch-size",
+        "1",
+        "--output",
+        "joint",
+        "--progress-margin",
+        "0.15"
+      ],
+      "log": "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/log",
+      "operation": "native-train",
+      "physical_gpu": 0,
+      "pid": 379571,
+      "predictions": 55,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 3850
+    },
+    "e7f071c90b565ddbbf41a175c97fb85d": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--eai-max-steps",
+        "135",
+        "--vision-model",
+        "~/experiments/joint_rule_revision_full_20261206/inputs/siglip-base-patch16-224",
+        "--ce-dfa-only",
+        "--vlabench-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning_train",
+        "--control-source",
+        "/workspace/test_regr/VLABenchAgentInterface/data/control",
+        "--both-domains",
+        "--checkpoint",
+        "~/.agent-studio/jobs/e6daf1c0547e560996a9bd964a59a410/joint/joint_stage1_epoch_000.pt",
+        "--evaluation-planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--archive-decisions",
+        "--eai-training-shard",
+        "3",
+        "4"
+      ],
+      "log": "~/.agent-studio/jobs/e7f071c90b565ddbbf41a175c97fb85d/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 480816,
+      "predictions": 87,
+      "profile": "joint",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    },
+    "f7250a5e3e7d5bdaafd1d4f28c7dec8c": {
+      "arguments": [
+        "--device",
+        "cuda:0",
+        "--planner-model",
+        "~/models/Qwen/Qwen3-VL-8B-Instruct",
+        "--planning-dir",
+        "/workspace/test_regr/VLABenchAgentInterface/data/planning",
+        "--split",
+        "all",
+        "--resume-adapter",
+        "~/.agent-studio/jobs/35cef096efd0573694ea3e749882e449/standalone/planner_stage1",
+        "--archive-decisions"
+      ],
+      "log": "~/.agent-studio/jobs/f7250a5e3e7d5bdaafd1d4f28c7dec8c/log",
+      "operation": "native-evaluate",
+      "physical_gpu": 6,
+      "pid": 384710,
+      "predictions": 4500,
+      "profile": "vlabench",
+      "rollouts": 0,
+      "seed": 42,
+      "snapshot": "e82d6a6cd26d787237df74e35bc67ced93b5d65370fd4fbd6b7bb5c27248fff4",
+      "status": "completed",
+      "updates": 0
+    }
+  },
+  "joint": {
+    "by_task": {
+      "add_condiment": {
+        "exact": 100
+      },
+      "add_condiment_common_sense": {
+        "arguments": 48,
+        "exact": 52
+      },
+      "add_condiment_semantic": {
+        "arguments": 60,
+        "exact": 40
+      },
+      "add_condiment_spatial": {
+        "arguments": 86,
+        "exact": 14
+      },
+      "book_rearrange": {
+        "exact": 100
+      },
+      "cook_dishes": {
+        "arguments": 67,
+        "exact": 33
+      },
+      "density_qa": {
+        "arguments": 61,
+        "exact": 39
+      },
+      "friction_qa": {
+        "arguments": 68,
+        "exact": 32
+      },
+      "hammer_nail_and_hang_picture": {
+        "exact": 96,
+        "timeout": 4
+      },
+      "insert_bloom_flower": {
+        "arguments": 20,
+        "exact": 80
+      },
+      "insert_flower": {
+        "exact": 100
+      },
+      "insert_flower_common_sense": {
+        "arguments": 5,
+        "exact": 95
+      },
+      "insert_flower_semantic": {
+        "arguments": 23,
+        "exact": 77
+      },
+      "magnetism_qa": {
+        "arguments": 69,
+        "exact": 31
+      },
+      "reflection_qa": {
+        "arguments": 73,
+        "exact": 27
+      },
+      "select_billiards": {
+        "exact": 100
+      },
+      "select_billiards_common_sense": {
+        "arguments": 59,
+        "exact": 41
+      },
+      "select_billiards_semantic": {
+        "arguments": 9,
+        "exact": 91
+      },
+      "select_billiards_spatial": {
+        "arguments": 100
+      },
+      "select_book": {
+        "exact": 100
+      },
+      "select_book_semantic": {
+        "arguments": 12,
+        "exact": 88
+      },
+      "select_book_spatial": {
+        "arguments": 79,
+        "exact": 21
+      },
+      "select_chemistry_tube": {
+        "exact": 100
+      },
+      "select_chemistry_tube_common_sense": {
+        "exact": 100
+      },
+      "select_chemistry_tube_semantic": {
+        "arguments": 1,
+        "exact": 99
+      },
+      "select_chemistry_tube_spatial": {
+        "exact": 100
+      },
+      "select_drink": {
+        "arguments": 100
+      },
+      "select_drink_common_sense": {
+        "arguments": 26,
+        "exact": 74
+      },
+      "select_drink_semantic": {
+        "arguments": 42,
+        "exact": 58
+      },
+      "select_fruit": {
+        "exact": 100
+      },
+      "select_fruit_common_sense": {
+        "arguments": 3,
+        "exact": 97
+      },
+      "select_fruit_semantic": {
+        "arguments": 1,
+        "exact": 99
+      },
+      "select_fruit_spatial": {
+        "arguments": 100
+      },
+      "select_nth_largest_poker": {
+        "arguments": 65,
+        "exact": 35
+      },
+      "select_poker": {
+        "exact": 100
+      },
+      "select_poker_semantic": {
+        "arguments": 15,
+        "exact": 85
+      },
+      "select_poker_spatial": {
+        "arguments": 65,
+        "exact": 35
+      },
+      "select_toy": {
+        "arguments": 4,
+        "exact": 96
+      },
+      "select_toy_common_sense": {
+        "arguments": 3,
+        "exact": 97
+      },
+      "select_toy_semantic": {
+        "arguments": 3,
+        "exact": 97
+      },
+      "select_toy_spatial": {
+        "exact": 100
+      },
+      "speed_of_sound_qa": {
+        "arguments": 61,
+        "exact": 39
+      },
+      "take_chemistry_experiment": {
+        "skills": 100
+      },
+      "texas_holdem": {
+        "arguments": 20,
+        "skills": 80
+      },
+      "thermal_expansion_qa": {
+        "arguments": 61,
+        "exact": 39
+      }
+    },
+    "eai_all": {
+      "exact": 102,
+      "n": 438,
+      "native": 390,
+      "observed": 415,
+      "over_100_labels": 34,
+      "reference_accepted": 427,
+      "repeated_pair": 37,
+      "timeout": 23,
+      "timeout_with_accepted_reference": 13,
+      "unresolved": 0
+    },
+    "eai_heldout": {
+      "exact": 19,
+      "n": 88,
+      "native": 82,
+      "observed": 87,
+      "over_100_labels": 1,
+      "reference_accepted": 88,
+      "repeated_pair": 2,
+      "timeout": 1,
+      "timeout_with_accepted_reference": 1,
+      "unresolved": 0
+    },
+    "eai_scorer_disagreements": [
+      "packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19",
+      "preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25",
+      "washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44",
+      "201_1",
+      "setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51",
+      "packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29",
+      "bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46",
+      "clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51",
+      "223_2",
+      "548_2",
+      "putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44",
+      "packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07",
+      "102_1",
+      "258_2",
+      "995_2",
+      "183_2",
+      "229_1",
+      "310_2",
+      "721_2",
+      "764_2",
+      "putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17",
+      "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42",
+      "cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16",
+      "putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09",
+      "996_2"
+    ],
+    "eai_timeouts": [
+      "assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48",
+      "cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44",
+      "preserving_food_0_Rs_int_0_2021-08-25_15-53-33",
+      "chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16",
+      "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59",
+      "preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24",
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32",
+      "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33",
+      "429_2",
+      "cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24",
+      "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08",
+      "sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16",
+      "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17",
+      "serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22",
+      "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59",
+      "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01",
+      "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11",
+      "cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48",
+      "filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54",
+      "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24",
+      "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47"
+    ],
+    "eai_train": {
+      "exact": 83,
+      "n": 350,
+      "native": 308,
+      "observed": 328,
+      "over_100_labels": 33,
+      "reference_accepted": 339,
+      "repeated_pair": 35,
+      "timeout": 22,
+      "timeout_with_accepted_reference": 12,
+      "unresolved": 0
+    },
+    "simulator": {
+      "ik_failure": 18,
+      "ik_failures": 26179,
+      "ik_recoveries": 7664,
+      "max_steps": 77,
+      "n": 100,
+      "physics_failure": 1,
+      "steps": 36866,
+      "success": 4,
+      "valid": 99
+    },
+    "simulator_by_task": {
+      "add_condiment": {
+        "ik_failure": 5,
+        "max_steps": 5
+      },
+      "insert_flower": {
+        "ik_failure": 2,
+        "max_steps": 8
+      },
+      "select_book": {
+        "max_steps": 9,
+        "success": 1
+      },
+      "select_chemistry_tube": {
+        "ik_failure": 3,
+        "max_steps": 4,
+        "success": 3
+      },
+      "select_drink": {
+        "ik_failure": 3,
+        "max_steps": 7
+      },
+      "select_fruit": {
+        "ik_failure": 2,
+        "max_steps": 8
+      },
+      "select_mahjong": {
+        "ik_failure": 2,
+        "max_steps": 7,
+        "physics_failure": 1
+      },
+      "select_painting": {
+        "max_steps": 10
+      },
+      "select_poker": {
+        "max_steps": 10
+      },
+      "select_toy": {
+        "ik_failure": 1,
+        "max_steps": 9
+      }
+    },
+    "vlabench": {
+      "arguments": 1409,
+      "exact": 2907,
+      "pick_lift": 800,
+      "skills": 180,
+      "timeout": 4,
+      "valid": 4496
+    },
+    "vlabench_errors": {
+      "Complex/hammer_nail_and_hang_picture/example45": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example45",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1041,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example46": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example46",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1042,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example68": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example68",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1066,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example78": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example78",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1077,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      }
+    }
+  },
+  "paired": {
+    "eai": {
+      "both": 415,
+      "neither": 23
+    },
+    "eai_heldout": {
+      "both": 87,
+      "neither": 1
+    },
+    "exact": {
+      "both": 74,
+      "joint_only": 28,
+      "neither": 282,
+      "standalone_only": 54
+    },
+    "exact_heldout": {
+      "both": 14,
+      "joint_only": 5,
+      "neither": 63,
+      "standalone_only": 6
+    },
+    "sim": {
+      "both": 2,
+      "joint_only": 2,
+      "neither": 92,
+      "standalone_only": 4
+    },
+    "vlabench": {
+      "both": 2665,
+      "joint_only": 242,
+      "neither": 1274,
+      "standalone_only": 319
+    }
+  },
+  "standalone": {
+    "by_task": {
+      "add_condiment": {
+        "exact": 100
+      },
+      "add_condiment_common_sense": {
+        "arguments": 57,
+        "exact": 43
+      },
+      "add_condiment_semantic": {
+        "arguments": 63,
+        "exact": 37
+      },
+      "add_condiment_spatial": {
+        "arguments": 79,
+        "exact": 21
+      },
+      "book_rearrange": {
+        "exact": 100
+      },
+      "cook_dishes": {
+        "arguments": 70,
+        "exact": 30
+      },
+      "density_qa": {
+        "arguments": 61,
+        "exact": 39
+      },
+      "friction_qa": {
+        "arguments": 68,
+        "exact": 32
+      },
+      "hammer_nail_and_hang_picture": {
+        "exact": 96,
+        "timeout": 4
+      },
+      "insert_bloom_flower": {
+        "arguments": 20,
+        "exact": 80
+      },
+      "insert_flower": {
+        "exact": 100
+      },
+      "insert_flower_common_sense": {
+        "arguments": 2,
+        "exact": 98
+      },
+      "insert_flower_semantic": {
+        "arguments": 23,
+        "exact": 77
+      },
+      "magnetism_qa": {
+        "arguments": 69,
+        "exact": 31
+      },
+      "reflection_qa": {
+        "arguments": 73,
+        "exact": 27
+      },
+      "select_billiards": {
+        "exact": 100
+      },
+      "select_billiards_common_sense": {
+        "exact": 100
+      },
+      "select_billiards_semantic": {
+        "exact": 100
+      },
+      "select_billiards_spatial": {
+        "exact": 100
+      },
+      "select_book": {
+        "exact": 100
+      },
+      "select_book_semantic": {
+        "arguments": 63,
+        "exact": 37
+      },
+      "select_book_spatial": {
+        "arguments": 85,
+        "exact": 15
+      },
+      "select_chemistry_tube": {
+        "exact": 100
+      },
+      "select_chemistry_tube_common_sense": {
+        "exact": 100
+      },
+      "select_chemistry_tube_semantic": {
+        "arguments": 1,
+        "exact": 99
+      },
+      "select_chemistry_tube_spatial": {
+        "exact": 100
+      },
+      "select_drink": {
+        "arguments": 100
+      },
+      "select_drink_common_sense": {
+        "arguments": 47,
+        "exact": 53
+      },
+      "select_drink_semantic": {
+        "arguments": 47,
+        "exact": 53
+      },
+      "select_fruit": {
+        "exact": 100
+      },
+      "select_fruit_common_sense": {
+        "exact": 100
+      },
+      "select_fruit_semantic": {
+        "arguments": 1,
+        "exact": 99
+      },
+      "select_fruit_spatial": {
+        "arguments": 100
+      },
+      "select_nth_largest_poker": {
+        "arguments": 66,
+        "exact": 34
+      },
+      "select_poker": {
+        "exact": 100
+      },
+      "select_poker_semantic": {
+        "arguments": 29,
+        "exact": 71
+      },
+      "select_poker_spatial": {
+        "arguments": 66,
+        "exact": 34
+      },
+      "select_toy": {
+        "exact": 100
+      },
+      "select_toy_common_sense": {
+        "exact": 100
+      },
+      "select_toy_semantic": {
+        "exact": 100
+      },
+      "select_toy_spatial": {
+        "exact": 100
+      },
+      "speed_of_sound_qa": {
+        "arguments": 61,
+        "exact": 39
+      },
+      "take_chemistry_experiment": {
+        "skills": 100
+      },
+      "texas_holdem": {
+        "skills": 100
+      },
+      "thermal_expansion_qa": {
+        "arguments": 61,
+        "exact": 39
+      }
+    },
+    "eai_all": {
+      "exact": 128,
+      "n": 438,
+      "native": 384,
+      "observed": 415,
+      "over_100_labels": 31,
+      "reference_accepted": 427,
+      "repeated_pair": 24,
+      "timeout": 23,
+      "timeout_with_accepted_reference": 13,
+      "unresolved": 0
+    },
+    "eai_heldout": {
+      "exact": 20,
+      "n": 88,
+      "native": 82,
+      "observed": 87,
+      "over_100_labels": 6,
+      "reference_accepted": 88,
+      "repeated_pair": 2,
+      "timeout": 1,
+      "timeout_with_accepted_reference": 1,
+      "unresolved": 0
+    },
+    "eai_scorer_disagreements": [
+      "setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51",
+      "cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36",
+      "bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46",
+      "clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51",
+      "417_1",
+      "223_2",
+      "487_1",
+      "826_1",
+      "packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19",
+      "washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44",
+      "27_2",
+      "815_2",
+      "813_2",
+      "183_2",
+      "229_1",
+      "310_2",
+      "721_2",
+      "764_2",
+      "putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17",
+      "filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42",
+      "cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16",
+      "putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09",
+      "954_2",
+      "190_1",
+      "710_1",
+      "putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44",
+      "organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54",
+      "packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07",
+      "850_1",
+      "856_1",
+      "102_1"
+    ],
+    "eai_timeouts": [
+      "preserving_food_0_Rs_int_0_2021-08-25_15-53-33",
+      "chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16",
+      "laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59",
+      "assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37",
+      "making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48",
+      "cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44",
+      "429_2",
+      "cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24",
+      "cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08",
+      "sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16",
+      "serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17",
+      "serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22",
+      "cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59",
+      "sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01",
+      "packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11",
+      "cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48",
+      "filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54",
+      "organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24",
+      "storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47",
+      "preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24",
+      "rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21",
+      "cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32",
+      "thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33"
+    ],
+    "eai_train": {
+      "exact": 108,
+      "n": 350,
+      "native": 302,
+      "observed": 328,
+      "over_100_labels": 25,
+      "reference_accepted": 339,
+      "repeated_pair": 22,
+      "timeout": 22,
+      "timeout_with_accepted_reference": 12,
+      "unresolved": 0
+    },
+    "simulator": {
+      "ik_failure": 8,
+      "ik_failures": 35193,
+      "ik_recoveries": 9603,
+      "max_steps": 86,
+      "n": 100,
+      "steps": 35854,
+      "success": 6,
+      "valid": 100
+    },
+    "simulator_by_task": {
+      "add_condiment": {
+        "max_steps": 10
+      },
+      "insert_flower": {
+        "max_steps": 10
+      },
+      "select_book": {
+        "ik_failure": 4,
+        "max_steps": 6
+      },
+      "select_chemistry_tube": {
+        "ik_failure": 1,
+        "max_steps": 7,
+        "success": 2
+      },
+      "select_drink": {
+        "max_steps": 10
+      },
+      "select_fruit": {
+        "ik_failure": 1,
+        "max_steps": 9
+      },
+      "select_mahjong": {
+        "max_steps": 10
+      },
+      "select_painting": {
+        "max_steps": 6,
+        "success": 4
+      },
+      "select_poker": {
+        "ik_failure": 1,
+        "max_steps": 9
+      },
+      "select_toy": {
+        "ik_failure": 1,
+        "max_steps": 9
+      }
+    },
+    "vlabench": {
+      "arguments": 1312,
+      "exact": 2984,
+      "pick_lift": 800,
+      "skills": 200,
+      "timeout": 4,
+      "valid": 4496
+    },
+    "vlabench_errors": {
+      "Complex/hammer_nail_and_hang_picture/example45": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example45",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1041,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example46": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example46",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1042,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example68": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example68",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1066,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      },
+      "Complex/hammer_nail_and_hang_picture/example78": {
+        "episode_id": "Complex/hammer_nail_and_hang_picture/example78",
+        "error_type": "SemanticSearchLimitExceeded",
+        "example": 1077,
+        "message": "bounded semantic reachability exceeded 10000 state expansions; feasibility is unknown (no hard constraint was relaxed)"
+      }
+    }
+  }
+}
