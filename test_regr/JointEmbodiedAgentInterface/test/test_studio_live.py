@@ -348,6 +348,171 @@ def test_guard_ledger_next_renewal_and_breach():
         (1, 2, "discharged"), (2, 3, "breached")]
 
 
+@pytest.mark.parametrize("index", [0, 2])
+def test_observation_progress_without_action(joint, index, tmp_path):
+    task = TASKS[index]
+    scene = Scene(task)
+    first, second, *_ = scene.actions
+    facts = dict(ready=False, safe=True)
+    scene.observe = lambda: (scene.context, dict(success=False, facts=dict(facts)))
+    vocab = getattr(joint, task[0] + "_vocabulary")
+    spec = dict(temporal={"wait": f"responseL(did_{first}('op'),obs_ready('op'))",
+                          "next": f"nextL(did_{first}('op'),did_{second}('op'))",
+                          "safe": "alwaysL(obs_safe('op'))"},
+                hmm=dict(symbols=list(scene.actions), initial=[.5,.5],
+                         transition=[[.5,.5],[.5,.5]], emission=[[.25]*4]*2,
+                         sensor_likelihoods={"obs_ready":[.8,.2]}))
+    def controller():
+        return LiveSession(spec, scene, vocab, lambda ctx: joint.dfa_for(task[0], ctx),
+                           lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    session = controller()
+    start = session.frame(0)
+    assert start["state"]["belief"] == pytest.approx([.2,.8])
+    session.decide(start, 0)
+    active = session.frame(1)
+    assert active["state"]["pending"] == ["next", "wait"]
+    facts["ready"] = True
+    session.decide(active, -1)
+    changed = session.frame(2)
+    assert changed["state"]["pending"] == ["next"]
+    assert changed["state"]["belief"] == pytest.approx([.8,.2])
+    assert changed["state"]["dfa"] == active["state"]["dfa"]
+    assert changed["history"] == [first] and changed["plan"] == [second]
+    assert changed["guard"]["counts"]["discharged"] == 1
+    session.refresh()
+    assert session.frame(3)["state"] == changed["state"]
+    assert session.frame(3)["sensors"] == changed["sensors"]
+    path = tmp_path / "observations.json"
+    session.save_state(path, "same", 3)
+    restored = controller()
+    restored.restore_state(path, "same", 3)
+    for key in ("state", "choices", "guard", "history", "sensors"):
+        assert restored.frame(4)[key] == changed[key]
+    facts["safe"] = False
+    restored.decide(restored.frame(4), 1)
+    denied = restored.frame(5)
+    assert scene.calls == [first] and not denied["plan"]
+    assert "safe" in denied["sensors"]["blocked"]
+    assert all(c["conditional"] == 0 for c in denied["choices"])
+    facts["safe"] = True
+    restored.refresh()
+    assert not restored.frame(6)["plan"]
+    restored.edit_rules(denied, {"ready": "eventuallyL(obs_ready('op'))"})
+    assert not restored.frame(7)["state"]["pending"]
+
+
+def test_missing_evidence_and_unconfirmed_goal_cannot_authorize_stop(joint):
+    scene = Scene(TASKS[2])
+    first, second, *_ = scene.actions
+    ready = None
+    goal = False
+    scene.observe = lambda: (scene.context, dict(success=goal, facts=dict(ready=ready)))
+    vocab = joint.vlabench_vocabulary
+    spec = dict(temporal={"ready": "alwaysL(obs_ready('op'))",
+                          "place": f"eventuallyL(did_{second}('op'))",
+                          "goal": "eventuallyL(obs_goal('op'))"})
+    session = LiveSession(spec, scene, vocab, lambda ctx: joint.dfa_for("vlabench", ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    frame = session.frame(0)
+    assert "Unknown observation" in frame["sensors"]["blocked"] and not frame["plan"]
+    ready = True
+    session.decide(frame, -1)
+    frame = session.frame(1)
+    assert frame["plan"][-1] == second
+    session.decide(frame, 0)
+    session.decide(session.frame(2), 1)
+    waiting = session.frame(3)
+    assert not waiting["stop"] and waiting["state"]["pending"] == ["goal"]
+    goal = True
+    session.decide(waiting, -1)
+    final = session.frame(4)
+    assert final["stop"] and final["terminal"] and not final["state"]["pending"]
+    assert final["history"] == scene.calls == [first, second]
+
+
+def test_next_sensor_forecast_requires_real_measurement_to_stop(joint):
+    scene = Scene(TASKS[2])
+    first, second, *_ = scene.actions
+    ready = False
+    scene.observe = lambda: (scene.context, dict(success=False, facts=dict(ready=ready)))
+    vocab = joint.vlabench_vocabulary
+    # Uniform logits give both fruits equal support. Specify the requested fruit.
+    rules = {"pick": f"eventuallyL(did_{first}('op'))",
+             "place": f"eventuallyL(did_{second}('op'))",
+             "verify": f"nextL(did_{second}('op'),obs_ready('op'))"}
+    session = LiveSession(dict(temporal=rules, horizon=2), scene, vocab,
+                          lambda ctx: joint.dfa_for("vlabench", ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    start = session.frame(0)
+    assert start["plan"] == [first, second]
+    assert not scene.calls
+    session.decide(start, 0)
+    after_pick = session.frame(1)
+    assert after_pick["plan"] == [second]
+    session.decide(after_pick, 1)
+    waiting = session.frame(2)
+    assert waiting["state"]["pending"] == ["verify"] and not waiting["stop"]
+    assert all(c["blocked"] for c in waiting["choices"])
+    ready = True
+    session.decide(waiting, -1)
+    assert session.frame(3)["stop"]
+    assert scene.calls == [first, second]
+
+
+def test_sensor_round_trip_invalidates_preview_even_when_facts_match(joint):
+    scene = Scene(TASKS[2])
+    first, second, *_ = scene.actions
+    ready = False
+    scene.observe = lambda: (scene.context, dict(success=False, facts=dict(ready=ready)))
+    vocab = joint.vlabench_vocabulary
+    spec = dict(temporal={"place": f"eventuallyL(did_{second}('op'))"},
+                hmm=dict(symbols=list(scene.actions), initial=[.5, .5],
+                         transition=[[.5, .5], [.5, .5]], emission=[[.25]*4]*2,
+                         sensor_likelihoods={"obs_ready": [.9, .4]}))
+    session = LiveSession(spec, scene, vocab, lambda ctx: joint.dfa_for("vlabench", ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    preview = session.frame(0)
+    ready = True
+    session.refresh()
+    ready = False
+    session.refresh()
+    current = session.frame(1)
+    assert current["sensors"]["facts"] == preview["sensors"]["facts"]
+    assert current["state"]["belief"] != pytest.approx(preview["state"]["belief"])
+    session.decide(preview, 0)
+    assert not scene.calls and not session.history
+    assert "Replanned" in session.last["status"]
+    session.decide(session.frame(2), 0)
+    assert scene.calls == [first]
+
+
+@pytest.mark.parametrize("invalid", ["false", 0, 1, [], {}])
+def test_goal_sensor_rejects_non_boolean_evidence(invalid):
+    from domiknows.embodiedAgent.agent_studio.live_temporal import sensor_facts
+
+    with pytest.raises(ValueError, match="obs_goal"):
+        sensor_facts({"success": invalid})
+    for valid in (True, False, None):
+        assert sensor_facts({"success": valid})["obs_goal"] is valid
+
+
+def test_failed_action_can_change_observed_state(joint):
+    scene = Scene(TASKS[0])
+    scene.applied = False
+    scene.observe = lambda: (scene.context, dict(success=False, witnesses={"open_cabinet": bool(scene.calls)}))
+    vocab = joint.eai_vocabulary
+    session = LiveSession(dict(temporal={"seen": "eventuallyL(obs_witness_open_cabinet('op'))",
+                                        "action": "eventuallyL(did_open_cabinet('op'))"}),
+                          scene, vocab, lambda ctx: joint.dfa_for("eai", ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    initial = session.frame(0)
+    session.decide(initial, 0)
+    result = session.frame(1)
+    assert result["state"]["pending"] == ["action"]
+    assert result["history"] == [] and result["state"]["dfa"] == initial["state"]["dfa"]
+    assert not session.prefix and not result["stop"]
+
+
 def test_hmm_reweighting_and_rule_changes(joint):
     scene = Scene(TASKS[3])
     first, second = list(scene.actions)[:2]

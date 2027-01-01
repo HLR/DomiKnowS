@@ -9,7 +9,8 @@ from uuid import uuid4
 
 import torch
 
-from domiknows.embodiedAgent.temporal import compile_temporal_constraints
+from domiknows.embodiedAgent.agent_studio.live_temporal import LiveTemporal, sensor_facts
+from domiknows.embodiedAgent.temporal import TemporalState
 from domiknows.embodiedAgent.agent_studio.live_guard import LiveGuard, check
 from domiknows.guard import MET
 
@@ -39,6 +40,7 @@ class LiveSession:
             self.labels[name] = ids
         self.events = {name: {"did_" + a: a == name for a in self.actions} for name in self.actions}
         self.belief = None
+        self.sensor_likelihoods = {}
         if "hmm" in spec:
             from domiknows.generation import DiscreteHMM
             config = spec["hmm"]
@@ -51,12 +53,22 @@ class LiveSession:
                 if not torch.allclose(matrix.sum(-1), torch.ones_like(matrix.sum(-1)), rtol=0, atol=1e-7):
                     raise ValueError("HMM probability rows must sum to one")
             self.belief = self.hmm.initial
+            for key, row in config.get("sensor_likelihoods", {}).items():
+                if (not key.startswith("obs_") or len(row) != len(self.belief)
+                        or any(type(p) not in (int, float) or not 0 < p < 1 for p in row)):
+                    raise ValueError("Expected one sensor probability strictly between 0 and 1 per HMM state")
+                self.sensor_likelihoods[key] = row
         self.rules = dict(spec["temporal"])
-        self.program = compile_temporal_constraints(self.rules, ["did_" + a for a in self.actions])
-        self.monitor = self.program.automaton.start_state
-        self.round_complete = False
+        initial = sensor_facts(self.observation)
+        if self.sensor_likelihoods.keys() - initial.keys():
+            raise ValueError("Declare each HMM sensor in the initial observation")
+        self.condition({}, initial)
+        self.journal = [dict(at=0, facts=initial)]
+        self.temporal = LiveTemporal(self.rules, self.events, initial)
+        self.temporal.observe(initial, 0)
         self.dfa = self.policy.start_state
-        self.states, self.monitors = [self.dfa], [self.monitor]
+        self.states, self.monitors = [self.dfa], [self.program.automaton.start_state]
+        self.node(self.dfa, self.monitor)
         self.history, self.prefix = [], ()
         self.guard = LiveGuard(spec, self.actions, self.context.get("entities", ()))
         self.duties = ()
@@ -66,6 +78,41 @@ class LiveSession:
         self.terminal = bool(self.observation['success'] or self.observation.get("ended"))
         self.cache = {}
         self.distributions = {}
+
+    @property
+    def monitor(self):
+        return self.temporal.monitor
+
+    @property
+    def program(self):
+        return self.temporal.program
+
+    @property
+    def round_complete(self):
+        return self.temporal.completed
+
+    def ledger(self):
+        return self.guard.report(self.duties, self.program, self.events, self.history,
+                                 self.terminal, trace=self.temporal.trace)
+
+    def condition(self, prior, facts):
+        """Bayes update for new measurements without advancing the action clock."""
+        for key, row in self.sensor_likelihoods.items():
+            value = facts.get(key)
+            if value is None or value == prior.get(key):
+                continue
+            likelihood = self.belief.new_tensor(row)
+            weighted = self.belief * (likelihood if value else 1 - likelihood)
+            self.belief = weighted / weighted.sum()
+
+    def observe(self):
+        facts = sensor_facts(self.observation)
+        if facts != self.temporal.facts:
+            self.condition(self.temporal.facts, facts)
+            self.journal.append(dict(at=len(self.history), facts=facts))
+            self.temporal.observe(facts, len(self.history))
+            self.node(self.dfa, self.monitor)
+        self.terminal = bool(self.observation.get("success") or self.observation.get("ended"))
 
     @torch.inference_mode()
     def score(self, prefix, ids):
@@ -108,15 +155,17 @@ class LiveSession:
             closed = self.policy.adapter.finish(semantic)
             if closed is None or not self.policy.program.check_events(closed.events):
                 bad, dfa = "operation boundary", None
-        monitor = self.program.step(monitor, self.events[name])
+        monitor = (None if self.temporal.blocked else
+                   self.program.step(monitor, {**self.events[name], **self.temporal.facts}))
         return dfa, monitor, bad
 
-    def stop(self, dfa, monitor, completed=False, duties=None):
-        if dfa is None or monitor is None or any(
+    def stop(self, dfa, monitor, completed=False, duties=None, *, forecast=False):
+        if self.temporal.blocked or dfa is None or monitor is None or any(
                 d.state != MET for d in (self.duties if duties is None else duties)):
             return False
         end = self.policy.step(dfa, self.vocab.eos_label)
-        return end is not None and self.policy.is_accepting(end) and not monitor.pending and (
+        pending = monitor.pending - self.temporal.awaiting if forecast else monitor.pending
+        return end is not None and self.policy.is_accepting(end) and not pending and (
             not self.program.recurring or self.round_complete or completed or not monitor.owed)
 
     def predict(self, belief, name):
@@ -128,6 +177,8 @@ class LiveSession:
         return mass, (weighted / mass) @ self.hmm.transition if mass else None
 
     def plan(self):
+        if self.temporal.blocked:
+            return []
         # Width-limited receding-horizon search on this observation, including EOS.
         beam = [(0., [], self.prefix, self.dfa, self.monitor, self.round_complete, self.belief, self.duties)]
         checks = {a: self.guard.checks(a, self.observation, len(self.history)) for a in self.actions}
@@ -159,7 +210,7 @@ class LiveSession:
                     path = names + [name]
                     completed_round = prior_round or (m is not None and not m.owed)
                     if all(d.state == MET for d in projected) and (
-                            not self.constraints or self.stop(d, m, completed_round, projected)):
+                            not self.constraints or self.stop(d, m, completed_round, projected, forecast=True)):
                         final = cost + self.score(prefix + ids, (self.vocab.eos_label,))
                         if math.isfinite(final):
                             completed.append((final, path))
@@ -200,8 +251,12 @@ class LiveSession:
                 if bad is not None:
                     violations.append(f"DFA rejected {bad}")
                 if m is None:
-                    failed = self.program.violations(self.monitor, self.events[name]) if self.monitor else []
-                    violations.append("Büchi guard violation" + (" · " + ", ".join(failed) if failed else ""))
+                    if self.temporal.blocked:
+                        reasons.append(self.temporal.blocked)
+                    else:
+                        values = {**self.events[name], **self.temporal.facts}
+                        failed = self.program.violations(self.monitor, values) if self.monitor else []
+                        violations.append("Büchi guard violation" + (" · " + ", ".join(failed) if failed else ""))
                 if self.constraints:
                     reasons.extend(violations)
                 if not math.isfinite(score):
@@ -229,7 +284,8 @@ class LiveSession:
         if plan and any(c["name"] == plan[0] and c["denied"] for c in choices):
             plan = []
         return dict(revision=revision, rules=self.rules, state=state, choices=choices,
-                    guard=self.guard.report(self.duties, self.program, self.events, self.history, self.terminal),
+                    guard=self.ledger(), sensors=dict(facts=self.temporal.facts, latest=self.temporal.latest,
+                        blocked=self.temporal.blocked, samples=len(self.journal)),
                     observation=self.observation, history=list(self.history), last=self.last,
                     plan=plan,
                     terminal=self.terminal, stop=self.stop(self.dfa, self.monitor))
@@ -238,33 +294,27 @@ class LiveSession:
         # Replay the confirmed prefix without simulator calls. Retain model
         # caches, grounding blocks and failure exclusions for this observation.
         try:
-            program = compile_temporal_constraints(rules, ["did_" + a for a in self.actions])
-            monitor = program.automaton.start_state
-            completed = False
-            for step, name in enumerate(self.history, 1):
-                event = self.events[name]
-                target = program.step(monitor, event)
-                if target is None:
-                    failed = ", ".join(program.violations(monitor, event))
-                    raise ValueError(f"{failed} rejects confirmed step {step} ({name})")
-                monitor = target
-                completed |= not monitor.owed
+            keys = set().union(*(row["facts"] for row in self.journal))
+            temporal = LiveTemporal(rules, self.events, keys)
+            for _ in temporal.replay(self.history, self.journal):
+                if temporal.failed:
+                    raise ValueError(temporal.blocked)
         except Exception as exc:
             # Native graph constructors can raise operator-specific errors.
             self.last = dict(status="Edit rejected · previous rules still active",
                              error=str(exc)[:500] or type(exc).__name__, draft=rules)
             return
-        self.rules, self.program = dict(rules), program
+        self.rules, self.temporal = dict(rules), temporal
         self.monitor_since = len(self.history)
-        self.monitor, self.round_complete = monitor, completed
-        self.monitors = [program.automaton.start_state]
-        self.node(self.dfa, monitor)
+        self.monitors = [self.program.automaton.start_state]
+        self.node(self.dfa, self.monitor)
         self.last = dict(status="Temporal rules applied · Replanned", previous={
             key: frame[key] for key in ("rules", "choices", "plan", "state", "stop")
         })
 
     def _identity(self):
-        return dict(guard=self.guard.config, actions={k: list(v) for k, v in self.actions.items()},
+        return dict(guard=self.guard.config, sensor_likelihoods=self.sensor_likelihoods,
+                    actions={k: list(v) for k, v in self.actions.items()},
                     labels={k: list(v) for k, v in self.labels.items()},
                     entities=list(self.context.get("entities", ())),
                     eos=self.vocab.eos_label, constraints=self.constraints,
@@ -274,14 +324,16 @@ class LiveSession:
                         transition=self.hmm.transition.tolist(), emission=self.hmm.emission.tolist()))
 
     def _progress(self):
-        return dict(guard=self.guard.report(self.duties, self.program, self.events, self.history, self.terminal),
+        return dict(guard=self.ledger(), facts=self.temporal.facts, blocked=self.temporal.blocked,
                     prefix=list(self.prefix), completed_round=self.round_complete,
                     pending=sorted(self.monitor.pending), owed=sorted(self.monitor.owed),
                     belief=None if self.belief is None else self.belief.tolist())
 
     def save_state(self, path, episode_id, revision, *, dispatching=None):
         """Publish one complete checkpoint, or mark an unresolved simulator dispatch."""
-        data = dict(version=2, episode=episode_id, revision=revision, dispatching=dispatching,
+        data = dict(version=3, episode=episode_id, revision=revision, dispatching=dispatching,
+                    journal=self.journal,
+                    monitor_ids=[[sorted(s.pending), sorted(s.owed)] for s in self.monitors],
                     evidence=self.guard.evidence(self.observation, len(self.history)),
                     identity=self._identity(), rules=self.rules, monitor_since=self.monitor_since,
                     history=self.history, rejected=self.rejected, progress=self._progress(),
@@ -294,7 +346,7 @@ class LiveSession:
     def restore_state(self, path, episode_id, revision):
         """Rebuild the product against the same environment without dispatching actions."""
         data = json.loads(Path(path).read_text(encoding="utf8"))
-        if (data.get("version") != 2 or data.get("episode") != episode_id
+        if (data.get("version") != 3 or data.get("episode") != episode_id
                 or data.get("revision") != revision or data.get("identity") != self._identity()):
             raise ValueError("Checkpoint does not match this episode, revision or model")
         if data.get("dispatching") is not None:
@@ -306,47 +358,62 @@ class LiveSession:
             raise ValueError("Invalid or stale confirmed action history")
         candidate = copy(self)
         candidate.rules = data["rules"]
-        candidate.program = compile_temporal_constraints(candidate.rules, ["did_" + a for a in self.actions])
-        candidate.monitor = candidate.program.automaton.start_state
+        candidate.journal = data["journal"]
+        keys = set().union(*(row["facts"] for row in candidate.journal))
+        candidate.temporal = LiveTemporal(candidate.rules, self.events, keys)
         candidate.monitor_since = data["monitor_since"]
         candidate.dfa = self.policy.start_state
         candidate.states, candidate.monitors = [candidate.dfa], [candidate.monitor]
-        candidate.prefix, candidate.round_complete = (), False
+        candidate.prefix = ()
         candidate.duties = ()
         if self.belief is not None:
             candidate.belief = self.hmm.initial
         # Rebuild display IDs in the same order as the menus shown at each step.
-        for i, name in enumerate(history):
+        for i in candidate.temporal.replay(history, candidate.journal, condition=candidate.condition):
             if i == candidate.monitor_since:
                 candidate.monitors = [candidate.program.automaton.start_state]
                 candidate.node(candidate.dfa, candidate.monitor)
+            if i == len(history):
+                continue
+            name = history[i]
             for label in self.labels:
                 dfa, monitor, _ = candidate.transition(candidate.dfa, candidate.monitor, label)
                 candidate.node(dfa, monitor)
-            candidate.dfa, candidate.monitor, _ = candidate.transition(candidate.dfa, candidate.monitor, name)
+            candidate.dfa, target, _ = candidate.transition(candidate.dfa, candidate.monitor, name)
             mass, candidate.belief = candidate.predict(candidate.belief, name)
-            if not mass or candidate.dfa is None or candidate.monitor is None:
+            if not mass or candidate.dfa is None or target is None:
                 raise ValueError(f"Invalid confirmed step {i+1} ({name})")
             candidate.prefix += self.labels[name]
             candidate.duties = self.guard.advance(candidate.duties, name, i + 1)
-            candidate.round_complete |= not candidate.monitor.owed
         if candidate.monitor_since == len(history):
             candidate.monitors = [candidate.program.automaton.start_state]
             candidate.node(candidate.dfa, candidate.monitor)
+        # Menus shown between sensor readings can discover additional display
+        # states. Restore their numbering without trusting them for progression.
+        candidate.monitors = [TemporalState(frozenset(p), frozenset(o)) for p, o in data["monitor_ids"]]
+        if (not candidate.monitors or candidate.monitors[0] != candidate.program.automaton.start_state
+                or len(set(candidate.monitors)) != len(candidate.monitors)
+                or any((s.pending | s.owed) - candidate.rules.keys() for s in candidate.monitors)):
+            raise ValueError("Invalid monitor display state map")
         candidate.history = history
+        candidate.node(candidate.dfa, candidate.monitor)
+        candidate.terminal = data["terminal"]
         if candidate._progress() != data["progress"]:
             raise ValueError("Checkpoint does not match replayed product state")
         candidate.history, candidate.rejected = history, data["rejected"]
-        candidate.terminal = bool(self.terminal or data["terminal"] or self.observation.get("ended"))
+        candidate.observe()
+        candidate.terminal |= data["terminal"]
         candidate.last = dict(status=f"Restored revision {revision} · Replanned",
                               previously_unknown=data["evidence"]["pending"])
         candidate.cache, candidate.distributions = {}, {}
         self.__dict__.update(vars(candidate))
 
-    def refresh(self):
+    def refresh(self, *, defer=False):
         self.context, self.observation = self.sim.observe()
         self.cache.clear()
         self.distributions.clear()
+        if not defer:
+            self.observe()
 
     def decide(self, frame, index):
         if index == -1:
@@ -367,8 +434,15 @@ class LiveSession:
         projected, denied = self.guard.evaluate(checks, self.duties, name, len(self.history) + 1)
         self.last["edge"] = dict(edge, guard=checks)
         self.terminal = bool(self.observation.get("success") or self.observation.get("ended"))
-        if denied or self.terminal or name in self.rejected or frame["history"] != self.history:
-            reason = denied or "Observation or action prefix changed"
+        # A sensor can return to its old value after changing the posterior
+        # or the monitor. Identical refreshes do not append journal entries.
+        preview = frame.get("sensors", {})
+        changed = (preview.get("samples") != len(self.journal)
+                   or preview.get("facts") != self.temporal.facts)
+        if (denied or self.terminal or name in self.rejected or frame["history"] != self.history
+                or frame["rules"] != self.rules
+                or self.temporal.blocked or changed):
+            reason = denied or self.temporal.blocked or "Observation or action prefix changed"
             self.last.update(status=reason + " · Replanned", previous_plan=frame["plan"],
                              edge=dict(edge, blocked=reason, conditional=0, guard=checks, denied=denied))
             return
@@ -376,7 +450,7 @@ class LiveSession:
         if self.constraints and (bad or m is None):
             raise RuntimeError("Decision no longer admissible")
         confirmed, receipt = self.sim.execute(name)
-        self.refresh()
+        self.refresh(defer=True)
         witnesses = self.observation.get("witnesses", {})
         if confirmed and name in witnesses:
             witness = check("execution_evidence_verified", {"segment": len(self.history)},
@@ -395,12 +469,12 @@ class LiveSession:
             self.rejected.clear()
             self.history.append(name)
             self.prefix += self.labels[name]
-            self.dfa, self.monitor = d, m
-            self.round_complete |= m is not None and not m.owed
+            self.dfa = d
+            self.temporal.action(name, len(self.history))
         elif self.replanning and isinstance(receipt, dict) and receipt.get("exclude"):
             self.rejected[name] = receipt["reason"]
             self.last["status"] += " · " + receipt["reason"] + " · Replanned"
-        self.terminal = bool(self.observation["success"] or self.observation.get("ended"))
+        self.observe()
         if self.terminal and not self.observation["success"]:
             self.last["status"] += " · Episode ended without goal"
         elif self.terminal and not self.stop(self.dfa, self.monitor):
@@ -868,7 +942,8 @@ def verify_episode(session, record, emit, *, verify_guard=False):
             following = restored
         if following["history"] == frame["history"]:
             record["failures"] += 1
-            if following["state"] != frame["state"]:
+            if (following["state"]["dfa"] != frame["state"]["dfa"] or
+                    (following["state"] != frame["state"] and following["sensors"] == frame["sensors"])):
                 raise RuntimeError("Rejected action changed the product state")
             if not session.replanning:
                 frame = following

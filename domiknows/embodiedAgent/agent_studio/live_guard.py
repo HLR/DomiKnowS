@@ -96,23 +96,31 @@ class LiveGuard:
         reasons.extend(f"{d.rule} deadline" for d in projected if d.state == BREACHED)
         return projected, "Guard · " + ", ".join(reasons) if reasons else ""
 
-    def report(self, duties, program, events, history, terminal):
+    def report(self, duties, program, events, history, terminal, *, trace=None):
         # A temporal duty is projected from the actual monitor, never inferred
         # from a second parser. Keep it separate from mandatory guard duties.
         state = program.automaton.start_state
         immediate = {key for key, op, _ in program.safety if op == "nextL"}
         opened = {key: ("episode", 0, None) for key in state.pending}
         temporal = []
-        for step, name in enumerate(history, 1):
-            target = program.step(state, events[name])
+        if trace is None:
+            trace = []
+            cursor = state
+            for step, name in enumerate(history, 1):
+                cursor = program.step(cursor, events[name])
+                if cursor is None:
+                    break
+                trace.append((step, name, cursor, immediate))
+        for step, name, target, active in trace:
             if target is None:
                 break  # audit-only runs can leave the monitor
             # A nextL event can satisfy the previous duty and trigger a new one.
-            renewed = immediate & state.pending & target.pending
+            renewed = immediate.intersection(active, state.pending, target.pending)
             for key in sorted((state.pending - target.pending) | renewed):
                 temporal.append(Duty("temporal/" + key, *opened.pop(key), MET))
             for key in (target.pending - state.pending) | renewed:
-                opened[key] = (self.subjects[name], step, step + 1 if key in immediate else None)
+                opened[key] = (self.subjects[name] if name else "observation", step,
+                               step + 1 if key in immediate else None)
             state = target
         temporal.extend(Duty("temporal/" + key, *opened[key]) for key in sorted(opened))
         rows = [replace(d, rule="guard/" + d.rule) for d in duties] + temporal
