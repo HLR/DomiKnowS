@@ -37,6 +37,17 @@ from the initial state. Whole-plan adapters retain their own dispatch
 boundary. For interactive EAI and VLABench sessions see
 [persistent live state](agent_studio/README.md#persistent-live-state).
 
+### Update a local episode between actions
+
+Call `episode.update_observation(observation)` with a full observation, or
+`episode.refresh()` with a configured observation provider. Changed facts
+progress the temporal rules that reference them. For example, an external
+change to `ready=True` can satisfy `eventuallyL(ready('op'))` at zero action
+cost. Inspect the returned verdict before planning again. A witnessed safety
+violation blocks further plans for this product. The action count and HMM
+belief stay unchanged. See [live observation transitions](agent_studio/README.md#observation-driven-transitions)
+for the Studio sensor names and optional HMM likelihoods.
+
 ## Step-by-step delivery visualization
 
 ```powershell

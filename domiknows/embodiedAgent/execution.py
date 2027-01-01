@@ -190,8 +190,18 @@ class Episode:
                        tuple(self.recovery.attempts), action, result)
 
     def refresh(self):
-        self.observation = deepcopy(self.agent.observe(self))
+        return self.update_observation(self.agent.observe(self))
+
+    def update_observation(self, observation):
+        """Apply an external observation between actions of an open episode."""
+        if self.closed:
+            raise RuntimeError("Episode already closed")
+        previous = self.facts
+        self.observation = deepcopy(observation)
         self.bind()
+        if self.product is not None and not self.product.domain:
+            return self.product.observe(previous, self.facts)
+        return Verdict(True)
 
     def authorize(self, plan):
         verdict = self.validate(plan)

@@ -36,6 +36,24 @@ class TemporalProgram:
     guards: tuple
     recurring: frozenset
     safety: tuple = ()
+    patterns: tuple = ()
+
+    def dependencies(self):
+        return {key: frozenset(p for i in indices for p in self.guards[i].rules[0].predicates)
+                for key, _, indices in self.patterns}
+
+    def observe(self, state, values, changed):
+        """Progress only rules whose inputs changed. Unknown evidence suspends that rule."""
+        dependencies = self.dependencies()
+        active = tuple(rule for rule in self.patterns if dependencies[rule[0]].intersection(changed)
+                       and all(type(values.get(p)) is bool for p in dependencies[rule[0]]))
+        if not active:
+            return state, (), ()
+        bits = {i: _evaluate((self.guards[i],), values)[0]
+                for i in {i for _, _, indices in active for i in indices}}
+        failed = tuple(_violations(active, state, bits))
+        target = None if failed else _advance(state, bits, active, self.automaton.start_state.owed)
+        return target, failed, tuple(key for key, _, _ in active)
 
     def violations(self, state, values):
         """Return every named guard that blocks this event at the given state."""
@@ -46,7 +64,14 @@ class TemporalProgram:
         return _evaluate(self.guards, values)
 
     def step(self, state, values):
-        return next(iter(self.automaton.step(state, self.symbol(values))), None)
+        bits = self.symbol(values)
+        # Selective sensor updates can produce states unreachable on the
+        # synchronous alphabet. Continue using the same rule semantics there.
+        if state not in self.automaton.states and self.patterns:
+            if _violations(self.safety, state, bits):
+                return None
+            return _advance(state, bits, self.patterns, self.automaton.start_state.owed)
+        return next(iter(self.automaton.step(state, bits)), None)
 
     def accepts_lasso(self, prefix, loop):
         return self.automaton.accepts_lasso(map(self.symbol, prefix), map(self.symbol, loop))
@@ -58,6 +83,29 @@ def _violations(safety, state, bits):
             or (kind == "nextL" and key in state.pending and not bits[indices[-1]])
             or (kind == "untilL" and key in state.pending
                 and not bits[indices[-1]] and not bits[indices[0]])]
+
+
+def _advance(state, bits, patterns, rounds):
+    pending = set(state.pending)
+    owed = set(state.owed or rounds)
+    for key, kind, indices in patterns:
+        first, last = bits[indices[0]], bits[indices[-1]]
+        if kind in {"eventuallyL", "untilL"} and last:
+            pending.discard(key)
+        if kind == "nextL":
+            pending.discard(key)
+            if first:
+                pending.add(key)
+        if kind == "responseL":
+            if first:
+                pending.add(key)
+            if last:
+                pending.discard(key)
+            if key not in pending:
+                owed.discard(key)
+        if kind == "recursL" and first:
+            owed.discard(key)
+    return TemporalState(frozenset(pending), frozenset(owed))
 
 
 def _call(node, op):
@@ -109,30 +157,12 @@ def _compile(formulas, resolve, limit, events=None):
     safety = tuple((k, op, args) for k, (op, args) in rules.items()
                    if op in {"alwaysL", "nextL", "untilL"})
 
+    patterns = tuple((k, op, args) for k, (op, args) in rules.items())
+
     def advance(state, bits):
         if _violations(safety, state, bits):
             return None
-        pending = set(state.pending)
-        owed = set(state.owed or rounds)
-        for key, (kind, indices) in rules.items():
-            first, last = bits[indices[0]], bits[indices[-1]]
-            if kind in {"eventuallyL", "untilL"} and key in pending:
-                if last:
-                    pending.remove(key)
-            if kind == "nextL":
-                pending.discard(key)
-                if first:
-                    pending.add(key)
-            if kind == "responseL":
-                if first:
-                    pending.add(key)
-                if last:
-                    pending.discard(key)
-                if key not in pending:
-                    owed.discard(key)
-            if kind == "recursL" and first:
-                owed.discard(key)
-        return TemporalState(frozenset(pending), frozenset(owed))
+        return _advance(state, bits, patterns, rounds)
 
     programs = tuple(p for _, p in guards.values())
     if events is None:
@@ -159,7 +189,7 @@ def _compile(formulas, resolve, limit, events=None):
                     queue.append(dest)
     accepting = {s for s in states if not s.owed and not s.pending.intersection(initial)}
     machine = BuchiAutomaton(states, frozenset(alphabet), edges, start, accepting)
-    return machine if events is not None else TemporalProgram(machine, programs, recurring, safety)
+    return machine if events is not None else TemporalProgram(machine, programs, recurring, safety, patterns)
 
 
 def _predicate_resolver(predicates):

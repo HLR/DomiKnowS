@@ -1,5 +1,5 @@
 """Episode-local HMM × DFA × Büchi search and confirmed execution state."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from heapq import heappop, heappush
 from itertools import count
 import math
@@ -65,9 +65,30 @@ class EpisodeProduct:
                                   program.automaton.start_state,
                                   domain_state=episode.policy.start_state if self.domain else None)
         self.history = [self.state]
+        self.observation_failures = ()
         self.last_plan = ()
 
+    def observe(self, previous, facts):
+        """Progress changed local predicates without consuming an action or HMM emission."""
+        self.last_plan = ()
+        if self.observation_failures:
+            return Verdict(False, "observation violation: " + ", ".join(self.observation_failures))
+        changed = {key for key in previous.keys() | facts.keys() if previous.get(key) != facts.get(key)}
+        values = {**facts, **{"did_" + name: False for name in self.events}}
+        target, failed, active = self.program.observe(self.state.temporal, values, changed)
+        if failed:
+            self.observation_failures = failed
+            return Verdict(False, "observation violation: " + ", ".join(failed))
+        if active:
+            updated = replace(self.state, temporal=target,
+                              round_complete=self.state.round_complete or not target.owed)
+            if updated != self.state:
+                self.commit((updated,))
+        return Verdict(True)
+
     def advance(self, state, symbol, facts, domain_state=None):
+        if self.observation_failures:
+            return None, "observation violation: " + ", ".join(self.observation_failures)
         if state.steps >= self.budget:
             return None, "temporal token budget"
         dfa = state.dfa
@@ -96,6 +117,8 @@ class EpisodeProduct:
                             score, state.steps + 1, domain_state), None
 
     def finish(self, state):
+        if self.observation_failures:
+            return Verdict(False, "observation violation: " + ", ".join(self.observation_failures))
         if self.dfa is not None and not self.dfa.is_accepting(state.dfa):
             return Verdict(False, "incomplete action DFA")
         if state.temporal.pending:

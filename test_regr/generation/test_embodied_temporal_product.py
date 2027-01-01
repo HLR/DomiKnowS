@@ -214,6 +214,18 @@ def test_failed_dispatch_cannot_clear_obligation_and_replanning_uses_observation
         assert "done" in ep.product.state.temporal.pending
 
 
+def test_external_observation_can_discharge_or_violate_without_a_token():
+    agent = make_agent(predicates=["clear", "done"], temporal={
+        "done": "eventuallyL(done('op'))", "safe": "alwaysL(clear('op'))"})
+    with agent.episode({"clear": True, "done": False}) as ep:
+        assert ep.update_observation({"clear": True, "done": True}).accepted
+        assert ep.product.state.steps == 0 and ep.validate(()).accepted
+        assert not ep.update_observation({"clear": False, "done": True}).accepted
+        assert not ep.validate(()).accepted
+        with pytest.raises(NoPlan):
+            ep.plan()
+
+
 def test_impossible_horizon_and_limits():
     with make_agent(max_tokens=2).episode({}) as ep:
         with pytest.raises(NoPlan):
