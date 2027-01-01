@@ -687,6 +687,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
     token_total = 0
     dfa_valid = 0
     decode_failures = search_limit_failures = 0
+    observed = 0.0
+    similarity = 0.
     gt_state_success = 0
     gt_state_recall_total = 0.0
     temporal_progress_total = 0.0
@@ -733,6 +735,8 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
         pred_padded = pred_padded[:len(gold)]
         exact += int(pred_padded == gold)
         effective_gold = labels_through_first_eos(gold, bundle.vocabulary.eos_label)
+        from domiknows.embodiedAgent.selection import plan_similarity
+        similarity += plan_similarity(effective_pred, effective_gold)
         token_correct += sum(int(p == g) for p, g in zip(pred_padded, effective_gold))
         token_total += len(effective_gold)
         accepted = agents.accepts(bundle.policy_for(sample), pred_padded) if dfa is not None else None
@@ -750,6 +754,9 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
         lifecycle.report_prediction("eai", identifier=sample.get("task_id",idx),
                                     plan=effective_pred, accepted=accepted, exact_plan_match=effective_pred == effective_gold,
                                     task_success=bool(eval_res["is_success"]), recall=eval_res["recall"])
+        from domiknows.embodiedAgent.selection import observed_success
+        observed += observed_success(sample, effective_pred, bundle.vocabulary,
+                                     getattr(bundle, "world", None), eval_res["is_success"])
         gt_state_success += int(eval_res["is_success"] == 1.0)
         gt_state_recall_total += eval_res["recall"]
         temporal_progress_total += eval_res.get("temporal_progress", 1.0)
@@ -778,11 +785,13 @@ def sequence_score(program, bundle, examples, max_steps, device="cpu", use_dfa=F
     return {
         "examples": len(eval_examples),
         "exact_sequence": exact / len(eval_examples),
+        "plan_similarity": similarity / len(eval_examples),
         "token_accuracy": token_correct / token_total if token_total else 0.0,
         "dfa_valid": dfa_valid / len(eval_examples),
         "dfa_checked": dfa is not None,
         "decode_failures": decode_failures,
         "search_limit_failures": search_limit_failures,
+        "observed_success": observed / len(eval_examples),
         "gt_state_success": gt_state_success / len(eval_examples),
         "gt_state_recall": gt_state_recall_total / len(eval_examples),
         "temporal_progress": temporal_progress_total / len(eval_examples),
@@ -1056,15 +1065,8 @@ def _mean_loss_value(value):
 
 def stage1_selection_key(score, supervised_loss=None):
     """Rank checkpoints by task semantics, using loss only as a final tie-breaker."""
-    loss = float(supervised_loss) if supervised_loss is not None else float("inf")
-    return (
-        float(score.get("gt_state_recall", 0.0)),
-        float(score.get("gt_state_success", 0.0)),
-        float(score.get("positive_reward_rate", 0.0)),
-        float(score.get("exact_sequence", 0.0)),
-        float(score.get("token_accuracy", 0.0)),
-        -loss,
-    )
+    from domiknows.embodiedAgent.selection import checkpoint_key
+    return checkpoint_key(score, supervised_loss)
 
 
 def stage2_selection_key(score):
@@ -1123,7 +1125,29 @@ def train_program(args, train, dev, examples, device):
     _maybe_train_vlabench_auxiliary(args, program, bundle, device)
     stage = "reinforcement" if args.program == "reinforcement" else "supervised"
     print(f"Starting training and will save at {args.model}")
-    if args.eval_every_epoch:
+    selected_epoch = args.epochs
+    if stage == "supervised" and dev and args.epochs > 0:
+        optimizer = torch.optim.Adam(program.model.parameters(), lr=args.lr)
+        best_key = snapshot = None
+        for epoch in range(1, args.epochs + 1):
+            program.global_epoch = epoch
+            program.model.train()
+            kwargs = _train_kwargs(args, train, device, 1)
+            kwargs["Optim"] = lambda _params: optimizer
+            agents.train_program_stage(stage, "eai", program, train, valid_set=dev, test_set=None, **kwargs)
+            loss = _mean_loss_value(program.model.loss.value() if program.model.loss else None)
+            score = sequence_score(program, bundle, dev, args.max_steps, device=device, use_dfa=args.use_dfa)
+            key = stage1_selection_key(score, loss)
+            print(f"Supervised epoch {epoch} similarity={score.get('plan_similarity')} selection={key}")
+            print_score(f"Validation epoch {epoch}", score, args.program)
+            if best_key is None or key > best_key:
+                best_key, selected_epoch = key, epoch
+                snapshot = _capture_trainable_parameters(program)
+            if args.eval_every_epoch:
+                report_epoch_accuracy(args, program, bundle, train, dev, device, epoch)
+        _restore_trainable_parameters(program, snapshot)
+        print(f"Selected supervised epoch {selected_epoch} with validation key {best_key}")
+    elif args.eval_every_epoch:
         for epoch in range(1, args.epochs + 1):
             print(f"Training epoch {epoch}/{args.epochs}")
             agents.train_program_stage(stage, "eai", program, train, valid_set=dev, test_set=None, **_train_kwargs(args, train, device, 1))
@@ -1134,7 +1158,7 @@ def train_program(args, train, dev, examples, device):
     if args.model:
         model_path = Path(args.model)
         model_path.parent.mkdir(exist_ok=True, parents=True)
-        save_eai_checkpoint(program, bundle, args, model_path, stage="supervised", epoch=args.epochs)
+        save_eai_checkpoint(program, bundle, args, model_path, stage="supervised", epoch=selected_epoch)
         print(f"Saved model: {model_path}")
     return program, bundle
 

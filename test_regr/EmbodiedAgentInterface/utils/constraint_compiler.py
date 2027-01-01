@@ -459,7 +459,10 @@ class EAIAdapter:
         args = bind(self.commands, state.command_index, state.pending, state.args, state.grounded.holdings)
         if args is None:
             return None
-        from domiknows.embodiedAgent.guidance import physically_possible
+        from domiknows.embodiedAgent.guidance import physically_possible, supports_posture
+        if (args and self.goal is not None and self.goal.domain == "virtualhome"
+                and not supports_posture(state.pending, args[0], state.grounded.facts.positive)):
+            return None
         from domiknows.embodiedAgent.shared_lcs import requires_contact
         from ..reward import _side_for_action
         if args and not physically_possible(
@@ -467,8 +470,12 @@ class EAIAdapter:
                 release=self.check_release and state.pending.endswith(("_release", "_realease")),
                 contact=requires_contact(state.pending)):
             return None
-        successor, checks, values, operation = self.executor.advance(
-            state.grounded, state.pending, args, include_operation=True)
+        from domiknows.embodiedAgent.transitions import ConflictingEffects
+        try:
+            successor, checks, values, operation = self.executor.advance(
+                state.grounded, state.pending, args, include_operation=True)
+        except ConflictingEffects:
+            return None
         placed = tuple(sorted((key[0], obj) for key, obj in getattr(successor, "placements", ())))
         history = state.history
         if self.trace_goal:
@@ -563,13 +570,15 @@ def _goal_literals(goal):
     return tuple(visit(goal.ast, {}))
 
 
-def _goal_choices(goal):
+def _goal_choices(goal, emittable=None):
     """Finite positive candidate lists for conjunction, temporal order and alternatives."""
-    from itertools import islice, product
+    from itertools import count, islice
     from ..reward import _And, _Or, _Then, _Quantifier, _Not, _Atom, _normalize_name
     from ..observed_reward import _quantifier_domain
 
     from domiknows.embodiedAgent.quantified import combine, selections
+
+    scopes = count(10000)
 
     def visit(node, bindings):
         if isinstance(node, (_And, _Then)):
@@ -580,8 +589,11 @@ def _goal_choices(goal):
             domain, body = _quantifier_domain(node, goal)
             if node.kind == "exists" and body is node.arg:
                 # The manipulation planner filters unrestricted action variables by role.
-                return visit(node.arg, bindings)
+                return visit(node.arg, {**bindings, node.variable: f"x{next(scopes)}"})
             choices = []
+            # Never narrow universal requirements or the verification domain.
+            if emittable is not None and node.kind in ("exists", "forn"):
+                domain = [x for x in domain if _normalize_name(x) in emittable]
             for group in selections(node.kind, sorted(domain), node.count):
                 choices.extend(combine([visit(body, {**bindings, node.variable: x}) for x in group]))
                 if len(choices) >= 32:
@@ -629,9 +641,10 @@ def bind_eai_policy(dfa, vocabulary, context):
     if adapter.goal is not None and not adapter.goal.unresolved:
         from domiknows.embodiedAgent.completion import CompletionGuide, ManipulationGoals
         planner = ManipulationGoals(vocabulary, _goal_literals(adapter.goal),
-                                    alternatives=_goal_choices(adapter.goal), entities=adapter.goal.types,
+                                    alternatives=_goal_choices(adapter.goal, set(vocabulary.tokens) | set(adapter.aliases.values())), entities=adapter.goal.types,
                                     aliases=adapter.aliases)
         policy.decision_guide = CompletionGuide(policy, vocabulary, lambda s: planner(policy, s))
+        policy.decision_guide.planner = planner
         if not adapter.trace_goal:
             policy._reachability.witness_proposal = policy.decision_guide.witness
     return bind_native("eai", policy, vocabulary, dfa.world_constraint_bundle, context)

@@ -96,7 +96,7 @@ def test_paired_camera_mapping_verifies_every_dataset_slot(tmp_path):
     assert all(view["pixel_mae"] == pytest.approx(0.0) for view in report["views"])
 
 
-def test_view_embeddings_then_mean_do_not_bind_content_to_camera_slot():
+def test_task_conditioned_pooling_binds_content_to_camera_slot():
     torch.manual_seed(19)
     model = MultiViewController(TinyImageEncoder(8), hidden_dim=8, action_horizon=2).eval()
     images = torch.rand(1, 2, 3, 3, 12, 12)
@@ -104,7 +104,11 @@ def test_view_embeddings_then_mean_do_not_bind_content_to_camera_slot():
     with torch.no_grad():
         original = model(images, state, task)
         permuted = model(images[:, :, [2, 0, 1]], state, task)
-    torch.testing.assert_close(original, permuted, atol=1e-6, rtol=1e-6)
+        model.view_embedding.weight.zero_()
+        unmarked = model(images, state, task)
+        shuffled = model(images[:, :, [2, 0, 1]], state, task)
+    assert not torch.allclose(original, permuted, atol=1e-6, rtol=1e-6)
+    torch.testing.assert_close(unmarked, shuffled, atol=1e-6, rtol=1e-6)
 
 
 def test_metrics_expose_unreachable_deltas_hold_baseline_and_gripper_imbalance():

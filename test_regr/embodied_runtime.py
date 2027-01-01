@@ -90,12 +90,13 @@ class Benchmark:
         if reconstruction is not None and (self.domain != "eai" or episode.config["profile"] != "safety-integrated"
                 or any(episode.resources.get(k) is not None for k in ("physical_instruments", "evidence", "native_policy"))):
             raise ValueError("VirtualHome reconstruction requires isolated EAI safety planning")
-        if episode.config["profile"] == "safety-integrated" and episode.resources.get("evidence") is None:
+        planning_profile = "safety-integrated" if episode.agent.world.plan_override else episode.config["profile"]
+        if planning_profile == "safety-integrated" and episode.resources.get("evidence") is None:
             from test_regr.JointEmbodiedAgentInterface.transfer.safety.benchmark import planning_evidence
             episode.audit_context, episode.planning_evidence = planning_evidence(
                 self.domain, context, self, instruments=episode.resources.get("physical_instruments"),
                 reconstruction=reconstruction, igibson_capabilities=episode.resources.get("igibson_capabilities"))
-        context = dict(context, safety_profile=episode.config["profile"], safety_audit=partial(self.prefix, episode))
+        context = dict(context, safety_profile=planning_profile, safety_audit=partial(self.prefix, episode))
         if policy is not None:
             from domiknows.embodiedAgent.planning import bind_profile
             policy.episode = episode
@@ -146,7 +147,12 @@ class Benchmark:
         audit = self.audit(episode, labels, complete=complete)
         if episode.planning_evidence.planning:
             episode.planning_evidence.planning.annotate(audit.checks)
-        checks = [row for row in audit.checks if complete or row["rule"] not in TERMINAL_RULES]
+        checks = []
+        for row in audit.checks:
+            terminal = row["rule"] in TERMINAL_RULES
+            if complete or not terminal:
+                checks.extend(episode.agent.world.filter([row], "completion" if terminal else "planning",
+                              episode.config["profile"]=="safety-integrated"))
         checks.extend(episode.checks({"name": "", "params": {}}, episode.facts, "planning", len(labels)))
         if complete:
             checks.extend(episode.checks({"name": "", "params": {}}, episode.facts, "completion", len(labels)))
@@ -165,7 +171,8 @@ class Benchmark:
         from domiknows.embodiedAgent.bindings import obligations
         episode.dispatch_audit = audit
         episode.proposed_obligations = obligations(audit)
-        checks = list(audit.checks)
+        checks = [check for row in audit.checks for check in episode.agent.world.filter(
+            [row], "completion" if row["rule"] in TERMINAL_RULES else "dispatch")]
         if not audit.scorable or audit.ungrounded or (audit.operation_count and not checks):
             checks.append(dict(rule="grounding", status="unknown"))
         for stage in ("dispatch", "completion"):

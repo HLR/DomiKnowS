@@ -622,7 +622,7 @@ class JointQwenVLPlanner(nn.Module):
         keep = ((labels == eos).cumsum(dim=-1) <= 1)
         from domiknows.embodiedAgent.guidance import margin_loss
         scores, targets = logits[keep.to(logits.device)], labels[keep].to(logits.device)
-        return F.cross_entropy(scores, targets) + margin_loss(scores, targets)
+        return F.cross_entropy(scores, targets) + margin_loss(scores, targets, eos=eos)
 
     def encode_context(self, domain: str, context: Mapping[str, Any]) -> EncodedContext:
         """Encode the initial prompt observation into an EncodedContext tensor."""
@@ -819,7 +819,7 @@ class JointQwenVLPlanner(nn.Module):
                 )
             if deterministic:
                 from domiknows.embodiedAgent.guidance import ranked_logits
-                masked = ranked_logits(dfa, state, masked, step, labels)
+                masked = ranked_logits(dfa, state, masked, step, labels, raw=logits)
             distribution = torch.distributions.Categorical(logits=masked)
             label = torch.argmax(masked) if deterministic else distribution.sample()
             selected_logprob = distribution.log_prob(label)

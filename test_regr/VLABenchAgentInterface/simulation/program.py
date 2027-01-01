@@ -1561,7 +1561,11 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         previous_progress = previous_intention = 0.0
         last_progress_report = time.monotonic()
         from domiknows.embodiedAgent.control_learning import ProgressWindow
-        motion_window = ProgressWindow()
+        import os
+        from domiknows.embodiedAgent.control_learning import GraspFeedback
+        feedback = GraspFeedback()
+        deterministic_control = getattr(self, "_deterministic_control", False)
+        motion_window = ProgressWindow(previous=os.getenv("STUDIO_RECOVERY_BASELINE") == "1")
         diagnostics = RolloutDiagnostics(closed_bit=True)
         cameras = None
         pick_assist_steps = grasp_assist_steps = pull_assist_steps = pour_assist_steps = 0
@@ -1686,6 +1690,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
 
             task_type = type(getattr(env, "task", None))
             expected_pattern = descriptor.get("task_skill_sequence", PRIMITIVE_TASK_PATTERNS.get(descriptor.get("task")))
+            baseline = _live_task_entity_position(env, "target_entity")
+            initial_entity_pos = baseline.copy() if baseline is not None else None
             while steps < self.max_steps:
                 if not valid:
                     break
@@ -1938,7 +1944,12 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                 )
                 try:
                     try:
-                        actions, logprobs, _entropy, values = self.controller.sample_action_chunk(*inputs)
+                        options = {}
+                        if deterministic_control and os.getenv("STUDIO_SAMPLE_CONTROL") != "1":
+                            from inspect import signature
+                            if "deterministic" in signature(self.controller.sample_action_chunk).parameters:
+                                options["deterministic"] = True
+                        actions, logprobs, _entropy, values = self.controller.sample_action_chunk(*inputs, **options)
                     except TypeError as exc:
                         # Preserve small legacy/fake controllers while the
                         # production controller consumes graph plan context.
@@ -1959,6 +1970,12 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                 # outputs under the Normal/Bernoulli policy produces an invalid
                 # importance ratio.
                 policy_actions = actions.detach().clone()
+                if deterministic_control and not assistance_enabled:
+                    delta = getattr(self.controller, "closure_delta", None)
+                    estimate = None
+                    if delta is not None and delta.detach().any():
+                        estimate = (inputs[1][0, -1, :3] + delta[0]).detach().float().cpu().numpy()
+                    feedback.forecast(policy_actions[0].float().cpu().numpy(), estimate)
                 executed = 0
                 chunk_reward = 0.0
                 chunk_ik_failures = 0
@@ -2768,6 +2785,14 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                 candidate_value = _blend_skill_action(candidate_value, expert_action, alpha)
                                 insert_assist_steps += 1
                                 any_action_assisted = True
+                        if not assistance_enabled and not motion_window.previous:
+                            if deterministic_control:
+                                candidate_value = feedback.command(current, candidate_value, active_skill)
+                            if not deterministic_control or (
+                                not feedback.confirmed and not feedback.bilateral and
+                                (feedback.target is None or motion_window.hold)
+                            ):
+                                candidate_value = motion_window.approach(current, candidate_value, active_skill)
                         bounded = bound_ee_action(
                             candidate_value,
                             current,
@@ -3019,7 +3044,10 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         # executable while providing no controller progress.
                         if command is None:
                             for attempt, (recovery_scale, recovered) in enumerate(motion_window.retries(
-                                current, bounded, independent=not assistance_enabled
+                                current, bounded, independent=not assistance_enabled,
+                                rejected_chunks=consecutive_ik_rejections,
+                                approach=deterministic_control and active_skill == "pick"
+                                and not feedback.confirmed and not feedback.bilateral
                             )):
                                 ik_tol = (
                                     self.ik_tolerance
@@ -3035,7 +3063,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                         ik_tolerance=ik_tol,
                                         ik_max_steps=self.ik_max_steps,
                                     )
-                                    if attempt:
+                                    if attempt or recovery_scale < 1 or not np.allclose(recovered[:6], bounded[:6]):
                                         # After a projected move, the remaining open-loop
                                         # targets were predicted for a different pose.
                                         refresh_pose = not assistance_enabled
@@ -3046,9 +3074,15 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                         )
                                     break
                                 except InverseKinematicsError as exc:
+                                    motion_window.reject(current, recovered, exc)
+                                    motion_window.trace[-1].update(
+                                        step=steps, chunk=consecutive_ik_rejections, attempt=attempt,
+                                        scale=float(recovery_scale), tolerance=float(ik_tol))
                                     last_ik_error = exc
                                     ik_failures += 1
                                     chunk_ik_failures += 1
+                        if command is None and last_ik_error is None:
+                            raise ValueError("No fresh IK candidate available")
                         if command is None:
                             failed_action_index = action_index
                             consecutive_ik_rejections += 1
@@ -3315,10 +3349,6 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     if measured_execution:
                         research_context=reconcile(env,research_context,step=steps,changed=("robot","camera"),observation=observation)
                         research_context,measured_completion=record_measured_completion(research_context,plan[operation_cursor])
-                    if initial_entity_pos is None:
-                        t_pos = _live_task_entity_position(env, "target_entity")
-                        if t_pos is not None:
-                            initial_entity_pos = t_pos.copy()
                     diagnostics.observe(env, _observation_state(observation), command_gripper=recovered[6])
                     progress, intention, progress_source = _task_signals(env, diagnostics)
                     delta_progress = progress - previous_progress
@@ -3328,6 +3358,9 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         progress_source != "target_distance"
                         and (delta_progress > 1e-6 or delta_intention > 1e-6)
                     )
+                    measured_pick = not assistance_enabled and not motion_window.previous
+                    if measured_pick:
+                        grasp_close_steps = grasp_close_steps + 1 if active_skill == "pick" and recovered[6] < .5 else 0
                     physically_grasped = None
                     grasp_advance = False
                     if operation_cursor == 0 and active_skill == "pick":
@@ -3370,6 +3403,8 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                     )
                                     else 1
                                 )
+                                if measured_pick:
+                                    required_close_steps = required_contact_streak = 3
                                 grasp_advance = (
                                     physically_grasped
                                     and grasp_close_steps >= required_close_steps
@@ -3388,7 +3423,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         # state. Free entities can lose transient contact before
                         # VLABench updates target_is_grasped, leaving fruit/poker
                         # at partial progress after a successful pick.
-                        if grasp_advance:
+                        if grasp_advance and not measured_pick:
                             _mark_task_target_grasped(getattr(env, "task", None))
                         # Distance plus a closed command provides a fallback when
                         # the gripper has closed within grasp distance.
@@ -3399,7 +3434,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         distance_grasp_fallback = (
                             descriptor.get("task") in {"select_drink", "select_fruit", "select_toy"}
                         )
-                        if not grasp_advance and (
+                        if not measured_pick and not grasp_advance and (
                             distance_grasp_fallback
                             or not (
                                 task_type.__module__.startswith("VLABench.")
@@ -3416,15 +3451,67 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                                 and latest_target_distance is not None
                                 and latest_target_distance <= self.pick_grasp_distance
                             )
+                    if deterministic_control and measured_pick:
+                        from domiknows.embodiedAgent.grip import finger_contacts
+                        pads = finger_contacts(env, _live_task_entity(env, "target_entity"))
+                        fingers = _gripper_finger_positions(env)
+                        contact = pads["opposed"] and recovered[6] < .5
+                        stable = feedback.stable_contact(contact, pads["normal_force"])
+                        feedback.bilateral = feedback.bilateral + 1 if contact else 0
+                        grasp_advance = bool(stable and active_skill == "pick" and not feedback.confirmed
+                                             and feedback.bilateral >= 3 and grasp_close_steps >= 3)
                     # Milestone 1: Confirmed physical grasp
-                    if not milestone_grasped and (grasp_advance or ('physically_grasped' in locals() and physically_grasped)):
+                    if not milestone_grasped and (grasp_advance or (not measured_pick and physically_grasped)):
                         milestone_grasped = True
                         chunk_reward += 0.15
 
                     # Milestone 2: Object lifted above initial position
                     current_entity_pos = _live_task_entity_position(env, "target_entity")
+                    if deterministic_control and measured_pick:
+                        gain = (float(current_entity_pos[2] - initial_entity_pos[2])
+                                if current_entity_pos is not None and initial_entity_pos is not None else None)
+                        actual = world_to_robot_ee_state(_observation_state(observation), controller_robot_frame)
+                        if active_skill == "pick":
+                            feedback.track(current, actual)
+                        motion_window.off_target = feedback.stale if active_skill == "pick" else 0
+                        if motion_window.off_target and motion_window.off_target % 4 == 0:
+                            diagnostics.counts["waypoint_replans"] += 1
+                            refresh_pose = True
+                        motion_window.measured(
+                            recovered, actual, contact, feedback.bilateral, gain,
+                            forecast=None if feedback.target is None else feedback.target.tolist(),
+                            forecast_error_m=feedback.last_distance,
+                            step=steps, skill=active_skill, pads=pads,
+                            fingers=None if fingers is None else fingers.tolist(),
+                            object_position=None if current_entity_pos is None else current_entity_pos.tolist())
+                        was_lifted = feedback.lifted
+                        was_confirmed = feedback.confirmed
+                        lost = feedback.observe(contact and stable, grasp_advance, gain, actual=actual,
+                                                measured_force=True,
+                                                executed_open=recovered[6] >= .5)
+                        motion_window.trace[-1]["relative_slip_m"] = feedback.slip if feedback.confirmed else None
+                        if grasp_advance:
+                            motion_window.mark("acquired", steps)
+                            refresh_pose = True
+                        if feedback.lifted and not was_lifted:
+                            motion_window.mark("retained", steps)
+                            refresh_pose = True
+                        if was_confirmed and feedback.releasing:
+                            motion_window.mark("release", steps)
+                        if lost:
+                            motion_window.mark("lost" if feedback.lost == 0 and not contact else "stalled", steps)
+                            operation_cursor = 0
+                            grasp_close_steps = grasp_contact_streak = 0
+                            milestone_grasped = False
+                            refresh_pose = True
+                            diagnostics.counts["grasp_losses"] += 1
+                        if feedback.confirmed:
+                            diagnostics.counts["confirmed_grasp_steps"] += 1
+                        if feedback.retained:
+                            diagnostics.counts["retained_lift_steps"] += 1
                     if milestone_grasped and not milestone_lifted and current_entity_pos is not None and initial_entity_pos is not None:
-                        if float(current_entity_pos[2] - initial_entity_pos[2]) >= 0.05:
+                        if (float(current_entity_pos[2] - initial_entity_pos[2]) >= 0.05
+                                and (not deterministic_control or not measured_pick or feedback.retained)):
                             milestone_lifted = True
                             chunk_reward += 0.15
 
@@ -3481,6 +3568,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                         not chunk_advanced and not measured_execution
                         and (
                             grasp_advance
+                            or (deterministic_control and measured_pick and active_skill == "lift" and feedback.lifted)
                             or skill_assist_complete
                             or (
                                 semantic_advance
@@ -3518,9 +3606,11 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                             diagnostics.counts["contact_samples"] += 1
                             diagnostics.counts["grasp_contacts"] += int(physically_grasped)
                         if motion_window.observe(progress, physically_grasped, chunk_advanced):
+                            if motion_window.phase:
+                                diagnostics.counts["local_retry_requests"] += 1
                             diagnostics.counts["stagnation_replans"] += 1
                             refresh_pose = True
-                    if refresh_pose or measured_completion or (revision_dispatch and chunk_advanced):
+                    if refresh_pose or measured_completion or ((revision_dispatch or measured_pick) and chunk_advanced):
                         break
                     if steps >= self.max_steps:
                         break
@@ -3647,6 +3737,11 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
             research_ledger=EvidenceLedger.parse(research_context.get("planning_facts",{}).get("research",{}).get("evidence"))
             diagnostic_result = {
                 **diagnostics.result(),
+                "control_trace": list(motion_window.trace),
+                "skipped_ik_attempts": motion_window.skipped,
+                "ik_replans": motion_window.replans,
+                "skipped_poses": list(motion_window.suppressed),
+                "grasp_events": motion_window.events,
                 "phase_timings": dict(phase_timings),
                 "research": {"configuration":research_config.as_dict(),"decisions":research_decisions,
                     "measured_execution":bool(measured_execution),"measured_task_success":_task_success(env),
@@ -3706,6 +3801,11 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                 # Keep the last valid observation without querying broken physics.
                 failure_diagnostics = {
                     **diagnostics.result(),
+                    "control_trace": list(motion_window.trace),
+                    "skipped_ik_attempts": motion_window.skipped,
+                    "ik_replans": motion_window.replans,
+                    "skipped_poses": list(motion_window.suppressed),
+                    "grasp_events": motion_window.events,
                     "cameras": cameras,
                     "error_type": type(exc).__name__,
                     "error_message": str(exc),
@@ -4471,6 +4571,9 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
         )
         episodes: list[JointEpisode] = []
         names: list[str] = []
+        import os
+        prior_deterministic = getattr(self, "_deterministic_control", False)
+        self._deterministic_control = os.getenv("STUDIO_RECOVERY_BASELINE") != "1"
         try:
             for task_offset, descriptor in enumerate(descriptors):
                 task_name = str(descriptor.get("task", "unknown"))
@@ -4508,6 +4611,7 @@ class VLABenchHierarchicalReinforcementProgram(ReinforcementProgram):
                     torch.cuda.set_rng_state(state, device=device)
             self._execution_assistance_override = prior_assistance_override
             self._assist_components_override = prior_components_override
+            self._deterministic_control = prior_deterministic
 
         task_totals: dict[str, dict[str, float]] = {}
         for task_name, episode in zip(names, episodes):

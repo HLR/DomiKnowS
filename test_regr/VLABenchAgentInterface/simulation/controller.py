@@ -221,6 +221,17 @@ class MultiViewController(nn.Module):
             nn.Linear(hidden_dim // 2, 6)
         )
 
+        self.closure_head = nn.Linear(hidden_dim, 3)
+        nn.init.zeros_(self.closure_head.weight)
+        nn.init.zeros_(self.closure_head.bias)
+
+    def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
+        # Older policies have no localization supervision. Keep their original forecast.
+        if not any(k.startswith(prefix + "closure_head.") for k in state_dict):
+            for key, value in self.closure_head.state_dict().items():
+                state_dict[prefix + "closure_head." + key] = torch.zeros_like(value)
+        super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
+
     def reset_for_action_representation_migration(self) -> None:
         """Reset only the legacy absolute-pose actor parameters.
 
@@ -309,7 +320,8 @@ class MultiViewController(nn.Module):
             view_ids = torch.arange(views, device=images.device)
             vision = vision + self.view_embedding(view_ids).view(1, 1, views, vision_dim)
             wrist_features = vision[:, -1, min(2, views - 1), :].detach()
-            vision = self.vision_projection(vision.mean(dim=2))
+            from domiknows.embodiedAgent.control_learning import condition_views
+            vision = condition_views(self.vision_projection(vision), task)
 
         state = state[..., : self.state_dim]
         if state.shape[-1] < self.state_dim:
@@ -321,6 +333,7 @@ class MultiViewController(nn.Module):
 
     def policy(self, images: torch.Tensor, state: torch.Tensor, task_index: torch.Tensor, plan_context=None) -> ControllerPolicyOutput:
         features, wrist_features = self._features(images, state, task_index, plan_context)
+        self.closure_delta = .4 * torch.tanh(self.closure_head(features))
         raw = self.policy_head(features).reshape(-1, self.action_horizon, self.action_dim)
         pose_mean = self._local_pose_chunk(raw[..., :6], state)
         
@@ -414,6 +427,7 @@ def controller_loss(
     state: torch.Tensor | None = None,
     pose_step_scale: Sequence[float] | None = None,
     contact=None,
+    waypoint=None,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     if prediction.shape != target.shape:
         raise ValueError(f"controller prediction {prediction.shape} does not match target {target.shape}")
@@ -448,7 +462,7 @@ def controller_loss(
         )
     if state is not None and state.shape[-1] == 7 and pose_step_scale is not None:
         from domiknows.embodiedAgent.control_learning import phase_objective
-        gripper, reach = phase_objective(prediction, target, state, scale, contact)
+        gripper, reach = phase_objective(prediction, target, state, scale, contact, waypoint)
         pose = pose + .5 * reach
     else:
         gripper = F.binary_cross_entropy_with_logits(prediction[..., -1], target[..., -1].float())

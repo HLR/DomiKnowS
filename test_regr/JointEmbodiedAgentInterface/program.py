@@ -331,7 +331,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
         else:
             ce = torch.nn.functional.cross_entropy(kept_logits, targets)
         from domiknows.embodiedAgent.guidance import margin_loss
-        ce = ce + margin_loss(kept_logits, targets)
+        ce = ce + margin_loss(kept_logits, targets, sets)
         log_mass = allowed_log_mass(torch.log_softmax(kept_logits.float(), dim=-1), sets)
         mass = -log_mass.mean() if log_mass.numel() else ce.new_zeros(())
         breakdown = compute_generation_training_loss(
@@ -389,6 +389,28 @@ class JointSolverPOIProgram(SolverPOIProgram):
         for param, grad in zip(params, grads):
             if grad is not None:
                 param.grad = grad if param.grad is None else param.grad + grad
+
+    @torch.no_grad()
+    def validation_losses(self, eai, vlabench):
+        from domiknows.embodiedAgent.selection import validation_ce
+        head = self.planner_head
+        training = head.training
+        results = {}
+        try:
+            head.eval()
+            for domain, items in (("eai", eai), ("vlabench", vlabench)):
+                values = []
+                with self.runtime.domain_scope(domain):
+                    for item in items:
+                        labels = _labels(item, domain).cpu()
+                        logits = head.sequence_logits(domain, _context(item, domain),
+                                                      head.shift_right(domain, labels, device="cpu"))
+                        values.append(float(validation_ce(logits, labels, head.vocabulary(domain).eos_label)))
+                if values:
+                    results[domain] = sum(values) / len(values)
+        finally:
+            head.train(training)
+        return results
 
     def _dual_step(self) -> None:
         """Gradient ascent on the multipliers (sign-reversed gradients), on the ``PrimalDualProgram`` schedule."""
@@ -465,6 +487,7 @@ class JointSolverPOIProgram(SolverPOIProgram):
                 target,
                 state=controller_inputs[1],
                 pose_step_scale=getattr(self.controller, "pose_step_scale", None),
+                waypoint=getattr(self.controller, "closure_delta", None),
             )[0]
             self.controller_optimizer.zero_grad(set_to_none=True)
             if not bool(torch.isfinite(loss)):

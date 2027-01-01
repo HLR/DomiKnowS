@@ -20,7 +20,7 @@ def training_margin(weight):
         _weight.reset(token)
 
 
-def margin_loss(logits, labels):
+def margin_loss(logits, labels, allowed=None, *, eos=None):
     """Separate the demonstrated decision from its closest competing label.
 
     Call after masking padding. Repeated gold actions remain valid supervision.
@@ -32,8 +32,32 @@ def margin_loss(logits, labels):
     scores = logits.reshape(-1, logits.shape[-1]).float()
     ids = labels.reshape(-1, 1).to(device=scores.device, dtype=torch.long)
     gold = scores.gather(1, ids)
-    other = scores.scatter(1, ids, -torch.inf).amax(-1, keepdim=True)
-    return _weight.get() * torch.relu(1 + other - gold).mean()
+    if allowed is not None:
+        # Keep CE supervision on disagreements, rank only admitted decisions.
+        mask = torch.zeros_like(scores, dtype=torch.bool)
+        pairs = [(row, int(label)) for row, choices in allowed.items() for label in choices]
+        if pairs:
+            rows, cols = zip(*pairs)
+            mask[list(rows), list(cols)] = True
+        mask = mask & mask.gather(1, ids)
+        scores = scores.masked_fill(~mask, -torch.inf)
+    # Train against several competing bindings. Single-choice rows retain
+    # zero loss and neither padding nor illegal actions contribute gradients.
+    rivals = scores.scatter(1, ids, -torch.inf).topk(min(3, scores.shape[1]-1), dim=-1).values
+    other = rivals[:, :1]
+    penalties = torch.relu(1 + rivals - gold)
+    hinge = .5 * penalties[:, :1] + .5 * penalties.sum(-1, keepdim=True) / torch.isfinite(
+        rivals).sum(-1, keepdim=True).clamp_min(1)
+    # Give the first teacher-forced divergence in each plan additional
+    # supervision. Excluded and forced rows cannot consume that bonus.
+    missed = (other.detach() > gold.detach()) & torch.isfinite(other)
+    count = missed.long().cumsum(0)
+    ends = ids.eq(eos) if eos is not None else torch.zeros_like(missed)
+    boundary = torch.where(ends, count, 0).cummax(0).values
+    prior = torch.cat((torch.zeros_like(boundary[:1]), boundary[:-1]))
+    first = missed & (count - prior == 1)
+    weight = torch.isfinite(other).float() * (1 + missed.float() + 3 * first.float())
+    return _weight.get() * (weight * hinge).sum() / weight.sum().clamp_min(1)
 
 
 def named_roles(instruction, table, *, sources, destinations, hints):
@@ -64,7 +88,7 @@ def named_roles(instruction, table, *, sources, destinations, hints):
     return explicit, receivers[0] if len(receivers) == 1 else None, hint
 
 
-def ranked_logits(policy, state, logits, step, prefix=()):
+def ranked_logits(policy, state, logits, step, prefix=(), *, raw=None):
     """Only rerank legal decisions. Never change the support of stochastic rollouts."""
     import torch
 
@@ -76,12 +100,13 @@ def ranked_logits(policy, state, logits, step, prefix=()):
     if isinstance(policy, SafetyDFA):
         # The supplied logits already contain the intersection mask.
         state = state[0]
-    legal = torch.isfinite(logits)
+    legal = torch.isfinite(logits) & (logits > -1e9)
     if not legal.any():
         return logits
     best = int(logits.argmax())
     preference, reason = guide(state)
-    if getattr(guide, "ranked_state", None) == state and reason == "verified goal progress":
+    if (getattr(guide, "ranked_state", None) == state
+            and reason in {"verified goal progress", "unchanged world"}):
         # Every candidate already has a verified suffix. Keep learned order.
         preference, reason = None, "certified alternatives"
     result = logits
@@ -108,12 +133,25 @@ def ranked_logits(policy, state, logits, step, prefix=()):
         domain=guide.domain,
         legal=int(legal.sum()),
         model=guide.name(best),
+        unmasked_model=guide.name(int(raw.argmax())) if raw is not None else None,
         selected=guide.name(selected),
         preferred=None if preference is None else guide.name(preference),
         reason=reason,
         delta=float((logits[best] - logits[selected]).detach()),
     )
     return result
+
+
+def supports_posture(action, entity, facts):
+    """Recognize posture supports in the VirtualHome object vocabulary."""
+    if action not in ("sit", "lie"):
+        return True
+    kind = entity.rsplit("_", 1)[0]
+    if (("sittable" if action == "sit" else "lieable"), entity) in facts:
+        return True
+    beds = {"bed", "sofa", "couch", "daybed", "sofabed", "loveseat", "mattress"}
+    seats = {"chair", "armchair", "stool", "bench", "toilet", "office_chair", "seat", "ottoman"}
+    return kind in beds or (action == "sit" and kind in seats)
 
 
 def physically_possible(

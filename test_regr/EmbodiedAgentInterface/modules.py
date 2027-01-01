@@ -54,7 +54,7 @@ class EOSMaskedCrossEntropyLoss(torch.nn.Module):
                 f"Logit/label shape mismatch: {tuple(input.shape)} vs {label_shape}"
             )
         from domiknows.embodiedAgent.guidance import margin_loss
-        return F.cross_entropy(logits[keep], labels[keep]) + margin_loss(logits[keep], labels[keep])
+        return F.cross_entropy(logits[keep], labels[keep]) + margin_loss(logits[keep], labels[keep], eos=self.eos_label)
 
 
 def _prepare_transformers_imports():

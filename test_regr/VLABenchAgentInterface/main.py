@@ -441,18 +441,30 @@ def command_train_planner(args) -> None:
     program = create_stage1_program(runtime, planner, device=_device(args.device))
     train_items = prepare_planner_program_examples(splits["train"], runtime)
     valid_items = prepare_planner_program_examples(splits["validation"], runtime)
-    agents.train_program_stage("supervised", "vlabench", program,
-        train_items,
-        valid_set=valid_items,
-        test_set=None,
-        train_epoch_num=args.sft_epochs,
-        Optim=lambda params: torch.optim.AdamW(params, lr=args.learning_rate),
-        test_every_epoch=False,
-    )
-    validation = evaluate_planner(planner, splits["validation"], runtime)
+    from domiknows.embodiedAgent.selection import checkpoint_key
     path = output / "planner_stage1"
-    planner.save_pretrained(str(path))
-    _json({"stage": "solver-poi", "checkpoint": path, "validation": validation})
+    best = None
+    optimizer = None
+
+    def shared_optimizer(params):
+        nonlocal optimizer
+        if optimizer is None:
+            optimizer = torch.optim.AdamW(params, lr=args.learning_rate)
+        return optimizer
+
+    for epoch in range(args.sft_epochs):
+        planner.train()
+        agents.train_program_stage("supervised", "vlabench", program,
+            train_items, valid_set=valid_items, test_set=None, train_epoch_num=1,
+            Optim=shared_optimizer, test_every_epoch=False)
+        validation = evaluate_planner(planner, splits["validation"], runtime)
+        key = checkpoint_key(dict(observed_success=validation["strict_plan_match"],
+                                  goal_recall=validation.get("graph_pm", 0)),
+                             None, valid=validation["valid"])
+        if best is None or key > best:
+            best = key
+            planner.save_pretrained(str(path))
+            _json({"stage": "solver-poi", "epoch": epoch, "checkpoint": path, "validation": validation})
 
 
 def command_train_agent(args) -> None:
@@ -1476,7 +1488,7 @@ def command_rollout(args) -> None:
     else:
         raise ValueError("rollout requires --agent-checkpoint or --controller-checkpoint")
     if getattr(args, "simulator_rollouts", None) is not None:
-        measure_rollouts(runtime, planner, controller, args.control_source, device, args.simulator_rollouts, args.seed)
+        measure_rollouts(runtime, planner, controller, args.control_source, device, args.simulator_rollouts, args.seed, start=getattr(args, "rollout_start", 0), stop=getattr(args, "rollout_stop", None))
         return
     if getattr(args,"research_rollout_manifest",None):
         from .research.experiments import rollout_descriptors,family_episodes
@@ -1844,6 +1856,8 @@ def build_parser() -> argparse.ArgumentParser:
     rollout.add_argument("--control-source",help="same instruction vocabulary used to train the controller")
     rollout.add_argument("--env-factory", default="test_regr.VLABenchAgentInterface.simulation.environment:create_environment")
     rollout.add_argument("--simulator-rollouts", type=int)
+    rollout.add_argument("--rollout-start", type=int, default=0)
+    rollout.add_argument("--rollout-stop", type=int)
     rollout.add_argument("--env-kwargs", default="{}")
     rollout.add_argument("--instruction")
     rollout.add_argument("--vocab", required=True)

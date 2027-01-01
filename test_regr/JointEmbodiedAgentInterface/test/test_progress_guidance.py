@@ -84,9 +84,12 @@ def test_margin_uses_competitor_and_restores_context():
     labels = torch.tensor([1])
     with training_margin(0.25):
         loss = margin_loss(scores, labels)
-        assert loss.item() == 1.0
+        # Half hardest hinge (4), half mean over both rivals ((4+2)/2).
+        assert loss.item() == 0.25 * (0.5 * 4 + 0.5 * 3)
         loss.backward()
-    assert scores.grad.tolist() == [[0.25, -0.25, 0.0]]
+    assert scores.grad.tolist() == [[0.1875, -0.25, 0.0625]]
+    with training_margin(0.25):
+        assert margin_loss(scores, labels, {0: [0, 1]}).item() == 1.0
     assert margin_loss(scores, labels).item() == 0
 
 

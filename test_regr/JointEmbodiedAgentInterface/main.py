@@ -115,15 +115,8 @@ def stage1_selection_key(metrics):
     free = metrics.get("vlabench_no_dfa")
     if free is not None:
         plan_accuracy = min(plan_accuracy, float(free["strict_plan_match"]))
-    minimum = min(float(eai["goal_success"]), plan_accuracy)
-    mean = (float(eai["goal_success"]) + plan_accuracy) / 2.0
-    return (
-        minimum,
-        mean,
-        float(eai["goal_recall"]),
-        float(vla["valid"]),
-        -float(metrics["validation_loss"]),
-    )
+    from domiknows.embodiedAgent.selection import checkpoint_key
+    return checkpoint_key(eai, metrics["validation_loss"], visual=plan_accuracy, valid=vla["valid"])
 
 
 def stage2_selection_key(metrics):
@@ -232,6 +225,8 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
         reward_protocol = observed_eai.OBSERVED
     view = planner.for_domain("eai")
     exact = success = recall = positive = 0.0
+    observed = 0.0
+    similarity = 0.
     errors = unresolved = 0
     selected = list(examples)[:limit]
     with torch.no_grad(), runtime.domain_scope("eai"):
@@ -277,14 +272,22 @@ def _evaluate_eai(planner, runtime, examples, *, limit=32, prediction_observer=N
             eos = int(runtime.eai_vocabulary.eos_label)
             if eos in gold:
                 gold = gold[: gold.index(eos) + 1]
+            from domiknows.embodiedAgent.selection import observed_success
+            observed += (float(result["is_success"]) if reward_protocol == observed_eai.OBSERVED
+                         else observed_success(item, labels, runtime.eai_vocabulary,
+                                               runtime.world.eai, result["is_success"]))
             exact += float(labels == gold)
+            from domiknows.embodiedAgent.selection import plan_similarity
+            similarity += plan_similarity(labels, gold)
             success += float(result["is_success"])
             recall += float(result["recall"])
             if prediction_observer is not None:
                 prediction_observer(item, labels, {**result, "elapsed_seconds": perf_counter() - started})
     count = max(1, len(selected))
     return {
+        "observed_success": observed / count,
         "exact_sequence": exact / count,
+        "plan_similarity": similarity / count,
         "goal_success": success / count,
         "goal_recall": recall / count,
         "positive_reward_rate": positive / count,
@@ -810,6 +813,7 @@ def command_train_agent(args):
             dfa_mass = {} if planner.free_decoding else stage1.dfa_mass_report(eai_valid, prepared["validation"])
             if not planner.free_decoding:
                 _status(f"Stage 1 epoch {epoch + 1}/{args.stage1_epochs} DFA mass (unmasked probability on valid labels) {dfa_mass}")
+            validation = stage1.validation_losses(eai_valid, prepared["validation"])
             metrics = {
                 "training_mode": training_mode,
                 "decoding": "free" if planner.free_decoding else "dfa",
@@ -820,7 +824,8 @@ def command_train_agent(args):
                 "eai": eai_metrics,
                 "vlabench": vla_metrics,
                 "dfa_mass": dfa_mass,
-                "validation_loss": (train_metrics["eai_loss"] + train_metrics["vlabench_loss"]) / 2.0,
+                "validation_ce": validation,
+                "validation_loss": sum(validation.values()) / len(validation) if validation else None,
             }
             if ce_dfa_mass_only:
                 metrics["vlabench_no_dfa"] = free_metrics

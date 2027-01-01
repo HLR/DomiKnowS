@@ -359,6 +359,7 @@ def train_controller_epoch(
                 target,
                 state=inputs[1],
                 pose_step_scale=getattr(model, "pose_step_scale", None),
+                waypoint=getattr(model, "closure_delta", None),
             )
             scaled_loss = loss / max(1, grad_accumulation)
         scaled_loss.backward()
@@ -418,6 +419,7 @@ def train_controller_steps(
                 target,
                 state=inputs[1],
                 pose_step_scale=getattr(model, "pose_step_scale", None),
+                waypoint=getattr(model, "closure_delta", None),
             )
             scaled_loss = loss / max(1, grad_accumulation)
         scaled_loss.backward()

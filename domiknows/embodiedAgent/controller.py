@@ -30,6 +30,25 @@ def pose_retries(current, target, *, independent=True):
         yield min(translation, rotation) if translation and rotation else max(translation, rotation), pose
 
 
+def alternate_approaches(current, target, rejected_chunks):
+    """Produce small robot-frame moves for the usual IK and control checks."""
+    import numpy as np
+    start = np.asarray(current[:6], dtype=float)
+    if not np.isfinite(start).all() or not np.isfinite(target).all():
+        return
+    delta = target[:2] - start[:2]
+    lateral = np.array([-delta[1], delta[0]])
+    norm = np.linalg.norm(lateral)
+    lateral = lateral / norm if norm > 1e-6 else np.array([1., 0.])
+    sign = 1 if rejected_chunks % 2 else -1
+    for offset, up, wrist in ((0., .006, 0.), (.004, .003, .025), (-.004, .003, -.025)):
+        pose = np.r_[start, target[6]]
+        pose[:2] += sign * offset * lateral
+        pose[2] += up
+        pose[5] += sign * wrist
+        yield .375, pose
+
+
 @contextmanager
 def sandbox(client):
     state = client.saveState()

@@ -49,6 +49,10 @@ def _project(name, **facts):
     return bool(_evaluate(program()[name], {"result": True, **facts}))
 
 
+class ConflictingEffects(ValueError):
+    """A grounded operation adds and removes the same fact."""
+
+
 def update_facts(positive, negative, additions, removals):
     # Partition by the observed signs. Each Boolean valuation is compiled once.
     def successor(before, yes, no):
@@ -56,7 +60,7 @@ def update_facts(positive, negative, additions, removals):
         for fact in before | yes | no:
             add, remove = fact in yes, fact in no
             if not decide("consistent", add=add, remove=remove):
-                raise ValueError("contradictory declared action effects")
+                raise ConflictingEffects("contradictory declared action effects")
             from .obligations import exclusive_signs
             add, remove = exclusive_signs(add, remove)
             if decide("persists", before=fact in before, add=add, remove=remove):
