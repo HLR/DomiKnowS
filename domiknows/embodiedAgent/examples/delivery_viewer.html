@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery replay · HMM × DFA × Büchi</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172944;--quiet:#506581;--teal:#007665;--amber:#9a5200;--blue:#4658b4}
+body{margin:0;background:#f2f5f8;color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:26px}
+header,nav,.line,.controls,.legend,.step,.facts{display:flex;align-items:center;gap:12px}
+header,nav,.line{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px}h2{font-size:18px}
+small,.eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--quiet)}
+.badge,.pill{font-size:12px;font-weight:650;background:#e1f6ee;color:var(--teal);border-radius:8px;padding:5px 9px}
+.pending{background:#fff0d6;color:var(--amber)}
+.muted{color:var(--quiet);background:#edf1f7}
+nav{margin:18px 0;background:#172944;padding:12px 15px;border-radius:14px;color:#fff;flex-wrap:wrap}
+button,select{font:inherit;cursor:pointer;border:1px solid #d5deeb;background:white;color:var(--ink);padding:7px 12px;border-radius:8px}
+button{background:#273c59;border-color:#465975;color:white;font-weight:600}
+button:hover{background:#385170}button:disabled{opacity:.42;cursor:default}
+.step{gap:7px}.step button{border:0;background:transparent;color:#d4dfef}
+.step button[aria-current=true],#play{background:#dbf7eb;color:#005947}
+.step button:hover{outline:1px solid #8babc4}#play{min-width:94px}
+.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(312px,1fr);gap:16px}
+nav{position:sticky;top:3px;z-index:2}
+.components{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.components section{padding:15px}
+.components svg{min-width:0;background:#f7f9fc;border-radius:10px;margin:12px 0}
+.components .line{flex-wrap:wrap;gap:6px}
+.components h2{font-size:16px}
+.components .link{margin:9px 0 0;padding:8px 10px;background:#edf0ff;color:#394b9b;border-radius:8px;font-size:13px;font-weight:600}
+.components .sub{min-height:40px}
+.components .edgeLabel{paint-order:stroke;stroke:#f7f9fc;stroke-width:6px;stroke-linejoin:round;font-size:13px}
+.components .edgeLabel.on{fill:var(--teal);font-weight:750}
+.components .small{font-size:12px}
+.components details{padding:9px;font-size:13px}
+.components table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px;text-align:center}
+.components td,.components th{padding:5px 1px;border-bottom:1px solid #e3eaf3}
+.components .here{background:var(--teal);color:white}
+.components .from{background:#edf0ff;color:#394b9b}
+@media(max-width:980px){.components{grid-template-columns:1fr}.components svg{max-width:455px;margin:12px auto}.components .sub{min-height:0}}
+section,details{background:#fff;border:1px solid #dce4ee;border-radius:15px;padding:18px;min-width:0}
+.sub{font-size:13px;color:var(--quiet);margin-top:5px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:670px}
+svg text{text-anchor:middle;fill:var(--ink);font:600 14px "Segoe UI",sans-serif}
+svg .quiet{fill:#667d97}svg .light{fill:white}svg .action{fill:var(--teal);font-weight:750}
+svg .amount{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round;font-size:13px}
+svg .path:hover path{stroke:#d37719;opacity:1}
+.legend{font-size:12px;color:var(--quiet);flex-wrap:wrap;gap:18px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0;padding:13px 0 0;border-top:1px solid #e6ecf3}
+.metrics div{padding:0 12px;border-left:1px solid #e6ecf3}.metrics div:first-child{padding:0;border:0}
+.metrics strong{display:block;font-size:22px}
+.rule{padding:13px 0;border-bottom:1px solid #e4e9f1}
+.rule b{font-size:14px}.rule p{font-size:13px;color:var(--quiet);margin-top:5px}
+.rule.attention{padding:12px;background:#fff7e9;border:1px solid #f6dab1;border-radius:10px;margin-top:8px}
+.facts{flex-wrap:wrap;gap:6px;margin-top:8px}
+.answer{margin-top:13px;padding:11px 12px;border-radius:9px;background:#eaf0f9;font-size:14px}
+.answer b{color:#324784}
+.choice{display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1.25fr;align-items:center;gap:10px;margin-top:8px;padding:4px 7px;font-size:14px}
+.choice.chosen{background:#e2f6ee;color:#006756;border-radius:8px;font-weight:650}
+.bar{background:#edf1f6;position:relative;text-align:center;border-radius:5px;overflow:hidden;padding:4px 0}
+.bar i{position:absolute;inset:0 auto 0 0;background:#cdd7f9}.bar:last-of-type i{background:#aae4d6}
+.bar span{position:relative}.deny{color:#a34830;font-size:13px}
+.state{padding:11px 0;border-bottom:1px solid #e4e9f1}
+.state strong{display:block;margin-top:4px;font-size:15px}
+details{margin-top:16px;font-size:14px}summary{cursor:pointer;font-weight:650}
+details p{margin:12px 0}code{overflow-wrap:anywhere}
+@media(max-width:1030px){.layout{grid-template-columns:1fr}main{padding:14px}}
+@media(max-width:600px){header,.line{flex-wrap:wrap}nav{gap:8px;padding:9px}.step button{padding:7px}.step{gap:1px}.choice{gap:4px;font-size:12px;padding:4px 0}.choice small,.metrics small{font-size:10px;letter-spacing:0}.metrics strong{font-size:17px}section{padding:13px}.controls{gap:6px}nav{position:sticky;top:3px;z-index:2}}
+[hidden]{display:none!important}
+.switch{display:flex;gap:4px;background:#dfe6ef;border-radius:10px;padding:4px}
+.switch button{background:transparent;color:var(--quiet);border:0}
+.switch button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #17294415}
+#sandbox{margin:16px 0}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.actions button{text-align:left;color:var(--ink);background:#f5f8fc;border-color:#cdd8e6}
+.actions button:hover{border-color:var(--teal);background:#e2f6ee}
+.actions button span{display:block;font-size:12px;font-weight:500;margin-top:3px}
+.actions button.block{background:#fff5ee;color:#903d21;border-color:#f6d5bd}
+.actions button.block:hover{border-color:#b2533d}
+#sandbox .controls{flex-wrap:wrap;gap:7px}
+#sandbox button{font-size:14px}
+#sandbox .soft{background:white;color:var(--ink);border-color:#cdd8e6}
+#sandbox .soft:hover{background:#f0f3ff}
+#feedback{padding:10px 12px;border-radius:9px;background:#edf0ff;margin-top:12px;font-size:14px}
+#feedback.error{background:#ffede4;color:#87341d}
+#feedback.good{background:#e1f6ee;color:#005947}
+#route{margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#follow{background:#007665;border:0}
+.path.rejected path{stroke:#b2533d;stroke-dasharray:5 4}
+@media(max-width:680px){.actions{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}}
+</style>
+<main>
+<header><div><div class="eyebrow">DomiKnowS &nbsp; / &nbsp; Embodied agent</div>
+<h1>Delivery · HMM × DFA × Büchi</h1></div>
+<div class="switch"><button id="replay" aria-pressed="true">Replay</button><button id="explore" aria-pressed="false">Interactive</button></div></header>
+<nav id="replayNav" aria-label="Delivery replay">
+<div class="step" id="steps"></div>
+<div class="controls"><span id="counter"></span><button id="prev" aria-label="Previous step">←</button><button id="play">▶ Play</button><button id="next" aria-label="Next step">→</button></div>
+</nav>
+<section id="sandbox" hidden>
+<div class="line"><h2>Choose your next action</h2><span id="remaining" class="pill"></span></div>
+<p class="sub" id="history"></p>
+<div id="actions" class="actions"></div>
+<div class="controls">
+<button id="replan">Replan</button><button class="soft" id="finish">Check stop</button>
+<button class="soft" id="unsafe" hidden>Test unsafe pickup</button>
+<button class="soft" id="undo">Undo</button><button class="soft" id="reset">Reset</button>
+</div>
+<div id="feedback" aria-live="polite"></div>
+<div id="route" hidden><b id="suggestion"></b><button id="follow">Follow plan</button></div>
+</section>
+<div class="layout">
+<section>
+<div class="line"><h2 id="pathTitle">Product automaton · Executed path</h2>
+<select id="mode" aria-label="Edge probabilities"><option value="joint">Joint probability</option><option value="given">Given selected action</option></select></div>
+<p class="sub" id="pathNote">Confirmed symbolic execution. Each column pairs two HMM states with the inspection DFA and temporal monitor.</p>
+<div class="scroll" id="map"></div>
+<div class="legend"><span><i style="background:#4658b4"></i>Source</span><span><i style="background:#007665"></i>Destination</span><span>Thicker line = more probability</span></div>
+<div class="metrics" id="metrics"></div>
+</section>
+<section><div class="line"><h2>Temporal obligations</h2><span class="pill" id="pending"></span></div>
+<div id="rules" aria-live="polite"></div><div id="facts"></div></section>
+<div class="components" id="components"></div>
+<section><div class="line"><h2>Action choices</h2><span class="eyebrow" id="budget"></span></div>
+<div id="options"></div>
+<p class="sub">Legal share normalizes over immediately allowed actions. The planner ranks complete feasible plans by HMM likelihood.</p></section>
+<section><h2>State changes</h2><div id="changes"></div></section>
+</div>
+<details><summary>How to read the replay and the temporal rules</summary>
+<p>Interactive mode explores the five-action symbolic delivery task offline. Click an action to take it. Blocked attempts display the hypothetical HMM response in red and leave the confirmed prefix unchanged. Test unsafe pickup simulates missing clearance for one attempt only. Replan looks up the best feasible suffix computed by the episode planner for this exact prefix. You can apply the full suggestion or continue manually. Use Undo if the remaining budget is too short.</p>
+<p>The replay starts at pickup. Use the numbered steps or arrow keys to inspect each decision. Play from the last step to restart. On a narrow screen, scroll the graph horizontally.</p>
+<p>The inspection DFA starts in D0. Inspection moves it to D1, which permits pickup. M numbers identify distinct Büchi monitor states encountered in this run. An orange marker signals a pending response. A star marks a Büchi accepting state. Completing a finite recurrence round does not prove infinite recurrence.</p>
+<p>All three component graphs use the same selected action. The HMM shows the belief after observing the action and the transition to the next belief. The DFA checks inspection order. The Büchi diagram shows all action edges out of the selected source under clear conditions. A double circle marks an accepting state. Expand the transition table to see alternate monitor states. An action permitted in one component can still fail another component or a world precondition.</p>
+<p>Each node shows the hidden-state belief before the next emission. Joint edge probability equals source belief × action emission probability × hidden transition probability. The four edges sum to the HMM action probability. Choose “Given selected action” to divide by that probability. Incoming conditional edges then sum to the destination belief. Hover over an edge for the factors.</p>
+<p>Prefix likelihood multiplies the original HMM action probabilities through the selected step. World facts come from the symbolic executor. Terminal acceptance requires the goal, an accepting DFA state, no pending obligations and a completed inspection round.</p>
+<div id="formulas"></div></details>
+</main>
+<script>
+const data=/*DELIVERY*/;
+const $=id=>document.getElementById(id);
+let steps=data.steps,interactive=false,path='',attempt=null,showPlan=false,notice='',tone='';
+const current=()=>data.branches[path];
+const pct=p=>(p*100).toFixed(2)+'%', cap=s=>s[0].toUpperCase()+s.slice(1);
+let index=steps.findIndex(s=>s.after.pending.length), timer=null;
+if(index<0)index=0;
+const pill=(v,c='')=>'<span class="pill '+c+'">'+v+'</span>';
+const text=(x,y,t,c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'">'+t+'</text>';
+const box=(x,y,w,h,fill,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+function productMap(){
+  const states=[steps[0].before,...steps.map(s=>s.after)], x=i=>73+i*225+Math.max(0,3-steps.length)*112.5, y=i=>138+i*123;
+  const conditional=$('mode').value==='given';
+  const width=Math.max(821,x(steps.length)+73);
+  let svg='<svg style="min-width:'+Math.round(width*.82)+'px" viewBox="0 0 '+width+' 321" role="img" aria-label="Joint state transitions for '+steps[index].action+'">';
+  const colors=['#b8c5d6','#007665','#4658b4','#b2533d'];
+  colors.forEach((c,i)=>svg+='<defs><marker id="m'+i+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="'+c+'"/></marker></defs>');
+  states.forEach((s,i)=>{
+    const active=i===index+1,source=i===index,rejected=i&&steps[i-1].blocked;
+    const ink=rejected?colors[3]:active?colors[1]:source?colors[2]:'#8192a9';
+    svg+=box(x(i)-65,48,130,261,rejected?'#ffede4':active?'#e4f6f0':source?'#edf0ff':'#f4f6fa');
+    svg+=text(x(i),30,i?cap(steps[i-1].action):'Start',active?'action':'quiet');
+    svg+=text(x(i),70,rejected?'× Blocked':'D'+s.dfa+' × M'+s.monitor+(s.accepting?' ★':''));
+    if(!rejected&&s.pending.length)svg+=box(x(i)-56,76,112,22,'#ffdea4');
+    svg+=text(x(i),92,rejected?'HMM only':s.pending.length?'Release due':s.facts.delivered?'Delivered':s.dfa?'Inspected':'Unchecked');
+    s.belief.forEach((p,k)=>{
+      const hot=(active||source)&&p===Math.max(...s.belief);
+      svg+='<g class="node '+(active?'destination':source?'source':'')+'">'+box(x(i)-41,y(k)-26,82,52,hot?ink:'white',ink)+
+        text(x(i),y(k)-5,'H'+k,hot?'light':'')+text(x(i),y(k)+15,pct(p),hot?'light':'')+'</g>';
+    });
+  });
+  steps.forEach((s,i)=>{
+    const active=i===index, start=x(i)+43, end=x(i+1)-44;
+    const paths=s.flow.flatMap((row,a)=>row.map((mass,b)=>({mass,a,b}))).sort((a,b)=>a.mass-b.mass);
+    for(const {a,b,mass} of paths){
+      const strength=Math.sqrt(mass/paths[3].mass), color=s.blocked?3:active&&mass?(a===b?1:2):0;
+      const ay=y(a)+(b-a)*16, by=y(b)+(a-b)*16;
+      const line='M'+start+' '+ay+' C'+(start+48)+' '+ay+' '+(end-48)+' '+by+' '+end+' '+by;
+      const desc='H'+a+' → H'+b+' · '+pct(s.before.belief[a])+' × '+pct(s.emission[a])+' × '+pct(data.transitions[a][b])+' = '+pct(mass);
+      svg+='<g class="path '+(active?'current':'')+(s.blocked?' rejected':'')+'"><title>'+desc+'</title><path d="'+line+'" stroke="'+colors[color]+'" fill="none" stroke-width="'+
+        (active?1.4+5*strength:1.5)+'" opacity="'+(active?.68+.32*strength:.65)+'" marker-end="url(#m'+color+')" '+(mass?'':'stroke-dasharray="4 4"')+'/>';
+      if(active)svg+=text(start+(a===b?69:35),ay+5+(b-a)*17,pct(conditional?mass/s.probability:mass),'amount');
+      svg+='</g>';
+    }
+    svg+=text(start+69,81,pct(s.probability),active?'action':'quiet');
+  });
+  $('map').innerHTML=svg+'</svg>';
+  $('map').scrollLeft=Math.max(0,(x(index)+112)*$('map').scrollWidth/width-$('map').clientWidth/2);
+}
+// Match the product's source and destination colors across all components.
+const blue='#4658b4',green='#007665',grey='#8b9bb3',red='#b2533d';
+function graph(id,title){
+  let out='<svg viewBox="0 0 360 218" role="img" aria-label="'+title+'"><title>'+title+'</title>';
+  for(const [key,color] of Object.entries({active:green,idle:grey,blocked:red})){
+    out+='<defs><marker id="'+id+key+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="'+color+'"/></marker></defs>';
+  }
+  return out;
+}
+function edge(id,d,title,x,y,selected,blocked=false,weight=null){
+  const color=blocked?red:selected?green:grey, key=blocked?'blocked':selected?'active':'idle';
+  return '<g class="component-edge '+key+'"><title>'+title+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="'+
+    (weight??(selected?3.5:1.6))+'" fill="none" marker-end="url(#'+id+key+')" '+(blocked?'stroke-dasharray="4 3"':'')+'/>'+
+    text(x,y,title,'edgeLabel '+(selected?'on':''))+'</g>';
+}
+function vertex(x,y,title,src,dst,accept=false,reject=false){
+  const color=dst?green:src?blue:reject?red:grey;
+  const ring=(r,fill,stroke)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+  return '<g class="vertex '+(dst?'current':'')+'">'+(accept?ring(28,'none',color):'')+
+    ring(24,dst?green:src?'#e1e6ff':reject?'#fff0eb':'white',color)+text(x,y+5,title,dst?'light':'')+'</g>';
+}
+function card(title,badge,svg,caption,link,more=''){
+  return '<section><div class="line"><h2>'+title+'</h2>'+pill(badge)+'</div>'+svg+'</svg>'+
+    '<p class="sub">'+caption+'</p><p class="link">'+link+'</p>'+more+'</section>';
+}
+function hmmView(s){
+  const prior=s.before.belief, next=s.after.belief;
+  const posterior=prior.map((p,i)=>p*s.emission[i]/s.probability);
+  let svg=graph('hmm','Hidden transitions conditioned on '+s.action);
+  svg+=text(51,21,'Posterior','small')+text(309,21,'Next belief','small');
+  const y=i=>67+i*104;
+  const paths=data.transitions.flatMap((row,i)=>row.map((p,j)=>({i,j,p,mass:posterior[i]*p})));
+  paths.sort((a,b)=>a.mass-b.mass);
+  for(const {i,j,p,mass} of paths){
+    const a=y(i)+(j-i)*14,b=y(j)+(i-j)*14;
+    svg+=edge('hmm','M92 '+a+' C150 '+a+' 210 '+b+' 267 '+b,pct(p),
+      i===j?180:132,i===j?a+4:a+(j-i)*14+4,mass>0,false,1+6*mass);
+  }
+  for(const [x,dist,color] of [[51,posterior,blue],[309,next,green]]){
+    dist.forEach((v,i)=>{
+      const top=v===Math.max(...dist),c=top?'light':'';
+      svg+=box(x-40,y(i)-26,80,52,top?color:'white',color)+text(x,y(i)-5,'H'+i,c)+text(x,y(i)+15,pct(v),c);
+    });
+  }
+  return card('HMM · Action model',pct(s.probability),svg,
+    'Emission of '+s.action+' from H0 / H1 is '+s.emission.map(pct).join(' / ')+'. Arrows show transition probabilities. Width shows conditional flow.',
+    s.blocked?'Hypothetical belief only. The HMM stays at the source.':'Supplies the four weights on the product edges.');
+}
+function dfaView(s){
+  const a=s.before.dfa,b=data.dfa[a].targets[s.action];
+  let svg=graph('dfa','Inspection constraint on '+s.action);
+  const routes=[
+    [0,0,'M56 68 C8 7 140 7 92 68',74,20],
+    [0,1,'M100 86 H253',177,77],
+    [1,1,'M264 63 C217 9 349 9 302 63',283,20],
+    [0,null,'M94 103 L157 154',117,145]
+  ];
+  for(const [src,dest,d,x,y] of routes){
+    const actions=Object.keys(data.dfa[src].targets).filter(k=>data.dfa[src].targets[k]===dest);
+    const active=a===src&&actions.includes(s.action);
+    svg+=edge('dfa',d,actions.length===4?'All actions':actions.map(cap).join(' · '),x,y,active,dest===null);
+  }
+  svg+=vertex(74,86,'D0',a===0,b===0,data.dfa[0].accepting)+vertex(283,86,'D1',a===1,b===1,data.dfa[1].accepting)+
+    vertex(179,170,'×',false,false,false,true)+text(55,127,'Unchecked','small')+text(283,129,'Inspected','small')+text(179,209,'Reject','small');
+  return card('DFA · Inspection','D'+a+' → '+(b===null?'×':'D'+b),svg,
+    a===0?'Pick is blocked until inspection. Inspect moves the controller into accepting state D1.':
+    'Inspection is already confirmed. '+cap(s.action)+' keeps the controller in accepting state D1.',
+    b===null?'Rejected · Inspection is required first.':s.blocked?'DFA permits this action. The joint state stays unchanged.':'Sets the product’s inspection state to D'+b+'.');
+}
+let tableOpen=false;
+function monitorView(s){
+  const a=s.before.monitor,nodes=data.monitor,b=nodes[a].targets[s.action];
+  if(s.unsafeTest)return card('Büchi · Obligations','M'+a+' → ×',
+    graph('monitor','Clearance violation')+vertex(50,102,'M'+a,true,false,nodes[a].accepting)+
+    edge('monitor','M79 102 H279','Pick · no clearance',180,90,true,true)+
+    vertex(307,102,'×',false,false,false,true),'Holding without clearance violates the safety invariant.','Rejected · Remains at M'+a+'.');
+  const targets=nodes[a].targets, dest=[...new Set(Object.values(targets))];
+  let svg=graph('monitor','Büchi transitions from M'+a+' on a clear path');
+  svg+=vertex(39,103,'M'+a,true,false,nodes[a].accepting);
+  dest.forEach((id,i)=>{
+    const y=103+(i-(dest.length-1)/2)*67, active=id===b;
+    const actions=Object.keys(targets).filter(k=>targets[k]===id);
+    const d='M68 103 C108 103 106 '+y+' 142 '+y+' H282';
+    svg+=edge('monitor',d,actions.map(cap).join(' · '),205,y-7,active)+
+      vertex(313,y,'M'+id,false,active,nodes[id].accepting);
+  });
+  svg+=text(180,211,'Holding without clearance → reject','small');
+  const actions=Object.keys(targets);
+  let table='<details id="transitions" '+(tableOpen?'open':'')+'><summary>All clear-path transitions</summary><table><tr><th>From</th>'+
+    actions.map(k=>'<th>'+cap(k)+'</th>').join('')+'</tr>';
+  nodes.forEach((n,i)=>{
+    table+='<tr class="'+(a===i?'from':'')+'"><th>M'+i+(n.accepting?' ★':'')+'</th>'+
+      actions.map(k=>'<td class="'+(i===a&&k===s.action?'here':'')+'">M'+n.targets[k]+'</td>').join('')+'</tr>';
+  });
+  table+='</table></details>';
+  const pending=nodes[b].pending.includes('unload');
+  return card('Büchi · Obligations','M'+a+' → M'+b,svg,
+    s.blocked?'The monitor alone would move to M'+b+'.':pending?'The unload obligation remains until release is confirmed.':
+    s.before.pending.length?'Release clears the pending obligation. Another inspection belongs to the next round.':
+    s.action==='inspect'?'Inspection completes a recurrence round. The double ring marks an accepting monitor state.':'The monitor tracks the next inspection and any new pickup.',
+    s.blocked?'No monitor update · Remains at M'+a+'.':'Sets M'+b+' · '+(pending?'Release required':'No pending response'),table);
+}
+function render(){
+  if(interactive)prepareSandbox();
+  const s=steps[index], a=s.before, b=interactive?current().state:s.after, pending=b.pending.includes('unload');
+  $('counter').textContent=(index+1)+' / '+steps.length;
+  $('prev').disabled=!index;$('next').disabled=index===steps.length-1;
+  [...$('steps').children].forEach((el,i)=>el.setAttribute('aria-current',i===index));
+  productMap();
+  $('components').innerHTML=hmmView(s)+dfaView(s)+monitorView(s);
+  if($('transitions'))$('transitions').ontoggle=e=>{tableOpen=e.target.open};
+  $('metrics').innerHTML=[[s.blocked?'Attempt · HMM':s.preview?'Preview · HMM':'Action probability',pct(s.probability)],['Prefix likelihood',pct(b.likelihood)],['Stop now',b.complete?'Accepted':'Incomplete']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+  $('pending').textContent=b.pending.length+' pending';$('pending').className='pill '+(pending?'pending':'');
+  const rule=(title,status,note,style='')=>'<div class="rule '+(style==='pending'?'attention':'')+'"><div class="line"><b>'+title+'</b>'+pill(status,style)+'</div><p>'+note+'</p></div>';
+  $('rules').innerHTML=rule('Inspect regularly',b.roundComplete?'Round met':'Owed',
+    !b.roundComplete?'Inspect to complete the first recurrence round.':b.owed.includes('inspect_round')?'Inspection is owed in the next recurrence round.':'Inspection visited the accepting monitor state.')+
+    rule('Release after pickup',pending?'Pending':a.pending.includes('unload')?'Cleared':'Idle',
+    pending?'The agent is holding the item. Release is required before stopping.':a.pending.includes('unload')?'Confirmed release cleared the obligation.':'No pickup needs a response.',pending?'pending':a.pending.length?'':'muted')+
+    rule('Clearance while holding',b.facts.holding?'Verified':'Inactive',b.facts.holding?'The observed path is clear.':'No item is being held.',b.facts.holding?'':'muted');
+  $('facts').innerHTML='<div style="margin-top:12px"><small>'+(interactive?'Current simulated facts':'Observed after '+s.action)+'</small><div class="facts">'+Object.entries(b.facts).map(([k,v])=>pill(k+' '+(v?'✓':'×'),v?'':'muted')).join('')+'</div></div>';
+  $('budget').textContent=(data.budget-index)+' steps left before '+s.action;
+  const bar=p=>'<div class="bar"><i style="width:'+100*p+'%"></i><span>'+pct(p)+'</span></div>';
+  $('options').innerHTML='<div class="choice"><small>Action</small><small>HMM</small><small>Legal share</small><small>Decision</small></div>'+
+    s.choices.map(c=>'<div class="choice '+(c.action===s.action?'chosen':'')+'"><b>'+cap(c.action)+'</b>'+bar(c.probability)+bar(c.conditional)+
+      '<span class="'+(c.blocked?'deny':'')+'">'+(c.blocked?'Blocked · '+c.blocked:c.action===s.action?s.unsafeTest?'Unsafe test':s.preview?'Preview':'✓ Selected':'Allowed')+'</span></div>').join('');
+  const state=(title,t)=>'<div class="state"><small>'+title+'</small><strong>'+t+'</strong></div>';
+  $('changes').innerHTML=state('Inspection DFA','D'+a.dfa+' → D'+b.dfa+' · '+(b.dfa?'Inspection passed':'Inspection needed'))+
+    state('Büchi monitor','M'+a.monitor+' → M'+b.monitor+(b.accepting?' · Accepting visit':''))+
+    state('Pending response',(a.pending.join(', ')||'None')+' → '+(b.pending.join(', ')||'None'))+
+    '<div class="answer"><b>Goal</b> &nbsp; '+(b.facts.delivered?'Item delivered':'Delivery outstanding')+'</div>';
+}
+function branchStep(node,c){
+  const after=c.target?data.branches[c.target].state:{...node.state,belief:c.prediction};
+  return {...c,before:node.state,after,choices:node.choices};
+}
+function prepareSandbox(){
+  const node=current();
+  steps=[];
+  let prior=data.branches[''];
+  for(const digit of path){
+    const c=prior.choices[Number(digit)];
+    steps.push(branchStep(prior,c));
+    prior=data.branches[c.target];
+  }
+  $('history').textContent='Start'+steps.map(s=>' → '+cap(s.action)).join('');
+  if(attempt)steps.push(branchStep(node,attempt));
+  if(!steps.length)steps.push({...branchStep(node,node.choices.find(c=>c.action===node.plan[0])),preview:true});
+  index=steps.length-1;
+  const s=steps[index];
+  $('remaining').textContent=node.state.complete?'✓ Delivery complete':(data.budget-path.length)+' / '+data.budget+' actions left';
+  $('actions').innerHTML='';
+  for(const c of node.choices){
+    const button=document.createElement('button');
+    button.dataset.action=c.action;
+    button.className=c.blocked?'block':'';
+    button.innerHTML=cap(c.action)+' · '+pct(c.probability)+'<span>'+(c.blocked?'Test blocked action':!data.branches[c.target].plan?'No time to finish':'Take action')+'</span>';
+    button.onclick=()=>take(c);
+    $('actions').append(button);
+  }
+  $('actions').hidden=!node.choices.length;
+  const pick=node.choices.find(c=>c.unsafe);
+  $('unsafe').hidden=!pick;
+  $('unsafe').onclick=()=>take({...pick,blocked:pick.unsafe,target:null,unsafeTest:true});
+  $('undo').disabled=!path.length&&!attempt;
+  $('replan').disabled=node.state.complete;
+  $('feedback').className=tone;
+  $('feedback').textContent=notice||'Select an action. Try Pick first to see the inspection rule block it.';
+  $('route').hidden=!showPlan||node.state.complete;
+  $('suggestion').textContent=node.plan?'Best remaining plan · '+node.plan.map(cap).join(' → '):'No feasible suffix within budget. Undo a step or reset.';
+  $('follow').hidden=!node.plan?.length;
+  $('pathTitle').textContent='Product automaton · '+(attempt?'Blocked attempt':s.preview?'First action preview':'Simulated path');
+  $('pathNote').textContent=attempt?'The red column is hypothetical. The source remains active.':s.preview?'The diagrams preview Inspect. No action has been taken.':'Showing the last accepted action and the resulting joint state.';
+}
+function take(c){
+  attempt=null;showPlan=false;
+  if(c.blocked){
+    attempt=c;showPlan=true;tone='error';
+    const why=c.blocked==='action DFA'?'The inspection DFA requires Inspect before Pick.':
+      c.unsafeTest?'The Büchi safety rule rejects holding an item without clearance.':
+      c.action==='release'?'There is no held item to release.':'The agent is already holding the item.';
+    notice=cap(c.action)+' blocked. '+why+' State and budget unchanged.';
+  }else{
+    path=c.target;tone='good';
+    notice=cap(c.action)+' accepted. '+(current().state.complete?'Delivery complete.':current().state.pending.length?'Release is still required.':'Choose another action or replan.');
+    if(!current().plan){tone='error';showPlan=true;notice=cap(c.action)+' was legal but left too few actions to finish.'}
+  }
+  render();
+}
+function setMode(on){
+  stop();interactive=on;
+  $('replayNav').hidden=on;$('sandbox').hidden=!on;
+  $('explore').setAttribute('aria-pressed',on);$('replay').setAttribute('aria-pressed',!on);
+  if(!on){steps=data.steps;index=1;$('pathTitle').textContent='Product automaton · Executed path';$('pathNote').textContent='Confirmed symbolic execution. Each column pairs two HMM states with the inspection DFA and temporal monitor.'}
+  render();
+}
+$('explore').onclick=()=>setMode(true);
+$('replay').onclick=()=>setMode(false);
+$('reset').onclick=()=>{path='';attempt=null;showPlan=false;notice=tone='';render()};
+$('undo').onclick=()=>{
+  if(!attempt)path=path.slice(0,-1);
+  attempt=null;showPlan=false;notice='Restored the preceding state.';tone='';render();
+};
+$('replan').onclick=()=>{
+  showPlan=true;notice='Replanned from the current belief, DFA state and temporal obligations.';tone='';render();
+};
+$('finish').onclick=()=>{
+  const node=current(), b=node.state;
+  showPlan=!b.complete;tone=b.complete?'good':'error';
+  const missing=[!b.facts.delivered&&'delivery goal',!b.dfa&&'inspection DFA',!b.roundComplete&&'inspection round',...b.pending].filter(Boolean);
+  notice=b.complete?'Stop accepted. Delivery is complete.':'Stop rejected. Still required · '+missing.join(', ')+'.';
+  render();
+};
+$('follow').onclick=()=>{
+  const suffix=current().plan;
+  for(const action of suffix)path=current().choices.find(c=>c.action===action).target;
+  attempt=null;showPlan=false;notice='Completed the suggested plan · '+suffix.map(cap).join(' → ')+'.';tone='good';render();
+};
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function jump(i){stop();index=Math.max(0,Math.min(i,steps.length-1));render()}
+steps.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+cap(s.action);b.onclick=()=>jump(i);$('steps').append(b)});
+$('formulas').innerHTML=Object.entries(data.rules).map(([k,v])=>'<p><b>'+k+'</b> &nbsp; <code>'+v+'</code></p>').join('');
+$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
+$('mode').onchange=productMap;
+$('play').onclick=()=>{
+  if(timer)return stop();
+  if(index===steps.length-1)jump(0);
+  $('play').textContent='Ⅱ Pause';
+  timer=setInterval(()=>{index++;render();if(index===steps.length-1)stop()},2200);
+};
+document.onkeydown=e=>{if(!interactive&&e.target.tagName!=='SELECT'){if(e.key==='ArrowRight')jump(index+1);if(e.key==='ArrowLeft')jump(index-1)}};
+setMode(location.hash==='#interactive');
+</script>
+</html>

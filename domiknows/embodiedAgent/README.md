@@ -1,5 +1,8 @@
 # Embodied agents in DomiKnowS
 
+See [HMM × DFA × Büchi planning](README_temporal.md) for the opt-in temporal
+compiler, the symbolic delivery example and registered-domain label planning.
+
 ## Components and interactions
 
 The [agent](agent.py) loads the configuration and creates an [episode](execution.py)
@@ -49,6 +52,10 @@ or a new plan before dispatch. A failed post-step check stops the rollout.
 generate plans and inspect safety decisions in a browser. The GUI quickstart
 uses the same [cabinet example](examples/cabinet.yaml) as the Python walkthrough
 below. It runs locally on CPU without a simulator or checkpoint.
+
+See the [standalone package guide](../../studio/README.md) to run without a checkout.
+From the repository root, run `pipx run studio/run.py` or `npx --yes ./studio`
+and open [Studio](http://127.0.0.1:8731). See [setup options](agent_studio/README.md#start).
 
 ## Python quickstart
 

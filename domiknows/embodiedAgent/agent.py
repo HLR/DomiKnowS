@@ -29,7 +29,17 @@ class EmbodiedAgent:
         self.config = cfg
         self.readers = {name: (registry.resolve("protocol", spec["protocol"]), spec["field"])
                         for name, spec in cfg.get("observations", {}).items()}
+        from .world_model import World
+        self.world = World(cfg)
         self.rules = compile_rules(cfg)
+        self.temporal = None
+        if "temporal" in cfg:
+            from .temporal import compile_temporal_constraints
+            facts = set(self.readers) | set(cfg.get("predicates", ()))
+            events = {"did_" + key for key in cfg.get("temporal_labels" if domain else "actions", {})}
+            if events & facts:
+                raise ValueError("Temporal action and observation names overlap")
+            self.temporal = compile_temporal_constraints(cfg["temporal"], facts | events)
         self.stages = stages(cfg.get("training", {}))
         for stage in self.stages:
             if (stage.keys() - {"name", "epochs", "lr"} or type(stage.get("epochs", 1)) is not int
@@ -42,6 +52,11 @@ class EmbodiedAgent:
             setattr(self, key, registry.resolve(key, cfg[key]) if key in cfg else None)
         self.manifest = dict(sha256=fingerprint(cfg), profile=cfg["profile"], rules=sorted(self.rules),
                              domain=cfg.get("extends", "local"))
+        if self.temporal is not None:
+            self.manifest["temporal"] = sorted(cfg["temporal"])
+        if cfg.get("world"):
+            self.manifest["world"] = fingerprint(self.world.vocab)
+            self.manifest["settings"] = self.world.effective
         if hasattr(domain, "manifest"):
             self.manifest["knowledge"] = domain.manifest(cfg["profile"])
         if hasattr(domain, "safety_catalogue"):
@@ -53,7 +68,11 @@ class EmbodiedAgent:
     def replay(self, observation, plan, instruction="", **resources):
         with self.episode(observation, instruction, **resources) as episode:
             if episode.policy is not None:
-                return compare(episode.policy, plan)
+                plan = tuple(plan)
+                result = compare(episode.policy, plan)
+                if episode.product is not None:
+                    result["selected"] = episode.validate(plan)
+                return result
             return episode.validate(plan)
 
     train = train

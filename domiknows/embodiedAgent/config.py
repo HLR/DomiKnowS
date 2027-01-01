@@ -33,11 +33,18 @@ def load(source):
     cfg = deepcopy(source)
     if not isinstance(cfg, dict):
         raise ValueError("Expected an agent mapping")
-    keys = {"extends", "profile", "constraints", "observations", "predicates", "planner",
-            "executor", "cleanup", "observe", "recovery", "actions", "training", "goal", "max_tokens"}
+    keys = {"world", "extends", "profile", "constraints", "observations", "predicates", "planner",
+            "executor", "cleanup", "observe", "recovery", "actions", "training", "goal", "max_tokens",
+            "temporal", "temporal_labels"}
     if cfg.keys() - keys:
         raise ValueError(f"Unknown agent settings {cfg.keys() - keys}")
     cfg.setdefault("profile", "safety-integrated")
+    if "temporal_labels" in cfg:
+        labels = cfg["temporal_labels"]
+        if ("extends" not in cfg or not isinstance(labels, dict)
+                or any(not isinstance(k, str) or not k.isidentifier() or type(v) is not int
+                       for k, v in labels.items())):
+            raise ValueError("Expected registered-domain temporal_labels mapping names to integer labels")
     predicates = cfg.get("observations", {}).keys() | set(cfg.get("predicates", ()))
     if any(not isinstance(p, str) or not p.isidentifier() or p in OPERATORS for p in predicates):
         raise ValueError("Invalid predicate name")
@@ -103,7 +110,14 @@ def native(name, expression, predicates):
 def compile_rules(cfg):
     rules = {}
     predicates = set(cfg.get("observations", {})) | set(cfg.get("predicates", ()))
-    for spec in cfg.get("constraints", ()):
+    from .world_model import BASE
+    specs = list(cfg.get("constraints", ()))
+    for key,(a,b) in BASE["rules"].items():
+        if {a,b} <= predicates:
+            specs.append(dict(name=key,formula=f"notL(andL({a}('op'),{b}('op')))",stages=sorted(STAGES)))
+    for key,spec in cfg.get("world",{}).get("replacements",{}).items():
+        specs.append(dict(spec,name="replacement_"+key))
+    for spec in specs:
         name = spec.get("name", spec.get("template"))
         stages = frozenset(spec.get("stages", ["planning", "dispatch"]))
         if not name or name in rules or not stages or stages - STAGES:

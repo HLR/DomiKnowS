@@ -6,4 +6,7 @@ def __getattr__(name):
     if name == "EmbodiedAgent":
         from .agent import EmbodiedAgent
         return EmbodiedAgent
+    if name in {"compile_temporal_constraints", "compile_temporal_graph", "compile_temporal_buchi", "TemporalProgram"}:
+        from . import temporal
+        return getattr(temporal, name)
     raise AttributeError(name)
