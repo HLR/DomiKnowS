@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { evaluationArgs } from "./logic";
 import { RuleFields, type Rule } from "./temporal";
 
+const observedGoal = {observed_goal: "eventuallyL(obs_goal('op'))"};
 const templates = [
   {
     domain: "eai",
@@ -11,7 +12,7 @@ const templates = [
     goal_states: { toilet_37: "OPEN" },
     tl_goal: "open(toilet_37)",
     actions: { walk: ["walk", "toilet_37"], open: ["open", "toilet_37"] },
-    temporal: { open: "eventuallyL(did_open('op'))" },
+    temporal: { ...observedGoal, open: "eventuallyL(did_open('op'))" },
     horizon: 2,
   },
   {
@@ -25,7 +26,7 @@ const templates = [
       walk: ["walk", "faucet_43"],
       switchon: ["switchon", "faucet_43"],
     },
-    temporal: { power: "eventuallyL(did_switchon('op'))" },
+    temporal: { ...observedGoal, power: "eventuallyL(did_switchon('op'))" },
     horizon: 2,
   },
   {
@@ -38,6 +39,7 @@ const templates = [
       table: ["press", "table"],
     },
     temporal: {
+      ...observedGoal,
       select:
         "eventuallyL(orL(did_button0('op'),did_button1('op'),did_button2('op')))",
     },
@@ -53,6 +55,7 @@ const templates = [
       place: ["place", 2],
     },
     temporal: {
+      ...observedGoal,
       place: "eventuallyL(did_place('op'))",
       release:
         "responseL(orL(did_pick_first('op'),did_pick_second('op')),did_place('op'))",
@@ -83,6 +86,7 @@ const verification = {
           forbidden: ["pick", "table"],
         },
         temporal: {
+          ...observedGoal,
           place: "eventuallyL(did_place('op'))",
           release: "responseL(orL(did_pick_first('op'),did_pick_second('op'),did_pick_third('op')),did_place('op'))",
           fixed: "alwaysL(notL(did_forbidden('op')))",
@@ -103,13 +107,13 @@ const comparisonSuite = {
       objects: {computer_170: 170}, goal_states: {computer_170: "ON"},
       tl_goal: "switchon(computer_170)",
       actions: {walk: ["walk","computer_170"], switchon: ["switchon","computer_170"], forbidden: ["grab","computer_170"]},
-      temporal: {power: "eventuallyL(did_switchon('op'))", fixed: "alwaysL(notL(did_forbidden('op')))"},
+      temporal: {...observedGoal, power: "eventuallyL(did_switchon('op'))", fixed: "alwaysL(notL(did_forbidden('op')))"},
       horizon: 2,
     },
     ...["select_fruit", "select_mahjong"].map(task => ({
       domain: "vlabench", task, expand_picks: true,
       actions: {place: ["place", task === "select_fruit" ? "plate_seen" : "placemat"], forbidden: ["pick","table"]},
-      temporal: {place: "eventuallyL(did_place('op'))", fixed: "alwaysL(notL(did_forbidden('op')))"},
+      temporal: {...observedGoal, place: "eventuallyL(did_place('op'))", fixed: "alwaysL(notL(did_forbidden('op')))"},
       horizon: 2,
     })),
   ],
@@ -316,6 +320,7 @@ function Transition({ frame, preview }: any) {
         menu. The checkpoint row shows the raw sequence probability.
       </small>
       {last?.receipt && <pre>{last.receipt}</pre>}
+      {frame.sensors && <SensorPanel sensors={frame.sensors} />}
       {frame.guard && <GuardPanel frame={frame} edge={edge} />}
     </section>
   );
@@ -324,6 +329,22 @@ function Transition({ frame, preview }: any) {
 const ruleRows = (rules:Record<string,string>) =>
   Object.entries(rules).map(([name,formula])=>({name,formula}));
 const names = (values:string[]) => values.join(", ") || "none";
+
+function SensorPanel({sensors}:any) {
+  const {facts,latest,blocked,samples} = sensors;
+  return <div className="temporal">
+    <h3>Observation transitions · {samples} readings</h3>
+    <div className="row">{Object.entries(facts).map(([key,value])=>
+      <code key={key} style={{padding:6,background:latest?.changed.includes(key)?"#daf6ed":"#ecf2f7"}}>
+        {key} · {String(value ?? "unknown")}
+      </code>)}</div>
+    {blocked && <p role="alert">{blocked}</p>}
+    {latest && <p>Last change at action count {latest.step} · Rules evaluated · {names(latest.active)}<br/>
+      Pending · {names(latest.before)} → {names(latest.after)}<br/>
+      Owed · {names(latest.owed_before)} → {names(latest.owed_after)}</p>}
+    <p>Plans can await sensor evidence. Only a measured value can satisfy an observation goal.</p>
+  </div>;
+}
 
 function GuardPanel({frame,edge}:any) {
   const {counts,entries} = frame.guard;
@@ -375,6 +396,7 @@ function LiveRules({frame, disabled, apply, preview}: {
     <p>Apply to replay confirmed actions and replan from this observation. Execution uses the active rules until the worker accepts your edit.</p>
     <details><summary>Action predicates and operators</summary>
       <p>{frame.choices.map((c:any)=>`did_${c.name}('op')`).join(" · ")}</p>
+      {frame.sensors && <p>Sensor predicates · {Object.keys(frame.sensors.facts).map(k=>k+"('op')").join(" · ")}</p>}
       <p>Use alwaysL, eventuallyL, recursL, responseL, nextL or untilL. For example, alwaysL(notL(did_{frame.choices[0]?.name}('op'))) blocks the first action.</p>
     </details>
     <fieldset disabled={disabled} style={{border:0,padding:0,minWidth:0}}>

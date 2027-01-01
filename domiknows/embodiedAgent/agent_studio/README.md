@@ -114,6 +114,51 @@ checkpoint scoring. The neural checkpoint itself exposes no HMM posterior.
    executing it. **Load previous rules** restores the earlier draft. Apply
    again to commit it. **Decision history** retains each revision.
 
+#### Observation-driven transitions
+
+Live sessions consume the first observation and subsequent changes to Boolean
+sensor facts. Supply Boolean values or null for unknown readings, including
+the simulator success flag. **Observe and replan** takes a reading without
+executing an action. The **Observation transitions** panel shows changed inputs, rules
+evaluated, pending obligations and recurrence progress. An identical reading
+leaves the state unchanged.
+
+- `obs_goal('op')` reads simulator success. New task templates include
+  `eventuallyL(obs_goal('op'))`. Even a complete action sequence must wait
+  for measured success before this rule allows stopping.
+- `obs_witness_open('op')` reads the Unity flag for the action named `open`.
+  `obs_witness_pick_first('op')` reads the grasp sensor when available.
+  Expand **Action predicates and operators** for the session's current names.
+  Adapters can also return `facts={"ready": True}` to expose `obs_ready`.
+- `responseL(did_walk('op'), obs_witness_open('op'))` incurs a duty on a
+  confirmed walk. A subsequent observed opening can discharge it without
+  another command. This alone does not establish who opened the lid.
+
+An action uses its pre-dispatch observation. The worker applies the post-action
+reading separately, even if execution failed. Only confirmed actions consume
+the action DFA, command prefix, HMM transition matrix and action deadlines.
+Sensor changes advance only rules that read the changed facts, with all
+`did_*` false on the observation event. An action-only `nextL` survives
+observation events. Missing required evidence suspends dispatch until known.
+A witnessed safety violation stays recorded for that rule set. A new sensor
+journal entry invalidates the preview, even if a reading returns to its old
+value. Identical readings leave the preview valid.
+
+The beam may propose a continuation awaiting a future sensor outcome.
+For example, `nextL(did_place('op'), obs_ready('op'))` lets the planner
+propose placing the object as its last action. The next relevant event must
+still satisfy the rule before the session can stop. Predictions never clear
+the committed obligation. To condition hidden-state
+beliefs, optionally add `"sensor_likelihoods": {"obs_goal": [0.1, 0.9]}`
+inside the task's `hmm` object. Each entry gives the probability of a true
+reading in each hidden state, strictly between zero and one. The initial
+reading and changed known readings update the belief by Bayes' rule.
+Without that mapping, observations leave the HMM belief unchanged.
+
+Version 3 controller checkpoints store sensor changes by confirmed action
+count. Rule edits and reloads replay this journal. Older version 2 checkpoints
+lack observation history and require a fresh session.
+
 #### Guard authorization and replanning
 
 Open **Automata → Live checkpoints** and edit the task JSON before launch.
