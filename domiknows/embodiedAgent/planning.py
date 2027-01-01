@@ -14,12 +14,16 @@ class Verdict:
 
 def assess(checks, *, required):
     checks = tuple(checks)
-    if any(c["status"] not in ("passed", "unknown", "violated") for c in checks):
+    if any(c["status"] not in ("passed", "unknown", "violated", "conflict") for c in checks):
         raise ValueError("Unrecognized guard verdict")
-    for status in ("violated", "unknown") if required else ("violated",):
-        for check in checks:
-            if check["status"] == status:
-                return Verdict(False, check["rule"], checks)
+    for check in checks:
+        if check["status"]=="violated":
+            return Verdict(False,check["rule"],checks)
+    for check in checks:
+        if check["status"] in ("unknown","conflict"):
+            response=check.get("response")
+            if response!="warn" and (required or response or check["status"]=="conflict"):
+                return Verdict(False,check["rule"],checks)
     return Verdict(True, checks=checks)
 
 

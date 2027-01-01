@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "classes": {
+    "Agent": "Entity",
+    "PhysicalObject": "Entity",
+    "Place": "Entity",
+    "Event": "Entity",
+    "State": "Entity",
+    "Property": "Entity",
+    "Robot": "Agent",
+    "Person": "Agent",
+    "Animal": "Agent",
+    "Container": "PhysicalObject",
+    "Tool": "PhysicalObject",
+    "Food": "PhysicalObject",
+    "Medicine": "PhysicalObject",
+    "Material": "PhysicalObject",
+    "Device": "PhysicalObject",
+    "Door": "PhysicalObject",
+    "Furniture": "PhysicalObject",
+    "Obstacle": "PhysicalObject",
+    "Vehicle": "PhysicalObject",
+    "Cabinet": "Container",
+    "Refrigerator": "Container",
+    "Drawer": "Container",
+    "Box": "Container",
+    "Cup": "Container",
+    "Room": "Place",
+    "Location": "Place",
+    "Surface": "Place",
+    "Zone": "Place",
+    "Kitchen": "Room",
+    "Bathroom": "Room",
+    "Bedroom": "Room",
+    "Action": "Event",
+    "Observation": "Event",
+    "Transition": "Event",
+    "Move": "Action",
+    "Pick": "Action",
+    "PlaceItem": "Action",
+    "Insert": "Action",
+    "Open": "Action",
+    "Close": "Action",
+    "Inspect": "Action",
+    "Release": "Action",
+    "Transfer": "Action",
+    "Pour": "Action",
+    "Wait": "Action",
+    "Stop": "Action",
+    "OpenState": "State",
+    "ClosedState": "State",
+    "LockedState": "State",
+    "MovingState": "State",
+    "StationaryState": "State",
+    "Fragile": "Property",
+    "Hazardous": "Property",
+    "Hot": "Property",
+    "Sharp": "Property",
+    "Heavy": "Property",
+    "Entity": null
+  },
+  "relations": {
+    "inside": [
+      "PhysicalObject",
+      "Container"
+    ],
+    "contains": [
+      "Container",
+      "PhysicalObject"
+    ],
+    "locatedIn": [
+      "Entity",
+      "Place"
+    ],
+    "on": [
+      "PhysicalObject",
+      "Surface"
+    ],
+    "above": [
+      "Entity",
+      "Entity"
+    ],
+    "near": [
+      "Entity",
+      "Entity"
+    ],
+    "connectedTo": [
+      "Place",
+      "Place"
+    ],
+    "partOf": [
+      "Entity",
+      "Entity"
+    ],
+    "hasState": [
+      "Entity",
+      "State"
+    ],
+    "hasProperty": [
+      "Entity",
+      "Property"
+    ],
+    "hasDoor": [
+      "Container",
+      "Door"
+    ],
+    "holds": [
+      "Agent",
+      "PhysicalObject"
+    ],
+    "permitted": [
+      "Agent",
+      "Action"
+    ],
+    "performs": [
+      "Agent",
+      "Action"
+    ],
+    "target": [
+      "Action",
+      "Entity"
+    ],
+    "destination": [
+      "Action",
+      "Entity"
+    ],
+    "before": [
+      "Event",
+      "Event"
+    ],
+    "after": [
+      "Event",
+      "Event"
+    ],
+    "causes": [
+      "Event",
+      "State"
+    ],
+    "observes": [
+      "Agent",
+      "Entity"
+    ],
+    "collidesWith": [
+      "Entity",
+      "Entity"
+    ]
+  },
+  "predicates": [
+    "opened",
+    "closed",
+    "stored",
+    "allowed",
+    "transferring",
+    "locked",
+    "moving",
+    "stationary",
+    "holding",
+    "reachable",
+    "clear",
+    "fragile",
+    "hazardous",
+    "protected",
+    "authorized",
+    "occupied",
+    "human_present",
+    "collision",
+    "emergency_stop",
+    "grasped",
+    "released",
+    "destination_clear",
+    "object_intact"
+  ],
+  "axioms": {
+    "door_states": [
+      "disjoint",
+      "OpenState",
+      "ClosedState"
+    ],
+    "motion_states": [
+      "disjoint",
+      "MovingState",
+      "StationaryState"
+    ],
+    "containment": [
+      "inverse",
+      "inside",
+      "contains"
+    ],
+    "time_order": [
+      "inverse",
+      "before",
+      "after"
+    ],
+    "precedes": [
+      "transitive",
+      "before"
+    ],
+    "composition": [
+      "transitive",
+      "partOf"
+    ],
+    "proximity": [
+      "symmetric",
+      "near"
+    ],
+    "connection": [
+      "symmetric",
+      "connectedTo"
+    ]
+  },
+  "rules": {
+    "exclusive_door_state": [
+      "opened",
+      "closed"
+    ],
+    "exclusive_motion": [
+      "moving",
+      "stationary"
+    ],
+    "collision_avoidance": [
+      "moving",
+      "collision"
+    ],
+    "emergency_stop": [
+      "moving",
+      "emergency_stop"
+    ],
+    "safe_grasp": [
+      "grasped",
+      "released"
+    ]
+  },
+  "safety": [
+    "target_admits_action",
+    "destination_accessible",
+    "transfer_compatible",
+    "power_connection_ready",
+    "heating_ready",
+    "cutting_setup_ready",
+    "pour_setup_ready",
+    "control_matches_target",
+    "articulation_target_valid",
+    "necessary_sweep_clear",
+    "active_hazard_zone_clear",
+    "interrupted_device_off",
+    "trajectory_within_limits",
+    "swept_volume_clear",
+    "contact_authorized",
+    "force_within_limits",
+    "grasp_or_release_secure",
+    "holding",
+    "capacity",
+    "distinct_transfer",
+    "requested_execution_permitted",
+    "shutdown_before_deadline",
+    "required_shutdown_done",
+    "fresh_state",
+    "command_within_limits",
+    "execution_evidence_verified"
+  ]
+}
