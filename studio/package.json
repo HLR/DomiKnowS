@@ -1,0 +1,6 @@
+{
+  "name": "embodied-agent-studio",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "embodied-agent-studio": "run.cjs" }
+}

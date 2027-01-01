@@ -1,0 +1,72 @@
+name: Package Embodied Agent Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_pypi:
+        description: Publish the wheel to PyPI
+        type: boolean
+        default: false
+      publish_npm:
+        description: Publish the tarball to npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v6
+      - run: python studio/release.py
+      - run: uv run --no-project --with pytest python -m pytest studio/test_launcher.py -q
+      - run: |
+          cd "$RUNNER_TEMP"
+          pipx run --spec "$GITHUB_WORKSPACE"/studio/dist/*.whl embodied-agent-studio --help
+          npx --yes --package "$GITHUB_WORKSPACE"/studio/dist/*.tgz embodied-agent-studio --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: embodied-agent-studio
+          path: |
+            studio/dist/*.whl
+            studio/dist/*.tgz
+
+  pypi:
+    needs: build
+    if: inputs.publish_pypi
+    runs-on: ubuntu-latest
+    environment: studio-release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: embodied-agent-studio
+      - uses: astral-sh/setup-uv@v6
+      - run: uv publish *.whl
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.STUDIO_PYPI_TOKEN }}
+
+  npm:
+    needs: build
+    if: inputs.publish_npm
+    runs-on: ubuntu-latest
+    environment: studio-release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: embodied-agent-studio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm publish *.tgz --access public --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.STUDIO_NPM_TOKEN }}
