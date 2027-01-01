@@ -1,6 +1,7 @@
 """Utilities for constraint-aware text generation with DomiKnowS."""
 
 from .pushdown import NestedConstraint, NestedAutomaton
+from .buchi import BuchiAutomaton
 from .dfa import (
     DFACompletionBounds,
     ProductiveDFA,
@@ -108,6 +109,7 @@ from .learners import (
     HMMFactorGraphHead,
     HMMFitResult,
     HMMGenerationHead,
+    BuchiGenerationHead,
     HMMParameters,
     NeuralNGramCompactLabelGenerationHead,
     ProductDecoderState,
@@ -320,6 +322,7 @@ __all__ = [
     "ConstraintHMMCompilation",
     "ConstraintHMMState",
     "DFA",
+    "BuchiAutomaton",
     "NestedConstraint",
     "NestedAutomaton",
     "DFATrace",
@@ -356,6 +359,7 @@ __all__ = [
     "GRUCompactLabelGenerationHead",
     "HMMDFADecodeResult",
     "HMMGenerationHead",
+    "BuchiGenerationHead",
     "HMMFitResult",
     "HMMFactorGraphBundle",
     "HMMFactorGraphContext",

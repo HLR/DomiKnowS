@@ -400,6 +400,14 @@ def _clone_cached_state_for_branch(cache_state: CachedDecoderState, token_id: in
     )
 
 
+def _prepare_label_search(model, dfa, prompt_len, next_label_kwargs):
+    from ..learners.buchi import BuchiGenerationHead
+
+    if isinstance(model, BuchiGenerationHead):
+        return model.generation_dfa(dfa), {**(next_label_kwargs or {}), "prompt_length": prompt_len}
+    return dfa, next_label_kwargs
+
+
 def _next_label_logits(
     model,
     ids: list[int],
@@ -990,6 +998,7 @@ def constrained_label_greedy_decode(
     ids, device = _normalise_input_ids(prompt_ids)
     prompt_len = len(ids)
     eos_label = vocabulary.eos_label if eos_label is None else int(eos_label)
+    dfa, next_label_kwargs = _prepare_label_search(model, dfa, prompt_len, next_label_kwargs)
     state = dfa.start_state
     labels: list[int] = []
     token_scores: list[float] = []
@@ -1023,7 +1032,7 @@ def constrained_label_greedy_decode(
         masked = mask_label_logits_for_dfa(logits, allowed)
         if hasattr(dfa, "decision_guide"):
             from domiknows.embodiedAgent.guidance import ranked_logits
-            masked = ranked_logits(dfa, state, masked, step_idx, labels)
+            masked = ranked_logits(dfa, state, masked, step_idx, labels, raw=logits)
         log_probs = torch.log_softmax(masked, dim=-1)
         next_label = int(torch.argmax(masked).item())
         next_state = _advance_dfa(dfa, state, next_label)
@@ -1090,6 +1099,7 @@ def constrained_label_beam_search_decode(
     ids, device = _normalise_input_ids(prompt_ids)
     prompt_len = len(ids)
     eos_label = vocabulary.eos_label if eos_label is None else int(eos_label)
+    dfa, next_label_kwargs = _prepare_label_search(model, dfa, prompt_len, next_label_kwargs)
     emittable = _emittable_labels(model, vocabulary)
     beams = [BeamCandidate(token_ids=ids, labels=[], state=dfa.start_state, score=0.0)]
     finished: list[BeamCandidate] = []
@@ -1219,6 +1229,7 @@ def constrained_label_sample_decode(
     ids, device = _normalise_input_ids(prompt_ids)
     prompt_len = len(ids)
     eos_label = vocabulary.eos_label if eos_label is None else int(eos_label)
+    dfa, next_label_kwargs = _prepare_label_search(model, dfa, prompt_len, next_label_kwargs)
     state = dfa.start_state
     labels: list[int] = []
     token_scores: list[float] = []

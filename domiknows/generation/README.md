@@ -215,6 +215,103 @@ assert dfa.accepts([the, slide, eos, eos])
 assert not dfa.accepts([the, eos, slide])  # EOS closure violation
 ```
 
+## Büchi constraints on infinite streams
+
+To turn DomiKnowS temporal rules into a Büchi automaton over action names
+or generation labels, see [compiling a fixed event alphabet](../embodiedAgent/README_temporal.md#compile-a-fixed-event-alphabet-directly-to-büchi).
+
+`BuchiAutomaton` accepts when at least one run visits accepting states
+infinitely often. Each transition maps a state and symbol to a set of
+successors. For example, this monitor requires infinitely many ticks.
+
+```python
+from domiknows.generation import BuchiAutomaton
+
+ticks = BuchiAutomaton(
+    states={0, 1},
+    alphabet={"tick", "wait"},
+    transitions={(s, token): {int(token == "tick")}
+                 for s in (0, 1) for token in ("tick", "wait")},
+    start_state=0,
+    accepting_states={1},
+)
+assert ticks.accepts_lasso([], ["tick", "wait"])
+assert not ticks.accepts_lasso(["tick"], ["wait"])
+```
+
+`accepts_lasso(prefix, loop)` reads the prefix once and repeats the nonempty
+loop forever. `BuchiAutomaton.from_dfa(dfa)` gives the DFA's accepting states
+this recurrence meaning. `BuchiAutomaton.from_hmm(hmm, accepting_states={2})`
+uses the positive initial, transition and emission entries of a `DiscreteHMM`
+and requires hidden state 2 to recur. A supported run can have probability
+zero as an infinite event. Keep using the HMM for probabilistic scoring.
+
+```python
+from domiknows.generation import DiscreteHMM
+
+hmm = DiscreteHMM(transition=[[0, 1], [0, 1]], initial=[1, 0],
+                  emission=[[1, 0], [0, 1]], symbols=["start", "stay"])
+assert hmm.to_buchi().accepts_lasso(["start"], ["stay"])
+assert not hmm.to_buchi({0}).accepts_lasso(["start"], ["stay"])
+```
+
+By default all hidden states accept. Passing an empty set rejects every
+stream. The synthetic start state emits the first observation through an
+initial hidden state. In this example state 0 occurs only once, so it
+cannot satisfy a recurrence requirement. Lasso checking tracks both state
+and loop position and searches for a reachable accepting cycle, which
+may span several loop repetitions.
+
+Pass `ticks.to_prefix_dfa()` to a finite DFA decoder to keep only prefixes
+that still have some accepting continuation. This can require exponentially
+many subsets. Every finite sequence of waits remains viable even though
+waiting forever fails the Büchi condition.
+
+### Generate with a Büchi head
+
+See the [paired generation example](../../Tasks/buchi_hmm_comparison/README.md)
+for a comparison with an HMM under identical stream constraints.
+
+Use `BuchiGenerationHead` in place of `HMMGenerationHead` for compact-label
+search. It learns a bias per label, initialized to uniform preferences over
+viable choices. The automaton supplies hard constraints. It consumes only
+generated labels, even if prompt IDs overlap the output vocabulary.
+
+```python
+from domiknows.generation import (
+    BuchiAutomaton, BuchiGenerationHead, HybridController, TokenVocabulary,
+)
+
+vocab = TokenVocabulary(["end", "start", "tick"], eos_token="end")
+machine = BuchiAutomaton(
+    states={0, 1}, alphabet={1, 2}, start_state=0, accepting_states={1},
+    transitions={(0, 1): {1}, (1, 2): {1}},
+)
+head = BuchiGenerationHead(
+    machine, label_count=vocab.label_count,
+    label_to_token_id=[10, 11, 12, None], loop=[2],
+)
+result = head.greedy_label_inference(vocab, [99], max_new_tokens=3)
+assert result.labels == [1, 2, 2]
+assert machine.accepts_lasso(result.labels, head.loop)
+
+controller = HybridController(vocabulary=vocab, scorer_head=head)
+ranked = controller.generate_verify_rerank(
+    [99], num_candidates=1, max_new_tokens=3, decode_strategy="buchi",
+)
+```
+
+The optional `loop` is a nonempty repeating tail, excluded from the generated
+token budget. With it, acceptance checks the generated labels followed by
+that tail forever. Omit it for viable-prefix generation. EOS is an ordinary
+automaton label subject to the decoder's stopping policy. Use a finite
+budget for streams without EOS.
+
+The same head supports `beam_label_inference`, `sample_label_inference` and
+batched `sequence_log_probs`. Pass a graph DFA via `dfa=` to constrain the
+finite output as well. The controller also accepts `product_buchi_dfa` and
+can blend Hugging Face logits with `backend_logit_weight`. No HMM is needed.
+
 ## Building a DomiKnowS Generation Graph
 
 Use `GenerationEncoder` to build the common graph shape used by generation

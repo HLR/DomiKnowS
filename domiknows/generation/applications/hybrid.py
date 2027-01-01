@@ -35,6 +35,7 @@ from .hmm_utils import (
     static_hmm_teacher_forced_log_probs,
 )
 from ..dfa.core import DFA
+from ..learners.buchi import BuchiGenerationHead
 from ..dfa.visualization import explain_dfa_rejection
 from ..dfa.decoder import ConstrainedGenerationResult
 from ..dfa.stop_policy import (
@@ -191,6 +192,10 @@ class HybridController:
         """Initialize generator, DFA, compact scorer, and runtime decode settings."""
         if vocabulary is None:
             raise ValueError("vocabulary is required")
+        if isinstance(scorer_head, BuchiGenerationHead):
+            if scorer_head.label_count != vocabulary.label_count:
+                raise ValueError("Büchi label_count must match vocabulary")
+            dfa = scorer_head.generation_dfa(dfa)
         if dfa is None:
             raise ValueError("dfa is required")
         self.generator = generator
@@ -287,7 +292,7 @@ class HybridController:
         length = len(labels)
         total = (
             self.weights.validity * validity
-            + self.weights.head_logprob * head_logprob
+            + (self.weights.head_logprob * head_logprob if self.weights.head_logprob else 0.0)
             + self.weights.latent_preference * latent_preference
             - self.weights.risk * risk
             - self.weights.length * length
@@ -328,12 +333,17 @@ class HybridController:
                 return 1.0
             state = next_state
             try:
-                prefix_token_ids.append(self.vocabulary.token_id_for_label(int(label)))
+                if isinstance(self.scorer_head, BuchiGenerationHead):
+                    prefix_token_ids.append(self.scorer_head.token_id_for_label(int(label)))
+                else:
+                    prefix_token_ids.append(self.vocabulary.token_id_for_label(int(label)))
             except ValueError:
                 pass
         if remaining_steps is None:
             remaining_steps = max(0, len(prefix_labels))
         allowed = {int(label) for label in self.dfa.allowed_tokens(state, remaining_steps=remaining_steps)}
+        if isinstance(self.scorer_head, BuchiGenerationHead) and not allowed:
+            return 0.0 if self.dfa.is_accepting(state) else 1.0
         try:
             logits = _next_label_logits(self.scorer_head, prefix_token_ids, prompt_ids_t)
         except (TypeError, ValueError):
@@ -487,6 +497,19 @@ class HybridController:
         **generate_kwargs,
     ) -> list[GenerationCandidate]:
         """Dispatch candidate generation to backend-specific implementations."""
+        if decode_strategy in {"buchi", "product_buchi_dfa"} or (
+            decode_strategy is None and isinstance(self.scorer_head, BuchiGenerationHead)
+            and hard_decode and backend in {"auto", "hf"} and not isinstance(self.generator, OpenAIResponsesAdapter)
+        ):
+            if not isinstance(self.scorer_head, BuchiGenerationHead):
+                raise ValueError("product_buchi_dfa requires a BuchiGenerationHead")
+            if backend not in {"auto", "hf"} or isinstance(self.generator, OpenAIResponsesAdapter):
+                raise ValueError("Büchi decoding supports standalone or HF generation")
+            return self._generate_product_compact_learner_dfa_candidates(
+                prompt_ids, num_candidates, max_new_tokens=max_new_tokens, stop_policy=stop_policy,
+                temperature=temperature, top_p=top_p, generator_seed=generator_seed,
+                keep_rejected=keep_rejected, **generate_kwargs,
+            )
         backend = _resolve_backend(backend, self.generator)
         if backend == "hf":
             return self._generate_hf_candidates(
@@ -637,15 +660,19 @@ class HybridController:
         """
         if self.scorer_head is None:
             raise ValueError("product_compact_learner_dfa decoding requires scorer_head")
+        buchi = isinstance(self.scorer_head, BuchiGenerationHead)
+        strategy = "product_buchi_dfa" if buchi else "product_compact_learner_dfa"
         compact_weight = float(generate_kwargs.pop("compact_logit_weight", 1.0))
         backend_weight = float(generate_kwargs.pop("backend_logit_weight", 0.0))
+        if buchi and backend_weight and not isinstance(self.generator, HuggingFaceGenerationAdapter):
+            raise ValueError("backend_logit_weight requires a HuggingFaceGenerationAdapter")
         top_k = generate_kwargs.pop("top_k", None)
         max_attempts = int(generate_kwargs.pop("product_decode_max_attempts", max(1, int(num_candidates) * 4)))
         if generate_kwargs:
             # Keep this mode explicit: unconsumed kwargs are often misspellings
             # because this loop does not call transformers.generate(...).
             unknown = ", ".join(sorted(str(key) for key in generate_kwargs))
-            raise ValueError(f"unsupported product_compact_learner_dfa kwargs: {unknown}")
+            raise ValueError(f"unsupported {strategy} kwargs: {unknown}")
 
         policy = stop_policy_from_legacy(max_new_tokens=max_new_tokens, stop_policy=stop_policy)
         prompt_len = int(prompt_ids.shape[-1])
@@ -740,9 +767,9 @@ class HybridController:
                     score=sum(scores),
                     scores=scores,
                 ),
-                source=f"hf_product_compact_learner_dfa_{index}",
+                source=f"buchi_{index}" if buchi else f"hf_product_compact_learner_dfa_{index}",
                 metadata={
-                    "decode_strategy": "product_compact_learner_dfa",
+                    "decode_strategy": strategy,
                     "backend_logit_integration": "one_token_label_bias" if backend_weight else "none",
                 },
             )
@@ -987,7 +1014,8 @@ def _next_label_logits(model, input_ids: Sequence[int], prompt_ids: torch.Tensor
     """Resolve one-step label logits from compact head or model forward pass."""
     ids = torch.tensor([list(int(item) for item in input_ids)], dtype=torch.long, device=prompt_ids.device)
     if hasattr(model, "next_label_logits"):
-        logits = model.next_label_logits(ids)
+        kwargs = {"prompt_length": prompt_ids.shape[-1]} if isinstance(model, BuchiGenerationHead) else {}
+        logits = model.next_label_logits(ids, **kwargs)
         if logits.dim() != 1:
             raise ValueError(f"expected compact label logits to be 1D, got shape {tuple(logits.shape)}")
         return logits

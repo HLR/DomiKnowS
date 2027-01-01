@@ -35,6 +35,7 @@ _EXPORTS = {
     'HMMFitResult': '.hmm.graph',
     'HMMForwardBackward': '.hmm.discrete.discreteHMM',
     'HMMGenerationHead': '.hmm.discrete.discreteHMMLearner',
+    'BuchiGenerationHead': '.buchi',
     'HMMParameters': '.hmm.discrete.discreteHMM',
     'NeuralNGramCompactLabelGenerationHead': '.compact',
     'ProductDecoderState': '.wfa.hankel',

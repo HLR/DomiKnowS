@@ -3,7 +3,7 @@
 Provides:
 - ``DiscreteHMM``: a Torch-backed discrete HMM that can score batched
   observation sequences, expose forward/backward factors, run Viterbi, sample,
-  serialize, and be extracted into a deterministic finite automaton (DFA).
+  serialize, and be converted to a DFA or Büchi automaton.
 - ``HMMParameters`` / ``BaumWelchResult``: lightweight data containers.
 - ``baum_welch_train``: batched Torch Baum-Welch EM training with scaled
   forward-backward to avoid floating-point underflow.
@@ -21,6 +21,7 @@ from typing import Iterable, Sequence
 import torch
 
 from .baumWelchDiscretHMM import BaumWelchResult, HMMParameters, _normalize_tensor, baum_welch_train, run_baum_welch
+from ....buchi import BuchiAutomaton
 from ....dfa import DFA
 from ....latent import LatentTransitionPotential, apply_hmm_transition_potential
 
@@ -371,6 +372,15 @@ class DiscreteHMM:
             next_probs = transition.index_select(0, states)
             states = torch.multinomial(next_probs, 1, generator=generator).squeeze(-1)
         return torch.stack(outputs, dim=1)
+
+    def to_buchi(self, accepting_states: Iterable[int] | None = None) -> BuchiAutomaton:
+        """Snapshot positive-probability paths with optional hidden-state recurrence.
+
+        A run must visit the supplied set infinitely often. Omitting the set
+        allows every infinite supported run. The first symbol is emitted by
+        an initial hidden state before any hidden-state transition.
+        """
+        return BuchiAutomaton.from_hmm(self, accepting_states)
 
     def extract_argmax_dfa(self, accept_probability_threshold: float = 0.0) -> DFA:
         # Build a deterministic argmax approximation of this probabilistic model.
