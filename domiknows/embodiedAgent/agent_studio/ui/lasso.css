@@ -1,0 +1,34 @@
+.lasso {color:#20394b; display:grid; gap:12px; min-width:0}
+.lasso section {margin:0; min-width:0}
+.lasso h2,.lasso h3 {margin:0; letter-spacing:-.3px}
+.lasso h3 {font-size:16px}
+.lasso p {color:#506678; margin:7px 0}
+.lasso .yes {color:#047364;font-weight:650}
+.lasso .no,.lasso [role=alert] {color:#a03928;overflow-wrap:anywhere}
+.lasso .wordStrip,.lasso .cyclePath {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}
+.lasso .wordStrip strong {width:86px}
+.lasso .wordStrip :is(select,label) {width:auto;margin:0}
+.lasso button.current {background:#6848b2;color:white;border-color:#6848b2}
+.lasso .cyclePath button {border-radius:24px;padding:8px 13px}
+.lasso .cyclePath .final {border:4px double #765cbd}
+.lasso .cyclePath .current.final {border-color:#e4d7ff}
+.lasso summary {cursor:pointer;font-weight:600;color:#28576c;margin-top:8px}
+.lassoPair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
+.lassoPair svg {display:block;width:100%;max-height:300px;margin:10px auto}
+.lassoPair text {text-anchor:middle;fill:#253d54;font-size:12px;font-weight:600}
+.lassoPair .edgeLabel {paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}
+.lasso textarea {width:100%;font-family:monospace}
+.temporal .ruleRow {display:grid;grid-template-columns: minmax(100px,20%) 1fr auto;gap:8px;margin:6px 0}
+.temporal .ruleRow input:nth-child(2) {font:14px Consolas,monospace}
+.temporal .monitorGrid {display:grid;grid-template-columns: minmax(0,1.4fr) minmax(180px,1fr);align-items:center;gap:14px}
+.temporal svg {width:100%;max-height:460px}
+.temporal svg text {text-anchor:middle;fill:#253d54;font-weight:600}
+.temporal .obligations {padding:16px;background:#eff8f6;border-radius:10px;overflow-wrap:anywhere}
+.temporal .obligations p {margin:9px 0 1px}
+.temporal .monitorTable {overflow:auto}
+.temporal table {width:100%;border-collapse:collapse}
+.temporal td,.temporal th {padding:8px;text-align:left;border-bottom:1px solid #dfe6ea;white-space:nowrap}
+.temporal thead {background:#eaf1f6}
+.temporal tr.active {background:#daf6ed}
+.temporal td.selected {background:#6848b2;color:white}
+@media(max-width:850px){.temporal .monitorGrid {grid-template-columns:1fr}}

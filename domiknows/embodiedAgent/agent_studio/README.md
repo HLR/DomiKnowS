@@ -4,20 +4,301 @@ New to the GUI? [Run the cabinet example and inspect a denied action](ui/README.
 
 Studio is a single-user web IDE for this DomiKnowS checkout. It runs from the Git root. The Python backend owns the queue and catalog. Local processes, remote SSH jobs and persistent workers run independently of the browser.
 
-## Start
+## Edit temporal rules and inspect the compiled Büchi automaton
 
-Use the repository's existing Python 3.12+ virtual environment with its benchmark dependencies. Run these commands in PowerShell from the repository root.
+Open **Automata → Temporal rules**. The editor calls the native
+[`compile_temporal_buchi` compiler](../README_temporal.md#compiler-and-semantics)
+after a short pause in typing. Edits reset playback. **Compile rules** retries
+the current draft. The local Python server needs the DomiKnowS graph and
+generation dependencies. This view does not change task YAML or run a simulator.
+
+1. Start with **Delivery example**. Choose **Next step** to consume `pick`.
+   The pending list now contains `unload`. Consuming `release` clears it,
+   while `inspection` remains owed until `inspect` occurs.
+2. Choose **Jump to cycle**. A cycle must return to the same monitor state
+   and next loop position. Double rings mark accepting states. Click any
+   cycle node to inspect its obligations. The graph shows outgoing edges of
+   the active state. The table shows every reachable state and transition.
+3. Replace the second formula with `recursL(andL(did_pick('op'),did_inspect('op')))`.
+   The run survives forever, but no event satisfies both predicates. The
+   resulting cycle rejects. Try `alwaysL(notL(did_release('op')))` instead.
+   The first release now blocks the run. **Jump to violation** locates it.
+4. Open **Event evidence and formula guide** to change the predicate values
+   associated with each symbol. Use Boolean values for every referenced
+   predicate. Add or remove symbols in the prefix and loop. The editor
+   supports up to ten named rules, twelve events, 24 prefix symbols and
+   twelve loop symbols. The compiled table has a 1,024-entry budget.
+
+**Infinite lasso → Check this word against temporal rules** copies the
+current alphabet, prefix and loop. Studio supplies one predicate per event
+and a starter rule requiring the first loop symbol to recur. Replace it
+with your own rules. The temporal verdict evaluates the event stream
+independently of HMM hidden-state recurrence.
+
+## Inspect an infinite lasso
+
+Open **Automata → Infinite lasso**. The local Python server uses the DomiKnowS generation package, Torch and NetworkX. This view needs no GPU, simulator or checkpoint. To carry over an EAI or VLABench example, commit actions in **Examples** and choose **Use trace as lasso prefix**. This imports the example’s illustrative HMM and committed actions. The infinite-word verdict concerns hidden-state recurrence only. The bounded task goal, domain DFA, temporal rules and simulator verdict remain in their own views.
+
+1. Choose **Patrol and charge**. The prefix runs once. The loop repeats forever. Append symbols with **+ Add**, remove the last symbol with **⌫** or click a symbol to jump to its first occurrence. Select which hidden states count as accepting.
+2. Use **Next step**, **Back**, **Play** or **Reset**. At step zero the synthetic start is active. Each step previews the next input symbol and every reachable successor. The initial distribution selects the first emitting state. Later arrows use the hidden transition followed by the destination state's emission. The converted automaton keeps exactly the positive-support edges.
+3. Use **Jump to cycle**. Purple follows one run and green shows all possible branches. A cycle returns to the same hidden state and loop position. The view shows one representative cycle per reachable accepting strongly connected component. For rejected words it shows surviving nonaccepting cycles, if any.
+4. Try **Transient visit** to see why visiting an accepting state once is insufficient. **Two periods** returns to the same hidden state only after two repetitions of a one-symbol loop.
+
+Under **Edit HMM and convert to Büchi**, supply a discrete HMM with 1–5 states and 1–12 distinct symbol names. Each probability row must sum to one. Choose a prefix of up to 24 symbols and a nonempty loop of up to 12. Studio uses `DiscreteHMM.to_buchi` and `accepts_lasso` to decide the entire infinite word before playback. Acceptance means at least one supported run revisits the selected set infinitely often. It says nothing about the probability mass of the infinite word.
+
+## Explore task automata
+
+Open **Automata** in the sidebar or choose **Explore EAI and VLABench automata** in Playground. Switch benchmarks and tasks using the menus. Changing tasks resets the trace. These examples run locally and leave jobs, YAML and checkpoints untouched.
+
+| Benchmark | Task | Try this |
+| --- | --- | --- |
+| EAI | Turn on the light | Switch the light first. The domain allows the operation but the temporal order rule blocks it. Open the cabinet and check the pending obligations. |
+| EAI | Set the table | Walk to the sofa, replan, then grasp the plate and place it on the table. Try checking stop after grasping. |
+| VLABench | Sort fruit | Pick the apple and try placing it on the pear. Inspect the rejected object token, then replan. Picking the pear first leaves too few steps to finish. |
+| VLABench | Select painting | Press the wrong button. The operation is legal but the requested button remains outstanding. Undo and try button 1. |
+
+Green marks the committed state. The diagrams show the proposed next transition on preview or replan, and the last attempted transition after a click. A rejected action leaves the trace unchanged. **Check stop** checks the goal, the domain end token and the Büchi obligations. **Take next step** follows one suggested action. **Undo** backs out of a legal but unsuccessful branch.
+
+Each action expands to a sequence of native labels in the joint runtime. The DFA checks those labels and accepts an operation boundary if it can end with EOS. The temporal compiler tracks the example's extra order and response rules. The two hidden states have illustrative emission and transition probabilities. Action buttons compare the raw HMM probability with its share among immediately legal actions. Replanning uses raw sequence likelihood over feasible completions, so a legal action can still lead to a dead end.
+
+Studio bundles the product planner's results for every reachable prefix of these four symbolic examples (up to three operations). The examples use EAI fixture vocabulary and small VLABench scenes. They do not execute in a simulator or use a selected checkpoint. Finite completion checks do not prove infinite-run acceptance.
+
+To refresh the bundled data after changing the examples or policies, run these commands from the repository root with the joint runtime dependencies installed. The first command also writes a standalone viewer.
 
 ```powershell
-.venv/Scripts/python -m pip install -r domiknows/embodiedAgent/agent_studio/requirements.txt
-npm --prefix domiknows/embodiedAgent/agent_studio/ui ci
+python -m test_regr.JointEmbodiedAgentInterface.studio_automata --html test_regr/runs/agent_studio_automata/index.html
 npm --prefix domiknows/embodiedAgent/agent_studio/ui run build
-.venv/Scripts/python -m domiknows.embodiedAgent.agent_studio
 ```
 
-Open [Studio on your workstation](http://127.0.0.1:8731). The optional `--environment PATH` switch creates or reuses a dedicated Python venv and installs the project and Studio dependencies on creation. Add `--uv` to use uv. Use a standalone Python installation. Conda is excluded. On a server use the same commands with the corresponding Unix interpreter and forward port 8731 over SSH.
+### Live checkpoints
+
+#### Edit the running product automaton
+
+In **Automata → Live checkpoints**, start a single EAI or VLABench task with
+the current worker. Automated comparison suites keep their fixed rules.
+The checkpoint supplies the raw operation likelihood. To include a discrete
+HMM, open **Optional discrete HMM → Insert example HMM** before launch.
+The example is illustrative. Replace its parameters in the task JSON with
+your own. For the toilet lid template the optional field can look like this
+
+```json
+{
+  "hmm": {
+    "symbols": ["walk", "open"],
+    "initial": [1, 0],
+    "transition": [[0.2, 0.8], [0.1, 0.9]],
+    "emission": [[0.8, 0.2], [0.2, 0.8]]
+  }
+}
+```
+
+Give each action one column in symbol order. Use 1–24 states and normalized
+rows. The HMM emits before transitioning. Each legal action receives its
+checkpoint likelihood times its HMM predictive probability, normalized over
+the legal menu. Beam search includes the same HMM factor at every operation.
+Only a confirmed action advances the belief. Omit `hmm` for the original
+checkpoint scoring. The neural checkpoint itself exposes no HMM posterior.
+
+1. In **Live temporal rules**, expand **Action predicates and operators**.
+   Try `nextL(did_walk('op'), did_open('op'))` for EAI or
+   `alwaysL(notL(did_button0('op')))` for VLABench select_painting.
+2. Choose **Apply and replan**. The worker recompiles the monitor and replays
+   confirmed actions without calling the simulator. An invalid rule or a
+   guard that rejects the prefix leaves the active rules intact. Each edit
+   consumes a decision revision. Changes apply to the current session only.
+3. Compare the previous and current plan, stop permission, pending and owed
+   rules, and the legal probabilities before and after the edit. Immediate
+   guard violations zero an action. A pending eventuality can change the plan
+   or prevent stopping while leaving immediate probabilities unchanged.
+4. Click an action in **Preview** to inspect the product transition without
+   executing it. **Load previous rules** restores the earlier draft. Apply
+   again to commit it. **Decision history** retains each revision.
+
+#### Guard authorization and replanning
+
+Open **Automata → Live checkpoints** and edit the task JSON before launch.
+The optional `guard` field uses action names from that menu. For example,
+the EAI toilet lid task can require opening the lid within two confirmed
+actions after walking.
+
+```json
+{
+  "guard": {
+    "permissions": {"walk": true, "open": true},
+    "obligations": {
+      "finish": {"trigger": ["walk"], "discharge": ["open"], "within": 2}
+    }
+  }
+}
+```
+
+For VLABench the fruit template declares a delivery duty after either pick.
+Each trigger creates an entry tagged with its target. A matching discharge
+action settles all open entries for that rule. Use separate rules for
+distinct targets that require different discharge actions. Omit `within`
+to require discharge by episode end. Deadlines count confirmed actions,
+including the discharge itself. Waiting in the UI does not consume time.
+
+- Unlisted actions inherit permission from the task menu. An explicit
+  `false` denies permission and `null` leaves it unknown. Both block dispatch.
+  Instruction grounding can also deny an action. Guard checks remain active
+  in the automata-off comparison. A denied action retains its raw model
+  score and receives zero legal probability.
+- The worker uses DomiKnowS Guard during search and checks the latest
+  observation again before execution. If permission changes, the worker
+  skips dispatch and replans. A projected deadline breach removes the edge.
+  Outstanding mandatory duties prevent an accepting stop.
+- VirtualHome checks open/closed and on/off capabilities and the resulting
+  object flags. VLABench checks painting button sensors and uses available
+  grasp sensors to check possession and release. A failed or unknown required
+  witness leaves the confirmed product unchanged. Other operations rely on
+  simulator receipts. These checks do not certify collision avoidance or
+  continuous motion safety.
+- Select **Preview** to see a Guard transition, evidence sources and missing
+  evidence owners. **Obligation ledger** shows mandatory `guard/` entries
+  and `temporal/` entries derived from pending Büchi rules. Recurrence rounds
+  remain visible under **Owed**. Editing temporal rules rebuilds their ledger
+  from confirmed events and preserves independent guard duties.
+- The worker saves guard configuration, evidence, unanswered checks and
+  ledger progress. Reload verifies reconstructed duties and uses current
+  observations for authorization. Restart separately deployed workers and
+  launch a fresh session to use the updated runtime.
+
+#### Persistent live state
+
+Each interactive EAI or VLABench worker saves `automaton-state.json` in
+its run directory at the initial observation and after every decision.
+Reopen the same running session in **Live checkpoints** to continue.
+**Reload saved automaton** reconstructs the current product from the
+confirmed actions and active rules, then replans. It does not execute
+commands, reset the simulator or rewind the scene.
+
+The worker retains the checkpoint prefix, HMM belief, domain DFA path,
+pending and owed rules, completed recurrence round and current failure
+exclusions. Preview, inspection, observation and failed actions never
+consume an action event. A rule change reinterprets the confirmed prefix.
+The checkpoint carries an episode ID and revision. Before dispatch the
+worker marks the command unresolved until its result is recorded. Restore
+rejects an unresolved command or a mismatched episode.
+
+This file stores controller state only. It cannot restore a terminated
+Unity or MuJoCo process. A new task or reset scene starts a new episode.
+An adapter that retains the environment can use `LiveSession.save_state`
+and `restore_state` with its own stable episode ID and expected revision.
+
+#### Launch and operate a simulator
+
+Open **Automata → Live checkpoints**. Select a completed native training run from this Studio instance. The worker uses the same host, model paths, device request, agent YAML and evaluation settings as native inference. If the SSH container was replaced, enter its current name in the optional override. The saved host stays unchanged. Use a container with access to the original training files, dataset and model directories. Restart any separately deployed HTTP worker with the current transport code before using it.
+
+1. Choose a template and check its JSON against your checkpoint vocabulary and simulator. Use a benchmark-compatible profile. The live worker supports standalone EAI, VLABench planner adapters and both planner heads of joint checkpoints. It uses VirtualHome, VLABench SkillLib and a sensor-guided press for `select_painting`. It does not evaluate the learned low-level controller.
+2. For EAI, enter the trusted installation directory containing `virtualhome/legacy/comm_unity.py`. Select **Launch a private headless Unity scene** on Linux to start `virtualhome/legacy/exec_linux_07_01.x86_64` in scene 0 on a temporary port. Leave it unchecked to attach to a running scene with the client defaults. Attached scenes are never reset by the worker. Map each object token to its actual Unity node ID in `objects`. Use VirtualHome verbs in the checkpoint vocabulary. Set `tl_goal` for the domain policy and `goal_states` for independently observed object states. BEHAVIOR scenes and relational Unity success tests are unsupported.
+3. For VLABench, install the upstream simulator, assets and MuJoCo on the worker. Use a task name, optional instruction and optional simulator seed. Each operation is a pair such as `["press", "button1"]` or `["pick", 0]`. Supported skills are press, pick and place. Numeric targets index the sorted observed entity table starting at zero. Verify the table before executing. The worker stops if numbering changes.
+4. Declare the temporal formulas over `did_<action>` events. Use distinct operation labels whose token sequences are prefix-free. **Start simulator session** loads the checkpoint and observes the scene. The session selector reopens a running job or its recorded decisions. The worker releases the simulator after 15 idle minutes, 256 decisions, simulator success or **End session**.
+5. **Execute** sends one real simulator command. **Inspect** shows a rejected edge without dispatch. Each successful receipt advances the checkpoint prefix, DFA and monitor. A failed receipt leaves the prefix intact and refreshes the observation. Physical side effects cannot be undone. End and restart after an unexpected partial change. **Observe and replan** refreshes camera frames or Unity object states without sending a command.
+
+#### Run the joint verification suite
+
+In **Automata → Live checkpoints**, select a joint training run and enter the worker directory containing `virtualhome`. Choose **Load joint verification suite**, review the JSON, then **Run verification suite**. This starts fresh private scenes and runs automatically. Expand a finished episode to inspect the proposed transitions, probabilities, simulator receipts and pending obligations at each step.
+
+The default suite runs the toilet lid, faucet, painting and fruit tasks with seeds 42 and 43. VirtualHome randomizes execution in scene 0 using the requested seed on each replay of confirmed actions. These are repeated trials of the same layout. VLABench seeds the simulator, Python and NumPy before task sampling. Its fruit menu assumes three fruits at sorted indices 0–2 and a container named `plate_seen`. Review the entity table if you change the seeds or assets.
+
+Each episode inspects one blocked operation without execution. The worker follows the checkpoint's constrained plan for up to six simulator attempts. After a rejection it verifies that the product state stayed fixed and observes again before replanning. When private Unity reports an impossible script, the failed command is excluded at the current step. The planner can still propose it after a successful walk. A retryable failure can return the same action. The episode stops on simulator termination, an empty plan or the attempt limit.
+
+Use the evaluation arguments that match the checkpoint's training vocabulary. For example, a small EAI training subset can omit `walk`. Studio reports a missing token as an episode error. Changing the training limits at inference can invalidate the saved label mapping.
+
+For private Unity scenes, inspect `lid_trace` on the toilet task. The legacy `PRE_FUR_Toilet_01` prefab can report a true raw flag for a closed lid. Studio uses the reset graph to interpret the initial flag and decodes later changes relative to it. A walk alone or an open command with no observed change cannot turn a closed lid into a successful observation.
+
+For `select_fruit`, Studio matches the fruit in “Put the … into …” instructions to the observed entity table. When exactly one entity matches, other picks stay visible with their raw checkpoint scores and zero conditional probability. The observation lists these exclusions under `grounding_blocks`. Unknown or ambiguous descriptions leave the checkpoint ranking unchanged. This rule uses the visible instruction and entity names. VLABench still checks whether the placement succeeded.
+
+The numerator counts episodes with a committed action, simulator goal and accepting stop. The denominator includes all episodes in a finished suite, including errors. A completed worker can report failed episodes. Compare raw counts and inspect the errors before interpreting rates. These small interactive checks measure the joint planner with simulator skills, not the learned motor controller or benchmark-wide task accuracy.
+
+#### Compare automata and replanning
+
+For a live Guard persistence check, add `"verify_guard": true` to the suite
+JSON and configure at least one Guard-denied action per task. The worker
+inspects the denied action, verifies that no simulator receipt or state
+advance occurred, and reloads the product after each confirmed nonterminal
+action. Review `guard_probe` and `reloads` in the episode records. Inspect
+the simulator goal independently of the accepting stop. A correct action
+sequence can still manipulate the wrong object.
+
+Select **Load four-way comparison** in Live checkpoints. Review the JSON and the matching joint evaluation arguments before choosing **Run four verification jobs**. Studio schedules a separate worker for each setting. All four use the same checkpoint recipe, task menus and seeds. Each worker needs its own GPU allocation while running. The comparison table groups runs by launch and updates as workers finish.
+
+The default comparison uses seeds 42–45 for the toilet lid, faucet, computer, painting, fruit and mahjong tasks. Each setting gets 24 fresh episodes. The fruit and tile menus enumerate observed objects other than the table and destination, including cases with different object counts. Studio builds a response obligation for every pick. The instruction-based fruit filter is active in every setting.
+
+| Switch | On | Off |
+|---|---|---|
+| Automata | The native DFA and Büchi monitor filter actions and restrict when the plan can end. | The planner scores menu sequences and EOS without either filter. The same automata audit attempted edges and score the committed trace. |
+| Replanning | Search again from each fresh observation, including after a failure, up to six attempts. | Execute the initial sequence in order. Stop on failure or when the sequence runs out. |
+
+The comparison isolates automata enforcement within the checkpoint planner. All settings retain the same skill interfaces, object grounding, horizon and sequence likelihood scoring. Seeds are matched across settings, with VirtualHome using the same layout. SkillLib receives the full simulator environment for motion planning. The worker uses fresh camera views at decision boundaries. Studio inspects one blocked probe when enforcement is on and a blocked edge is available. The violations column counts attempted commands flagged by the audit, excluding inspection probes. The goals column counts observed simulator goals. Success additionally requires a committed action and an accepting stop. Errors stay in the denominator. The replans column counts refreshes after rejected attempts.
+
+#### Recovering from a wrong painting selection
+
+Choose the live VLABench `select_painting` template and keep all three buttons available. Inspect the table to see a DFA rejection. Execute a button and compare the receipt with the simulator goal. The robot lifts clear of the previous choice, approaches the selected button and descends in small increments until the touch sensor confirms a sustained press or the episode ends.
+
+If `stage_success` is true and `task_success` is false in a continuing episode, the robot pressed a distractor. Studio leaves `select` pending and excludes that button from the next plan. Its raw checkpoint probability remains visible and its conditional probability drops to zero. **Observe and replan** keeps this exclusion. Follow the updated plan using **Execute**. A missed contact remains retryable. An episode ending without the simulator goal is a failure. Verify both **Simulator goal reached** and an accepting product state before counting a success.
+
+Private legacy Unity scenes reset and render the confirmed script plus the requested operation on each click. This preserves object bindings across decisions. Studio reads the recorded scene changes because this Unity version returns its initial graph after rendering. Use one object per class in these traces. Attached sessions send only the new operation and require a server that retains bindings and updates its graph.
+
+If a checkpoint moved, enter the trusted replacement path on the worker. Standalone EAI and joint training use a checkpoint file. VLABench uses the planner adapter directory. The training recipe, data, vocabulary and backbone must match the replacement weights. Expand **Native evaluation arguments** to adjust the recipe before launch.
+
+For joint checkpoints in the original Studio job layout (`<jobs>/<run ID>/<output>/<checkpoint>`), the live worker verifies the SHA-256 of that run's `src.zip` against its `job.json`. It restores the training runtime in the new session directory and adds the current Studio and temporal visualization modules. The `training_runtime` event records the original run ID and source hash. Keep the training archive and checkpoint accessible inside the same worker container. Missing or modified training archives fail the launch. External checkpoint paths use the current runtime. Both paths retain the model loader's vocabulary and knowledge compatibility checks.
+
+The neural checkpoint row shows the product of causal token probabilities for the operation given the current observation and confirmed prefix. The product row renormalizes over immediately supported, legal menu choices. The neural heads do not expose an HMM posterior. The example mode retains the illustrative HMM. Search uses a width-three beam, raw sequence likelihood including EOS and the specified lookahead (1–8 operations). A missing plan means this search found no completion. It does not establish impossibility. The simulator outcome and constraint stop verdict are independent.
+
+## Start
+
+### Standalone packages
+
+Once published, use `pipx run embodied-agent-studio` or `npx embodied-agent-studio`
+from any directory. The packages include the built UI and example agents.
+See the [standalone instructions](../../../studio/README.md) for prerequisites and options.
+
+### Development checkout
+
+From the repository root, run either command with standalone Python 3.12+ and Node.js with npm (tested with Node 24). Leave Conda first.
+
+```sh
+pipx run studio/run.py
+```
+
+Or use npx with the local launcher.
+
+```sh
+npx --yes ./studio
+```
+
+Open [Studio](http://127.0.0.1:8731) once the server starts. Repeat the same command for later sessions. Append `--port 8732` to use [port 8732](http://127.0.0.1:8732).
+
+The launcher uses the checkout's `.venv` if present. Otherwise it creates `studio/.venv` and installs DomiKnowS and Studio dependencies. The first download includes PyTorch and can take several minutes. It uses uv when available (Python 3.12 for new environments), or the launcher's Python and pip. Use `--environment PATH` to select a dedicated environment or an existing benchmark environment with your GPU dependencies.
+
+The launcher installs npm dependencies from the lockfile and builds the UI. Later starts skip unchanged setup. Use `--refresh` to recheck Python dependencies and reinstall and rebuild the UI. Use `--worker` for a worker without the UI. On a server, forward the loopback port over SSH.
 
 Run a single backend process per catalog. Stop it with Ctrl+C. A restart picks up pending work and checks existing run IDs. Set `STUDIO_HOME` before launch to change the default backend directory of `~/.agent-studio`. With scheduling stopped, back up the entire directory, including catalog.db, sources, datasets and run folders. Remote artifacts that have never been retrieved also require a backup on the execution host.
+
+## Other Studio catalogs
+
+Running automatically lists each `STUDIO_HOME/*/catalog.db` alongside the
+local catalog. The scheduler continues to manage only its own jobs. Other
+catalogs are opened read-only, including when their servers are offline.
+To enable controls or include a catalog elsewhere, add an `instances.json`
+file under the dashboard's `STUDIO_HOME`. For example, these settings link
+two sibling catalogs to their existing loopback servers.
+
+```json
+{
+  "native26resume": {"port": 8737},
+  "native27": {"port": 8738}
+}
+```
+
+Each key defaults to a directory name relative to the dashboard home.
+Set `home` in an entry for a different directory. Omit `port` for read-only
+history. Use only trusted Studio instances. Before forwarding a control,
+the dashboard checks the run ID and creation time with the owning server.
+The local `/api/v1/runs` endpoint stays local. Other summaries are available
+at `/api/v1/instance-runs`.
 
 ## First run
 

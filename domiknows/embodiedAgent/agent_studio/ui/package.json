@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --experimental-strip-types --test logic.test.mjs",
-    "build": "esbuild app.tsx --bundle --minify --outfile=dist/app.js && node -e \"for(const f of ['index.html','app.css'])require('fs').copyFileSync(f,'dist/'+f)\""
+    "build": "esbuild app.tsx --bundle --minify --outdir=dist && node build-preview.mjs && node -e \"for(const f of ['index.html','app.css','lasso.css'])require('fs').copyFileSync(f,'dist/'+f)\""
   },
   "keywords": [],
   "author": "",

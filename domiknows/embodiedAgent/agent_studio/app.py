@@ -18,6 +18,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import instances
+from .lasso import Formula, LassoRequest, Symbol, TemporalRequest, analyze, analyze_temporal
 from .snapshot import ROOT, candidates, snapshot
 from .transport import Host
 from .worker import digest, write
@@ -64,11 +66,21 @@ def host(name):
     return Host(get("hosts", {})[name], HOME)
 
 
+def session_host(name, spec):
+    target = host(name)
+    if spec.get("operation") == "native-live" and spec.get("container"):
+        if target.mode != "ssh":
+            raise ValueError("Container overrides require an SSH host")
+        return Host(dict(target.cfg, container=spec["container"]), HOME)
+    return target
+
+
 class Job(BaseModel):
+    container: str = Field(default="", pattern=r"^([a-zA-Z0-9][\w.-]*)?$")
     name: str = "custom"
     yaml: str
     operation: str = Field(
-        pattern="^(validate|plan|train|batch|replay|native-train|native-evaluate)$"
+        pattern="^(validate|plan|train|batch|replay|native-train|native-evaluate|native-live)$"
     )
     samples: list[dict] = Field(min_length=1)
     seed: int = 42
@@ -185,17 +197,21 @@ def placement(job, active, probes):
             if sum(x.get("gpu") is None for x in busy) < int(cfg.get("slots", 2)):
                 return name, None
             continue
-        if name not in probes:
+        key = (name, s["container"]) if s.get("container") else name
+        if key not in probes:
             try:
-                target = host(name)
-                probes[name] = target.call("probe")
+                target = session_host(name, s)
+                probes[key] = (target.call("probe", idle_only=True)
+                                if cfg.get("idleOnly") else target.call("probe"))
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 if s["host"] != "auto":
                     raise
-                probes[name] = []
-        for card in probes[name]:
+                probes[key] = []
+        for card in probes[key]:
             i = card["id"]
             if str(i) != s["device"] and s["device"] != "auto":
+                continue
+            if "allowedGPUs" in cfg and i not in cfg["allowedGPUs"]:
                 continue
             if i in cfg.get("reserved", []) or any(x.get("gpu") == i for x in busy):
                 continue
@@ -230,7 +246,7 @@ ACTIVE = {"starting", "running", "staging"}
 def launch(job):
     uid = job["id"]
     d = HOME / uid
-    h = host(job["host"])
+    h = session_host(job["host"], job["spec"])
     environment = h.call("inspect")
     if not environment["compatible"]:
         raise ValueError(
@@ -248,7 +264,8 @@ def launch(job):
         if worker not in z.namelist():
             worker = "agent_studio/worker.py"
         (d / "worker.py").write_bytes(z.read(worker))
-    write(d / "job.json", dict(job["spec"], gpu=job["gpu"]))
+    write(d / "job.json", dict(job["spec"], gpu=job["gpu"],
+                                    idle_only=bool(get("hosts", {}).get(job["host"], {}).get("idleOnly"))))
     for name in (
         "worker.py",
         "job.json",
@@ -266,7 +283,7 @@ def launch(job):
 
 def poll(job):
     uid = job["id"]
-    h = host(job["host"])
+    h = session_host(job["host"], job["spec"])
     if cmd := get("control:" + uid):
         h.call(cmd, uid)
         save("control:" + uid, None)
@@ -333,6 +350,8 @@ def tick():
             job["error"] = str(e)
             if job["status"] in ("queued", "staging"):
                 job["status"] = "failed"
+        if job["status"] not in ACTIVE | {"queued"}:
+            job["finished"] = time.time()
         save("job:" + uid, job)
 
 
@@ -370,6 +389,51 @@ async def local_only(req: Request, call_next):
     ):
         return JSONResponse({"error": "Use the local studio origin"}, 403)
     return await call_next(req)
+
+
+@app.post("/api/v1/lasso/temporal")
+def temporal_lasso(request: TemporalRequest):
+    try:
+        return analyze_temporal(request)
+    except (ValueError, SyntaxError, TypeError, RecursionError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/api/v1/lasso")
+def lasso(request: LassoRequest):
+    try:
+        return analyze(request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+class Decision(BaseModel):
+    model_config = {"extra": "forbid"}
+    revision: int = Field(ge=0)
+    choice: int = Field(ge=-3)
+
+
+class RuleEdit(BaseModel):
+    model_config = {"extra": "forbid"}
+    revision: int = Field(ge=0)
+    rules: dict[Symbol, Formula] = Field(min_length=1, max_length=10)
+
+
+@app.post("/api/v1/automata/{uid}")
+def decide(uid: str, decision: Decision | RuleEdit):
+    run = get("job:" + uid)
+    if not run or run["spec"]["operation"] != "native-live" or run["status"] != "running":
+        raise HTTPException(409, "Live session is not running")
+    frame = next((e for e in reversed(run["events"]) if e["kind"] == "automata"), None)
+    if (not frame or frame["revision"] != decision.revision or frame["terminal"]
+            or (isinstance(decision, Decision) and decision.choice >= len(frame["choices"]))
+            or (isinstance(decision, Decision) and decision.choice == -3 and not frame.get("checkpoint"))
+            or (isinstance(decision, RuleEdit) and "rules" not in frame)):
+        raise HTTPException(409, "Stale or invalid decision")
+    try:
+        return session_host(run["host"], run["spec"]).call("automata", uid, **decision.model_dump())
+    except (OSError, ValueError) as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 @app.get("/api/v1/init")
@@ -453,6 +517,21 @@ def queue(req: Job):
 @app.get("/api/v1/runs")
 def listing():
     return runs()
+
+
+@app.get("/api/v1/instance-runs")
+def instance_runs():
+    return instances.listing(HOME)
+
+
+@app.get("/api/v1/instance-runs/{name}/{uid}")
+def instance_detail(name: str, uid: str):
+    return JSONResponse(instances.detail(HOME, name, uid))
+
+
+@app.post("/api/v1/instance-runs/{name}/{uid}/{action}")
+def instance_control(name: str, uid: str, action: str):
+    return instances.control(HOME, name, uid, action)
 
 
 @app.get("/api/v1/runs/{uid}")

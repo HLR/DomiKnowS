@@ -85,6 +85,16 @@ def run(job, cfg):
 
         import torch
 
+        if "--sample-control" in argv and "--simulator-rollouts" in argv:
+            argv.remove("--sample-control")
+            os.environ["STUDIO_SAMPLE_CONTROL"] = "1"
+        else:
+            os.environ.pop("STUDIO_SAMPLE_CONTROL", None)
+        if "--previous-recovery" in argv and "--simulator-rollouts" in argv:
+            argv.remove("--previous-recovery")
+            os.environ["STUDIO_RECOVERY_BASELINE"] = "1"
+        else:
+            os.environ.pop("STUDIO_RECOVERY_BASELINE", None)
         gpu = job.get("gpu")
         if gpu is not None:
             if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
@@ -98,6 +108,20 @@ def run(job, cfg):
                 stage=command,
             )
         emit("stage", stage=command, argv=argv)
+        if operation == "native-live":
+            from test_regr.JointEmbodiedAgentInterface import studio_live
+            provenance = Path("training-runtime.json")
+            if provenance.exists():
+                emit("training_runtime", **json.loads(provenance.read_text(encoding="utf8")))
+            if not joint and job["samples"][0]["domain"] != domain:
+                raise ValueError("Selected checkpoint belongs to a different benchmark")
+            if cfg["profile"] != "benchmark-compatible":
+                raise ValueError("Live simulator sessions require benchmark-compatible planning")
+            if "--progress-margin" in argv:
+                i = argv.index("--progress-margin")
+                del argv[i:i + 2]
+            studio_live.run(job, main, argv, emit, validate_joint)
+            return "completed"
         from torch.optim.optimizer import register_optimizer_step_post_hook
 
         from domiknows.embodiedAgent.guidance import training_margin
@@ -207,7 +231,7 @@ def run(job, cfg):
     return sequence(job, agent, samples, vocab)
 
 
-def validate_joint(main, argv):
+def validate_joint(main, argv, *, live=None):
     """Rebuild the training schema and evaluate both heads from a fresh native load."""
     import argparse
 
@@ -267,6 +291,8 @@ def validate_joint(main, argv):
         controller.eval()
         planner.free_decoding = False
         emit("loaded", path=str(options.checkpoint), epoch=saved["epoch"])
+        if live is not None:
+            return live(runtime, planner)
         if options.simulator_rollouts is not None:
             from test_regr.VLABenchAgentInterface.main import measure_rollouts
 
@@ -423,6 +449,7 @@ def sequence(job, agent, samples, vocab):
 
         for i in range(saved["epoch"] if saved else 0, len(stages)):
             agent.stages = [stages[i]]
+            emit("stage", stage=stages[i]["name"], epoch=i, total=len(stages))
             metrics = agent.train(model, optimizer, data)[0]
             filename = f"epoch-{i + 1}.pt"
             torch.save(

@@ -9,6 +9,7 @@ from pathlib import Path
 from .worker import digest
 
 ROOT = Path(__file__).resolve().parents[3]
+MANIFEST = ROOT / "studio-manifest.txt"
 SUFFIXES = {
     ".py",
     ".jsonl",
@@ -28,8 +29,10 @@ SUFFIXES = {
 }
 
 
-def candidates():
-    paths = (
+def source_paths():
+    if MANIFEST.is_file():
+        return MANIFEST.read_text(encoding="utf-8").splitlines()
+    return (
         subprocess.check_output(
             [
                 "git",
@@ -55,7 +58,12 @@ def candidates():
         .decode()
         .split("\0")
     )
-    for name in sorted(set(paths) - {""}):
+
+
+def candidates():
+    for name in sorted(set(source_paths()) - {""}):
+        if ".." in Path(name).parts or Path(name).anchor:
+            raise ValueError(f"Invalid source path: {name}")
         f = ROOT / name
         if f.suffix not in SUFFIXES or any(
             p in name.lower().split("/")
@@ -111,6 +119,8 @@ def snapshot(store, exclude=()):
         target = store / (key + ".zip")
         if not target.exists():
             os.replace(path, target)
+        if MANIFEST.is_file():
+            return key, "package-" + key
         return key, subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip()

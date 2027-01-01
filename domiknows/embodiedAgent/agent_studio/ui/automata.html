@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-domain="eai">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio · Task automata</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1320px;padding:18px;background:#f3f6fa;color:#172d47;font:14px/1.45 system-ui,sans-serif}
+header,nav,.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-.7px;margin-right:auto}h2{font-size:15px}
+button,select{font:inherit;font-weight:600;cursor:pointer;color:inherit;padding:8px 12px;border:1px solid #c9d6e2;border-radius:8px;background:white}
+button:hover:enabled,select:hover{border-color:#087568;background:#e6f7f3;color:#075d51}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#086b60;color:white;border-color:#086b60}
+section,article,details{background:white;border:1px solid #dce4ee;border-radius:12px;padding:14px;min-width:0}
+section,details,.graphs,nav{margin-top:12px}
+#goal{font-size:16px;margin:10px 0 2px}
+small,.sub{color:#536780;font-size:13px}
+#actions,.graphs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#actions{margin:10px 0}
+#actions button{text-align:left;padding:10px;display:grid;gap:4px}
+#actions span{font-variant-numeric:tabular-nums;font-weight:500}
+.bad{color:#a03928}.good{color:#007165}
+#message{font-weight:600;margin-top:8px}
+#plan{flex:1;min-width:150px}
+#step{margin-left:auto;font-weight:700}
+.graphs{grid-template-columns:repeat(3,1fr)}
+svg{width:100%;display:block;max-height:166px;font:600 13px system-ui}
+svg text{text-anchor:middle;dominant-baseline:middle;fill:#233952}
+#joint svg{max-height:205px}
+#joint{background:#fafffe;border-color:#9fcfc7}
+code{font:13px/1.6 monospace;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:850px){#actions{grid-template-columns:1fr 1fr}.graphs{grid-template-columns:1fr}body{padding:9px}#joint svg{min-width:540px}#joint{overflow:auto}}
+</style>
+<header><h1>Task automata</h1>
+<select id="domain" aria-label="Benchmark"><option value="eai">EAI</option><option value="vlabench">VLABench</option></select>
+<select id="task" aria-label="Task"></select></header>
+<p id="goal"></p>
+<div class="sub">Symbolic examples · Illustrative two-state HMM · Native domain constraints · No simulator or checkpoint</div>
+<section>
+<div class="line"><h2>Choose an action</h2><small>HMM → after constraints · Try blocked actions to inspect violations</small><span id="step"></span></div>
+<div id="actions"></div>
+<div class="sub" id="history"></div>
+<button id="lasso" hidden>Use trace as lasso prefix →</button>
+<nav><button id="undo">Undo</button><button id="reset">Reset</button><button id="stop">Check stop</button>
+<button id="replan">Replan</button><span id="plan"></span><button class="primary" id="next">Take next step →</button></nav>
+<div id="message" role="status"></div>
+</section>
+<section id="joint"></section>
+<div class="graphs"><article id="hmm"></article><article id="dfa"></article><article id="buchi"></article></div>
+<details><summary>Temporal rules, task grounding and probability guide</summary><div id="rules"></div>
+<p>Each click checks the full operation against the domain DFA. End-of-sequence (EOS) must be legal to stop. The Büchi monitor checks order and outstanding obligations on the finite trace.</p>
+<p>HMM edges show joint mass from the source belief, emission and hidden transition. Divide by the allowed action mass for product edges. Action percentages condition on immediate legality. Replan retrieves the highest raw HMM likelihood completion within the remaining budget, including future constraints.</p></details>
+<script>
+const tasks = /*TASKS*/;
+const $ = id => document.getElementById(id);
+const label = key => key.replaceAll('_',' ');
+const pct = p => (100*p).toFixed(1)+'%';
+let task, path, edge, mode;
+
+function chooseDomain(){
+  const examples = tasks.filter(t => t.domain === $('domain').value);
+  $('task').replaceChildren(...examples.map(t => new Option(t.name,t.name)));
+  chooseTask();
+}
+function chooseTask(){
+  task = tasks.find(t => t.name === $('task').value);
+  $('goal').textContent = task.goal;
+  $('rules').replaceChildren();
+  for(const [key,value] of Object.entries({...task.rules,...task.tokens,...task.scene})){
+    const row = document.createElement('div');
+    row.textContent = key+' · '+(typeof value==='string'?value:JSON.stringify(value));
+    $('rules').append(row);
+  }
+  reset();
+}
+function reset(){
+  path='';
+  preview('Preview');
+}
+function preview(title){
+  const n=task.nodes[path];
+  edge=n.choices.find(c=>c.action===n.plan?.[0]) || n.choices[0];
+  mode=title;
+  render();
+}
+function take(c){
+  edge=c;
+  if(c.target!==null){
+    path=c.target;
+    mode='Committed';
+  } else mode='Blocked';
+  render();
+}
+const pos = (x,y,text) => '<text x="'+x+'" y="'+y+'">'+text+'</text>';
+function box(x,y,w,title,active,bad=false){
+  const color=bad?'#b44532':active?'#087568':'#8396ac';
+  const fill=bad?'#ffede8':active?'#cff6ec':'#edf2f8';
+  return '<rect x="'+(x-w/2)+'" y="'+(y-18)+'" width="'+w+'" height="36" rx="12" fill="'+fill+'" stroke="'+color+'" stroke-width="'+(active?2:1)+'"/>'+pos(x,y,title);
+}
+function graph(id,width,body,bad){
+  return '<svg viewBox="0 0 '+width+' 154" role="img" aria-label="'+id+' transition"><defs><marker id="'+id+'Arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="'+(bad?'#b44532':'#367994')+'" d="M0 0L10 5L0 10z"/></marker></defs>'+body+'</svg>';
+}
+function arrow(id,x,y,end,z,weight,bad){
+  return '<path d="M'+x+' '+y+' L'+end+' '+z+'" fill="none" stroke="'+(bad?'#b44532':'#367994')+'" stroke-width="'+(1.3+6*weight)+'" marker-end="url(#'+id+'Arrow)"/>';
+}
+function control(id,title,source,dest,note){
+  const bad=dest===null, active=mode==='Committed';
+  const prefix=id==='dfa'?'D':'B';
+  const body=arrow(id,84,78,214,78,.2,bad)+pos(150,53,bad?'Rejected':'Pass')+
+    box(43,78,78,prefix+source,!active)+box(257,78,78,bad?'×':prefix+dest,active,bad);
+  $(id).innerHTML='<h2>'+title+'</h2>'+graph(id,300,body,bad)+'<div class="sub">'+note+'</div>';
+}
+function flow(n,joint){
+  const id=joint?'joint':'hmm', w=joint?720:320, b=joint?188:86;
+  const bad=joint && !!edge.blocked, active=mode==='Committed';
+  const tag=(i,d,m,p)=>'H'+i+(joint?' · D'+d+' · B'+m:'')+'  '+pct(p);
+  let body='';
+  const state=n.state;
+  const y=[32,122];
+  for(let i=0;i<2;i++){
+    for(let j=0;j<2;j++){
+      const mass=edge.flow[i][j]*(joint?edge.conditional/edge.probability:1);
+      const x=b+3, end=w-x-2;
+      body+=arrow(id,x,y[i],end,y[j],mass,bad);
+      const t=i===j?.5:.16;
+      const offset=i===j?-16:20;
+      body+=pos(x+t*(end-x),y[i]+t*(y[j]-y[i])+(i===0?offset:-offset),pct(mass));
+    }
+    body+=box(b/2+2,y[i],b,tag(i,state.dfa,state.monitor,state.belief[i]),!active);
+    body+=box(w-b/2-2,y[i],b,bad?'×  Blocked':tag(i,edge.dfa,edge.monitor,edge.prediction[i]),active,bad);
+  }
+  return graph(id,w,body,bad);
+}
+function draw(n){
+  const c=edge, s=n.state;
+  $('joint').innerHTML='<div class="line"><h2>HMM × DFA × Büchi</h2><b>'+mode+' · '+label(c.action)+'</b><code>'+task.tokens[c.action]+'</code></div>'+
+    flow(n,true)+'<div class="sub">Green marks the current belief. Edge mass sums to '+pct(c.conditional)+' after constraints. Each node combines a hidden state, domain state and monitor state.</div>';
+  $('hmm').innerHTML='<h2>HMM · '+pct(c.probability)+' before constraints</h2>'+flow(n,false)+
+    '<div class="sub">Emission by hidden state · '+c.emission.map(pct).join(' / ')+'</div>';
+  control('dfa','Domain DFA',s.dfa,c.dfa,c.dfa===null?'Rejected token · '+c.rejectedToken:
+    'EOS at D'+c.dfa+' · '+(task.accepting.includes(c.dfa)?'allowed':'blocked'));
+  control('buchi','Büchi monitor',s.monitor,c.monitor,c.monitor===null?'Order violation · '+task.rules.order:
+    'B'+c.monitor+(task.monitors[c.monitor].accepting?' · accepting':'')+
+    ' · Pending · '+(task.monitors[c.monitor].pending.join(', ')||'none'));
+}
+
+function render(){
+  const n=task.nodes[path], s=n.state;
+  $('step').textContent=path.length+' / '+task.budget+' actions';
+  $('actions').replaceChildren(...n.choices.map(c=>{
+    const button=document.createElement('button');
+    button.innerHTML=label(c.action)+'<span class="'+(c.blocked?'bad':'good')+'">'+pct(c.probability)+' → '+pct(c.conditional)+(c.blocked?' · blocked':'')+'</span>';
+    button.onclick=()=>take(c);
+    return button;
+  }));
+  $('history').textContent=['Start',...[...path].map(i=>label(Object.keys(task.tokens)[i]))].join(' → ')+
+    '   ·   D'+s.dfa+' / B'+s.monitor+'   ·   Pending now · '+(s.pending.join(', ')||'none');
+  $('undo').disabled=!path;
+  $('next').disabled=!n.plan?.length;
+  $('plan').textContent=s.complete?'Goal reached':n.plan?'Plan · '+n.plan.map(label).join(' → '):'No completion within budget. Undo a step.';
+  const message=$('message');
+  message.className=mode==='Blocked'||!n.plan?'bad':'good';
+  message.textContent=mode==='Blocked'?'Blocked · '+label(edge.action)+' · '+edge.blocked+'. State unchanged.':
+    mode==='Replanned'&&!n.plan?'Replanning failed. No feasible suffix remains.':
+    mode==='Replanned'&&!s.complete?'Replanned from the current product state.':
+    s.complete?'Complete · All obligations discharged.':mode==='Committed'?'Accepted · '+label(edge.action):'';
+  if(edge) draw(mode==='Committed'?task.nodes[path.slice(0,-1)]:n);
+  else if(path){
+    edge=task.nodes[path.slice(0,-1)].choices[Number(path.at(-1))];
+    mode='Committed';
+    draw(task.nodes[path.slice(0,-1)]);
+  }
+}
+$('undo').onclick=()=>{path=path.slice(0,-1);preview('Preview')};
+$('reset').onclick=reset;
+$('replan').onclick=()=>preview('Replanned');
+$('next').onclick=()=>{
+  const n=task.nodes[path];
+  take(n.choices.find(c=>c.action===n.plan[0]));
+};
+$('stop').onclick=()=>{
+  const n=task.nodes[path], ok=n.state.complete;
+  $('message').className=ok?'good':'bad';
+  const reasons=[];
+  if(!n.state.facts.done) reasons.push('Goal unfinished');
+  if(!task.accepting.includes(n.state.dfa)) reasons.push('DFA rejects EOS');
+  if(n.state.pending.length) reasons.push('Pending · '+n.state.pending.join(', '));
+  $('message').textContent=ok?'Stop accepted · Goal reached.':'Stop blocked · '+(reasons.join(' · ')||n.stop);
+};
+$('domain').onchange=chooseDomain;
+if (window.parent !== window) {
+  $('lasso').hidden=false;
+  $('lasso').onclick=()=>parent.postMessage({kind:'lasso',task:task.name,path},'*');
+}
+$('task').onchange=chooseTask;
+$('domain').value=document.documentElement.dataset.domain;
+chooseDomain();
+</script>
+</html>

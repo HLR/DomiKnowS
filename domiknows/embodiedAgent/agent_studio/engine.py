@@ -18,6 +18,12 @@ def emit(kind, **fields):
         )
 
 
+def world_digest():
+    from .worker import digest
+
+    return digest("world.json") if Path("world.json").exists() else None
+
+
 def ranker(agent, job, examples):
     """Learn next-action scores from demonstrations, constrain decoding by transitions."""
     import torch
@@ -36,6 +42,8 @@ def ranker(agent, job, examples):
         saved = load_checkpoint("input.pt")
         if saved["manifest"] != agent.manifest:
             raise ValueError("Checkpoint does not match the agent version")
+        if job.get("resume") and saved.get("world_sha256") != world_digest():
+            raise ValueError("Checkpoint world, engine or training scenes have changed")
         words = saved["words"]
     model = torch.nn.Linear(len(keys) + len(words), len(names)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=job["lr"])
@@ -53,7 +61,7 @@ def ranker(agent, job, examples):
         rows, labels, masks = [], [], []
         for sample in examples:
             with agent.episode(
-                sample["observation"], sample.get("instruction", "")
+                sample["observation"], sample.get("instruction", ""), scene=sample.get("scene")
             ) as ep:
                 plan = sample.get("demonstration") or ep.plan()
                 if not ep.validate(plan).accepted:
@@ -106,12 +114,14 @@ def ranker(agent, job, examples):
                 torch.cuda.set_rng_state(saved["cuda_rng"])
         for i in range(start, len(stages)):
             agent.stages = [stages[i]]
+            emit("stage", stage=stages[i]["name"], epoch=i, total=len(stages))
             result = agent.train(model, optimizer, batches)[0]
             accuracy = (model(x).argmax(-1) == y).float().mean().item()
             target = f"epoch-{i + 1}.pt"
             torch.save(
                 {
                     "manifest": agent.manifest,
+                    "world_sha256": world_digest(),
                     "model": model.state_dict(),
                     "optimizer": optimizer.state_dict(),
                     "words": words,
@@ -195,6 +205,25 @@ def execute(job):
     from domiknows.embodiedAgent.execution import NoPlan
 
     cfg = load(Path("agent.yaml"))
+    scenes = [s.get("scene", (s.get("observation") or {}).get("scene")
+                    if isinstance(s.get("observation"), dict) and "extends" not in cfg else None)
+              for s in job.get("samples", ())]
+    if cfg.get("world") or any(scene is not None for scene in scenes):
+        from domiknows.embodiedAgent.world_model import World
+        from domiknows.embodiedAgent.reasoning import VERSION
+        world = World(cfg)
+        if job["operation"] == "validate":
+            world.graph()
+            world.scene({})
+        if "extends" in cfg or job["operation"] == "validate":
+            for scene in scenes:
+                if scene is not None:
+                    world.scene(scene)
+        record = dict(engine=VERSION, vocabulary=world.vocab, settings=world.settings,
+                      effective=world.effective, scenes=scenes)
+        Path("world.json").write_text(json.dumps(record, sort_keys=True), encoding="utf8")
+        emit("world", engine=VERSION, profiles=world.settings.get("use", []),
+             effective=world.effective, sha256=world_digest())
     if "extends" in cfg:
         from .native import run
 
@@ -208,7 +237,7 @@ def execute(job):
         return ranker(agent, job, samples)
     predict = ranker(agent, job, samples) if Path("input.pt").exists() else None
     for ix, sample in enumerate(samples):
-        with agent.episode(sample["observation"], sample.get("instruction", "")) as ep:
+        with agent.episode(sample["observation"], sample.get("instruction", ""), scene=sample.get("scene")) as ep:
             try:
                 plan = (
                     sample["proposal"]

@@ -39,6 +39,9 @@ def test_lifecycle(client):
     uid = c.post(api, json=spec).json()[0]
     assert c.post(api, json=spec).json() == [uid]
     j = wait(c, uid)
+    assert j["finished"] >= j["started"] >= j["created"]
+    stages = [event for event in j["events"] if event["kind"] == "stage"]
+    assert [(e["epoch"], e["total"]) for e in stages] == [(i, 6) for i in range(6)]
     assert j["events"][-1]["epoch"] == 6
     spec.update(
         operation="batch", checkpoint=uid + "/epoch-6.pt", request_id=str(uuid.uuid4())
@@ -297,3 +300,29 @@ def test_native_worker_environment(tmp_path, monkeypatch, gpu):
     assert captured["HF_DATASETS_CACHE"] == str((tmp_path / "datasets-cache").resolve())
     assert "STUDIO_TOKEN_HOST" not in captured
     assert json.loads((tmp_path / "state").read_text())["status"] == "completed"
+
+
+def test_packaged_snapshot_uses_only_manifest(tmp_path, monkeypatch):
+    import subprocess
+    import zipfile
+    from unittest.mock import Mock
+
+    from domiknows.embodiedAgent.agent_studio import snapshot
+
+    root = tmp_path / "runtime"
+    root.mkdir()
+    manifest = root / "studio-manifest.txt"
+    manifest.write_text("worker.py\nexample.yaml\n")
+    (root / "worker.py").write_text("print('ok')")
+    (root / "example.yaml").write_text("agent: cabinet")
+    (root / "unlisted.py").write_text("private")
+    monkeypatch.setattr(snapshot, "ROOT", root)
+    monkeypatch.setattr(snapshot, "MANIFEST", manifest)
+    monkeypatch.setattr(subprocess, "check_output", Mock(side_effect=AssertionError))
+    key, revision = snapshot.snapshot(tmp_path / "store", ["example.yaml"])
+    assert revision == "package-" + key
+    with zipfile.ZipFile(tmp_path / "store" / (key + ".zip")) as archive:
+        assert archive.namelist() == ["worker.py"]
+    manifest.write_text("../foreign.py")
+    with pytest.raises(ValueError):
+        list(snapshot.candidates())

@@ -13,9 +13,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 if __package__:
-    from .worker import digest, inventory, status
+    from .worker import digest, idle_inventory, inventory, status
 else:
-    from worker import digest, inventory, status
+    from worker import digest, idle_inventory, inventory, status
 
 
 def rpc(root, msg):
@@ -41,12 +41,35 @@ def rpc(root, msg):
             and all(versions.get(n) for n in ("torch", "PyYAML")),
         }
     if action == "probe":
-        return inventory()
+        return idle_inventory() if msg.get("idle_only") else inventory()
     uid = msg["id"]
     if not re.fullmatch("[a-f0-9]{32}", uid):
         raise ValueError("Invalid run")
     d = root / uid
     d.mkdir(exist_ok=True, parents=True)
+    if action == "automata":
+        # A revision can be consumed only once, even after an SSH retry.
+        revision = msg["revision"]
+        choice = msg.get("choice")
+        if type(revision) is not int or revision < 0:
+            raise ValueError("Invalid automata command")
+        if "rules" in msg and "choice" not in msg and isinstance(msg["rules"], dict):
+            payload = json.dumps({"rules": msg["rules"]})
+        elif "rules" not in msg and type(choice) is int and choice >= -3:
+            payload = str(choice)
+        else:
+            raise ValueError("Invalid automata command")
+        temp = d / ("command-" + os.urandom(12).hex())
+        try:
+            temp.write_text(payload, encoding="ascii")
+            target = d / f"decision-{revision}"
+            if os.name == "nt":
+                temp.rename(target)  # Windows rename fails if the destination exists.
+            else:
+                os.link(temp, target)
+        finally:
+            temp.unlink(missing_ok=True)
+        return True
     file = msg.get("file", "")
     if file not in (
         "job.json",

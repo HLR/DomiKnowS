@@ -51,6 +51,65 @@ def inventory(*, errors=None):
         return []
 
 
+def idle_inventory():
+    """Fail closed if a worker cannot verify both process and device counters."""
+    def query(field):
+        return subprocess.check_output(
+            ["nvidia-smi", field, "--format=csv,noheader,nounits"],
+            text=True, stderr=subprocess.STDOUT, timeout=6,
+        ).splitlines()
+
+    try:
+        devices = query("--query-gpu=index,uuid,memory.free,memory.used,utilization.gpu")
+        busy = {x.strip() for x in query("--query-compute-apps=gpu_uuid") if x.strip()}
+        if any(not x.startswith("GPU-") for x in busy):
+            return []
+        result = []
+        for line in devices:
+            index, uuid, free, used, load = (x.strip() for x in line.split(","))
+            # Allow the small driver reservation on an otherwise empty device.
+            if uuid.startswith("GPU-") and uuid not in busy and int(load) == 0 and 0 <= int(used) <= 4:
+                result.append(dict(id=int(index), uuid=uuid, free=int(free), used=int(used), load=0))
+        return result
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
+def unpack_runtime(spec, directory):
+    """Keep the live UI bridge current and use the checkpoint's original domain rules."""
+    directory = Path(directory).resolve()
+    source = directory / "src"
+    archive = directory / "src.zip"
+    args = spec.get("args", [])
+    if spec.get("operation") == "native-live" and spec.get("joint") and "--checkpoint" in args:
+        # Studio stores native joint weights in <job>/<output>/<checkpoint>.
+        # Inspect the logical path, since the file itself can be a storage link.
+        run = Path(args[args.index("--checkpoint") + 1]).parent.parent
+        if (run.parent == directory.parent and len(run.name) == 32
+                and all(c in "0123456789abcdef" for c in run.name)
+                and (run / "job.json").is_file()):
+            training = json.loads((run / "job.json").read_text(encoding="utf8"))
+            if training.get("operation") != "native-train" or not training.get("joint"):
+                raise ValueError("Expected a joint Studio training run")
+            original = run / "src.zip"
+            if digest(original) != training["snapshot"]:
+                raise ValueError("Training source integrity error")
+            with zipfile.ZipFile(original) as saved:
+                saved.extractall(source)
+            bridge = {"domiknows/generation/buchi.py", "domiknows/embodiedAgent/temporal.py",
+                      "domiknows/embodiedAgent/bindings.py", "domiknows/embodiedAgent/safety.py",
+                      "test_regr/JointEmbodiedAgentInterface/studio_live.py"}
+            with zipfile.ZipFile(archive) as current:
+                for name in current.namelist():
+                    if name in bridge or name.startswith(("domiknows/embodiedAgent/agent_studio/",
+                                                          "domiknows/guard/")):
+                        current.extract(name, source)
+            write(directory / "training-runtime.json", dict(run=run.name, snapshot=training["snapshot"]))
+            return
+    with zipfile.ZipFile(archive) as current:
+        current.extractall(source)
+
+
 def supervise():
     if (
         os.environ.get("CONDA_PREFIX")
@@ -81,8 +140,24 @@ def supervise():
             raise ValueError("Dataset integrity error")
         with zipfile.ZipFile("data.zip") as archive:
             archive.extractall("data")
-    with zipfile.ZipFile("src.zip") as archive:
-        archive.extractall("src")
+    unpack_runtime(spec, Path.cwd())
+    if spec.get("idle_only") and spec["gpu"] is not None:
+        while True:
+            card = next((c for c in idle_inventory() if c["id"] == spec["gpu"]
+                         and c["free"] >= spec["memory"]), None)
+            if card is not None:
+                break
+            if Path("cancel").exists():
+                write("state", {"status": "cancelled"})
+                return
+            time.sleep(10)
+        env["CUDA_VISIBLE_DEVICES"] = card["uuid"]
+        # A compute-only container may expose many CUDA devices but just
+        # Mesa's single software EGL device. CUDA ordinals do not apply there.
+        if any(Path("/usr/share/glvnd/egl_vendor.d").glob("*nvidia*.json")):
+            env["MUJOCO_EGL_DEVICE_ID"] = str(card["id"])
+        write("gpu_check.json", dict(card, verified=time.time()))
+        print("Verified idle GPU", card, flush=True)
     with open("log", "ab") as log:
         proc = subprocess.Popen(
             [
