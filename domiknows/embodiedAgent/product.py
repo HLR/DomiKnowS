@@ -19,6 +19,7 @@ class ProductState:
     log_probability: float = 0.0
     steps: int = 0
     domain_state: object = None
+    visited: frozenset = frozenset()
 
 
 class EpisodeProduct:
@@ -29,6 +30,7 @@ class EpisodeProduct:
         self.program = program
         if not isinstance(program, TemporalProgram):
             raise TypeError("Expected a compiled TemporalProgram")
+        self.required = frozenset(program.set_names) if program.generalized else frozenset()
         self.domain = episode.policy is not None
         self.dfa = episode.resources.get("action_dfa")
         self.budget = episode.config.get("max_tokens", 256)
@@ -68,6 +70,17 @@ class EpisodeProduct:
         self.observation_failures = ()
         self.last_plan = ()
 
+    def _progress(self, state, target, active=None):
+        if not self.program.generalized:
+            return state.visited, state.round_complete or not target.owed
+        # A generalized state describes this event only. Keep earlier visits
+        # on this branch, counting only rules evaluated by a sensor update.
+        hits = self.program.memberships(target)
+        if active is not None:
+            hits = hits.intersection(active)
+        visited = state.visited | hits
+        return visited, self.required <= visited
+
     def observe(self, previous, facts):
         """Progress changed local predicates without consuming an action or HMM emission."""
         self.last_plan = ()
@@ -80,8 +93,8 @@ class EpisodeProduct:
             self.observation_failures = failed
             return Verdict(False, "observation violation: " + ", ".join(failed))
         if active:
-            updated = replace(self.state, temporal=target,
-                              round_complete=self.state.round_complete or not target.owed)
+            visited, complete = self._progress(self.state, target, active)
+            updated = replace(self.state, temporal=target, visited=visited, round_complete=complete)
             if updated != self.state:
                 self.commit((updated,))
         return Verdict(True)
@@ -113,8 +126,9 @@ class EpisodeProduct:
                 return None, "zero HMM support"
             belief = tuple(((weighted / probability) @ self.transition).tolist())
             score += math.log(probability)
-        return ProductState(belief, dfa, temporal, state.round_complete or not temporal.owed,
-                            score, state.steps + 1, domain_state), None
+        visited, complete = self._progress(state, temporal)
+        return ProductState(belief, dfa, temporal, complete, score, state.steps + 1,
+                            domain_state, visited), None
 
     def finish(self, state):
         if self.observation_failures:
@@ -123,7 +137,9 @@ class EpisodeProduct:
             return Verdict(False, "incomplete action DFA")
         if state.temporal.pending:
             return Verdict(False, "pending: " + ", ".join(sorted(state.temporal.pending)))
-        if self.program.recurring and not state.round_complete:
+        if self.required - state.visited:
+            return Verdict(False, "unvisited acceptance sets: " + ", ".join(sorted(self.required - state.visited)))
+        if not self.program.generalized and self.program.recurring and not state.round_complete:
             return Verdict(False, "recurrence round incomplete")
         return Verdict(True)
 

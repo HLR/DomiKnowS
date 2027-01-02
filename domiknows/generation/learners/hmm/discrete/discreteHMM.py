@@ -373,14 +373,16 @@ class DiscreteHMM:
             states = torch.multinomial(next_probs, 1, generator=generator).squeeze(-1)
         return torch.stack(outputs, dim=1)
 
-    def to_buchi(self, accepting_states: Iterable[int] | None = None) -> BuchiAutomaton:
+    def to_buchi(self, accepting_states: Iterable[int] | None = None, *,
+                 accepting_sets: Iterable[Iterable[int]] | None = None) -> BuchiAutomaton:
         """Snapshot positive-probability paths with optional hidden-state recurrence.
 
-        A run must visit the supplied set infinitely often. Omitting the set
+        A run must visit every group in accepting_sets infinitely often,
+        or the single accepting_states set if supplied. Omitting both
         allows every infinite supported run. The first symbol is emitted by
         an initial hidden state before any hidden-state transition.
         """
-        return BuchiAutomaton.from_hmm(self, accepting_states)
+        return BuchiAutomaton.from_hmm(self, accepting_states, accepting_sets=accepting_sets)
 
     def extract_argmax_dfa(self, accept_probability_threshold: float = 0.0) -> DFA:
         # Build a deterministic argmax approximation of this probabilistic model.

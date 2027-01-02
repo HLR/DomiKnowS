@@ -141,6 +141,37 @@ def make_agent(**overrides):
     return EmbodiedAgent.from_config({**cfg, **overrides})
 
 
+def test_generalized_recurrence_accumulates_separate_action_visits():
+    agent = EmbodiedAgent.from_config(dict(actions={"pick": {}, "drop": {}},
+                                           executor="symbolic", max_tokens=2))
+    rules = {"picked": "recursL(did_pick('op'))", "dropped": "recursL(did_drop('op'))"}
+    program = compile_temporal_constraints(rules, ["did_pick", "did_drop"], generalized=True)
+    with agent.episode({}, temporal_program=program) as ep:
+        plan = (dict(name="pick", params={}), dict(name="drop", params={}))
+        assert not ep.validate(plan[:1]).accepted
+        assert not ep.validate(plan[:1] * 2).accepted
+        assert ep.validate(plan).accepted
+        assert ep.plan() == plan
+        assert not ep.validate(()).accepted  # search and replay are speculative
+        assert ep.step(plan).status == "advanced"
+        assert ep.plan() == plan[1:]
+        assert ep.step().status == "completed"
+
+
+def test_generalized_sensor_visits_persist_across_separate_readings():
+    agent = EmbodiedAgent.from_config(dict(actions={"wait": {}}, executor="symbolic",
+                                           predicates=["left", "right"]))
+    program = compile_temporal_constraints(
+        {"a": "recursL(left('op'))", "b": "recursL(right('op'))"},
+        ["left", "right"], generalized=True)
+    with agent.episode({"left": False, "right": False}, temporal_program=program) as ep:
+        ep.update_observation({"left": True, "right": False})
+        assert not ep.validate(()).accepted
+        ep.update_observation({"left": False, "right": True})
+        assert ep.validate(()).accepted
+        assert ep.product.state.steps == 0
+
+
 def test_joint_search_hmm_ranking_and_confirmed_dispatch():
     agent = make_agent()
     alphabet = ("wait", "pick", "drop", "inspect")

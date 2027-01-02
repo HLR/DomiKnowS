@@ -37,6 +37,29 @@ class TemporalProgram:
     recurring: frozenset
     safety: tuple = ()
     patterns: tuple = ()
+    generalized: bool = False
+
+    @property
+    def set_names(self):
+        return tuple(key for key, op, _ in self.patterns
+                     if op in {"recursL", "responseL", "eventuallyL", "untilL"})
+
+    def memberships(self, state):
+        """Named generalized sets containing a synchronous or selective state."""
+        if not self.generalized:
+            raise ValueError("Generalized compilation required")
+        if state is None:
+            return frozenset()
+        if state in self.automaton.states:
+            return frozenset(k for k, group in zip(self.set_names, self.automaton.accepting_sets)
+                             if state in group)
+        return frozenset(self.set_names) - state.pending - state.owed
+
+    def _advance(self, state, bits, active):
+        rounds = self.automaton.start_state.owed
+        if self.generalized:
+            state = TemporalState(state.pending, rounds)
+        return _advance(state, bits, active, rounds)
 
     def dependencies(self):
         return {key: frozenset(p for i in indices for p in self.guards[i].rules[0].predicates)
@@ -52,7 +75,7 @@ class TemporalProgram:
         bits = {i: _evaluate((self.guards[i],), values)[0]
                 for i in {i for _, _, indices in active for i in indices}}
         failed = tuple(_violations(active, state, bits))
-        target = None if failed else _advance(state, bits, active, self.automaton.start_state.owed)
+        target = None if failed else self._advance(state, bits, active)
         return target, failed, tuple(key for key, _, _ in active)
 
     def violations(self, state, values):
@@ -70,7 +93,7 @@ class TemporalProgram:
         if state not in self.automaton.states and self.patterns:
             if _violations(self.safety, state, bits):
                 return None
-            return _advance(state, bits, self.patterns, self.automaton.start_state.owed)
+            return self._advance(state, bits, self.patterns)
         return next(iter(self.automaton.step(state, bits)), None)
 
     def accepts_lasso(self, prefix, loop):
@@ -113,7 +136,7 @@ def _call(node, op):
             and node.func.id == op and not node.keywords)
 
 
-def _compile(formulas, resolve, limit, events=None):
+def _compile(formulas, resolve, limit, events=None, *, generalized=False):
     if not formulas or not isinstance(formulas, dict):
         raise ValueError("Expected a mapping of temporal rule names to formulas")
     guards = {}
@@ -162,6 +185,9 @@ def _compile(formulas, resolve, limit, events=None):
     def advance(state, bits):
         if _violations(safety, state, bits):
             return None
+        if generalized:
+            # Record witnesses for this event independently of previous rounds.
+            state = TemporalState(state.pending, rounds)
         return _advance(state, bits, patterns, rounds)
 
     programs = tuple(p for _, p in guards.values())
@@ -187,9 +213,14 @@ def _compile(formulas, resolve, limit, events=None):
                 if dest not in states:
                     states.add(dest)
                     queue.append(dest)
-    accepting = {s for s in states if not s.owed and not s.pending.intersection(initial)}
-    machine = BuchiAutomaton(states, frozenset(alphabet), edges, start, accepting)
-    return machine if events is not None else TemporalProgram(machine, programs, recurring, safety, patterns)
+    if generalized:
+        groups = [{s for s in states if key not in (s.owed if key in rounds else s.pending)}
+                  for key in rules if key in rounds or key in initial]
+        machine = BuchiAutomaton(states, frozenset(alphabet), edges, start, accepting_sets=groups)
+    else:
+        accepting = {s for s in states if not s.owed and not s.pending.intersection(initial)}
+        machine = BuchiAutomaton(states, frozenset(alphabet), edges, start, accepting)
+    return machine if events is not None else TemporalProgram(machine, programs, recurring, safety, patterns, generalized)
 
 
 def _predicate_resolver(predicates):
@@ -214,9 +245,9 @@ def _graph_resolver(graph, bindings):
     return resolve
 
 
-def compile_temporal_constraints(formulas, predicates, *, limit=100000):
+def compile_temporal_constraints(formulas, predicates, *, limit=100000, generalized=False):
     """Lower temporal patterns over native unary Boolean LC expressions."""
-    return _compile(formulas, _predicate_resolver(predicates), limit)
+    return _compile(formulas, _predicate_resolver(predicates), limit, generalized=generalized)
 
 
 def compile_temporal_graph(graph, bindings, formulas, *, limit=100000):
@@ -224,13 +255,16 @@ def compile_temporal_graph(graph, bindings, formulas, *, limit=100000):
     return _compile(formulas, _graph_resolver(graph, bindings), limit)
 
 
-def compile_temporal_buchi(formulas, events, *, graph=None, bindings=None, limit=100000) -> BuchiAutomaton:
+def compile_temporal_buchi(formulas, events, *, graph=None, bindings=None, limit=100000,
+                           generalized=False) -> BuchiAutomaton:
     """Compile temporal rules directly over a fixed symbol-to-evidence mapping.
 
     Symbols may be action names or compact integer labels. Each event supplies
     Boolean values for every referenced predicate. With graph and bindings,
     rule operands are names of unary logical constraints on that graph.
     For predicates that vary with the world, use a TemporalProgram instead.
+    With generalized=True each eventuality, until, recurrence and response
+    contributes its own accepting set in rule order. Safety uses missing edges.
     """
     if not isinstance(events, Mapping) or not events:
         raise ValueError("Expected a nonempty mapping of symbols to temporal evidence")
@@ -245,4 +279,4 @@ def compile_temporal_buchi(formulas, events, *, graph=None, bindings=None, limit
         resolve = _predicate_resolver(names)
     else:
         resolve = _graph_resolver(graph, bindings)
-    return _compile(formulas, resolve, limit, events)
+    return _compile(formulas, resolve, limit, events, generalized=generalized)
