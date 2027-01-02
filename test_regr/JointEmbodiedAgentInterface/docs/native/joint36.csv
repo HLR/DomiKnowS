@@ -1,0 +1,439 @@
+id,split,old,new,step,gold,raw,masked,chosen,choices,reason
+assembling_gift_baskets_0_Beechwood_0_int_0_2021-10-26_12-46-37,train,timeout,miss,1,bow_0,apple_0,candle_0,candle_0,1,certified alternatives
+brushing_lint_off_clothing_0_Pomaria_2_int_0_2021-06-04_17-41-56,train,miss,miss,4,left_grasp,clean,clean,clean,1,certified alternatives
+boxing_books_up_for_storage_0_Benevolence_1_int_0_2021-09-10_15-35-47,train,miss,miss,3,hardback_65,cat_1000,hardback_64,hardback_64,1,certified alternatives
+collecting_aluminum_cans_0_Ihlen_1_int_0_2021-06-06_20-13-28,train,miss,miss,11,pop_114,cat_1000,pop_115,pop_115,2,certified alternatives
+mopping_floors_0_Benevolence_2_int_0_2021-10-25_21-01-58,train,miss,miss,1,bucket_0,rag_0,room_floor_bathroom_0,room_floor_bathroom_0,1,certified alternatives
+preserving_food_0_Rs_int_0_2021-08-25_15-53-33,train,timeout,timeout,,,,,,,
+re-shelving_library_books_0_Rs_int_0_2021-10-25_21-22-26,train,miss,miss,3,hardback_0,hardback_1,hardback_1,hardback_1,2,certified alternatives
+polishing_silver_0_Merom_1_int_0_2021-10-26_11-43-15,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+packing_boxes_for_household_move_or_trip_0_Ihlen_1_int_0_2021-06-08_19-16-19,train,miss,miss,4,left_grasp,<eos>,right_grasp,right_grasp,2,certified alternatives
+cleaning_freezer_0_Pomaria_1_int_0_2021-10-26_12-59-25,train,miss,miss,4,left_grasp,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+installing_a_modem_0_Beechwood_0_int_0_2021-10-25_20-28-55,train,miss,miss,2,toggle_on,right_place_under,right_place_under,right_place_under,1,certified alternatives
+cleaning_up_after_a_meal_0_Wainscott_0_int_0_2021-10-20_05-33-24,train,timeout,timeout,,,,,,,
+putting_away_Christmas_decorations_0_Wainscott_0_int_0_2021-06-06_17-03-25,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+setting_up_candles_0_Wainscott_0_int_0_2021-10-26_13-40-51,train,miss,miss,3,candle_5,cat_1000,candle_0,candle_0,1,certified alternatives
+cleaning_shoes_0_Pomaria_2_int_0_2021-09-11_13-59-22,train,miss,miss,11,rag_37,rag_0,sandal_39,sandal_39,1,certified alternatives
+cleaning_sneakers_0_Pomaria_1_int_0_2021-10-26_13-36-08,train,timeout,timeout,,,,,,,
+locking_every_window_0_Merom_1_int_0_2021-11-01_14-51-10,train,miss,miss,0,close,right_grasp,right_grasp,right_grasp,2,certified alternatives
+washing_cars_or_other_vehicles_0_Ihlen_0_int_0_2021-10-25_22-38-10,train,exact,exact,,,,,,,
+washing_dishes_0_Benevolence_1_int_0_2021-06-08_18-07-48,train,miss,miss,17,plate_60,plate_1005,plate_59,plate_59,1,certified alternatives
+putting_away_Halloween_decorations_0_Rs_int_0_2021-10-25_22-42-17,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+collect_misplaced_items_0_Wainscott_0_int_1_2021-10-26_18-48-11,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+cleaning_high_chair_0_Wainscott_0_int_0_2021-06-05_18-03-15,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+washing_floor_0_Ihlen_1_int_1_2021-10-26_14-53-28,train,exact,exact,,,,,,,
+sorting_mail_0_Wainscott_0_int_1_2021-10-26_14-38-16,train,timeout,timeout,,,,,,,
+cleaning_bathrooms_0_Benevolence_0_int_1_2021-06-12_19-33-28,train,miss,miss,13,sink_7,toilet_paper_1000,toilet_6,toilet_6,1,certified alternatives
+cleaning_kitchen_cupboard_0_Pomaria_1_int_0_2021-10-26_13-05-36,train,miss,miss,0,toggle_on,right_grasp,right_grasp,right_grasp,2,certified alternatives
+preparing_salad_0_Pomaria_1_int_1_2021-10-26_14-17-24,train,timeout,timeout,,,,,,,
+putting_leftovers_away_0_Ihlen_1_int_0_2021-06-08_13-42-57,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+preparing_a_shower_for_child_0_Ihlen_0_int_0_2021-10-25_21-36-25,train,miss,miss,4,toggle_on,<eos>,<eos>,<eos>,1,certified alternatives
+cleaning_stove_0_Wainscott_0_int_0_2021-09-11_12-51-07,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+cleaning_carpets_0_Wainscott_1_int_0_2021-09-11_01-12-41,train,miss,miss,2,right_place_inside,toggle_on,toggle_on,toggle_on,2,certified alternatives
+serving_a_meal_0_Merom_1_int_0_2021-10-26_00-34-17,train,timeout,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+polishing_shoes_0_Wainscott_0_int_0_2021-06-10_21-28-31,train,miss,miss,2,right_place_inside,<eos>,toggle_on,toggle_on,2,certified alternatives
+packing_picnics_0_Wainscott_0_int_0_2021-10-26_11-07-29,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+moving_boxes_to_storage_0_Merom_0_int_0_2021-06-11_20-04-35,train,exact,exact,,,,,,,
+filling_a_Christmas_stocking_0_Rs_int_0_2021-06-04_18-47-42,train,miss,miss,3,stocking_2,cat_1000,stocking_0,stocking_0,2,certified alternatives
+cleaning_a_car_0_Ihlen_0_int_0_2021-09-11_16-37-11,train,miss,miss,2,left_grasp,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+defrosting_freezer_0_Beechwood_0_int_0_2021-10-25_23-10-43,train,miss,miss,1,rag_0,apple_0,dustpan_0,dustpan_0,1,certified alternatives
+packing_lunches_0_Beechwood_0_int_0_2021-10-26_11-03-14,train,miss,miss,2,left_grasp,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+vacuuming_floors_0_Ihlen_1_int_0_2021-06-08_18-03-55,train,exact,exact,,,,,,,
+installing_a_scanner_0_Pomaria_0_int_0_2021-06-08_18-34-59,train,exact,exact,,,,,,,
+installing_a_fax_machine_0_Beechwood_0_int_0_2021-10-25_20-22-22,train,miss,miss,2,toggle_on,right_place_ontop,right_place_ontop,right_place_ontop,1,certified alternatives
+bringing_in_wood_0_Benevolence_1_int_0_2021-09-15_18-42-25,train,miss,miss,1,plywood_2,package_0,plywood_0,plywood_0,1,certified alternatives
+cleaning_oven_0_Benevolence_1_int_0_2021-09-11_12-20-40,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+cleaning_toilet_0_Merom_0_int_1_2021-06-23_17-35-48,train,miss,miss,4,right_place_inside,right_place_inside,soak,soak,2,certified alternatives
+unpacking_suitcase_0_Benevolence_1_int_0_2021-06-08_17-58-34,train,miss,miss,2,left_grasp,right_place_ontop,right_place_ontop,right_place_ontop,2,certified alternatives
+locking_every_door_0_Merom_1_int_0_2021-10-20_05-53-14,train,miss,miss,1,door_89,rag_0,door_85,door_85,1,certified alternatives
+cleaning_table_after_clearing_0_Merom_1_int_0_2021-06-06_19-48-44,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+sorting_books_0_Pomaria_1_int_0_2021-10-26_13-27-18,train,miss,miss,2,right_place_ontop,<eos>,left_grasp,left_grasp,1,certified alternatives
+cleaning_barbecue_grill_0_Ihlen_0_int_0_2021-09-10_16-02-39,train,miss,miss,2,right_place_ontop,<eos>,toggle_on,toggle_on,2,certified alternatives
+cleaning_the_hot_tub_0_Ihlen_0_int_0_2021-08-24_22-19-07,train,exact,exact,,,,,,,
+serving_hors_d_oeuvres_0_Wainscott_0_int_0_2021-10-26_14-00-22,train,timeout,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+packing_adult_s_bags_0_Ihlen_1_int_0_2021-10-26_09-54-15,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+packing_car_for_trip_0_Ihlen_0_int_0_2021-10-26_10-27-23,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+rearranging_furniture_0_Pomaria_2_int_1_2021-06-22_16-39-21,train,timeout,timeout,,,,,,,
+cleaning_bedroom_0_Benevolence_2_int_0_2021-06-06_18-10-59,train,timeout,timeout,,,,,,,
+cleaning_floors_0_Merom_0_int_1_2021-06-23_16-12-28,train,miss,miss,0,toggle_on,right_grasp,right_grasp,right_grasp,2,certified alternatives
+opening_presents_0_Benevolence_2_int_0_2021-10-25_21-10-48,train,exact,exact,,,,,,,
+picking_up_take-out_food_0_Ihlen_1_int_0_2021-06-10_22-09-43,train,exact,exact,,,,,,,
+organizing_file_cabinet_0_Pomaria_0_int_0_2021-06-08_15-27-20,train,miss,miss,4,open,<eos>,right_grasp,right_grasp,1,certified alternatives
+laying_tile_floors_0_Beechwood_0_int_0_2021-10-26_17-26-23,train,miss,miss,9,tile_1,cat_1000,tile_0,tile_0,1,certified alternatives
+throwing_away_leftovers_0_Ihlen_1_int_0_2021-06-04_19-52-40,train,miss,miss,10,right_place_inside,left_grasp,left_grasp,left_grasp,2,certified alternatives
+storing_food_0_Rs_int_0_2021-10-25_21-27-36,train,miss,miss,4,left_grasp,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+sorting_groceries_0_Wainscott_0_int_0_2021-10-26_13-36-01,train,timeout,timeout,,,,,,,
+cleaning_microwave_oven_0_Benevolence_1_int_0_2021-09-11_01-27-10,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+chopping_vegetables_0_Rs_int_0_2021-05-25_22-01-16,train,miss,miss,1,top_cabinet_50,kitchen_cabinet_1000,fridge_40,fridge_40,1,certified alternatives
+cleaning_closet_0_Beechwood_1_int_0_2021-10-25_19-50-32,train,timeout,timeout,,,,,,,
+cleaning_up_the_kitchen_only_0_Pomaria_1_int_0_2021-10-26_00-50-16,train,miss,miss,3,room_floor_kitchen_0,floor_lamp_1000,top_cabinet_24,top_cabinet_24,1,certified alternatives
+waxing_cars_or_other_vehicles_0_Ihlen_0_int_0_2021-10-25_23-03-46,train,exact,exact,,,,,,,
+cleaning_out_drawers_0_Benevolence_1_int_0_2021-10-20_05-03-27,train,miss,miss,1,bottom_cabinet_no_top_16,open,bottom_cabinet_no_top_15,bottom_cabinet_no_top_15,1,certified alternatives
+putting_dishes_away_after_cleaning_0_Ihlen_1_int_0_2021-10-25_22-54-09,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+packing_child_s_bag_0_Beechwood_1_int_0_2021-10-26_10-33-11,train,timeout,timeout,,,,,,,
+cleaning_windows_0_Wainscott_0_int_0_2021-05-23_23-07-05,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+bottling_fruit_0_Wainscott_0_int_0_2021-05-24_19-46-46,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+thawing_frozen_food_0_Pomaria_1_int_0_2021-10-26_13-10-33,train,timeout,timeout,,,,,,,
+setting_mousetraps_0_Beechwood_1_int_0_2021-10-26_13-53-26,train,miss,miss,9,mousetrap_103,cat_1000,mousetrap_100,mousetrap_100,2,certified alternatives
+washing_pots_and_pans_0_Pomaria_1_int_0_2021-10-26_13-06-44,train,miss,miss,15,saucepan_81,cat_1000,frying_pan_82,frying_pan_82,1,certified alternatives
+laying_wood_floors_0_Pomaria_1_int_0_2021-10-25_20-46-59,train,timeout,timeout,,,,,,,
+putting_away_toys_0_Ihlen_0_int_0_2021-10-25_22-47-44,train,miss,miss,2,right_place_inside,left_grasp,left_grasp,left_grasp,1,certified alternatives
+cleaning_garage_0_Ihlen_0_int_0_2021-08-24_17-40-48,train,timeout,timeout,,,,,,,
+watering_houseplants_0_Beechwood_0_int_0_2021-10-26_15-20-01,train,miss,miss,2,toggle_on,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+installing_alarms_0_Merom_1_int_0_2021-05-23_23-02-24,train,miss,miss,0,toggle_on,right_grasp,right_grasp,right_grasp,1,certified alternatives
+organizing_boxes_in_garage_0_Ihlen_0_int_0_2021-08-24_22-59-54,train,miss,miss,2,right_place_inside,left_grasp,left_grasp,left_grasp,1,certified alternatives
+putting_up_Christmas_decorations_inside_0_Ihlen_1_int_0_2021-06-03_14-27-09,train,miss,miss,1,wrapped_gift_120,wrapped_gift_120,wrapped_gift_119,wrapped_gift_119,1,certified alternatives
+cleaning_bathtub_0_Pomaria_0_int_0_2021-09-10_16-22-10,train,miss,miss,0,toggle_on,right_grasp,right_grasp,right_grasp,2,certified alternatives
+clearing_the_table_after_dinner_0_Ihlen_0_int_0_2021-10-25_23-01-51,train,miss,miss,7,bucket_0,pop_117,bucket_1,bucket_1,1,certified alternatives
+loading_the_dishwasher_0_Benevolence_1_int_0_2021-10-20_06-10-42,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+filling_an_Easter_basket_0_Benevolence_1_int_1_2021-09-10_00-09-54,train,timeout,miss,1,ball_0,apple_0,egg_1,egg_1,1,certified alternatives
+cleaning_the_pool_0_Ihlen_0_int_0_2021-06-01_15-30-31,train,miss,miss,14,right_place_ontop,right_release,right_release,right_release,2,certified alternatives
+opening_packages_0_Benevolence_2_int_0_2021-10-25_21-06-42,train,exact,exact,,,,,,,
+packing_bags_or_suitcase_0_Merom_1_int_0_2021-10-26_10-04-07,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+cleaning_up_refrigerator_0_Wainscott_0_int_1_2021-06-23_17-46-01,train,miss,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+making_tea_0_Wainscott_0_int_0_2021-10-26_12-49-48,train,miss,miss,1,bottom_cabinet_no_top_80,open,stove_88,stove_88,1,certified alternatives
+picking_up_trash_0_Beechwood_0_int_1_2021-10-26_14-06-49,train,miss,miss,4,left_place_inside,right_place_inside,right_place_inside,right_place_inside,2,certified alternatives
+polishing_furniture_0_Ihlen_0_int_0_2021-10-26_11-35-40,train,exact,exact,,,,,,,
+organizing_school_stuff_0_Wainscott_1_int_0_2021-08-24_22-56-24,train,timeout,timeout,,,,,,,
+cleaning_cupboards_0_Wainscott_1_int_1_2021-08-25_16-40-44,train,timeout,miss,0,open,right_grasp,right_grasp,right_grasp,1,certified alternatives
+installing_a_printer_0_Pomaria_0_int_0_2021-06-08_18-33-07,train,miss,exact,,,,,,,
+packing_food_for_work_0_Ihlen_1_int_0_2021-06-08_19-36-15,train,miss,miss,4,open,right_grasp,right_grasp,right_grasp,2,certified alternatives
+storing_the_groceries_0_Beechwood_0_int_0_2021-10-26_13-13-47,train,timeout,timeout,,,,,,,
+27_2,train,miss,miss,6,find,find,grab,grab,1,certified alternatives
+417_1,train,miss,miss,2,open,open,switchon,switchon,2,certified alternatives
+850_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+954_2,train,miss,miss,1,basket_for_clothes_1000,bathroom_1,bathroom_1,bathroom_1,2,certified alternatives
+11_1,train,miss,exact,,,,,,,
+120_1,train,miss,miss,0,run,walk,walk,walk,2,certified alternatives
+125_2,train,miss,miss,6,plugin,switchon,switchon,switchon,2,certified alternatives
+150_2,train,exact,exact,,,,,,,
+160_1,train,miss,miss,6,find,grab,grab,grab,2,certified alternatives
+180_2,train,miss,miss,0,standup,walk,walk,walk,2,certified alternatives
+205_1,train,miss,miss,4,find,switchon,switchon,switchon,1,certified alternatives
+222_1,train,exact,exact,,,,,,,
+232_2,train,miss,miss,5,light_245,controller_1001,light_411,light_411,2,certified alternatives
+310_1,train,exact,exact,,,,,,,
+311_1,train,exact,exact,,,,,,,
+331_2,train,exact,exact,,,,,,,
+345_1,train,miss,miss,3,filing_cabinet_399,walk,light_411,light_411,1,certified alternatives
+392_1,train,miss,miss,5,light_64,light_1002,light_169,light_169,2,certified alternatives
+394_2,train,miss,miss,1,light_245,controller_1001,light_64,light_64,2,certified alternatives
+432_1,train,exact,exact,,,,,,,
+443_2,train,exact,exact,,,,,,,
+445_1,train,miss,miss,7,light_411,controller_1001,light_1000,light_1000,1,certified alternatives
+511_1,train,miss,miss,1,light_245,walk,light_64,light_64,2,certified alternatives
+585_1,train,miss,miss,9,home_office_319,walk,light_245,light_245,1,certified alternatives
+604_2,train,miss,miss,1,light_64,controller_1001,light_411,light_411,2,certified alternatives
+616_1,train,exact,exact,,,,,,,
+705_1,train,exact,exact,,,,,,,
+708_1,train,miss,miss,9,bedroom_67,walk,light_169,light_169,1,certified alternatives
+715_2,train,miss,miss,6,plugin,switchon,switchon,switchon,2,certified alternatives
+737_2,train,exact,exact,,,,,,,
+780_1,train,miss,miss,1,dining_room_201,bedroom_67,bedroom_67,bedroom_67,2,certified alternatives
+812_1,train,miss,miss,6,walk,switchon,switchon,switchon,1,certified alternatives
+835_2,train,exact,exact,,,,,,,
+85_2,train,miss,miss,5,light_245,controller_1001,light_411,light_411,2,certified alternatives
+874_2,train,exact,exact,,,,,,,
+491_2,train,miss,miss,14,pour,<eos>,<eos>,<eos>,2,certified alternatives
+696_1,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+1003_2,train,miss,miss,0,run,walk,walk,walk,2,certified alternatives
+115_2,train,miss,miss,3,chair_356,computer_417,computer_417,computer_417,1,certified alternatives
+407_1,train,exact,exact,,,,,,,
+430_1,train,miss,miss,5,desk_357,chair_356,chair_356,chair_356,2,certified alternatives
+481_2,train,miss,miss,9,mouse_413,keyboard_415,keyboard_415,keyboard_415,2,certified alternatives
+622_1,train,miss,miss,10,plugin,grab,grab,grab,2,certified alternatives
+699_1,train,miss,miss,3,chair_356,computer_417,computer_417,computer_417,1,certified alternatives
+824_1,train,exact,exact,,,,,,,
+87_2,train,exact,exact,,,,,,,
+986_2,train,miss,miss,6,find,find,switchon,switchon,2,certified alternatives
+996_2,train,miss,miss,1,bathroom_1,bedroom_67,bedroom_67,bedroom_67,2,certified alternatives
+1004_2,train,miss,miss,7,food_food_1000,cat_1000,freezer_289,freezer_289,1,certified alternatives
+152_2,train,miss,miss,7,food_food_1000,cat_1000,freezer_289,freezer_289,1,certified alternatives
+298_2,train,miss,miss,7,food_food_1000,cat_1000,freezer_289,freezer_289,1,certified alternatives
+609_2,train,exact,exact,,,,,,,
+703_2,train,miss,miss,7,food_food_1000,cat_1000,freezer_289,freezer_289,1,certified alternatives
+772_1,train,miss,miss,21,food_egg_1002,food_turkey_1001,food_turkey_1001,food_turkey_1001,2,certified alternatives
+837_2,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+158_1,train,exact,exact,,,,,,,
+323_2,train,miss,exact,,,,,,,
+430_2,train,miss,miss,19,wash,grab,grab,grab,2,certified alternatives
+478_1,train,exact,exact,,,,,,,
+496_1,train,miss,miss,6,turnto,walk,walk,walk,2,certified alternatives
+624_2,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+188_1,train,miss,miss,3,television_410,remote_control_1000,remote_control_1000,remote_control_1000,2,certified alternatives
+803_2,train,miss,miss,16,turnto,touch,touch,touch,1,certified alternatives
+960_2,train,miss,miss,16,watch,lookat,lookat,lookat,2,certified alternatives
+101_2,train,miss,miss,14,push,grab,grab,grab,2,certified alternatives
+1068_1,train,exact,exact,,,,,,,
+153_2,train,exact,exact,,,,,,,
+196_2,train,exact,exact,,,,,,,
+198_1,train,miss,miss,16,turnto,<eos>,<eos>,<eos>,1,certified alternatives
+201_2,train,exact,exact,,,,,,,
+232_1,train,miss,exact,,,,,,,
+234_1,train,miss,miss,4,switchon,find,find,find,2,certified alternatives
+343_2,train,miss,miss,1,computer_170,computer_417,computer_417,computer_417,2,certified alternatives
+373_1,train,exact,exact,,,,,,,
+406_2,train,miss,miss,1,computer_170,chair_356,chair_356,chair_356,2,certified alternatives
+409_2,train,miss,exact,,,,,,,
+419_1,train,miss,miss,18,touch,grab,grab,grab,2,certified alternatives
+433_1,train,miss,miss,1,chair_103,chair_356,chair_356,chair_356,2,certified alternatives
+437_2,train,miss,miss,6,find,walk,walk,walk,2,certified alternatives
+440_1,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+453_2,train,miss,exact,,,,,,,
+46_1,train,miss,miss,5,desk_357,chair_1000,computer_417,computer_417,1,certified alternatives
+475_2,train,exact,exact,,,,,,,
+503_1,train,miss,miss,3,desk_357,computer_417,computer_417,computer_417,1,certified alternatives
+670_2,train,miss,miss,3,light_411,computer_417,computer_417,computer_417,1,certified alternatives
+719_2,train,miss,exact,,,,,,,
+757_2,train,miss,miss,1,computer_170,computer_417,computer_417,computer_417,2,certified alternatives
+787_2,train,miss,miss,14,find,grab,grab,grab,2,certified alternatives
+795_1,train,miss,miss,3,computer_170,computer_417,computer_417,computer_417,2,certified alternatives
+819_1,train,exact,exact,,,,,,,
+874_1,train,miss,exact,,,,,,,
+910_1,train,miss,miss,3,chair_356,computer_417,computer_417,computer_417,1,certified alternatives
+91_2,train,miss,miss,12,turnto,find,find,find,2,certified alternatives
+93_2,train,miss,miss,13,check_1000,homework_1001,homework_1001,homework_1001,2,certified alternatives
+962_1,train,miss,miss,14,push,grab,grab,grab,2,certified alternatives
+190_1,train,miss,miss,0,run,walk,walk,walk,2,certified alternatives
+201_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+223_2,train,miss,miss,6,open,open,walk,walk,2,certified alternatives
+327_2,train,miss,miss,4,open,find,find,find,2,certified alternatives
+383_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+417_2,train,miss,miss,2,open,open,find,find,2,certified alternatives
+487_1,train,miss,miss,7,plate_1000,plate_1005,spoon_1004,spoon_1004,1,certified alternatives
+650_2,train,miss,miss,3,table_226,plate_1000,plate_1000,plate_1000,1,certified alternatives
+783_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+815_2,train,miss,miss,3,table_226,bowl_1000,plate_1000,plate_1000,1,certified alternatives
+826_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+856_1,train,miss,miss,6,open,open,switchon,switchon,2,certified alternatives
+911_1,train,miss,miss,2,open,open,find,find,2,certified alternatives
+1027_2,train,exact,exact,,,,,,,
+181_1,train,miss,miss,4,find,lie,lie,lie,2,certified alternatives
+244_2,train,exact,exact,,,,,,,
+269_2,train,miss,exact,,,,,,,
+509_2,train,miss,miss,6,find,grab,grab,grab,2,certified alternatives
+875_1,train,miss,miss,3,pillow_182,cat_1000,bed_105,bed_105,1,certified alternatives
+102_1,train,miss,miss,6,turnto,switchon,switchon,switchon,2,certified alternatives
+154_2,train,miss,miss,5,faucet_43,water_1000,sink_42,sink_42,2,certified alternatives
+176_1,train,exact,exact,,,,,,,
+214_1,train,miss,miss,6,find,find,switchon,switchon,2,certified alternatives
+258_2,train,miss,miss,5,sink_231,water_1000,faucet_232,faucet_232,1,certified alternatives
+499_1,train,miss,miss,6,turnto,grab,grab,grab,2,certified alternatives
+517_1,train,miss,miss,6,find,find,turnto,turnto,2,certified alternatives
+549_2,train,miss,miss,4,wash,rinse,rinse,rinse,1,certified alternatives
+562_1,train,miss,miss,6,turnto,switchon,switchon,switchon,2,certified alternatives
+580_1,train,exact,exact,,,,,,,
+657_1,train,miss,miss,28,putobjback,<eos>,<eos>,<eos>,1,certified alternatives
+660_1,train,miss,miss,5,sink_42,faucet_43,faucet_43,faucet_43,1,certified alternatives
+672_1,train,miss,miss,6,turnto,switchon,switchon,switchon,2,certified alternatives
+710_1,train,miss,miss,6,turnto,grab,grab,grab,2,certified alternatives
+741_1,train,exact,exact,,,,,,,
+750_2,train,miss,miss,7,soap_1000,soap_1000,water_1001,water_1001,1,certified alternatives
+805_1,train,miss,miss,5,sink_42,faucet_43,faucet_43,faucet_43,1,certified alternatives
+80_1,train,miss,miss,9,soap_1000,faucet_43,faucet_43,faucet_43,1,certified alternatives
+813_2,train,miss,exact,,,,,,,
+928_2,train,miss,miss,6,find,find,turnto,turnto,2,certified alternatives
+995_2,train,miss,miss,8,rinse,find,find,find,2,certified alternatives
+1035_1,train,exact,exact,,,,,,,
+113_2,train,exact,exact,,,,,,,
+12_2,train,exact,exact,,,,,,,
+137_2,train,exact,exact,,,,,,,
+203_2,train,exact,exact,,,,,,,
+220_2,train,exact,exact,,,,,,,
+242_1,train,exact,exact,,,,,,,
+279_2,train,exact,exact,,,,,,,
+287_1,train,exact,exact,,,,,,,
+292_1,train,miss,miss,3,couch_352,cat_1000,cat_1000,cat_1000,1,certified alternatives
+297_1,train,miss,miss,3,couch_352,cat_1000,cat_1000,cat_1000,1,certified alternatives
+381_1,train,exact,exact,,,,,,,
+388_2,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+38_1,train,miss,miss,2,turnto,touch,touch,touch,1,certified alternatives
+429_1,train,exact,exact,,,,,,,
+437_1,train,exact,exact,,,,,,,
+451_1,train,exact,exact,,,,,,,
+469_2,train,miss,miss,1,couch_352,cat_1000,cat_1000,cat_1000,1,certified alternatives
+479_2,train,miss,miss,4,touch,find,find,find,2,certified alternatives
+502_1,train,exact,exact,,,,,,,
+612_1,train,miss,miss,1,home_office_319,bedroom_67,bedroom_67,bedroom_67,2,certified alternatives
+856_2,train,miss,miss,3,couch_352,cat_1000,cat_1000,cat_1000,1,certified alternatives
+384_1,train,miss,miss,3,desk_357,computer_417,computer_417,computer_417,1,certified alternatives
+540_1,train,exact,exact,,,,,,,
+60_1,train,miss,miss,3,home_office_319,laptop_1000,laptop_1000,laptop_1000,1,certified alternatives
+71_2,train,miss,miss,0,run,walk,walk,walk,2,certified alternatives
+7_1,train,miss,miss,3,desk_357,chair_1000,chair_356,chair_356,2,certified alternatives
+1070_1,train,miss,miss,5,toothbrush_holder_1000,tooth_paste_1000,toothbrush_1001,toothbrush_1001,1,certified alternatives
+313_2,train,miss,miss,9,toothbrush_1001,tooth_paste_1000,tooth_paste_1000,tooth_paste_1000,2,certified alternatives
+689_1,train,miss,miss,5,toothbrush_holder_1000,tooth_paste_1000,tooth_paste_1001,tooth_paste_1001,2,certified alternatives
+718_1,train,miss,miss,9,toothbrush_1001,toothbrush_1000,tooth_paste_1000,tooth_paste_1000,2,certified alternatives
+1049_1,train,miss,exact,,,,,,,
+113_1,train,miss,miss,4,touch,<eos>,<eos>,<eos>,1,certified alternatives
+161_1,train,exact,exact,,,,,,,
+173_1,train,miss,miss,0,standup,walk,walk,walk,2,certified alternatives
+23_1,train,exact,exact,,,,,,,
+263_1,train,exact,exact,,,,,,,
+305_2,train,miss,miss,3,light_169,desk_357,desk_357,desk_357,2,certified alternatives
+363_2,train,miss,miss,6,find,find,walk,walk,2,certified alternatives
+385_2,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+403_1,train,exact,exact,,,,,,,
+415_1,train,miss,miss,1,phone_247,phone_1000,headset_1000,headset_1000,1,certified alternatives
+462_2,train,miss,miss,6,walk,switchon,switchon,switchon,1,certified alternatives
+463_2,train,exact,exact,,,,,,,
+503_2,train,miss,miss,5,chair_103,chair_356,chair_356,chair_356,2,certified alternatives
+59_1,train,exact,exact,,,,,,,
+737_1,train,exact,exact,,,,,,,
+773_1,train,exact,exact,,,,,,,
+910_2,train,exact,exact,,,,,,,
+953_1,train,miss,exact,,,,,,,
+1057_1,train,miss,miss,10,find,grab,grab,grab,2,certified alternatives
+117_1,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+134_1,train,miss,miss,6,plugin,switchon,switchon,switchon,2,certified alternatives
+170_1,train,miss,miss,10,find,turnto,turnto,turnto,2,certified alternatives
+197_2,train,miss,miss,9,chair_356,television_410,television_410,television_410,1,certified alternatives
+21_2,train,miss,miss,9,table_355,cat_1000,television_410,television_410,1,certified alternatives
+225_2,train,miss,miss,3,couch_352,stereo_1000,coffee_table_1000,coffee_table_1000,2,certified alternatives
+259_1,train,miss,miss,9,find,walk,walk,walk,2,certified alternatives
+307_2,train,miss,miss,6,find,find,grab,grab,2,certified alternatives
+329_1,train,miss,miss,16,watch,<eos>,turnto,turnto,2,certified alternatives
+342_2,train,miss,miss,6,find,switchon,switchon,switchon,2,certified alternatives
+377_2,train,miss,miss,10,turnto,grab,grab,grab,2,certified alternatives
+383_2,train,miss,miss,4,sit,find,find,find,2,certified alternatives
+411_1,train,exact,exact,,,,,,,
+454_2,train,miss,miss,16,watch,lookat,lookat,lookat,1,certified alternatives
+459_1,train,miss,miss,4,find,sit,sit,sit,2,certified alternatives
+548_2,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+595_1,train,miss,miss,4,find,sit,sit,sit,2,certified alternatives
+684_2,train,miss,miss,4,grab,find,find,find,2,certified alternatives
+74_1,train,miss,miss,14,walk,sit,sit,sit,2,certified alternatives
+806_1,train,miss,miss,6,walk,grab,grab,grab,2,certified alternatives
+98_1,train,miss,miss,3,remote_control_1000,television_410,television_410,television_410,1,certified alternatives
+1064_1,train,exact,exact,,,,,,,
+156_1,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+171_2,train,miss,miss,14,find,walk,walk,walk,2,certified alternatives
+175_2,train,miss,miss,12,turnto,switchoff,switchoff,switchoff,2,certified alternatives
+181_2,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+26_1,train,miss,miss,0,standup,walk,walk,walk,2,certified alternatives
+286_2,train,exact,exact,,,,,,,
+291_1,train,miss,miss,3,water_1000,water_glass_1001,water_glass_1001,water_glass_1001,1,certified alternatives
+317_2,train,miss,miss,12,find,walk,walk,walk,2,certified alternatives
+488_2,train,miss,exact,,,,,,,
+510_1,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+528_1,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+532_1,train,miss,miss,22,putback,grab,grab,grab,2,certified alternatives
+589_1,train,exact,exact,,,,,,,
+600_1,train,exact,exact,,,,,,,
+662_1,train,exact,exact,,,,,,,
+688_1,train,miss,miss,3,cupboard_229,kitchen_cabinet_1000,sink_231,sink_231,2,certified alternatives
+787_1,train,miss,miss,3,water_glass_1000,kitchen_cabinet_1000,sink_231,sink_231,2,certified alternatives
+788_1,train,miss,miss,18,putback,walk,walk,walk,2,certified alternatives
+814_1,train,exact,exact,,,,,,,
+850_2,train,exact,miss,12,find,walk,walk,walk,2,certified alternatives
+861_2,train,miss,miss,14,putback,grab,grab,grab,2,certified alternatives
+878_2,train,miss,miss,13,freezer_289,walk,water_1001,water_1001,2,certified alternatives
+1073_1,train,exact,miss,8,find,walk,walk,walk,2,certified alternatives
+1088_1,train,miss,miss,1,filing_cabinet_399,walk,home_office_319,home_office_319,2,certified alternatives
+15_2,train,exact,exact,,,,,,,
+163_1,train,exact,exact,,,,,,,
+16_2,train,miss,miss,6,walk,grab,grab,grab,2,certified alternatives
+192_1,train,exact,exact,,,,,,,
+208_2,train,exact,miss,8,find,walk,walk,walk,2,certified alternatives
+221_2,train,exact,exact,,,,,,,
+241_2,train,miss,miss,0,standup,walk,walk,walk,2,certified alternatives
+341_1,train,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+484_1,train,exact,exact,,,,,,,
+504_2,train,miss,miss,1,desk_104,bookmark_1000,novel_1000,novel_1000,1,certified alternatives
+508_2,train,miss,miss,1,home_office_319,bedroom_67,bedroom_67,bedroom_67,2,certified alternatives
+544_1,train,miss,miss,1,bedroom_67,home_office_319,home_office_319,home_office_319,2,certified alternatives
+57_1,train,exact,exact,,,,,,,
+617_2,train,miss,miss,3,nightstand_100,<eos>,novel_1000,novel_1000,1,certified alternatives
+628_1,train,exact,exact,,,,,,,
+688_2,train,miss,miss,8,find,walk,walk,walk,2,certified alternatives
+693_2,train,miss,miss,9,chair_103,chair_356,chair_356,chair_356,2,certified alternatives
+821_1,train,miss,miss,3,chair_356,walk,novel_1000,novel_1000,1,certified alternatives
+86_1,validation,miss,miss,3,filing_cabinet_399,novel_1000,novel_1000,novel_1000,1,certified alternatives
+896_2,validation,miss,miss,0,walk,find,find,find,2,certified alternatives
+897_2,validation,miss,miss,6,turnto,switchon,switchon,switchon,2,certified alternatives
+1083_2,validation,miss,miss,3,oven_295,kitchen_cabinet_1000,pot_1003,pot_1003,1,certified alternatives
+392_2,validation,miss,miss,8,pull,grab,grab,grab,1,certified alternatives
+755_2,validation,miss,miss,9,pasta_1001,tooth_paste_1000,water_1002,water_1002,2,certified alternatives
+124_1,validation,exact,exact,,,,,,,
+137_1,validation,miss,miss,6,walk,sit,sit,sit,1,certified alternatives
+204_2,validation,miss,miss,3,coffee_1000,couch_352,couch_352,couch_352,1,certified alternatives
+268_1,validation,miss,exact,,,,,,,
+297_2,validation,miss,miss,1,home_office_319,bedroom_67,bedroom_67,bedroom_67,2,certified alternatives
+299_1,validation,miss,miss,6,sleep,<eos>,<eos>,<eos>,1,certified alternatives
+300_1,validation,exact,exact,,,,,,,
+321_1,validation,miss,exact,,,,,,,
+332_2,validation,exact,exact,,,,,,,
+379_2,validation,miss,exact,,,,,,,
+387_1,validation,exact,exact,,,,,,,
+390_2,validation,exact,exact,,,,,,,
+3_1,validation,miss,miss,6,walk,sit,sit,sit,1,certified alternatives
+416_1,validation,exact,exact,,,,,,,
+438_1,validation,miss,miss,4,lie,find,find,find,2,certified alternatives
+442_1,validation,exact,exact,,,,,,,
+447_2,validation,miss,miss,6,find,sit,sit,sit,1,certified alternatives
+449_1,validation,miss,miss,7,remote_control_1000,television_410,television_410,television_410,2,certified alternatives
+455_1,validation,exact,exact,,,,,,,
+456_2,validation,miss,exact,,,,,,,
+473_1,validation,miss,miss,5,sheets_1000,sheets_1004,couch_352,couch_352,1,certified alternatives
+490_1,validation,exact,exact,,,,,,,
+563_1,validation,miss,miss,2,lie,walk,walk,walk,2,certified alternatives
+567_2,validation,miss,miss,3,light_411,stereo_1000,stereo_1000,stereo_1000,2,certified alternatives
+570_1,validation,exact,exact,,,,,,,
+674_2,validation,exact,exact,,,,,,,
+6_1,validation,miss,miss,12,turnto,<eos>,<eos>,<eos>,1,certified alternatives
+742_1,validation,miss,exact,,,,,,,
+762_2,validation,miss,exact,,,,,,,
+793_2,validation,miss,exact,,,,,,,
+798_2,validation,exact,miss,0,walk,find,find,find,2,certified alternatives
+932_2,validation,miss,miss,6,walk,sit,sit,sit,1,certified alternatives
+941_2,validation,miss,miss,0,walk,find,find,find,2,certified alternatives
+96_1,validation,miss,miss,8,sleep,<eos>,<eos>,<eos>,1,certified alternatives
+976_1,validation,exact,miss,6,lie,sit,sit,sit,2,certified alternatives
+149_1,validation,miss,miss,2,home_office_319,walk,dining_room_201,dining_room_201,2,certified alternatives
+154_1,validation,miss,miss,8,turnto,<eos>,<eos>,<eos>,1,certified alternatives
+180_1,validation,miss,miss,0,standup,find,find,find,2,certified alternatives
+195_1,validation,miss,miss,0,run,walk,walk,walk,2,certified alternatives
+211_1,validation,miss,miss,1,phone_247,walk,home_office_319,home_office_319,2,certified alternatives
+241_1,validation,miss,miss,2,grab,touch,touch,touch,2,certified alternatives
+264_1,validation,exact,exact,,,,,,,
+265_2,validation,miss,miss,8,find,<eos>,<eos>,<eos>,1,certified alternatives
+287_2,validation,exact,exact,,,,,,,
+352_1,validation,miss,miss,1,table_226,phone_1000,phone_247,phone_247,1,certified alternatives
+360_1,validation,miss,exact,,,,,,,
+388_1,validation,miss,miss,0,find,walk,walk,walk,2,certified alternatives
+431_1,validation,miss,miss,6,turnto,grab,grab,grab,2,certified alternatives
+436_1,validation,miss,miss,6,touch,grab,grab,grab,2,certified alternatives
+442_2,validation,exact,exact,,,,,,,
+474_2,validation,exact,exact,,,,,,,
+482_2,validation,miss,exact,,,,,,,
+497_1,validation,miss,exact,,,,,,,
+553_1,validation,miss,miss,4,grab,find,find,find,2,certified alternatives
+601_2,validation,miss,miss,4,find,<eos>,<eos>,<eos>,1,certified alternatives
+70_1,validation,miss,miss,5,desk_357,phone_1000,phone_1000,phone_1000,1,certified alternatives
+864_2,validation,miss,miss,6,walk,touch,touch,touch,2,certified alternatives
+963_2,validation,miss,exact,,,,,,,
+974_1,validation,miss,miss,6,walk,grab,grab,grab,2,certified alternatives
+976_2,validation,miss,miss,3,desk_357,phone_1000,phone_1000,phone_1000,1,certified alternatives
+99_2,validation,miss,miss,0,walk,find,find,find,2,certified alternatives
+183_2,validation,miss,miss,3,coffe_maker_290,kitchen_cabinet_1000,water_1002,water_1002,1,certified alternatives
+229_1,validation,miss,miss,3,coffe_maker_290,cat_1000,water_1002,water_1002,1,certified alternatives
+310_2,validation,miss,miss,3,coffee_filter_1000,cat_1000,water_1002,water_1002,1,certified alternatives
+721_2,validation,miss,miss,1,coffe_maker_290,cat_1000,water_1000,water_1000,1,certified alternatives
+764_2,validation,miss,miss,3,coffe_maker_290,cat_1000,water_1002,water_1002,1,certified alternatives
+419_2,validation,miss,miss,3,table_226,food_food_1000,chair_1000,chair_1000,2,certified alternatives
+446_2,validation,miss,miss,9,plate_1000,plate_1004,plate_1001,plate_1001,1,certified alternatives
+710_2,validation,miss,miss,12,find,walk,walk,walk,2,certified alternatives
+368_1,validation,miss,miss,0,find,walk,walk,walk,1,certified alternatives
+729_2,validation,miss,miss,5,shower_36,stereo_1000,bathroom_1,bathroom_1,1,certified alternatives
+975_2,validation,miss,miss,0,find,walk,walk,walk,1,certified alternatives
+231_2,validation,miss,miss,3,plate_1000,dish_soap_1001,dish_soap_1001,dish_soap_1001,1,certified alternatives
+31_1,validation,miss,miss,5,faucet_232,faucet_43,faucet_43,faucet_43,2,certified alternatives
+349_1,validation,miss,miss,3,faucet_232,faucet_43,faucet_43,faucet_43,2,certified alternatives
+397_1,validation,miss,miss,1,dining_room_201,bathroom_1,bathroom_1,bathroom_1,2,certified alternatives
+429_2,validation,miss,miss,3,plate_1000,sink_231,sink_231,sink_231,2,certified alternatives
+553_2,validation,miss,miss,12,putback,find,find,find,2,certified alternatives
+594_2,validation,miss,miss,0,run,find,find,find,2,certified alternatives
+746_1,validation,miss,miss,8,run,walk,walk,walk,2,certified alternatives
+961_1,validation,miss,miss,5,sink_231,plate_1001,plate_1000,plate_1000,2,certified alternatives
+988_1,validation,miss,miss,1,faucet_232,bowl_1000,bowl_1001,bowl_1001,1,certified alternatives
