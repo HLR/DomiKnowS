@@ -97,6 +97,7 @@ def unpack_runtime(spec, directory):
             with zipfile.ZipFile(original) as saved:
                 saved.extractall(source)
             bridge = {"domiknows/generation/buchi.py", "domiknows/embodiedAgent/temporal.py",
+                      "domiknows/generation/applications/hmm_dfa_buchi_decoder.py",
                       "domiknows/embodiedAgent/bindings.py", "domiknows/embodiedAgent/safety.py",
                       "test_regr/JointEmbodiedAgentInterface/studio_live.py"}
             with zipfile.ZipFile(archive) as current:

@@ -23,20 +23,37 @@ class LiveTemporal:
     def __init__(self, rules, events, keys):
         self.events = events
         self.idle = {"did_" + a: False for a in events}
-        self.program = compile_temporal_constraints(rules, set(self.idle) | set(keys))
+        self.program = compile_temporal_constraints(rules, set(self.idle) | set(keys), generalized=True)
         self.dependencies = self.program.dependencies()
         self.sensors = set().union(*self.dependencies.values()) - self.idle.keys()
         # A proposed final action can await a sensor-only nextL result.
         # The real monitor still checks the very next relevant event.
         self.awaiting = {key for key, op, indices in self.program.patterns
-                         if op in {"responseL", "eventuallyL", "untilL", "nextL"}
+                         if op in {"responseL", "eventuallyL", "untilL", "nextL", "recursL"}
                          and set(self.program.guards[indices[-1]].rules[0].predicates) <= self.sensors}
         self.monitor = self.program.automaton.start_state
-        self.completed = False
+        self.required = frozenset(self.program.set_names)
+        self.visited = frozenset()
+        self.witnesses = {}
         self.facts = {}
         self.failed = ()
         self.trace = []
         self.latest = None
+
+    @property
+    def completed(self):
+        return self.required <= self.visited
+
+    def record(self, step, name, target, active):
+        self.trace.append((step, name, target, active))
+        hits = self.program.memberships(target).intersection(active)
+        for key in hits - self.visited:
+            self.witnesses[key] = dict(step=step, action=name)
+        self.visited |= hits
+
+    def acceptance(self):
+        return dict(sets=list(self.program.set_names), witnesses=dict(self.witnesses),
+                    missing=sorted(self.required - self.visited), covered=self.completed)
 
     @property
     def missing(self):
@@ -61,8 +78,7 @@ class LiveTemporal:
         self.failed = failed
         if active and not failed:
             self.monitor = target
-            self.completed |= not target.owed
-            self.trace.append((step, None, target, active))
+            self.record(step, None, target, active)
         self.latest = dict(step=step, changed=sorted(changed), active=sorted(active),
                            before=sorted(before.pending), after=sorted(self.monitor.pending),
                            owed_before=sorted(before.owed), owed_after=sorted(self.monitor.owed),
@@ -80,8 +96,7 @@ class LiveTemporal:
             raise ValueError(f"{failed} rejects confirmed step {step} ({name})")
         self.monitor = target
         if target is not None:
-            self.completed |= not target.owed
-            self.trace.append((step, name, target, self.dependencies.keys()))
+            self.record(step, name, target, self.dependencies.keys())
 
     def replay(self, history, journal, *, condition=None):
         """Yield each pre-action state and the final state for DFA/HMM reconstruction."""

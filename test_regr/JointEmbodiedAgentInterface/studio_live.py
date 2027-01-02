@@ -13,14 +13,17 @@ from domiknows.embodiedAgent.agent_studio.live_temporal import LiveTemporal, sen
 from domiknows.embodiedAgent.temporal import TemporalState
 from domiknows.embodiedAgent.agent_studio.live_guard import LiveGuard, check
 from domiknows.guard import MET
+from domiknows.generation.applications.hmm_dfa_buchi_decoder import ActionPath, HMMDFABuchiDecoder
 
 
 class LiveSession:
     """Search never calls the simulator. Only a selected admissible edge can execute."""
 
-    def __init__(self, spec, simulator, vocab, bind, logits, *, constraints=True, replanning=True):
+    def __init__(self, spec, simulator, vocab, bind, logits, *, constraints=True, replanning=True,
+                 liveness=True):
         self.constraints = constraints
         self.replanning = replanning
+        self.liveness = liveness
         self.sim = simulator
         self.vocab = vocab
         self.logits = logits
@@ -39,7 +42,7 @@ class LiveSession:
                 raise ValueError("The operation menu must be prefix-free")
             self.labels[name] = ids
         self.events = {name: {"did_" + a: a == name for a in self.actions} for name in self.actions}
-        self.belief = None
+        self.hmm = self.belief = None
         self.sensor_likelihoods = {}
         if "hmm" in spec:
             from domiknows.generation import DiscreteHMM
@@ -74,6 +77,8 @@ class LiveSession:
         self.duties = ()
         self.monitor_since = 0
         self.rejected = {}
+        self.failures = {}
+        self.search = {}
         self.last = None
         self.terminal = bool(self.observation['success'] or self.observation.get("ended"))
         self.cache = {}
@@ -108,6 +113,9 @@ class LiveSession:
     def observe(self):
         facts = sensor_facts(self.observation)
         if facts != self.temporal.facts:
+            # Only transient failures expire on new evidence. Explicit
+            # exclusions and failed Guard witnesses still require a new prefix.
+            self.failures.clear()
             self.condition(self.temporal.facts, facts)
             self.journal.append(dict(at=len(self.history), facts=facts))
             self.temporal.observe(facts, len(self.history))
@@ -159,66 +167,74 @@ class LiveSession:
                    self.program.step(monitor, {**self.events[name], **self.temporal.facts}))
         return dfa, monitor, bad
 
-    def stop(self, dfa, monitor, completed=False, duties=None, *, forecast=False):
+    def stop(self, dfa, monitor, visited=None, duties=None, *, forecast=False):
         if self.temporal.blocked or dfa is None or monitor is None or any(
                 d.state != MET for d in (self.duties if duties is None else duties)):
             return False
         end = self.policy.step(dfa, self.vocab.eos_label)
         pending = monitor.pending - self.temporal.awaiting if forecast else monitor.pending
-        return end is not None and self.policy.is_accepting(end) and not pending and (
-            not self.program.recurring or self.round_complete or completed or not monitor.owed)
+        missing = self.temporal.required - (self.temporal.visited if visited is None else visited)
+        if forecast:
+            missing -= self.temporal.awaiting
+        return end is not None and self.policy.is_accepting(end) and not pending and not missing
 
     def predict(self, belief, name):
-        # Emit from the current hidden state, then predict the next state.
-        if belief is None:
-            return 1., None
-        weighted = belief * self.hmm.emission[:, self.hmm.symbols.index(name)]
-        mass = weighted.sum().item()
-        return mass, (weighted / mass) @ self.hmm.transition if mass else None
+        return HMMDFABuchiDecoder.predict_action(self.hmm, belief, name)
+
+    def exclusion(self, name):
+        if name in self.rejected:
+            return self.rejected[name]
+        if self.failures.get(name, 0) >= 2:
+            return "Retry limit reached · awaiting new evidence or a different action"
+        return ""
 
     def plan(self):
-        if self.temporal.blocked:
+        self.search = dict(expanded=0, recovered=False, limited=False)
+        if self.temporal.blocked or self.terminal:
             return []
-        # Width-limited receding-horizon search on this observation, including EOS.
-        beam = [(0., [], self.prefix, self.dfa, self.monitor, self.round_complete, self.belief, self.duties)]
         checks = {a: self.guard.checks(a, self.observation, len(self.history)) for a in self.actions}
-        completed = []
-        for _ in range(self.horizon):
-            following = []
-            for score, names, prefix, dfa, monitor, prior_round, belief, duties in beam:
-                for name, ids in self.labels.items():
-                    applicable = checks[name]
-                    if names and self.actions[names[-1]][0] == "skill:pick":
-                        # The observed grasp belongs to the old prefix. A new
-                        # pick must be measured again before actual placement.
-                        applicable = [c for c in applicable if c["rule"] != "holding"]
-                    projected, denied = self.guard.evaluate(applicable, duties, name,
-                                                            len(self.history) + len(names) + 1)
-                    if denied:
-                        continue
-                    if not names and name in self.rejected:
-                        continue
-                    d, m, _ = self.transition(dfa, monitor, name)
-                    if self.constraints and (d is None or m is None):
-                        continue
-                    mass, predicted = self.predict(belief, name)
-                    if not mass:
-                        continue
-                    cost = score + self.score(prefix, ids) + math.log(mass)
-                    if not math.isfinite(cost):
-                        continue
-                    path = names + [name]
-                    completed_round = prior_round or (m is not None and not m.owed)
-                    if all(d.state == MET for d in projected) and (
-                            not self.constraints or self.stop(d, m, completed_round, projected, forecast=True)):
-                        final = cost + self.score(prefix + ids, (self.vocab.eos_label,))
-                        if math.isfinite(final):
-                            completed.append((final, path))
-                    following.append((cost, path, prefix + ids, d, m, completed_round, predicted, projected))
-            beam = sorted(following, key=lambda x: -x[0])[:3]
-            if not beam or (completed and max(completed)[0] >= beam[0][0]):
-                break
-        return max(completed)[1] if completed else []
+
+        def authorize(path, name):
+            if self.observation.get("grounding_blocks", {}).get(name):
+                return None
+            if not path.actions and self.exclusion(name):
+                return None
+            applicable = checks[name]
+            if path.actions and self.actions[path.actions[-1]][0] == "skill:pick":
+                # Never reuse the previous grasp reading for a hypothetical pick.
+                applicable = [c for c in applicable if c["rule"] != "holding"]
+            projected, denied = self.guard.evaluate(
+                applicable, path.duties, name, len(self.history) + len(path.actions) + 1)
+            return None if denied else projected
+
+        def transition(dfa, monitor, name):
+            d, m, _ = self.transition(dfa, monitor, name)
+            if self.constraints and (d is None or m is None):
+                return None
+            return d, m
+
+        def stop(path):
+            if not self.constraints:
+                return all(d.state == MET for d in path.duties)
+            return self.stop(path.dfa, path.monitor, path.visited, path.duties, forecast=True)
+
+        def debt(path):
+            if not self.liveness:
+                return 0
+            count = sum(d.state != MET for d in path.duties)
+            if self.constraints:
+                missing = self.temporal.required - path.visited
+                count += len((missing | path.monitor.pending) - self.temporal.awaiting)
+            return count
+
+        plan, self.search = HMMDFABuchiDecoder.decode_actions(
+            start=ActionPath(0., (), self.prefix, self.dfa, self.monitor,
+                             self.temporal.visited, self.belief, self.duties),
+            labels=self.labels, hmm=self.hmm, transition=transition,
+            memberships=self.program.memberships, authorize=authorize, stop=stop,
+            score=self.score, eos=self.vocab.eos_label, debt=debt, failures=self.failures,
+            horizon=self.horizon, recovery_budget=12 if self.constraints and self.replanning else 0)
+        return plan
 
     def node(self, dfa, monitor):
         for states, value in ((self.states, dfa), (self.monitors, monitor)):
@@ -227,6 +243,7 @@ class LiveSession:
         return dict(dfa=self.states.index(dfa) if dfa is not None else None,
                     monitor=self.monitors.index(monitor) if monitor is not None else None,
                     pending=sorted(monitor.pending) if monitor is not None else [],
+                    sets=sorted(self.program.memberships(monitor)),
                     owed=sorted(monitor.owed) if monitor is not None else [])
 
     def frame(self, revision, fixed_plan=None):
@@ -245,8 +262,8 @@ class LiveSession:
                 grounding = self.observation.get("grounding_blocks", {}).get(name)
                 if grounding:
                     reasons.append(grounding)
-                if name in self.rejected:
-                    reasons.append(self.rejected[name])
+                if exclusion := self.exclusion(name):
+                    reasons.append(exclusion)
                 violations = []
                 if bad is not None:
                     violations.append(f"DFA rejected {bad}")
@@ -280,10 +297,15 @@ class LiveSession:
         state = self.node(self.dfa, self.monitor)
         if self.belief is not None:
             state["belief"] = self.belief.tolist()
+        self.search = dict(expanded=0, recovered=False, limited=False)
         plan = (self.plan() if fixed_plan is None else list(fixed_plan)) if legal else []
         if plan and any(c["name"] == plan[0] and c["denied"] for c in choices):
             plan = []
         return dict(revision=revision, rules=self.rules, state=state, choices=choices,
+                    acceptance=self.temporal.acceptance(),
+                    planning=dict(self.search, horizon=self.horizon, failures=dict(self.failures),
+                                  liveness=self.liveness, replanning=self.replanning,
+                                  excluded=sorted(a for a in self.actions if self.exclusion(a))),
                     guard=self.ledger(), sensors=dict(facts=self.temporal.facts, latest=self.temporal.latest,
                         blocked=self.temporal.blocked, samples=len(self.journal)),
                     observation=self.observation, history=list(self.history), last=self.last,
@@ -319,6 +341,7 @@ class LiveSession:
                     entities=list(self.context.get("entities", ())),
                     eos=self.vocab.eos_label, constraints=self.constraints,
                     replanning=self.replanning, horizon=self.horizon,
+                    **({} if self.liveness else {"liveness": False}),
                     hmm=None if self.belief is None else dict(
                         symbols=list(self.hmm.symbols), initial=self.hmm.initial.tolist(),
                         transition=self.hmm.transition.tolist(), emission=self.hmm.emission.tolist()))
@@ -326,17 +349,18 @@ class LiveSession:
     def _progress(self):
         return dict(guard=self.ledger(), facts=self.temporal.facts, blocked=self.temporal.blocked,
                     prefix=list(self.prefix), completed_round=self.round_complete,
+                    acceptance=self.temporal.acceptance(),
                     pending=sorted(self.monitor.pending), owed=sorted(self.monitor.owed),
                     belief=None if self.belief is None else self.belief.tolist())
 
     def save_state(self, path, episode_id, revision, *, dispatching=None):
         """Publish one complete checkpoint, or mark an unresolved simulator dispatch."""
-        data = dict(version=3, episode=episode_id, revision=revision, dispatching=dispatching,
+        data = dict(version=4, episode=episode_id, revision=revision, dispatching=dispatching,
                     journal=self.journal,
                     monitor_ids=[[sorted(s.pending), sorted(s.owed)] for s in self.monitors],
                     evidence=self.guard.evidence(self.observation, len(self.history)),
                     identity=self._identity(), rules=self.rules, monitor_since=self.monitor_since,
-                    history=self.history, rejected=self.rejected, progress=self._progress(),
+                    history=self.history, rejected=self.rejected, failures=self.failures, progress=self._progress(),
                     terminal=self.terminal)
         path = Path(path)
         temp = path.with_name(path.name + ".tmp")
@@ -346,7 +370,7 @@ class LiveSession:
     def restore_state(self, path, episode_id, revision):
         """Rebuild the product against the same environment without dispatching actions."""
         data = json.loads(Path(path).read_text(encoding="utf8"))
-        if (data.get("version") != 3 or data.get("episode") != episode_id
+        if (data.get("version") != 4 or data.get("episode") != episode_id
                 or data.get("revision") != revision or data.get("identity") != self._identity()):
             raise ValueError("Checkpoint does not match this episode, revision or model")
         if data.get("dispatching") is not None:
@@ -401,6 +425,12 @@ class LiveSession:
         if candidate._progress() != data["progress"]:
             raise ValueError("Checkpoint does not match replayed product state")
         candidate.history, candidate.rejected = history, data["rejected"]
+        failures = data.get("failures", {})
+        if not isinstance(failures, dict) or any(
+                name not in self.labels or type(n) is not int or n not in (1, 2)
+                for name, n in failures.items()):
+            raise ValueError("Invalid transient failure counts")
+        candidate.failures = dict(failures)
         candidate.observe()
         candidate.terminal |= data["terminal"]
         candidate.last = dict(status=f"Restored revision {revision} · Replanned",
@@ -439,10 +469,11 @@ class LiveSession:
         preview = frame.get("sensors", {})
         changed = (preview.get("samples") != len(self.journal)
                    or preview.get("facts") != self.temporal.facts)
-        if (denied or self.terminal or name in self.rejected or frame["history"] != self.history
+        grounding = self.observation.get("grounding_blocks", {}).get(name)
+        if (denied or grounding or self.terminal or self.exclusion(name) or frame["history"] != self.history
                 or frame["rules"] != self.rules
                 or self.temporal.blocked or changed):
-            reason = denied or self.temporal.blocked or "Observation or action prefix changed"
+            reason = denied or grounding or self.exclusion(name) or self.temporal.blocked or "Observation or action prefix changed"
             self.last.update(status=reason + " · Replanned", previous_plan=frame["plan"],
                              edge=dict(edge, blocked=reason, conditional=0, guard=checks, denied=denied))
             return
@@ -467,6 +498,7 @@ class LiveSession:
             self.duties = projected
             _, self.belief = self.predict(self.belief, name)
             self.rejected.clear()
+            self.failures.clear()
             self.history.append(name)
             self.prefix += self.labels[name]
             self.dfa = d
@@ -474,6 +506,10 @@ class LiveSession:
         elif self.replanning and isinstance(receipt, dict) and receipt.get("exclude"):
             self.rejected[name] = receipt["reason"]
             self.last["status"] += " · " + receipt["reason"] + " · Replanned"
+        elif self.replanning:
+            self.failures[name] = self.failures.get(name, 0) + 1
+            self.last["previous_plan"] = frame["plan"]
+            self.last["status"] += " · Replanned"
         self.observe()
         if self.terminal and not self.observation["success"]:
             self.last["status"] += " · Episode ended without goal"
@@ -792,6 +828,13 @@ class VLABench:
                 trigger = f"orL({did})" if len(picks) > 1 else did
                 self.spec["temporal"] = dict(self.spec["temporal"],
                                              release=f"responseL({trigger},did_place('op'))")
+                # Divide the total pick mass over the observed candidates.
+                # Keep the suite template immutable across seeds.
+                hmm = self.spec.get("hmm")
+                if hmm and "pick" in hmm["symbols"]:
+                    self.spec["hmm"] = expand_pick_hmm(hmm, picks)
+                    if self.spec.get("require_grasp"):
+                        self.spec["temporal"]["grasp"] = f"recursL({trigger})"
             for name, (skill, target) in self.spec["actions"].items():
                 param = {"press": "target_entity_name", "pick": "target_entity_name",
                          "place": "target_container_name"}[skill]
@@ -935,7 +978,7 @@ def verify_episode(session, record, emit, *, verify_guard=False):
             session.refresh()
             session.restore_state(path, episode_id, following["revision"])
             restored = snapshot(None if session.replanning else remaining)
-            for key in ("history", "state", "rules", "guard", "stop"):
+            for key in ("history", "state", "rules", "guard", "stop", "acceptance"):
                 if restored[key] != following[key]:
                     raise RuntimeError(f"Guard reload changed {key}")
             record["reloads"] += 1
@@ -960,12 +1003,24 @@ def verify_episode(session, record, emit, *, verify_guard=False):
         record["outcome"] = "failed"
 
 
+def expand_pick_hmm(hmm, picks):
+    """Replace the generic pick column with equiprobable scene-specific picks."""
+    symbols = hmm["symbols"]
+    if not picks or symbols.count("pick") != 1 or any(len(row) != len(symbols) for row in hmm["emission"]):
+        raise ValueError("Expected one pick column and a nonempty scene menu")
+    i = symbols.index("pick")
+    return dict(hmm, symbols=[*symbols[:i], *picks, *symbols[i+1:]],
+                emission=[[*row[:i], *([row[i] / len(picks)] * len(picks)), *row[i+1:]]
+                          for row in hmm["emission"]])
+
+
 def verify_suite(suite, runtime, planner, emit):
     tasks, seeds = suite["tasks"], suite["seeds"]
     constraints = suite.get("constraints", True)
     replanning = suite.get("replanning", True)
-    if type(constraints) is not bool or type(replanning) is not bool:
-        raise ValueError("constraints and replanning must be booleans")
+    liveness = suite.get("liveness", True)
+    if any(type(value) is not bool for value in (constraints, replanning, liveness)):
+        raise ValueError("constraints, replanning and liveness must be booleans")
     if (not tasks or not seeds or len(tasks) * len(seeds) > 32 or len(set(seeds)) != len(seeds)
             or any(type(seed) is not int or not 0 <= seed < 2**31 for seed in seeds)):
         raise ValueError("Choose 1–32 episodes with distinct nonnegative 31-bit seeds")
@@ -981,7 +1036,7 @@ def verify_suite(suite, runtime, planner, emit):
             spec = dict(task, seed=seed, episode=index, launch_unity=True,
                         virtualhome_root=suite.get("virtualhome_root"))
             record = dict(index=index, domain=domain, task=task["task"], seed=seed,
-                          constraints=constraints, replanning=replanning,
+                          constraints=constraints, replanning=replanning, liveness=liveness,
                           attempts=[], failures=0, replans=0, outcome="error")
             emit("stage", stage=f"Episode {index + 1} · {task['task']} · seed {seed}")
             try:
@@ -991,7 +1046,7 @@ def verify_suite(suite, runtime, planner, emit):
                         session = LiveSession(spec, sim, getattr(runtime, domain + "_vocabulary"),
                                               lambda ctx: runtime.dfa_for(domain, ctx),
                                               lambda ctx, row: planner.sequence_logits(domain, ctx, row),
-                                              constraints=constraints, replanning=replanning)
+                                              constraints=constraints, replanning=replanning, liveness=liveness)
                         verify_episode(session, record, emit, verify_guard=suite.get("verify_guard", False))
                     finally:
                         sim.close()
@@ -1009,7 +1064,7 @@ def verify_suite(suite, runtime, planner, emit):
                               replans=sum(r["replans"] for r in rows),
                               successes=sum(r["outcome"] == "success" for r in rows),
                               errors=sum(r["outcome"] == "error" for r in rows)))
-    emit("verification_summary", constraints=constraints, replanning=replanning, rates=rates)
+    emit("verification_summary", constraints=constraints, replanning=replanning, liveness=liveness, rates=rates)
 
 
 def run(job, main, argv, emit, validate_joint):

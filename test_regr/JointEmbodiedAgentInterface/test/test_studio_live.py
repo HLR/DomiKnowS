@@ -94,6 +94,49 @@ def test_checkpoint_and_live_step(joint, index, tmp_path):
 
 
 @pytest.mark.parametrize("index", [0, 2])
+def test_generalized_live_product(joint, index, tmp_path):
+    task = TASKS[index]
+    scene = Scene(task)
+    first, second, wrong, _ = scene.actions
+    vocab = getattr(joint, task[0] + "_vocabulary")
+    rules = {"start": f"recursL(did_{first}('op'))",
+             "finish": f"recursL(did_{second}('op'))"}
+    session = LiveSession(dict(temporal=rules, horizon=2), scene, vocab,
+                          lambda ctx: joint.dfa_for(task[0], ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    start = session.frame(0)
+    assert len(session.program.automaton.accepting_sets) == 2
+    assert sorted(start["plan"]) == sorted([first, second])
+    session.horizon = 1
+    assert not session.plan()  # Separate one-step alternatives cannot pool visits.
+    session.horizon = 2
+    assert start["acceptance"]["missing"] == ["finish", "start"]
+    assert start["choices"][0]["target"]["sets"] == ["start"]
+    session.decide(start, 0)
+    mid = session.frame(1)
+    assert mid["acceptance"]["missing"] == ["finish"] and not mid["stop"]
+    path = tmp_path / "sets.json"
+    session.save_state(path, "sets", 1)
+    data = json.loads(path.read_text())
+    data["progress"]["acceptance"]["covered"] = True
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="replayed product"):
+        session.restore_state(path, "sets", 1)
+    session.edit_rules(mid, {**rules, "impossible": f"recursL(did_{wrong}('op'))",
+                             "deny": f"alwaysL(notL(did_{wrong}('op')))"})
+    blocked = session.frame(2)
+    assert not blocked["plan"] and "impossible" in blocked["acceptance"]["missing"]
+    session.edit_rules(blocked, rules)
+    assert session.frame(3)["acceptance"] == mid["acceptance"]
+    session.decide(session.frame(3), 1)
+    end = session.frame(4)
+    assert end["state"]["sets"] == ["finish"]
+    assert end["acceptance"]["covered"] and end["stop"]
+    assert end["acceptance"]["witnesses"]["start"] == dict(action=first, step=1)
+    assert end["acceptance"]["witnesses"]["finish"] == dict(action=second, step=2)
+
+
+@pytest.mark.parametrize("index", [0, 2])
 def test_live_rule_replay(joint, index):
     task = TASKS[index]
     scene = Scene(task)
@@ -635,10 +678,13 @@ def test_joint_runtime_uses_verified_training_rules_and_current_viewer(tmp_path)
     live.mkdir()
     rule = "test_regr/JointEmbodiedAgentInterface/world_graph.py"
     viewer = "test_regr/JointEmbodiedAgentInterface/studio_live.py"
+    decoder = "domiknows/generation/applications/hmm_dfa_buchi_decoder.py"
     for folder, version in ((training, "original"), (live, "current")):
         with zipfile.ZipFile(folder / "src.zip", "w") as archive:
             archive.writestr(rule, version)
             archive.writestr(viewer, version)
+            if folder == live:
+                archive.writestr(decoder, version)
     snapshot = digest(training / "src.zip")
     (training / "job.json").write_text(json.dumps(dict(
         operation="native-train", joint=True, snapshot=snapshot)))
@@ -647,6 +693,7 @@ def test_joint_runtime_uses_verified_training_rules_and_current_viewer(tmp_path)
     unpack_runtime(job, live)
     assert (live / "src" / rule).read_text() == "original"
     assert (live / "src" / viewer).read_text() == "current"
+    assert (live / "src" / decoder).read_text() == "current"
     assert json.loads((live / "training-runtime.json").read_text())["snapshot"] == snapshot
     (training / "src.zip").write_bytes(b"changed")
     with pytest.raises(ValueError, match="integrity"):
@@ -887,6 +934,130 @@ def test_fixed_plan_stops_on_first_failed_command(joint):
     verify_episode(session, record, lambda *args, **kwargs: None)
     assert len(calls) == 1 and sim.calls == ["press_button1"]
     assert record["failures"] == 1 and record["replans"] == 0 and record["outcome"] == "failed"
+
+
+@pytest.mark.parametrize("direct", [True, False])
+def test_liveness_beam_finds_rare_route(direct):
+    # Three high-scoring paths can never reach a legal stop. The fourth
+    # either visits a set immediately or is an unmarked prerequisite.
+    scene = Scene(TASKS[0])
+    scene.actions = {k: [k] for k in ("a", "b", "c", "rare", "finish")}
+    vocab = SimpleNamespace(eos_label=5, label_count=6,
+                            label_for_token=list(scene.actions).index)
+    policy = SimpleNamespace(start_state=(), step=lambda state, label: state + (label,),
+                             is_accepting=lambda state: state == (3, 4, 5))
+    rules = {"finish": "recursL(did_finish('op'))", "order": "alwaysL(notL(did_c('op')))"}
+    # Keep four possible first moves including the distractor finish.
+    if direct:
+        rules["access"] = "recursL(did_rare('op'))"
+    session = LiveSession(dict(horizon=2, temporal=rules), scene, vocab, lambda _: policy,
+                          lambda ctx, row: torch.tensor([5., 4., 3., -15., 2., 1.]).expand(*row.shape, 6))
+    frame = session.frame(0)
+    assert frame["plan"] == ["rare", "finish"]
+    assert frame["planning"]["recovered"] is (not direct)
+    assert frame["planning"]["decoder"] == "HMMDFABuchiDecoder"
+    assert bool(frame["planning"]["reopened"]) is (not direct)
+    assert not frame["acceptance"]["witnesses"] and not scene.calls
+    assert frame["choices"][2]["conditional"] == 0
+    session.replanning = False
+    assert session.plan() == (["rare", "finish"] if direct else [])
+    session.liveness = False
+    baseline = session.frame(1)
+    assert baseline["plan"] == []
+    assert baseline["choices"] == frame["choices"]
+    assert baseline["acceptance"] == frame["acceptance"]
+    assert baseline["planning"]["reopened"] == 0
+    assert not baseline["planning"]["liveness"] and not baseline["planning"]["replanning"]
+
+
+def test_pick_hmm_expands_without_changing_shared_template():
+    from ..studio_live import expand_pick_hmm
+
+    template = dict(symbols=["pick","place","forbidden"], emission=[[.9,.09,.01],[.09,.90,.01]])
+    for n in (3, 4, 6, 7):
+        names = [f"pick_{i}" for i in range(n)]
+        result = expand_pick_hmm(template, names)
+        assert result["symbols"] == names + ["place","forbidden"]
+        for before, after in zip(template["emission"], result["emission"]):
+            assert after[:-2] == pytest.approx([before[0]/n] * n)
+            assert after[-2:] == before[-2:] and sum(after) == pytest.approx(1.)
+    assert template["symbols"] == ["pick","place","forbidden"]
+
+
+@pytest.mark.parametrize("index", [0, 2])
+def test_shared_decoder_scores_actions_once_and_all_checkpoint_labels(joint, index, monkeypatch):
+    from domiknows.generation import HMMDFABuchiDecoder
+
+    task = TASKS[index]
+    scene = Scene(task)
+    first, second, *_ = scene.actions
+    vocab = getattr(joint, task[0] + "_vocabulary")
+    spec = dict(horizon=2, temporal={
+        "first": f"recursL(did_{first}('op'))", "second": f"recursL(did_{second}('op'))"},
+        hmm=dict(symbols=list(scene.actions), initial=[1., 0.],
+                 transition=[[.25, .75], [.5, .5]], emission=[[.8, .2, 0., 0.], [0., 1., 0., 0.]]))
+    session = LiveSession(spec, scene, vocab, lambda ctx: joint.dfa_for(task[0], ctx),
+                          lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    decode = HMMDFABuchiDecoder.decode_actions
+    starts = []
+
+    def observe(**kwargs):
+        starts.append(kwargs["start"])
+        return decode(**kwargs)
+
+    monkeypatch.setattr(HMMDFABuchiDecoder, "decode_actions", staticmethod(observe))
+    frame = session.frame(0)
+    assert len(starts) == 1 and not starts[0].prefix
+    assert frame["plan"] == [first, second]
+    # Sum over the intermediate hidden state, with a single EOS checkpoint label.
+    n = len(scene.actions[first]) + len(scene.actions[second]) + 1
+    expected = math.log(.8 * (.25 * .2 + .75)) - n * math.log(vocab.label_count)
+    assert frame["planning"]["score"] == pytest.approx(expected)
+    assert not scene.calls and not session.history
+    session.decide(frame, 0)
+    mid = session.frame(1)
+    assert mid["plan"] == [second] and len(starts) == 2
+    assert starts[-1].prefix == session.labels[first]
+    assert starts[-1].belief.tolist() == pytest.approx([.25, .75])
+    assert starts[-1].visited == {"first"}
+
+
+def test_transient_recovery_tracks_evidence_and_reload(joint, tmp_path):
+    scene = Scene(TASKS[3])
+    first, second, *_ = scene.actions
+    scene.applied = False
+    facts = {"changed": False}
+    scene.observe = lambda: (scene.context, dict(success=False, facts=dict(facts)))
+    vocab = joint.vlabench_vocabulary
+    def create():
+        return LiveSession(dict(horizon=1, temporal={
+            "select": f"recursL(orL(did_{first}('op'),did_{second}('op')))"}),
+            scene, vocab, lambda ctx: joint.dfa_for("vlabench", ctx),
+            lambda ctx, row: torch.zeros((*row.shape, vocab.label_count)))
+    session = create()
+    initial = session.frame(0)
+    action, = initial["plan"]
+    i = list(scene.actions).index(action)
+    session.decide(initial, i)
+    retry = session.frame(1)
+    assert retry["plan"] and retry["plan"] != initial["plan"]
+    assert retry["state"] == initial["state"] and not retry["history"]
+    assert retry["planning"]["failures"] == {action: 1}
+    session.decide(retry, i)
+    path = tmp_path / "recovery.json"
+    session.save_state(path, "recovery", 2)
+    restored = create()
+    restored.restore_state(path, "recovery", 2)
+    limited = restored.frame(3)
+    assert "Retry limit" in limited["choices"][i]["blocked"]
+    assert limited["choices"][i]["conditional"] == 0
+    assert limited["acceptance"] == initial["acceptance"]
+    restored.decide(limited, -1)
+    assert restored.frame(4)["planning"]["excluded"] == [action]
+    facts["changed"] = True
+    restored.decide(restored.frame(4), -1)
+    assert not restored.frame(5)["choices"][i]["blocked"]
+    assert scene.calls == [action, action]
 
 
 def test_suite_pick_preserves_obstacle_observation(monkeypatch):
