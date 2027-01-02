@@ -267,6 +267,70 @@ that still have some accepting continuation. This can require exponentially
 many subsets. Every finite sequence of waits remains viable even though
 waiting forever fails the Büchi condition.
 
+### Joint HMM × DFA × Büchi decoding
+
+`HMMDFABuchiDecoder` updates the HMM belief and the reachable pair of
+domain state and Büchi state subset on each generated label. All three
+search modes use this intersection for masking and lookahead. Multiple
+Büchi witnesses for a label path contribute only one candidate.
+
+```python
+from domiknows.generation import (
+    BuchiAutomaton, DFA, DiscreteHMM, HMMDFABuchiDecoder, TokenVocabulary,
+)
+
+vocab = TokenVocabulary(["end", "patrol", "charge"], eos_token="end")
+dfa = DFA(frozenset({0, 1, 2}), frozenset(vocab.alphabet),
+          {(0, 1): 1, (0, 2): 1, (1, 0): 2}, 0, frozenset({2}))
+hmm = DiscreteHMM(transition=[[1.]], initial=[1.], emission=[[.1, .2, .7]],
+                  symbols=(0, 1, 2), normalize=False)
+monitor = BuchiAutomaton(
+    states={0, 1, 2}, alphabet={1, 2}, start_state=0,
+    transitions={(0, 1): {1}, (1, 2): {2}, (2, 1): {1}},
+    accepting_sets=[{1}, {2}],
+)
+decoder = HMMDFABuchiDecoder(
+    vocabulary=vocab, scorer_head=hmm, dfa=dfa, buchi=monitor, loop=[2, 1],
+)
+result, = decoder.decode([99], search="beam", max_new_tokens=2)
+assert result.labels == [1, 0]
+assert result.final_state.buchi_states == {1}
+assert result.accepted
+```
+
+Use compact label IDs for both automata. A standalone `DiscreteHMM` may
+store its emission columns in any order. Its `symbols` must identify those
+columns with consecutive vocabulary IDs starting at zero. For example,
+`symbols=(0, 2, 1)` puts the probabilities of label 2 in the second column.
+The decoder aligns these columns without changing the model. The
+prompt is context only. For a standalone discrete HMM without a tokenizer,
+generated token IDs equal the label IDs. EOS advances the DFA and HMM.
+It advances the Büchi monitor only when included in its alphabet. A
+nonempty `loop` specifies the infinite Büchi suffix after generation. Omit
+it to require some accepting continuation. Only the finite output is
+scored by the HMM and checked by the domain DFA. Inspect
+`result.metadata["automaton_trace"]` for the start and successive states,
+and `result.final_hmm_belief` for the final predicted distribution.
+The reachable product is bounded by `max_product_states` (default 100,000).
+
+On an existing `HybridController` with an HMM scorer, call
+`controller.decode_hmm_dfa_buchi(prompt, buchi=monitor, loop=[2, 1])` or
+pass `decode_strategy="product_hmm_dfa_buchi", buchi=monitor, loop=[2, 1]`
+to `generate_verify_rerank`. Direct search accepts `greedy`, `beam` and
+`sample`, and uses the existing HMM decoder's scoring and stopping options.
+
+#### Live action decoding
+
+Agent Studio uses `HMMDFABuchiDecoder.decode_actions` when an operation spans
+several labels and the observation can change between operations. The
+initial `ActionPath` holds the current label prefix, DFA and monitor states,
+visited sets, belief and Guard duties. The domain supplies transition,
+authorization, completion, scoring and liveness callbacks. The decoder
+searches the reachable branches lazily, returns an action plan and search
+statistics, and never executes a simulator command. The finite stop test
+requires confirmed coverage in the live controller. Use `decode` with
+`loop` for an exact repeating-tail check on compact labels.
+
 ### Generate with a Büchi head
 
 See the [paired generation example](../../Tasks/buchi_hmm_comparison/README.md)

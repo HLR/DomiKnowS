@@ -523,6 +523,88 @@ def test_product_hmm_dfa_tracks_explicit_discrete_hmm_belief():
     assert torch.allclose(ranked[0].candidate.metadata["final_hmm_belief"], torch.tensor([0.0, 1.0]))
 
 
+@pytest.mark.parametrize("search", ["greedy", "beam", "sample"])
+def test_joint_hmm_dfa_buchi_filters_before_search(search):
+    from domiknows.generation import BuchiAutomaton, HMMDFABuchiDecoder
+
+    tokenizer, vocab, dfa = _dfa_with_two_accepting_branches()
+    # B is strongly preferred by the HMM. Both branches admit some infinite
+    # tail, but only A can meet both sets on the chosen repeating A.
+    machine = BuchiAutomaton({0, 1, 2, 3}, {1, 2},
+        {(0, 1): {1}, (0, 2): {3}, (1, 1): {2}, (2, 1): {1}, (3, 2): {3}},
+        0, accepting_sets=[{1, 3}, {2, 3}])
+    decoder = HMMDFABuchiDecoder(dfa=dfa, vocabulary=vocab, scorer_head=_equal_success_hmm_prefers_b(),
+                                 buchi=machine, loop=[1])
+    result, = decoder.decode([9], search=search, beam_size=1, max_new_tokens=2)
+    assert result.accepted and result.labels == [1, 0]
+    assert result.final_state.dfa_state == "done"
+    assert result.final_state.buchi_states == {1}
+    assert result.metadata["acceptance_set_count"] == 2
+    assert [s.buchi_states for s in result.metadata["automaton_trace"]] == [{0}, {1}, {1}]
+    assert result.final_hmm_belief.tolist() == [1.]
+
+
+def test_joint_beam_matches_enumerated_hidden_paths_without_double_counting():
+    from domiknows.generation import BuchiAutomaton, HMMDFABuchiDecoder
+    _, _, dfa = _dfa_with_two_accepting_branches()
+    vocab = TokenVocabulary(["<eos>", "A", "B"], eos_token="<eos>")
+    initial = [.6, .4]
+    transition = [[.8, .2], [.1, .9]]
+    emission = [[.2, .5, .3], [.6, .1, .3]]
+    hmm = DiscreteHMM(transition=transition, emission=emission, initial=initial,
+                      symbols=(0, 1, 2), normalize=False)
+    # A has two accepting witnesses and B has one. Only the HMM paths
+    # contribute probability mass.
+    machine = BuchiAutomaton({0, 1, 2}, {1, 2},
+        {(0, 1): {1, 2}, (0, 2): {1}, (1, 1): {1}, (2, 1): {2}}, 0, {1, 2})
+    decoder = HMMDFABuchiDecoder(dfa=dfa, vocabulary=vocab, scorer_head=hmm, buchi=machine, loop=[1])
+    results = decoder.decode([9], beam_size=2, num_return_sequences=2, max_new_tokens=2,
+                             hmm_dfa_base="hmm", lookahead_weight=1.)
+    weights = {}
+    for label in (1, 2):
+        weights[label] = [sum(initial[i] * emission[i][label] * transition[i][j]
+                              * emission[j][0] * transition[j][k]
+                              for i in range(2) for j in range(2)) for k in range(2)]
+    total = sum(map(sum, weights.values()))
+    assert {tuple(result.labels) for result in results} == {(1, 0), (2, 0)}
+    for result in results:
+        w = weights[result.labels[0]]
+        assert result.token_ids == result.labels
+        assert torch.exp(torch.tensor(result.score)).item() == pytest.approx(sum(w) / total)
+        assert result.final_hmm_belief.tolist() == pytest.approx([v / sum(w) for v in w])
+
+
+def test_joint_pipeline_rerank_and_unrestricted_tail():
+    from domiknows.generation import BuchiAutomaton
+    tokenizer, vocab, dfa = _dfa_with_two_accepting_branches()
+    machine = BuchiAutomaton({0, 1, 2}, {1, 2},
+        {(0, 1): {1}, (0, 2): {2}, (1, 1): {1}, (2, 2): {2}}, 0, {1, 2})
+    controller = HybridController(vocabulary=vocab, dfa=dfa, scorer_head=_equal_success_hmm_prefers_b(),
+                                  tokenizer=tokenizer)
+    result, = controller.decode_hmm_dfa_buchi([9], buchi=machine, search="greedy", max_new_tokens=2)
+    assert result.labels == [2, 0]
+    ranked = controller.generate_verify_rerank([9], decode_strategy="product_hmm_dfa_buchi",
+        buchi=machine, loop=[1], num_candidates=1, max_new_tokens=2)
+    assert ranked[0].candidate.labels == [1, 0]
+    assert ranked[0].score.accepted and ranked[0].candidate.metadata["tracks_buchi"]
+    with pytest.raises(ValueError, match="nonempty"):
+        controller.decode_hmm_dfa_buchi([9], buchi=machine, loop=[])
+
+
+def test_joint_decoder_requires_common_path_and_positive_support():
+    from domiknows.generation import BuchiAutomaton
+    tokenizer, vocab, dfa = _dfa_with_two_accepting_branches()
+    hmm = DiscreteHMM(transition=[[1.]], emission=[[.5, .5, 0.]], initial=[1.],
+                      symbols=(0, 1, 2), normalize=False)
+    controller = HybridController(vocabulary=vocab, dfa=dfa, scorer_head=hmm, tokenizer=tokenizer)
+    # Only B has a live branch, but its emission probability is exactly zero.
+    machine = BuchiAutomaton({0, 1}, {1, 2}, {(0, 2): {1}, (1, 2): {1}}, 0, {1})
+    assert not controller.decode_hmm_dfa_buchi([9], buchi=machine, max_new_tokens=2)
+    # EOS is consumed when monitored explicitly. It must not be skipped.
+    explicit = BuchiAutomaton({0, 1}, {0, 1, 2}, {(0, 1): {1}, (1, 1): {1}}, 0, {1})
+    assert not controller.decode_hmm_dfa_buchi([9], buchi=explicit, max_new_tokens=2)
+
+
 def test_decode_hmm_dfa_greedy_returns_one_deterministic_result():
     tokenizer, vocab, dfa = _ab_vocab_and_dfa(allow_b=False)
     prompt_ids = torch.tensor([[9]], dtype=torch.long)

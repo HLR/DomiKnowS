@@ -285,6 +285,8 @@ class HybridController:
         labels = list(candidate_n.labels or ())
         accepted = self.dfa.accepts(labels)
         rejection = explain_dfa_rejection(self.dfa, labels) if explain and not accepted else None
+        if candidate_n.metadata.get("tracks_buchi") and isinstance(candidate_n.raw, ConstrainedGenerationResult):
+            accepted = accepted and candidate_n.raw.accepted
         head_logprob, log_probs = self._head_logprob(prompt_ids_t, candidate_n)
         risk = self.predict_failure_risk(prompt_ids_t, labels)
         latent_preference, latent_diag = self._latent_preference(log_probs)
@@ -429,6 +431,16 @@ class HybridController:
                 return bundle
         raise ValueError(f"selector returned unknown constraint bundle {selected!r}")
 
+    def decode_hmm_dfa_buchi(self, prompt, *, buchi, loop=None, max_product_states=100000, **kwargs):
+        """Decode against the domain DFA and a Büchi monitor in the same search."""
+        from .hmm_dfa_buchi_decoder import HMMDFABuchiDecoder
+
+        decoder = HMMDFABuchiDecoder(
+            dfa=self.dfa, buchi=buchi, loop=loop, max_product_states=max_product_states,
+            vocabulary=self.vocabulary, scorer_head=self.scorer_head,
+            generator=self.generator, tokenizer=self.tokenizer)
+        return decoder.decode(self._prompt_ids(prompt), **kwargs)
+
     def decode_hmm_dfa(
         self,
         prompt,
@@ -497,6 +509,15 @@ class HybridController:
         **generate_kwargs,
     ) -> list[GenerationCandidate]:
         """Dispatch candidate generation to backend-specific implementations."""
+        if decode_strategy in {"product_hmm_dfa_buchi", "hmm_dfa_buchi"}:
+            if backend not in {"auto", "hf"} or isinstance(self.generator, OpenAIResponsesAdapter):
+                raise ValueError("Joint Büchi decoding supports standalone or HF generation")
+            if generate_kwargs.get("buchi") is None:
+                raise ValueError("product_hmm_dfa_buchi requires buchi")
+            return self._generate_product_hmm_dfa_candidates(
+                prompt_ids, num_candidates, max_new_tokens=max_new_tokens, stop_policy=stop_policy,
+                temperature=temperature, top_p=top_p, generator_seed=generator_seed,
+                keep_rejected=keep_rejected, **generate_kwargs)
         if decode_strategy in {"buchi", "product_buchi_dfa"} or (
             decode_strategy is None and isinstance(self.scorer_head, BuchiGenerationHead)
             and hard_decode and backend in {"auto", "hf"} and not isinstance(self.generator, OpenAIResponsesAdapter)
@@ -800,7 +821,9 @@ class HybridController:
         length_penalty = float(generate_kwargs.pop("length_penalty", 1.0))
         early_stopping = bool(generate_kwargs.pop("early_stopping", True))
         top_k = generate_kwargs.pop("top_k", None)
-        results = self.decode_hmm_dfa(
+        joint = "buchi" in generate_kwargs
+        decode = self.decode_hmm_dfa_buchi if joint else self.decode_hmm_dfa
+        results = decode(
             prompt_ids,
             search=search,
             num_return_sequences=num_candidates,
@@ -835,7 +858,7 @@ class HybridController:
                         score=result.score,
                         scores=list(result.scores),
                     ),
-                    source=f"hf_product_hmm_dfa_{index}",
+                    source=(f"product_hmm_dfa_buchi_{index}" if joint else f"hf_product_hmm_dfa_{index}"),
                     metadata=metadata,
                 )
             )

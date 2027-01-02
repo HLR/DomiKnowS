@@ -114,11 +114,27 @@ def hmm_observation_posterior(
     return posterior / posterior.sum().clamp_min(eps)
 
 
+def _label_emission(model) -> torch.Tensor:
+    """Align compact symbol IDs for decoding, lookahead and teacher forcing."""
+    emission = torch.as_tensor(model.emission_probs)
+    symbols = getattr(model, "symbols", None)
+    if symbols is None or not all(type(s) is int for s in symbols):
+        # Legacy matrix scorers and named-symbol models use positional columns.
+        return emission
+    labels = tuple(range(emission.shape[1]))
+    if tuple(symbols) == labels:
+        return emission
+    if set(symbols) != set(labels):
+        raise ValueError("HMM symbols must be a permutation of compact label IDs starting at zero")
+    columns = {symbol: i for i, symbol in enumerate(symbols)}
+    return emission[:, [columns[label] for label in labels]]
+
+
 def static_hmm_teacher_forced_log_probs(model, labels: torch.Tensor) -> torch.Tensor:
     """Compute label log probabilities for static-matrix HMM models."""
     state = normalise_hmm_vector(model.initial_probs)
     transition = torch.as_tensor(model.transition_probs, dtype=state.dtype, device=state.device)
-    emission = torch.as_tensor(model.emission_probs, dtype=state.dtype, device=state.device)
+    emission = _label_emission(model).to(dtype=state.dtype, device=state.device)
     rows = []
     for raw_label in labels.long().reshape(-1).tolist():
         rows.append(hmm_next_label_logits(state, emission))
@@ -160,7 +176,7 @@ def resolve_hmm_snapshot(
             model=scorer_head,
             initial_belief=normalise_hmm_vector(scorer_head.initial_probs),
             static_transition=torch.as_tensor(scorer_head.transition_probs),
-            static_emission=torch.as_tensor(scorer_head.emission_probs),
+            static_emission=_label_emission(scorer_head),
         )
 
     if isinstance(scorer_head, GraphHMMGenerationHead):

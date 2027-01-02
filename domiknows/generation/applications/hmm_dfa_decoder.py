@@ -278,6 +278,8 @@ class HMMDFAStaticLookahead:
 class HMMDFADecoder:
     """Decode strict product paths over an HMM belief state and DFA state."""
 
+    strict_hmm_support = False
+
     def __init__(
         self,
         *,
@@ -601,6 +603,13 @@ class HMMDFADecoder:
             dtype=product_state.hmm_belief.dtype,
         )
         hmm_logits = hmm_next_label_logits(product_state.hmm_belief, emission)
+        if self.strict_hmm_support:
+            # The log projection floors zeros for numerical stability. Such
+            # labels have no posterior, even when a backend scores them highly.
+            support = (product_state.hmm_belief @ emission > 0).tolist()
+            allowed_pairs = tuple((label, q) for label, q in allowed_pairs
+                                  if 0 <= label < len(support) and support[label])
+            allowed = {label for label, _ in allowed_pairs}
         hmm_ms = _elapsed_ms(hmm_started)
         runtime_overlay_count, _runtime_overlay_names = self._runtime_overlay_metadata()
         stats = {

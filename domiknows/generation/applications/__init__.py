@@ -13,6 +13,7 @@ from .hybrid import (
     preference_pair_ranking_loss,
 )
 from .hmm_dfa_decoder import HMMDFADecoder
+from .hmm_dfa_buchi_decoder import HMMDFABuchiDecoder
 from .adapters import GenerationResult, HuggingFaceGenerationAdapter, OpenAIResponsesAdapter
 from .planning import (
     PlanningBundle,
@@ -37,6 +38,7 @@ __all__ = [
     "GenerationCandidate",
     "GenerationResult",
     "HMMDFADecoder",
+    "HMMDFABuchiDecoder",
     "HMMDFADecodeResult",
     "HybridController",
     "HybridScoreWeights",
