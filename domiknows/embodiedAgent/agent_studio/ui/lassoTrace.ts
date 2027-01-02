@@ -4,7 +4,7 @@ export type Model = {
   emission: number[][];
   transition: number[][];
 };
-export type Word = { prefix: string[]; loop: string[]; accepting: number[] };
+export type Word = { prefix: string[]; loop: string[]; accepting: number[]; extraSets?: number[][] };
 export type Edge = {source: number; symbol: string; target: number};
 export type Witness = {lead: number[]; cycle: number[]; phase: number};
 export type Analysis = {accepted: boolean; start: number; edges: Edge[]; witnesses: Witness[]};

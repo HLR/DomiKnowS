@@ -72,7 +72,8 @@ class LassoRequest(BaseModel):
     initial: Row
     transition: list[Row] = Field(min_length=1, max_length=5)
     emission: list[Row] = Field(min_length=1, max_length=5)
-    accepting: list[int] = Field(max_length=5)
+    accepting: list[int] | None = Field(default=None, max_length=5)
+    accepting_sets: list[Annotated[list[int], Field(max_length=5)]] | None = Field(default=None, max_length=10)
     prefix: list[Symbol] = Field(max_length=24)
     loop: list[Symbol] = Field(min_length=1, max_length=12)
 
@@ -96,7 +97,9 @@ def analyze(request: LassoRequest):
 
     hmm = DiscreteHMM(request.transition, request.emission, request.initial,
                       request.symbols, normalize=False, dtype=torch.float64)
-    machine = hmm.to_buchi(request.accepting)
+    if request.accepting is None and request.accepting_sets is None:
+        raise ValueError("Supply accepting or accepting_sets")
+    machine = hmm.to_buchi(request.accepting, accepting_sets=request.accepting_sets)
     prefix, loop = request.prefix, request.loop
     accepted = machine.accepts_lasso(prefix, loop)
 
@@ -113,19 +116,29 @@ def analyze(request: LassoRequest):
 
     # The loop graph is phase-sensitive. A transient accepting state or a
     # cycle on a different word cannot serve as evidence of acceptance.
-    graph, finals = machine._loop_graph(current, loop)
+    graph = machine._loop_graph(current, loop)
     cycles = []
     for component in nx.strongly_connected_components(graph):
         node = next(iter(component))
         if len(component) == 1 and not graph.has_edge(node, node):
             continue
-        anchors = component & finals
-        if bool(anchors) != accepted:
+        visits = [sorted(v for v in component if v[0] in group) for group in machine.accepting_sets]
+        if all(visits) != accepted:
             continue
-        anchor = min(anchors or component)
+        anchor = visits[0][0] if accepted and visits else min(component)
         sub = graph.subgraph(component)
-        cycle = min(([anchor] + nx.shortest_path(sub, dst, anchor)
-                     for dst in sorted(sub.successors(anchor))), key=len)
+        # A shortest return may miss another set. Build a closed walk
+        # through all required witnesses, allowing repeated vertices.
+        cycle = [anchor]
+        if accepted:
+            for choices in visits:
+                if not set(cycle).intersection(choices):
+                    cycle.extend(nx.shortest_path(sub, cycle[-1], choices[0])[1:])
+        if len(cycle) == 1:
+            cycle = min(([anchor] + nx.shortest_path(sub, dst, anchor)
+                         for dst in sorted(sub.successors(anchor))), key=len)
+        else:
+            cycle.extend(nx.shortest_path(sub, cycle[-1], anchor)[1:])
         cycles.append(cycle)
     cycles.sort(key=lambda c: (len(c), c))
     witnesses = []

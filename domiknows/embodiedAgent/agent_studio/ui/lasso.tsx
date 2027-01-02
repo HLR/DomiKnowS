@@ -48,7 +48,7 @@ function Diagram({model,word,f,run,support}: {
   const title = support ? "Büchi · supported transitions" : "HMM · transition and emission";
   function node(s:number, left:boolean) {
     const active = (left ? f.active : f.next).includes(s);
-    const final = support && word.accepting.includes(s);
+    const final = support && [word.accepting,...word.extraSets || []].some(group=>group.includes(s));
     return <g key={s} transform={`translate(${left?48:302},${y(s)})`}>
       <circle r="21" stroke={active?"#06776d":"#aebfcb"} strokeWidth="2" fill={active?"#dcf7ee":"#f5f8fa"}/>
       {final && <circle r="17" fill="none" stroke="#6551ab" strokeWidth="2"/>}
@@ -80,7 +80,7 @@ function Diagram({model,word,f,run,support}: {
       {sources.map(s=>node(s,true))}{states.map(s=>node(s,false))}
       {support && !edges.length && <text x="173" y={height/2}>No successor</text>}
     </svg>
-    <p>{support ? "Double rings mark accepting states. Each arrow has positive support for this symbol." :
+    <p>{support ? "Double rings mark members of accepting sets. Each arrow has positive support for this symbol." :
       "Arrows show initial or transition probability. Emit is the next state’s probability of this symbol."}</p>
   </section>;
 }
@@ -91,6 +91,8 @@ export function Lasso({api,trace,inspect}:{api:(path:string,body:any)=>Promise<A
   const [name,choose] = useState(trace?.task || "Patrol and charge");
   const [model,change] = useState<Model>(initial.model);
   const [word,setWord] = useState<Word>(initial.word);
+  const groups = [word.accepting,...word.extraSets || []];
+  const membership = (s:number)=>groups.flatMap((g,i)=>g.includes(s)?["F"+(i+1)]:[]).join(", ");
   const [draft,write] = useState(format(initial.model));
   const [result,show] = useState<Analysis>();
   const [error,warn] = useState("");
@@ -103,7 +105,7 @@ export function Lasso({api,trace,inspect}:{api:(path:string,body:any)=>Promise<A
     let current=true;
     show(undefined); warn(""); play(false); seek(0); select(0);
     if (!word.loop.length) warn("Add at least one symbol to the repeating loop.");
-    else api("lasso",{...model,...word}).then(r=>{if(current)show(r)}).catch(e=>{if(current)warn(e.message)});
+    else api("lasso",{...model,prefix:word.prefix,loop:word.loop,accepting_sets:groups}).then(r=>{if(current)show(r)}).catch(e=>{if(current)warn(e.message)});
     return ()=>{current=false};
   },[model,word,api]);
   useEffect(()=>{
@@ -163,10 +165,20 @@ export function Lasso({api,trace,inspect}:{api:(path:string,body:any)=>Promise<A
       <button disabled={!word.loop.length} onClick={()=>inspect({symbols:model.symbols,prefix:word.prefix,loop:word.loop})}>
         Check this word against temporal rules
       </button>
-      <div className="wordStrip"><strong>Accepting</strong>
-        {model.initial.map((_,i)=><label key={i}><input type="checkbox" checked={word.accepting.includes(i)}
-          onChange={e=>edit({...word,accepting:e.target.checked?[...word.accepting,i]:word.accepting.filter(n=>n!==i)})}/>{label(i)}</label>)}
-      </div>
+      <h3>Generalized Büchi acceptance</h3>
+      <p>One run must visit every set infinitely often. Visits can occur on different steps.</p>
+      {groups.map((group,k)=><div className="wordStrip" key={k}>
+        <strong>F{k+1}</strong>
+        {model.initial.map((_,i)=><label key={i}><input type="checkbox" checked={group.includes(i)}
+          aria-label={"F"+(k+1)+" "+label(i)} onChange={e=>{
+            const next=groups.slice();
+            next[k]=e.target.checked?[...group,i]:group.filter(n=>n!==i);
+            edit({...word,accepting:next[0],extraSets:next.slice(1)});
+          }}/>{label(i)}</label>)}
+        {!group.length && <span className="no">Empty set rejects every run</span>}
+        {k>0 && <button onClick={()=>edit({...word,extraSets:groups.slice(1).filter((_,j)=>j!==k-1)})}>Remove F{k+1}</button>}
+      </div>)}
+      <button disabled={groups.length>=10} onClick={()=>edit({...word,extraSets:[...groups.slice(1),[]]})}>Add accepting set</button>
       <details><summary>Edit HMM and convert to Büchi</summary>
         <p>Use 1–5 states and 1–12 symbols. Rows sum to one. Emission columns follow symbol order. Conversion resets the word and selects H0.</p>
         <textarea rows={9} aria-label="HMM parameters" value={draft} onChange={e=>write(e.target.value)}/>
@@ -204,11 +216,13 @@ export function Lasso({api,trace,inspect}:{api:(path:string,body:any)=>Promise<A
               const pos=(witness.phase+i)%word.loop.length;
               const active=step>=entry && (step-entry)%(witness.cycle.length-1)===i;
               return <React.Fragment key={i}><button aria-label={`Cycle state ${label(s)} at step ${entry+i}`}
-                onClick={()=>go(entry+i)} className={(word.accepting.includes(s)?"final ":"")+(active?"current":"")}>{label(s)} · {pos+1}</button>
+                onClick={()=>go(entry+i)} className={(membership(s)?"final ":"")+(active?"current":"")}>{label(s)} · {pos+1} {membership(s)}</button>
                 {i<witness.cycle.length-1 && <span>{word.loop[pos]} →</span>}</React.Fragment>
             })} ↻
           </div>
-          <p>Each node pairs a hidden state with its next loop position. {result.accepted?"The highlighted run returns to the same pair and revisits an accepting state.":"No reachable cycle visits an accepting state."}</p>
+          <p>Each node pairs a hidden state with its next loop position. {result.accepted?"This cycle visits every accepting set.":"No reachable cycle visits every accepting set."}</p>
+          {groups.map((g,i)=><span key={i} className={witness.cycle.some(s=>g.includes(s))?"yes":"no"}>
+            F{i+1} · {witness.cycle.some(s=>g.includes(s))?"visited":"missing"}{g.includes(run[0])?" · active":""}{" "}</span>)}
         </> : <p>The word eventually has no supported transition. No infinite run exists.</p>}
         <details><summary>All converted edges · {result.edges.length}</summary>
           {result.edges.map((e,i)=><div key={i} className={f.edges.includes(e)?"yes":""}>

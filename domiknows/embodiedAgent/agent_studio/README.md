@@ -44,7 +44,65 @@ Open **Automata → Infinite lasso**. The local Python server uses the DomiKnowS
 3. Use **Jump to cycle**. Purple follows one run and green shows all possible branches. A cycle returns to the same hidden state and loop position. The view shows one representative cycle per reachable accepting strongly connected component. For rejected words it shows surviving nonaccepting cycles, if any.
 4. Try **Transient visit** to see why visiting an accepting state once is insufficient. **Two periods** returns to the same hidden state only after two repetitions of a one-symbol loop.
 
-Under **Edit HMM and convert to Büchi**, supply a discrete HMM with 1–5 states and 1–12 distinct symbol names. Each probability row must sum to one. Choose a prefix of up to 24 symbols and a nonempty loop of up to 12. Studio uses `DiscreteHMM.to_buchi` and `accepts_lasso` to decide the entire infinite word before playback. Acceptance means at least one supported run revisits the selected set infinitely often. It says nothing about the probability mass of the infinite word.
+Under **Edit HMM and convert to Büchi**, supply a discrete HMM with 1–5 states and 1–12 distinct symbol names. Each probability row must sum to one. Choose a prefix of up to 24 symbols and a nonempty loop of up to 12. Studio uses `DiscreteHMM.to_buchi` and `accepts_lasso` to decide the entire infinite word before playback. Acceptance means at least one supported run revisits every selected set infinitely often. It says nothing about the probability mass of the infinite word.
+
+### Generalized Büchi acceptance
+
+In **Patrol and charge**, leave H2 in F1, choose **Add accepting set** and check H1 in F2. The repeating run alternates between the two sets. Change F2 to H0 alone to see rejection. H0 occurs only in the prefix. Each set can contain several alternative states. A single run must meet all sets, even when separate branches together would cover them. The cycle labels identify set membership and show which sets the displayed run visits. Studio supports up to ten sets.
+
+```python
+machine = hmm.to_buchi(accepting_sets=[{2}, {1}])
+accepted = machine.accepts_lasso(["start"], ["patrol", "charge"])
+prefixes = machine.to_prefix_dfa(loop=["patrol", "charge"])
+```
+
+The Python constructor `BuchiAutomaton(..., accepting_sets=[...])` and the lasso API also accept an empty family, which requires only an infinite run. A family containing an empty set rejects all words. Supply either the ordinary single set or the generalized family. For fixed temporal events, `compile_temporal_buchi(rules, events, generalized=True)` emits a separate set per liveness rule in declaration order.
+
+### Compare liveness-aware planning and recovery
+
+In **Automata → Live checkpoints**, use a trained joint EAI and VLABench checkpoint,
+set the VirtualHome root and choose **Load liveness and recovery comparison**.
+Keep private Unity enabled. Review the [editable task preset](ui/livenessComparison.json)
+and launch the comparison. Studio submits two jobs with the same checkpoint arguments,
+task definitions and seeds. Each job runs six tasks across seeds 42–45 (24 episodes).
+EAI repeats the configured scene with different execution seeds. VLABench resets its
+scene per seed. Each VLABench pick menu splits the configured HMM pick mass equally
+among available objects. The checkpoint supplies the learned action scores.
+
+| Mode | Search and execution |
+| --- | --- |
+| Off | Rank paths by score, execute the original plan and stop on failure. |
+| On | Prioritize unmet action and Guard obligations, reopen pruned paths when needed and replan using simulator feedback. |
+
+Both use the shared HMM × DFA × Büchi decoder with the same hard constraints and Guard.
+The comparison switches `liveness` and `replanning` together. Use the four-way
+comparison for the separate question of disabling automata constraints.
+
+Select either run to see paired results by domain, task and seed. A success needs
+both simulator goal confirmation and a valid accepting stop after an executed action.
+The finite episode checks required visits and pending obligations. It cannot prove
+infinite recurrence. Errors count as failures, and incomplete pairs stay out of both
+rates until both outcomes arrive. A gain means only On succeeded, a loss means only
+Off succeeded. Replans count explicit retries after failed actions. Open an episode
+to inspect the decoder search, denied Guard probes, observations and restored state.
+The paired change measures the combined effect of planning and recovery on these
+scenarios. Repeated seeds on a single scene give limited evidence about new scenes.
+
+### Live generalized acceptance for EAI and VLABench
+
+Studio uses the shared `HMMDFABuchiDecoder.decode_actions` search for both domains. Open **Automata → Live checkpoints**, select a joint checkpoint and choose a task. Under **Optional discrete HMM**, insert or edit the action HMM before launch. The planner uses the current belief, DFA state, monitor, confirmed labels, visits and Guard duties. Omitting the HMM gives each supported action a factor of one. Changing rules replays the journal and starts a fresh search.
+
+The **Planning and recovery** panel identifies the decoder and reports reopened paths. The plan log score sums the checkpoint log probabilities of every label of each action and the final EOS, plus one HMM log probability per action. The menu instead normalizes the one-step scores over legal actions. Sensor updates are applied only upon observation. The predicted monitor can anticipate a sensor reading but cannot discharge an actual obligation. Reloading an existing controller reconstructs the product before decoding.
+
+The **Planning and recovery** panel shows the lookahead, paths expanded, retries and exclusions. During constrained search the three retained paths prioritize fewer missing action sets and pending duties, then model score. With replanning enabled, the controller can reopen up to twelve deferred paths if the beam finds no completion or only a retry. Completed routes still compete on checkpoint and HMM probability including the stop token. A bounded search can miss a valid route.
+
+A transient failure favors a different first action. After two failed attempts at the same prefix with unchanged observations, the action is blocked until a confirmed action or changed sensor reading. The counters survive controller reload. Explicit simulator exclusions and failed execution witnesses stay blocked at that prefix. Previewing a route or refreshing identical evidence cannot clear an exclusion. The legal menu continues to show normalized model probabilities, so the recovery plan may differ from its top choice.
+
+Open **Automata → Live checkpoints**. Each live controller compiles the active rules with generalized acceptance. Try `recursL(did_walk('op'))`, `recursL(did_open('op'))` and `eventuallyL(obs_goal('op'))` on the toilet task. For fruit use a disjunction of the available pick predicates, then `recursL(did_place('op'))` and the same observed goal. The action names come from the task menu.
+
+The panel shows the first confirmed witness for each set, current membership and projected visits. Each candidate plan has its own coverage. A preview, inspection or rejected command cannot earn an action visit. Changed observations can independently discharge sensor rules. Rule edits replay the confirmed journal. Version 4 controller saves include coverage and witness provenance, verified by replay in the same scene. Start a new episode for older controller saves. Trained model checkpoints are unchanged.
+
+A finite episode requires one visit per set, no pending duties or safety failure and an accepting DFA stop. An outstanding response must still be discharged even if it cleared earlier. Planning can anticipate sensor evidence, while a real stop requires the reading. The simulator must also report success for a scored win. Only the infinite lasso analysis decides infinite recurrence.
 
 ## Explore task automata
 

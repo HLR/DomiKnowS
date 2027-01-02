@@ -21,6 +21,18 @@ def test_period_two_hidden_cycle_for_one_symbol():
     assert result["witnesses"] == [dict(lead=[-1, 0, 1], cycle=[1, 0, 1], phase=0)]
 
 
+def test_generalized_witness_must_leave_the_shortest_cycle():
+    result = analyze(accepting=None, accepting_sets=[[0], [1]], transition=[[.5, .5], [1, 0]])
+    assert result["accepted"]
+    assert result["witnesses"][0]["cycle"] == [0, 1, 0]
+    split = analyze(accepting=None, accepting_sets=[[0], [1]], initial=[.5, .5],
+                    transition=[[1, 0], [0, 1]])
+    assert not split["accepted"] and len(split["witnesses"]) == 2
+    assert analyze(accepting=None, accepting_sets=[])["accepted"]
+    assert not analyze(accepting=None, accepting_sets=[[]])["accepted"]
+    assert client.post("/api/v1/lasso", json={**model, "accepting_sets": [[0]]}).status_code == 422
+
+
 def test_transient_accepting_prefix_and_dead_loop():
     result = analyze(prefix=["x"], accepting=[0], transition=[[0, 1], [0, 1]])
     assert not result["accepted"]

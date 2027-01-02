@@ -1,6 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {timeline, witnessState} from "./lassoTrace.ts";
+import {livenessResults} from "./livenessResults.ts";
+
+test("liveness comparison joins by task and seed, retaining errors and excluding incomplete pairs",()=>{
+  const task={domain:"eai",task:"open"};
+  const job=(on,results)=>({
+    spec:{args:["--checkpoint","joint.pt"],samples:[{tasks:[task],seeds:[42,43,44],
+      liveness:on,replanning:on,constraints:true}]},
+    events:results.map(([seed,outcome])=>({...task,kind:"episode",seed,outcome}))
+  });
+  const off=job(false,[[42,"error"],[43,"success"],[44,"failed"]]);
+  const on=job(true,[[43,"failed"],[42,"success"]]);
+  const result=livenessResults([off,on]);
+  assert.equal(result.expected,3);
+  assert.deepEqual(result.counts(result.matched),{n:2,on:1,off:1,wins:1,losses:1,errors:1,replans:0});
+  assert.match(livenessResults([on,off,on]).error,/Duplicate/);
+  const misplaced=job(true,[[42,"success"]]);
+  misplaced.spec.samples[0].seeds=[43];
+  assert.match(livenessResults([off,misplaced]).error,/unexpected/);
+  on.spec.args[1]="different.pt";
+  assert.match(livenessResults([off,on]).error,/match/);
+});
 
 test("lasso keeps all active branches when a witness has a shorter period", () => {
   const run = {lead:[-1,0],cycle:[0,0],phase:0};

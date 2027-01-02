@@ -1,0 +1,267 @@
+{
+  "task": "Shared decoder comparison",
+  "compare": "liveness",
+  "verify_guard": true,
+  "constraints": true,
+  "seeds": [42, 43, 44, 45],
+  "tasks": [
+    {
+      "domain": "eai",
+      "task": "Open the toilet lid",
+      "instruction": "Walk to the toilet and open its lid.",
+      "objects": {
+        "toilet_37": 37
+      },
+      "goal_states": {
+        "toilet_37": "OPEN"
+      },
+      "tl_goal": "open(toilet_37)",
+      "actions": {
+        "walk": ["walk", "toilet_37"],
+        "open": ["open", "toilet_37"],
+        "forbidden": ["grab", "toilet_37"]
+      },
+      "temporal": {
+        "open": "recursL(did_open('op'))",
+        "fixed": "alwaysL(notL(did_forbidden('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))",
+        "approach": "recursL(did_walk('op'))"
+      },
+      "horizon": 2,
+      "guard": {
+        "permissions": {
+          "forbidden": false
+        },
+        "obligations": {
+          "finish": {
+            "trigger": ["walk"],
+            "discharge": ["open"],
+            "within": 2
+          }
+        }
+      },
+      "hmm": {
+        "symbols": ["walk", "open", "forbidden"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.9, 0.09, 0.01],
+          [0.05, 0.94, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    },
+    {
+      "domain": "eai",
+      "task": "Turn on the faucet",
+      "instruction": "Walk to the faucet and switch it on.",
+      "objects": {
+        "faucet_43": 43
+      },
+      "goal_states": {
+        "faucet_43": "ON"
+      },
+      "tl_goal": "switchon(faucet_43)",
+      "actions": {
+        "walk": ["walk", "faucet_43"],
+        "switchon": ["switchon", "faucet_43"],
+        "forbidden": ["grab", "faucet_43"]
+      },
+      "temporal": {
+        "power": "recursL(did_switchon('op'))",
+        "fixed": "alwaysL(notL(did_forbidden('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))"
+      },
+      "horizon": 2,
+      "guard": {
+        "permissions": {
+          "forbidden": false
+        },
+        "obligations": {
+          "finish": {
+            "trigger": ["walk"],
+            "discharge": ["switchon"],
+            "within": 2
+          }
+        }
+      },
+      "hmm": {
+        "symbols": ["walk", "switchon", "forbidden"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.9, 0.09, 0.01],
+          [0.05, 0.94, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    },
+    {
+      "domain": "vlabench",
+      "task": "select_painting",
+      "actions": {
+        "button0": ["press", "button0"],
+        "button1": ["press", "button1"],
+        "button2": ["press", "button2"],
+        "table": ["press", "table"]
+      },
+      "temporal": {
+        "select": "recursL(orL(did_button0('op'),did_button1('op'),did_button2('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))"
+      },
+      "horizon": 1,
+      "guard": {
+        "permissions": {
+          "table": false
+        }
+      },
+      "hmm": {
+        "symbols": ["button0", "button1", "button2", "table"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.33, 0.33, 0.33, 0.01],
+          [0.33, 0.33, 0.33, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    },
+    {
+      "domain": "eai",
+      "task": "Turn on the computer",
+      "instruction": "Walk to the computer and switch it on.",
+      "objects": {
+        "computer_170": 170
+      },
+      "goal_states": {
+        "computer_170": "ON"
+      },
+      "tl_goal": "switchon(computer_170)",
+      "actions": {
+        "walk": ["walk", "computer_170"],
+        "switchon": ["switchon", "computer_170"],
+        "forbidden": ["grab", "computer_170"]
+      },
+      "temporal": {
+        "power": "recursL(did_switchon('op'))",
+        "fixed": "alwaysL(notL(did_forbidden('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))"
+      },
+      "horizon": 2,
+      "guard": {
+        "permissions": {
+          "forbidden": false
+        },
+        "obligations": {
+          "finish": {
+            "trigger": ["walk"],
+            "discharge": ["switchon"],
+            "within": 2
+          }
+        }
+      },
+      "hmm": {
+        "symbols": ["walk", "switchon", "forbidden"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.9, 0.09, 0.01],
+          [0.05, 0.94, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    },
+    {
+      "domain": "vlabench",
+      "task": "select_fruit",
+      "expand_picks": true,
+      "actions": {
+        "place": ["place", "plate_seen"],
+        "forbidden": ["pick", "table"]
+      },
+      "temporal": {
+        "place": "recursL(did_place('op'))",
+        "fixed": "alwaysL(notL(did_forbidden('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))"
+      },
+      "horizon": 2,
+      "guard": {
+        "permissions": {
+          "forbidden": false
+        }
+      },
+      "require_grasp": true,
+      "hmm": {
+        "symbols": ["pick", "place", "forbidden"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.9, 0.09, 0.01],
+          [0.09, 0.9, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    },
+    {
+      "domain": "vlabench",
+      "task": "select_mahjong",
+      "expand_picks": true,
+      "actions": {
+        "place": ["place", "placemat"],
+        "forbidden": ["pick", "table"]
+      },
+      "temporal": {
+        "place": "recursL(did_place('op'))",
+        "fixed": "alwaysL(notL(did_forbidden('op')))",
+        "observed_goal": "eventuallyL(obs_goal('op'))"
+      },
+      "horizon": 2,
+      "guard": {
+        "permissions": {
+          "forbidden": false
+        }
+      },
+      "require_grasp": true,
+      "hmm": {
+        "symbols": ["pick", "place", "forbidden"],
+        "initial": [1, 0],
+        "transition": [
+          [0.1, 0.9],
+          [0.1, 0.9]
+        ],
+        "emission": [
+          [0.9, 0.09, 0.01],
+          [0.09, 0.9, 0.01]
+        ],
+        "sensor_likelihoods": {
+          "obs_goal": [0.2, 0.8]
+        }
+      }
+    }
+  ]
+}

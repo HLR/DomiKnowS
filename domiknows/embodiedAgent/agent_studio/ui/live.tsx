@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { evaluationArgs } from "./logic";
 import { RuleFields, type Rule } from "./temporal";
+import livenessSuite from "./livenessComparison.json";
+import { livenessResults } from "./livenessResults";
 
 const observedGoal = {observed_goal: "eventuallyL(obs_goal('op'))"};
 const templates = [
@@ -119,8 +121,38 @@ const comparisonSuite = {
   ],
 };
 
+function LivenessComparison({jobs}:{jobs:any[]}) {
+  const result = livenessResults(jobs);
+  if (!result.matched) return <p role="alert">{result.error}</p>;
+  const {matched, expected, counts} = result;
+  const rate = (n:number,total:number)=>total ? n+"/"+total+" ("+pct(n/total)+")" : "—";
+  const row = (label:string, rows:any[])=>{
+    const c=counts(rows);
+    const delta=c.n ? (100*(c.on-c.off)/c.n).toFixed(2) : "";
+    return <tr key={label}><th>{label}</th><td>{rate(c.off,c.n)}</td><td>{rate(c.on,c.n)}</td>
+      <td>{c.n ? (c.on>c.off?"+":"")+delta+" pp" : "—"}</td>
+      <td>{c.wins} / {c.losses}</td><td>{c.replans}</td><td>{c.errors}</td></tr>;
+  };
+  return <section className="comparison">
+    <h3>Liveness planning and recovery · {matched.length}/{expected} matched pairs</h3>
+    <p>Both modes enforce the same DFA, Büchi and Guard rules. Off ranks paths by score and follows the initial plan. On prioritizes unmet obligations, reopens paths and replans after failures.</p>
+    <table><thead><tr>{["Task","Off","On","Change","Gains / losses","Replans","Errors"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{row("Overall",matched)}
+        {["eai","vlabench"].map(d=>row(d==="eai"?"EAI":"VLABench",matched.filter(r=>r.domain===d)))}
+        {jobs[0].spec.samples[0].tasks.map((t:any)=>row(t.task,matched.filter(r=>r.task===t.task && r.domain===t.domain)))}
+      </tbody>
+    </table>
+    <p>Rates require both simulator success and an accepting stop. Each pair uses the same task and seed. Errors count as failures. Changes are in percentage points.</p>
+    <details><summary>Inspect paired outcomes</summary>
+      {matched.map(r=><p key={JSON.stringify([r.domain,r.task,r.seed])}>{r.task} · seed {r.seed} · Off {r.off.outcome} · On {r.on.outcome} · {r.on.replans} replans</p>)}
+    </details>
+  </section>;
+}
+
 function Comparison({ jobs, group }: { jobs: any[]; group: string }) {
   const grouped = jobs.filter(j => j.spec.samples[0].comparison === group);
+  if (grouped.some(j=>j.spec.samples[0].liveness !== undefined))
+    return <LivenessComparison jobs={grouped}/>;
   const runs = grouped.filter(j => j.status !== "failed" || j.pid);
   const setting = (j: any) => {
     const s = j.spec.samples[0];
@@ -204,6 +236,40 @@ const leadingState = (belief:number[]) => {
   return "H" + belief.indexOf(mass) + " " + pct(mass);
 };
 
+function AcceptancePanel({frame, edge}:any) {
+  const progress = frame.acceptance;
+  if (!progress) return null;
+  const {sets, witnesses, missing} = progress;
+  const search = frame.planning;
+  return <div className="temporal">
+    <h3>Generalized Büchi · {sets.length-missing.length}/{sets.length} sets visited</h3>
+    <p>Each set needs a visit on this run. Finite coverage permits a stop only when the DFA and all duties also allow it. Infinite acceptance requires repeated visits.</p>
+    {sets.map((key:string,i:number)=>{
+      const hit = Object.hasOwn(witnesses,key) ? witnesses[key] : undefined;
+      return <div key={key} className="row">
+        <strong>F{i+1} · {key}</strong>
+        <span className={hit?"yes":"no"}>{hit ? "Visited at "+hit.step+" · "+(hit.action || "observation") : "Waiting"}</span>
+        {frame.state.sets?.includes(key) && <b>Current state</b>}
+        {edge && !edge.blocked && edge.target.sets?.includes(key) && <span>Preview · {edge.name}</span>}
+      </div>;
+    })}
+    {search && !frame.terminal && <div>
+      <h4>Planning and recovery</h4>
+      {search.decoder && <p>Decoder · <code>{search.decoder}</code>
+        {search.score != null && <> · Plan log score {search.score.toFixed(4)} including EOS</>}
+        {" · "}{search.reopened} paths reopened</p>}
+      <p>{frame.plan.length ? frame.plan.join(" → ") : frame.stop ? "Stop allowed" :
+        search.limited ? "Search budget exhausted" : "No completion within lookahead"}
+        {" · "}{search.horizon} action lookahead · {search.expanded} paths expanded</p>
+      {search.recovered && <p>Reopened lower-ranked paths to look for a completion.</p>}
+      {Object.entries(search.failures).map(([action,count])=>
+        <p key={action}>{action} · {String(count)} failed attempts · {count===1 ?
+          "Prefer a different route" : "Waiting for changed evidence or a confirmed action"}</p>)}
+      {!!search.excluded.length && <p>Excluded at this step · {names(search.excluded)}</p>}
+    </div>}
+  </div>;
+}
+
 function Transition({ frame, preview }: any) {
   const last = preview ? null : frame.last,
     committed = last?.status.startsWith("Executed");
@@ -212,7 +278,7 @@ function Transition({ frame, preview }: any) {
     last?.edge ||
     frame.choices.find((c: any) => c.name === frame.plan[0]) ||
     frame.choices[0];
-  if (!edge) return null;
+  if (!edge) return <AcceptancePanel frame={frame}/>;
   const from = last?.source || frame.state,
     to = edge.target;
   const step = frame.history.length - (committed ? 1 : 0);
@@ -230,7 +296,7 @@ function Transition({ frame, preview }: any) {
       to.dfa === null ? "Rejected" : "D" + to.dfa,
     ],
     [
-      "Büchi",
+      frame.acceptance ? "Generalized Büchi" : "Büchi",
       "B" + from.monitor,
       edge.name,
       to.monitor === null ? "Rejected" : "B" + to.monitor,
@@ -320,7 +386,8 @@ function Transition({ frame, preview }: any) {
         menu. The checkpoint row shows the raw sequence probability.
       </small>
       {last?.receipt && <pre>{last.receipt}</pre>}
-      {frame.sensors && <SensorPanel sensors={frame.sensors} />}
+      <AcceptancePanel frame={frame} edge={preview || (!last?.edge && edge)}/>
+      {frame.sensors && <SensorPanel sensors={frame.sensors} generalized={!!frame.acceptance} />}
       {frame.guard && <GuardPanel frame={frame} edge={edge} />}
     </section>
   );
@@ -330,7 +397,7 @@ const ruleRows = (rules:Record<string,string>) =>
   Object.entries(rules).map(([name,formula])=>({name,formula}));
 const names = (values:string[]) => values.join(", ") || "none";
 
-function SensorPanel({sensors}:any) {
+function SensorPanel({sensors,generalized}:any) {
   const {facts,latest,blocked,samples} = sensors;
   return <div className="temporal">
     <h3>Observation transitions · {samples} readings</h3>
@@ -341,7 +408,7 @@ function SensorPanel({sensors}:any) {
     {blocked && <p role="alert">{blocked}</p>}
     {latest && <p>Last change at action count {latest.step} · Rules evaluated · {names(latest.active)}<br/>
       Pending · {names(latest.before)} → {names(latest.after)}<br/>
-      Owed · {names(latest.owed_before)} → {names(latest.owed_after)}</p>}
+      {generalized?"Recurring rules outside the current state’s sets":"Owed"} · {names(latest.owed_before)} → {names(latest.owed_after)}</p>}
     <p>Plans can await sensor evidence. Only a measured value can satisfy an observation goal.</p>
   </div>;
 }
@@ -414,12 +481,12 @@ function LiveRules({frame, disabled, apply, preview}: {
       <p>Previous plan · {before.plan.join(" → ") || "No completion"}<br/>
         New plan · <b>{frame.plan.join(" → ") || "No completion"}</b></p>
       <p>Pending · {names(before.state.pending)} → {names(frame.state.pending)}<br/>
-        Owed · {names(before.state.owed)} → {names(frame.state.owed)}<br/>
+        {frame.acceptance?"Current sets":"Owed"} · {names(before.state.sets ?? before.state.owed)} → {names(frame.state.sets ?? frame.state.owed)}<br/>
         Stop · {before.stop?"allowed":"blocked"} → {frame.stop?"allowed":"blocked"}</p>
     </>}
     <div className="monitorTable"><table>
       <thead><tr><th>Preview</th><th>Raw</th>{frame.state.belief && <th>HMM</th>}{before && <th>Before</th>}<th>Legal menu</th>
-        <th>Block reason</th><th>Pending after</th><th>Owed after</th></tr></thead>
+        <th>Block reason</th><th>Pending after</th><th>{frame.acceptance?"Sets reached":"Owed after"}</th></tr></thead>
       <tbody>{frame.choices.map((c:any)=>{
         const old = before?.choices.find((v:any)=>v.name===c.name);
         return <tr key={c.name} className={frame.plan[0]===c.name?"active":""}>
@@ -427,7 +494,7 @@ function LiveRules({frame, disabled, apply, preview}: {
           {frame.state.belief && <td>{pct(c.hmm)}</td>}
           {old && <td>{pct(old.conditional)}</td>}<td>{pct(c.conditional)}</td>
           <td style={{whiteSpace:"normal"}}>{old && old.blocked!==c.blocked && <>{old.blocked || "Allowed"} → </>}{c.blocked || "Allowed"}</td>
-          <td>{c.blocked?"—":names(c.target.pending)}</td><td>{c.blocked?"—":names(c.target.owed)}</td>
+          <td>{c.blocked?"—":names(c.target.pending)}</td><td>{c.blocked?"—":names(c.target.sets ?? c.target.owed)}</td>
         </tr>
       })}</tbody>
     </table></div>
@@ -500,7 +567,9 @@ export function LiveAutomata({ jobs, t, set, api }: any) {
         spec.launch_unity = launchUnity;
       }
       const { compare, ...task } = spec;
-      const settings = compare ? [true, false].flatMap(constraints =>
+      const settings = compare==="liveness" ?
+        [false,true].map(on=>({constraints:true,liveness:on,replanning:on})) :
+        compare ? [true, false].flatMap(constraints =>
         [true, false].map(replanning => ({constraints, replanning}))) : [{}];
       const comparison = compare ? crypto.randomUUID() : undefined;
       for (const setting of settings) {
@@ -654,6 +723,11 @@ export function LiveAutomata({ jobs, t, set, api }: any) {
               </details>
             </details>
             {source.spec.joint && (
+              <button onClick={() => { edit(format(livenessSuite)); changeUnity(true); }}>
+                Load liveness and recovery comparison
+              </button>
+            )}
+            {source.spec.joint && (
               <button onClick={() => { edit(format(comparisonSuite)); changeUnity(true); }}>
                 Load four-way comparison
               </button>
@@ -677,7 +751,9 @@ export function LiveAutomata({ jobs, t, set, api }: any) {
             <option value="">Select a session</option>
             {sessions.map((x: any) => (
               <option key={x.id} value={x.id}>
-                {x.spec.samples[0].task} {x.spec.samples[0].comparison && ("· automata " + (x.spec.samples[0].constraints ? "on" : "off") + " · replan " + (x.spec.samples[0].replanning ? "on" : "off"))} · {x.id.slice(0, 8)} · {x.status}
+                {x.spec.samples[0].task} {x.spec.samples[0].comparison && (x.spec.samples[0].liveness !== undefined
+                  ? "· planning and recovery " + (x.spec.samples[0].liveness ? "on" : "off") + " · seeds " + x.spec.samples[0].seeds.join(", ")
+                  : "· automata " + (x.spec.samples[0].constraints ? "on" : "off") + " · replan " + (x.spec.samples[0].replanning ? "on" : "off"))} · {x.id.slice(0, 8)} · {x.status}
               </option>
             ))}
           </select>
@@ -725,8 +801,7 @@ export function LiveAutomata({ jobs, t, set, api }: any) {
               {frame.stop ? "allowed by constraints" : "blocked by constraints"}
             </p>
             <p>
-              Pending · {frame.state.pending.join(", ") || "none"} · Owed this
-              round · {frame.state.owed.join(", ") || "none"}
+              Pending · {frame.state.pending.join(", ") || "none"} · {frame.acceptance?"Unvisited sets":"Owed this round"} · {(frame.acceptance?.missing ?? frame.state.owed).join(", ") || "none"}
             </p>
             <pre>{format(frame.observation)}</pre>
             {frame.checkpoint && <p>
@@ -754,7 +829,7 @@ export function LiveAutomata({ jobs, t, set, api }: any) {
             {!frame.terminal && (
               <>
                 <p>
-                  Beam plan ·{" "}
+                  Plan ·{" "}
                   {frame.plan.join(" → ") ||
                     "No completion found within lookahead"}
                 </p>
